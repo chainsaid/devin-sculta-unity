@@ -381,20 +381,56 @@ claw_wrist_hubs = inst(_claw_wrist_hub,
   name="claw_wrist_hub", group="drone/manipulators/wrists")
 
 # Separate claw knuckle bearings make the two-pincer assemblies readable at close range.
+# The static wrist/base bearings remain shared instances; the moving mid-knuckles and tips
+# are unique parts so they can be parented into pivot-bearing claw-chain groups.
 _claw_knuckle = sphere(0.014,segs=16)
   | mat("claw_knuckle_steel", color=(0.40,0.42,0.41), metallic=0.92, roughness=0.22)
-claw_knuckles = inst(_claw_knuckle, at=[
-  (-0.335,-0.185,0.045),(0.335,-0.185,0.045),
-  (-0.382,-0.225,0.035),(0.382,-0.225,0.035),
-  (-0.382,-0.220,0.020),(0.382,-0.220,0.020)
-], name="claw_knuckle", group="drone/manipulators/bearings")
+claw_base_knuckles = inst(_claw_knuckle, at=[
+  (-0.335,-0.185,0.045),(0.335,-0.185,0.045)
+], name="claw_base_knuckle", group="drone/manipulators/bearings")
+claw_left_upper_mid_knuckle = _claw_knuckle
+  | move(-0.382,-0.225,0.035)
+  | pivot((-0.335,-0.185,0.045))
+  | group("drone/manipulators/left/upper_chain_parts")
+claw_right_upper_mid_knuckle = _claw_knuckle
+  | move(0.382,-0.225,0.035)
+  | pivot((0.335,-0.185,0.045))
+  | group("drone/manipulators/right/upper_chain_parts")
+claw_left_lower_mid_knuckle = _claw_knuckle
+  | move(-0.382,-0.220,0.020)
+  | pivot((-0.335,-0.185,0.045))
+  | group("drone/manipulators/left/lower_chain_parts")
+claw_right_lower_mid_knuckle = _claw_knuckle
+  | move(0.382,-0.220,0.020)
+  | pivot((0.335,-0.185,0.045))
+  | group("drone/manipulators/right/lower_chain_parts")
 _claw_tip = box(0.020,0.026,0.012)
   | bevel(all,0.003,segs=1)
   | mat("claw_tip_dark", color=(0.09,0.10,0.10), metallic=0.88, roughness=0.25)
-claw_tips = inst(_claw_tip, at=[
-  (-0.405,-0.255,0.055),(0.405,-0.255,0.055),
-  (-0.410,-0.245,0.012),(0.410,-0.245,0.012)
-], name="claw_tip", group="drone/manipulators")
+claw_left_upper_tip = _claw_tip
+  | move(-0.405,-0.255,0.055)
+  | pivot((-0.335,-0.185,0.045))
+  | group("drone/manipulators/left/upper_chain_parts")
+claw_right_upper_tip = _claw_tip
+  | move(0.405,-0.255,0.055)
+  | pivot((0.335,-0.185,0.045))
+  | group("drone/manipulators/right/upper_chain_parts")
+claw_left_lower_tip = _claw_tip
+  | move(-0.410,-0.245,0.012)
+  | pivot((-0.335,-0.185,0.045))
+  | group("drone/manipulators/left/lower_chain_parts")
+claw_right_lower_tip = _claw_tip
+  | move(0.410,-0.245,0.012)
+  | pivot((0.335,-0.185,0.045))
+  | group("drone/manipulators/right/lower_chain_parts")
+
+# Rigid pivot-bearing chain groups. Rotating one chain parent about its wrist pivot carries
+# the pincer shell, moving knuckle bearing and tip together; the static wrist hubs/base
+# bearings remain outside the moving chain as fixed clevis hardware.
+claw_left_upper_chain = group("drone/manipulators/left/upper_chain", ["claw_left_upper_pincer","claw_left_upper_mid_knuckle","claw_left_upper_tip"], pivot=(-0.335,-0.185,0.045))
+claw_left_lower_chain = group("drone/manipulators/left/lower_chain", ["claw_left_lower_pincer","claw_left_lower_mid_knuckle","claw_left_lower_tip"], pivot=(-0.335,-0.185,0.045))
+claw_right_upper_chain = group("drone/manipulators/right/upper_chain", ["claw_right_upper_pincer","claw_right_upper_mid_knuckle","claw_right_upper_tip"], pivot=(0.335,-0.185,0.045))
+claw_right_lower_chain = group("drone/manipulators/right/lower_chain", ["claw_right_lower_pincer","claw_right_lower_mid_knuckle","claw_right_lower_tip"], pivot=(0.335,-0.185,0.045))
 
 # Short exposed service wires inside the open bay.
 service_wire_red = tube([(-0.085,-0.045,0.292),(-0.045,-0.065,0.302),(-0.010,-0.045,0.296)], r=0.004)

@@ -1,0 +1,112 @@
+# Deep Orbit — curved-corridor GF-731 wayfinding mounting variant
+# Meters, Z-up. The wall and sign band are true curved sheet solids around a
+# vertical corridor radius; the central EXIT plaque is a flat mechanical insert.
+
+curve_cy = 0.70
+wall_r = 0.70
+ivory = (0.66,0.65,0.59)
+dark_steel = (0.105,0.120,0.118)
+black_paint = (0.018,0.021,0.021)
+oxidized_yellow = (0.78,0.47,0.065)
+safety_white = (0.82,0.82,0.76)
+rubber_black = (0.028,0.032,0.032)
+
+# Curved rectangular sheet helper. Radius is measured from the vertical centerline
+# behind the visible wall face. Larger radius moves the surface toward -Y (viewer).
+def curved_panel(r,a0,a1,z0,z1,thick) = sheet([
+  [
+    (
+      r*sin((a0+(a1-a0)*j/8)*pi/180),
+      curve_cy-r*cos((a0+(a1-a0)*j/8)*pi/180),
+      z0+(z1-z0)*i/2
+    ) for j in range(9)
+  ] for i in range(3)
+], t=thick)
+
+# Vector arrow shape in the flat X/Z sign plane before rot(90,0,0).
+def arrow_points(w,h) = [
+  (-w/2,-h*0.22),(w*0.12,-h*0.22),(w*0.12,-h*0.50),(w/2,0.0),
+  (w*0.12,h*0.50),(w*0.12,h*0.22),(-w/2,h*0.22)
+]
+
+# Shared screw/washer prototypes. Screw slots are real cuts, as in the flat kit.
+_curved_sign_screw = cyl(0.008,0.008,segs=20,axis=y)
+  | cut(box(0.015,0.007,0.0032,at=(0,-0.004,0)))
+  | mat("sign_screw_steel", color=(0.48,0.50,0.48), metallic=0.90, roughness=0.24)
+_curved_sign_washer = torus(0.0085,0.0016,segs=20,rings=6)
+  | rot(90,0,0)
+  | mat("sign_washer_dark_rubber", color=rubber_black, metallic=0.02, roughness=0.78)
+
+# Curved corridor wall context. The center of the visible face is at Y=0 and the
+# ends curve away positive-Y, matching a convex corridor wall segment.
+curved_wall = curved_panel(wall_r,-32,32,0.25,1.05,0.025)
+  | mat("curved_wayfinding_wall", color=(0.52,0.52,0.47), metallic=0.22, roughness=0.57)
+  | group("curved_wayfinding/context_wall")
+wall_top_edge = curved_panel(0.707,-31,31,1.015,1.055,0.010)
+  | mat("curved_wall_edge_steel", color=dark_steel, metallic=0.78, roughness=0.36)
+  | group("curved_wayfinding/context_wall")
+wall_bottom_edge = curved_panel(0.707,-31,31,0.245,0.285,0.010)
+  | mat("curved_wall_edge_steel", color=dark_steel, metallic=0.78, roughness=0.36)
+  | group("curved_wayfinding/context_wall")
+
+# Curved backing, face sheet and dark edge rails. These are nested offset sheet
+# solids rather than flat cards pretending to be curved.
+curved_sign_backing = curved_panel(0.718,-24,24,0.47,0.81,0.012)
+  | mat("sign_backing_dark_steel", color=dark_steel, metallic=0.78, roughness=0.36)
+  | group("curved_wayfinding/exit_band/backing")
+curved_sign_face = curved_panel(0.729,-22,22,0.495,0.785,0.008)
+  | mat("sign_dark_enamel", color=(0.035,0.045,0.045), metallic=0.42, roughness=0.42)
+  | group("curved_wayfinding/exit_band/face")
+curved_sign_top_rail = curved_panel(0.736,-22.5,22.5,0.775,0.805,0.006)
+  | mat("curved_sign_rail_steel", color=dark_steel, metallic=0.80, roughness=0.31)
+  | group("curved_wayfinding/exit_band/hardware")
+curved_sign_bottom_rail = curved_panel(0.736,-22.5,22.5,0.475,0.505,0.006)
+  | mat("curved_sign_rail_steel", color=dark_steel, metallic=0.80, roughness=0.31)
+  | group("curved_wayfinding/exit_band/hardware")
+
+# Small extruded arrows follow the curved face tangentially. Positive-angle positions
+# rotate about Z by the same angle so their local face normal remains radial.
+_curved_arrow_proto = extrude2d(arrow_points(0.12,0.060),-0.003,0.003)
+  | rot(90,0,0)
+  | mat("sign_safety_yellow", color=oxidized_yellow, metallic=0.08, roughness=0.58)
+exit_curve_left_arrow = inst(_curved_arrow_proto,
+  at=[(-0.740*sin(16*pi/180),curve_cy-0.740*cos(16*pi/180),0.64)],
+  rot=[(0,180,-16)],
+  name="exit_curve_left_arrow", group="curved_wayfinding/exit_band/graphics")
+exit_curve_right_arrow = inst(_curved_arrow_proto,
+  at=[(0.740*sin(16*pi/180),curve_cy-0.740*cos(16*pi/180),0.64)],
+  rot=[(0,0,16)],
+  name="exit_curve_right_arrow", group="curved_wayfinding/exit_band/graphics")
+
+# Central flat raised insert: practical where curved sheet text would be too fragile.
+exit_insert_backing = box(0.30,0.012,0.16,at=(0,-0.043,0.64))
+  | bevel(all,0.004,segs=1)
+  | mat("sign_backing_dark_steel", color=dark_steel, metallic=0.78, roughness=0.36)
+  | group("curved_wayfinding/exit_insert/backing")
+exit_insert_face = box(0.26,0.010,0.12,at=(0,-0.050,0.64))
+  | bevel(all,0.003,segs=1)
+  | mat("sign_ivory_paint", color=ivory, metallic=0.14, roughness=0.56)
+  | group("curved_wayfinding/exit_insert/face")
+exit_insert_text = text3d("EXIT",height=0.052,depth=0.005)
+  | rot(90,0,0)
+  | move(0,-0.054,0.64)
+  | mat("sign_black_paint", color=black_paint, metallic=0.10, roughness=0.58)
+  | group("curved_wayfinding/exit_insert/graphics")
+
+# Curved-band fasteners sit tangentially at the ends; center insert screws use the
+# same hardware family. Washer positions are slightly behind the screw heads.
+curved_band_screw_positions = [
+  (-0.738*sin(20*pi/180),curve_cy-0.738*cos(20*pi/180),0.525),
+  ( 0.738*sin(20*pi/180),curve_cy-0.738*cos(20*pi/180),0.525),
+  (-0.738*sin(20*pi/180),curve_cy-0.738*cos(20*pi/180),0.755),
+  ( 0.738*sin(20*pi/180),curve_cy-0.738*cos(20*pi/180),0.755),
+  (-0.115,-0.055,0.595),(0.115,-0.055,0.595),(-0.115,-0.055,0.685),(0.115,-0.055,0.685)
+]
+curved_band_washers = inst(_curved_sign_washer,
+  at=[(x,y+0.002,z) for (x,y,z) in curved_band_screw_positions],
+  rot=[(0,0,-20),(0,0,20),(0,0,-20),(0,0,20),(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
+  name="curved_wayfinding_washer", group="curved_wayfinding/fasteners")
+curved_band_screws = inst(_curved_sign_screw,
+  at=curved_band_screw_positions,
+  rot=[(0,17,-20),(0,34,20),(0,51,-20),(0,68,20),(0,85,0),(0,102,0),(0,119,0),(0,136,0)],
+  name="curved_wayfinding_screw", group="curved_wayfinding/fasteners")

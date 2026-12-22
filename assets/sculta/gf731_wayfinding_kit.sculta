@@ -15,11 +15,11 @@ cyan = (0.03,0.55,0.82)
 
 # Optional inspection wall. Its front face is at Y=+0.010; sign backing layers overlap
 # it slightly like screwed construction rather than floating in front of it.
-demo_wall = box(1.82,0.034,1.08,at=(0,0.027,0.60))
+demo_wall = box(2.46,0.034,1.08,at=(0.32,0.027,0.60))
   | bevel(vertical,0.012,segs=1)
   | mat("wayfinding_demo_wall", color=(0.39,0.40,0.37), metallic=0.28, roughness=0.58)
   | group("wayfinding/demo_context")
-_wall_top_rail = box(1.74,0.028,0.035,at=(0,-0.001,1.105))
+_wall_top_rail = box(2.38,0.028,0.035,at=(0.32,-0.001,1.105))
   | mat("wayfinding_wall_rail", color=dark_steel, metallic=0.78, roughness=0.36)
   | group("wayfinding/demo_context")
 
@@ -45,6 +45,9 @@ def yellow_face(w,h) = box(w,0.010,h)
 def dark_face(w,h) = box(w,0.010,h)
   | bevel(all,0.003,segs=1)
   | mat("sign_dark_enamel", color=(0.035,0.045,0.045), metallic=0.42, roughness=0.42)
+def red_face(w,h) = box(w,0.010,h)
+  | bevel(all,0.003,segs=1)
+  | mat("sign_danger_red", color=red, metallic=0.12, roughness=0.54)
 
 # Vector-shape helpers in the sign plane before rot(90,0,0).
 def arrow_points(w,h) = [
@@ -98,7 +101,7 @@ warning_dot = box(0.012,0.005,0.010,at=(0.65,-0.010,0.832))
 # Compartment code plate with a raised ochre priority stripe.
 compartment_backing = backing_plate(0.44,0.20) | move(-0.58,0.008,0.55) | group("wayfinding/compartment_a07/backing")
 compartment_face = ivory_face(0.40,0.16) | move(-0.58,0.0,0.55) | group("wayfinding/compartment_a07/face")
-compartment_stripe = box(0.040,0.006,0.140,at=(-0.755,-0.004,0.55))
+compartment_stripe = box(0.040,0.006,0.140,at=(-0.735,-0.004,0.55))
   | mat("sign_safety_yellow", color=oxidized_yellow, metallic=0.08, roughness=0.58)
   | group("wayfinding/compartment_a07/graphics")
 compartment_text = text3d("A-07",height=0.074,depth=0.005)
@@ -109,17 +112,17 @@ compartment_text = text3d("A-07",height=0.074,depth=0.005)
 
 # -----------------------------------------------------------------------------
 # Dark directional airlock sign: raised white arrow plus real geometric text.
-direction_backing = backing_plate(0.68,0.20) | move(0.02,0.008,0.55) | group("wayfinding/direction_airlock/backing")
-direction_face = dark_face(0.64,0.16) | move(0.02,0.0,0.55) | group("wayfinding/direction_airlock/face")
+direction_backing = backing_plate(0.76,0.20) | move(0.06,0.008,0.55) | group("wayfinding/direction_airlock/backing")
+direction_face = dark_face(0.72,0.16) | move(0.06,0.0,0.55) | group("wayfinding/direction_airlock/face")
 _arrow_proto = extrude2d(arrow_points(0.22,0.105),-0.003,0.003)
   | rot(90,0,0)
   | mat("sign_white_paint", color=safety_white, metallic=0.04, roughness=0.60)
 direction_arrow = inst(_arrow_proto,
-  at=[(-0.205,-0.006,0.55)],
+  at=[(-0.180,-0.006,0.55)],
   name="direction_arrow", group="wayfinding/direction_airlock/graphics")
-direction_text = text3d("AIRLOCK",height=0.052,depth=0.005)
+direction_text = text3d("AIRLOCK",height=0.066,depth=0.006)
   | rot(90,0,0)
-  | move(0.105,-0.004,0.55)
+  | move(0.210,-0.004,0.55)
   | mat("sign_white_paint", color=safety_white, metallic=0.04, roughness=0.60)
   | group("wayfinding/direction_airlock/graphics")
 
@@ -139,10 +142,10 @@ chevron_marks = inst(_chevron_proto,
 # Small maintenance line tag with pipe-color key.
 maintenance_backing = backing_plate(0.50,0.18) | move(-0.58,0.008,0.27) | group("wayfinding/maintenance_o2/backing")
 maintenance_face = ivory_face(0.46,0.14) | move(-0.58,0.0,0.27) | group("wayfinding/maintenance_o2/face")
-maintenance_pipe_key = box(0.034,0.006,0.110,at=(-0.765,-0.004,0.27))
+maintenance_pipe_key = box(0.034,0.006,0.110,at=(-0.748,-0.004,0.27))
   | mat("pipe_key_cyan", color=cyan, metallic=0.10, roughness=0.50)
   | group("wayfinding/maintenance_o2/graphics")
-maintenance_text = text3d("O2 LINE",height=0.046,depth=0.0045)
+maintenance_text = text3d("O2 LINE",height=0.054,depth=0.005)
   | rot(90,0,0)
   | move(-0.535,-0.004,0.27)
   | mat("sign_black_paint", color=black_paint, metallic=0.10, roughness=0.58)
@@ -163,16 +166,85 @@ data_face = ivory_face(0.51,0.18) | move(0.52,0.0,0.27) | group("wayfinding/data
 data_red_key = box(0.030,0.006,0.150,at=(0.315,-0.004,0.27))
   | mat("data_key_red", color=red, metallic=0.10, roughness=0.55)
   | group("wayfinding/data_plate_d04/graphics")
-data_fleet_text = text3d("GF-731",height=0.050,depth=0.0045)
+data_fleet_text = text3d("GF-731",height=0.056,depth=0.005)
   | rot(90,0,0)
   | move(0.555,-0.004,0.300)
   | mat("sign_black_paint", color=black_paint, metallic=0.10, roughness=0.58)
   | group("wayfinding/data_plate_d04/graphics")
-data_code_text = text3d("D-04",height=0.038,depth=0.0045)
+data_code_text = text3d("D-04",height=0.046,depth=0.005)
   | rot(90,0,0)
   | move(0.555,-0.004,0.238)
   | mat("sign_black_paint", color=black_paint, metallic=0.10, roughness=0.58)
   | group("wayfinding/data_plate_d04/graphics")
+
+# -----------------------------------------------------------------------------
+# Right-column modular variants requested for ship-wide reuse. These use fewer,
+# larger glyphs than the first-pass small signs: short words, 64-68 mm cap heights
+# and simplified stripe/key geometry rather than dense small print.
+
+# CRYO compartment variant with cyan service-color key.
+cryo_backing = backing_plate(0.56,0.18) | move(1.20,0.008,0.96) | group("wayfinding/compartment_cryo/backing")
+cryo_face = ivory_face(0.52,0.14) | move(1.20,0.0,0.96) | group("wayfinding/compartment_cryo/face")
+cryo_pipe_key = box(0.034,0.006,0.110,at=(0.995,-0.004,0.96))
+  | mat("pipe_key_cyan", color=cyan, metallic=0.10, roughness=0.50)
+  | group("wayfinding/compartment_cryo/graphics")
+cryo_text = text3d("CRYO",height=0.068,depth=0.005)
+  | rot(90,0,0)
+  | move(1.235,-0.004,0.96)
+  | mat("sign_black_paint", color=black_paint, metallic=0.10, roughness=0.58)
+  | group("wayfinding/compartment_cryo/graphics")
+
+# B-12 compartment variant with ochre priority stripe.
+b12_backing = backing_plate(0.56,0.18) | move(1.20,0.008,0.75) | group("wayfinding/compartment_b12/backing")
+b12_face = ivory_face(0.52,0.14) | move(1.20,0.0,0.75) | group("wayfinding/compartment_b12/face")
+b12_priority_key = box(0.034,0.006,0.110,at=(0.995,-0.004,0.75))
+  | mat("sign_safety_yellow", color=oxidized_yellow, metallic=0.08, roughness=0.58)
+  | group("wayfinding/compartment_b12/graphics")
+b12_text = text3d("B-12",height=0.068,depth=0.005)
+  | rot(90,0,0)
+  | move(1.235,-0.004,0.75)
+  | mat("sign_black_paint", color=black_paint, metallic=0.10, roughness=0.58)
+  | group("wayfinding/compartment_b12/graphics")
+
+# High-contrast DANGER variant. The short word is deliberately large rather than
+# accompanied by smaller secondary print.
+danger_backing = backing_plate(0.56,0.18) | move(1.20,0.008,0.54) | group("wayfinding/danger/backing")
+danger_face = red_face(0.52,0.14) | move(1.20,0.0,0.54) | group("wayfinding/danger/face")
+danger_black_key = box(0.034,0.006,0.110,at=(0.995,-0.004,0.54))
+  | mat("sign_black_paint", color=black_paint, metallic=0.10, roughness=0.58)
+  | group("wayfinding/danger/graphics")
+danger_text = text3d("DANGER",height=0.064,depth=0.005)
+  | rot(90,0,0)
+  | move(1.245,-0.004,0.54)
+  | mat("sign_white_paint", color=safety_white, metallic=0.04, roughness=0.60)
+  | group("wayfinding/danger/graphics")
+
+# Left/right EXIT direction variants. The pair tests both reading orders:
+# arrow-then-text for left travel and text-then-arrow for right travel.
+_small_arrow_proto = extrude2d(arrow_points(0.14,0.070),-0.003,0.003)
+  | rot(90,0,0)
+  | mat("sign_white_paint", color=safety_white, metallic=0.04, roughness=0.60)
+exit_left_backing = backing_plate(0.56,0.14) | move(1.20,0.008,0.32) | group("wayfinding/direction_exit_left/backing")
+exit_left_face = dark_face(0.52,0.10) | move(1.20,0.0,0.32) | group("wayfinding/direction_exit_left/face")
+exit_left_arrow = inst(_small_arrow_proto,
+  at=[(1.035,-0.006,0.32)], rot=[(0,180,0)],
+  name="exit_left_arrow", group="wayfinding/direction_exit_left/graphics")
+exit_left_text = text3d("EXIT",height=0.052,depth=0.005)
+  | rot(90,0,0)
+  | move(1.265,-0.004,0.32)
+  | mat("sign_white_paint", color=safety_white, metallic=0.04, roughness=0.60)
+  | group("wayfinding/direction_exit_left/graphics")
+
+exit_right_backing = backing_plate(0.56,0.14) | move(1.20,0.008,0.15) | group("wayfinding/direction_exit_right/backing")
+exit_right_face = dark_face(0.52,0.10) | move(1.20,0.0,0.15) | group("wayfinding/direction_exit_right/face")
+exit_right_text = text3d("EXIT",height=0.052,depth=0.005)
+  | rot(90,0,0)
+  | move(1.135,-0.004,0.15)
+  | mat("sign_white_paint", color=safety_white, metallic=0.04, roughness=0.60)
+  | group("wayfinding/direction_exit_right/graphics")
+exit_right_arrow = inst(_small_arrow_proto,
+  at=[(1.365,-0.006,0.15)], rot=[(0,0,0)],
+  name="exit_right_arrow", group="wayfinding/direction_exit_right/graphics")
 
 # Slotted screws at plate corners. Large hull sign receives two additional mid-span screws.
 # Positions are shared by screws and their dark washer rings so the fastening stack stays aligned.
@@ -181,16 +253,21 @@ screw_positions = [
   (-0.78,-0.008,0.995),(-0.18,-0.008,0.995),(0.42,-0.008,0.995),
   (0.52,-0.008,0.73),(0.78,-0.008,0.73),(0.52,-0.008,0.99),(0.78,-0.008,0.99),
   (-0.76,-0.008,0.475),(-0.40,-0.008,0.475),(-0.76,-0.008,0.625),(-0.40,-0.008,0.625),
-  (-0.28,-0.008,0.475),(0.32,-0.008,0.475),(-0.28,-0.008,0.625),(0.32,-0.008,0.625),
+  (-0.28,-0.008,0.475),(0.40,-0.008,0.475),(-0.28,-0.008,0.625),(0.40,-0.008,0.625),
   (0.51,-0.008,0.475),(0.81,-0.008,0.475),(0.51,-0.008,0.625),(0.81,-0.008,0.625),
   (-0.79,-0.008,0.20),(-0.37,-0.008,0.20),(-0.79,-0.008,0.34),(-0.37,-0.008,0.34),
   (-0.18,-0.008,0.20),(0.08,-0.008,0.20),(-0.18,-0.008,0.34),(0.08,-0.008,0.34),
-  (0.285,-0.008,0.20),(0.755,-0.008,0.20),(0.285,-0.008,0.34),(0.755,-0.008,0.34)
+  (0.285,-0.008,0.20),(0.755,-0.008,0.20),(0.285,-0.008,0.34),(0.755,-0.008,0.34),
+  (0.96,-0.008,0.895),(1.44,-0.008,0.895),(0.96,-0.008,1.025),(1.44,-0.008,1.025),
+  (0.96,-0.008,0.685),(1.44,-0.008,0.685),(0.96,-0.008,0.815),(1.44,-0.008,0.815),
+  (0.96,-0.008,0.475),(1.44,-0.008,0.475),(0.96,-0.008,0.605),(1.44,-0.008,0.605),
+  (0.96,-0.008,0.275),(1.44,-0.008,0.275),(0.96,-0.008,0.365),(1.44,-0.008,0.365),
+  (0.96,-0.008,0.105),(1.44,-0.008,0.105),(0.96,-0.008,0.195),(1.44,-0.008,0.195)
 ]
 sign_washers = inst(_sign_washer_proto,
   at=[(x,y+0.002,z) for (x,y,z) in screw_positions],
   name="wayfinding_washer", group="wayfinding/fasteners")
 sign_screws = inst(_sign_screw_proto,
   at=screw_positions,
-  rot=[(0,17*i,0) for i in range(34)],
+  rot=[(0,17*i,0) for i in range(54)],
   name="wayfinding_screw", group="wayfinding/fasteners")

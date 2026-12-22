@@ -83,6 +83,32 @@ slide_rails_upper = union([
   | mat("slide_rail_steel", color=rail_steel, metallic=0.86, roughness=0.27)
   | group("rack/slides")
 
+# Telescoping-rail carriage blocks and front end stops tie the projecting rails visibly to
+# the cartridge instead of leaving them as unsupported floating bars.
+_rail_carriage = box(0.070,0.088,0.042)
+  | bevel(all,0.005,segs=1)
+  | mat("rail_carriage_dark", color=(0.11,0.13,0.13), metallic=0.82, roughness=0.30)
+rail_carriage_blocks = inst(_rail_carriage, at=[
+  (-0.345,-0.455,bay_z-core_h/2-0.025),(0.345,-0.455,bay_z-core_h/2-0.025),
+  (-0.345,-0.175,bay_z-core_h/2-0.025),(0.345,-0.175,bay_z-core_h/2-0.025),
+  (-0.345,-0.455,bay_z+core_h/2+0.025),(0.345,-0.455,bay_z+core_h/2+0.025),
+  (-0.345,-0.175,bay_z+core_h/2+0.025),(0.345,-0.175,bay_z+core_h/2+0.025)
+], name="rail_carriage_block", group="rack/slides")
+_rail_end_stop = box(0.068,0.032,0.046)
+  | mat("rail_end_stop_steel", color=dark_steel, metallic=0.84, roughness=0.28)
+rail_end_stops = inst(_rail_end_stop, at=[
+  (-0.345,-0.630,bay_z-core_h/2-0.025),(0.345,-0.630,bay_z-core_h/2-0.025),
+  (-0.345,-0.630,bay_z+core_h/2+0.025),(0.345,-0.630,bay_z+core_h/2+0.025)
+], name="rail_end_stop", group="rack/slides")
+_carriage_roller = cyl(0.016,0.082,segs=16,axis=x)
+  | mat("carriage_roller_bright", color=(0.43,0.45,0.44), metallic=0.92, roughness=0.20)
+carriage_rollers = inst(_carriage_roller, at=[
+  (-0.345,-0.455,bay_z-core_h/2-0.025),(0.345,-0.455,bay_z-core_h/2-0.025),
+  (-0.345,-0.175,bay_z-core_h/2-0.025),(0.345,-0.175,bay_z-core_h/2-0.025),
+  (-0.345,-0.455,bay_z+core_h/2+0.025),(0.345,-0.455,bay_z+core_h/2+0.025),
+  (-0.345,-0.175,bay_z+core_h/2+0.025),(0.345,-0.175,bay_z+core_h/2+0.025)
+], name="carriage_roller", group="rack/slides")
+
 # Main cartridge chassis, deliberately separate so it can slide/animate in Unity.
 cartridge_body = box(core_w, core_d, core_h, at=(0, core_y, core_z))
   | bevel(vertical, 0.018, segs=2)
@@ -107,14 +133,15 @@ pull_handle = cyl(0.018, 0.35, axis=x, at=(0, core_y - core_d / 2 - 0.105, core_
   | pivot((0, core_y - core_d / 2 - 0.105, core_z - 0.040))
   | group("core/cartridge/hardware")
 
-# Copper fin block on the cartridge right flank. Fins intersect the two manifold bars.
-fin_x0 = 0.15
-fin_spacing = 0.0068
-fin_count = 18
-fins = [box(0.0045, 0.31, 0.205, at=(fin_x0 + i * fin_spacing, core_y - 0.01, core_z)) for i in range(fin_count)]
+# Dense copper fin block on the cartridge right flank. Thin plates run in the X/Z plane and
+# repeat along the extraction axis, matching the long side radiator in the hero reference.
+fin_y0 = -0.475
+fin_spacing = 0.011
+fin_count = 30
+fins = [box(0.045, 0.0045, 0.205, at=(0.325, fin_y0 + i * fin_spacing, core_z)) for i in range(fin_count)]
 fin_block = union(fins + [
-  box(0.14, 0.32, 0.018, at=(0.21, core_y - 0.01, core_z + 0.105)),
-  box(0.14, 0.32, 0.018, at=(0.21, core_y - 0.01, core_z - 0.105))
+  box(0.050, 0.36, 0.018, at=(0.325, core_y - 0.015, core_z + 0.105)),
+  box(0.050, 0.36, 0.018, at=(0.325, core_y - 0.015, core_z - 0.105))
 ])
   | mat("aged_copper_fins", color=copper, metallic=0.88, roughness=0.29)
   | group("core/cartridge/thermal")
@@ -137,6 +164,60 @@ heat_pipe_side = tube([
   | mat("heat_pipe_copper", color=(0.80,0.31,0.09), metallic=0.90, roughness=0.24)
   | group("core/cartridge/thermal")
 
+# Rear blind-mate connector. The cartridge is partially extracted, so the gold pins are
+# visibly withdrawn from the deeper rack socket rather than still fully engaged.
+rear_connector_plug = box(0.34,0.050,0.100,at=(0,-0.045,core_z))
+  | bevel(all,0.006,segs=1)
+  | mat("rear_connector_plug_dark", color=(0.055,0.065,0.065), metallic=0.58, roughness=0.34)
+  | group("core/cartridge/connector")
+_rear_pin = cyl(0.006,0.040,segs=12,axis=y)
+  | mat("connector_pin_gold", color=(0.86,0.54,0.12), metallic=0.90, roughness=0.20)
+rear_connector_pins = inst(_rear_pin,
+  at=[(-0.1125+0.045*(i%6),0.005,core_z-0.022+0.044*floor(i/6)) for i in range(12)],
+  name="rear_connector_pin", group="core/cartridge/connector")
+
+# Rack-side socket nest/backplane. Real holes are cut through the socket body; the visible
+# gap between pin tips and socket face communicates the partially extracted state.
+rack_connector_backplane = box(0.56,0.035,0.32,at=(0,0.180,core_z))
+  | mat("rack_backplane_dark", color=(0.035,0.045,0.045), metallic=0.48, roughness=0.38)
+  | group("rack/connector")
+_socket_positions = [(-0.1125+0.045*(i%6),0.105,core_z-0.022+0.044*floor(i/6)) for i in range(12)]
+rack_connector_socket = box(0.38,0.100,0.140,at=(0,0.105,core_z))
+  | bevel(all,0.006,segs=1)
+  | cut(cyl(0.010,0.130,segs=12,axis=y),at=_socket_positions)
+  | mat("rack_connector_socket_dark", color=(0.045,0.055,0.055), metallic=0.55, roughness=0.34)
+  | group("rack/connector")
+socket_cable_tail = tube([(0.15,0.155,core_z+0.03),(0.24,0.19,core_z+0.12),(0.24,0.17,core_z+0.27)],r=0.014)
+  | mat("socket_cable_rubber", color=rubber_black, metallic=0.04, roughness=0.78)
+  | group("rack/connector")
+
+# Retracted locking solenoid on the right bay wall. The plunger is deliberately held clear
+# of the extracted cartridge; it can be advanced in Unity when the cartridge is fully seated.
+solenoid_mount = union([
+  box(0.065,0.10,0.12,at=(0.525,-0.18,0.98)),
+  box(0.14,0.045,0.045,at=(0.455,-0.18,1.035))
+])
+  | mat("solenoid_mount_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("rack/lock")
+solenoid_coil_body = cyl(0.045,0.140,segs=20,axis=x,at=(0.480,-0.18,0.98))
+  | mat("solenoid_coil_copper", color=(0.55,0.18,0.045), metallic=0.78, roughness=0.30)
+  | group("rack/lock")
+_solenoid_end_cap = cyl(0.052,0.022,segs=20,axis=x)
+  | mat("solenoid_cap_steel", color=dark_steel, metallic=0.84, roughness=0.28)
+solenoid_end_caps = inst(_solenoid_end_cap,
+  at=[(0.401,-0.18,0.98),(0.559,-0.18,0.98)],
+  name="solenoid_end_cap", group="rack/lock")
+solenoid_plunger = cyl(0.014,0.100,segs=16,axis=x,at=(0.405,-0.18,0.98))
+  | mat("solenoid_plunger_bright", color=(0.48,0.50,0.49), metallic=0.95, roughness=0.18)
+  | pivot((0.455,-0.18,0.98))
+  | group("rack/lock")
+cartridge_lock_plate = box(0.025,0.105,0.060,at=(0.315,-0.18,0.98))
+  | mat("cartridge_lock_plate_steel", color=rail_steel, metallic=0.86, roughness=0.27)
+  | group("core/cartridge/hardware")
+solenoid_wire_tail = tube([(0.52,-0.15,1.01),(0.53,-0.08,1.12),(0.47,0.02,1.28)],r=0.009)
+  | mat("solenoid_wire_red", color=(0.36,0.018,0.010), metallic=0.06, roughness=0.72)
+  | group("rack/lock")
+
 # Circuit substrate and emissive trace details visible through the cover.
 circuit_board = box(0.45, 0.32, 0.012, at=(-0.035, core_y - 0.005, core_z + core_h / 2 + 0.008))
   | mat("circuit_substrate", color=(0.015,0.055,0.070), metallic=0.15, roughness=0.34)
@@ -149,11 +230,58 @@ circuit_traces = inst(_trace, at=[
   (-0.12,core_y+0.12,core_z+0.176), (0.02,core_y+0.12,core_z+0.176)
 ], name="circuit_trace", group="core/cartridge/electronics")
 
+# Orthogonal trace layer, plated vias, gold edge fingers and raised chip packages underneath
+# the transparent cover. Heights leave a small clearance below the smoked cover.
+_trace_vertical = box(0.008,0.065,0.004)
+  | mat("cyan_trace", color=cyan, metallic=0.05, roughness=0.24, emissive=(0.02,0.40,0.85), emissive_strength=1.35)
+circuit_traces_vertical = inst(_trace_vertical, at=[
+  (-0.205,core_y-0.055,core_z+0.176),(-0.115,core_y-0.055,core_z+0.176),(-0.015,core_y-0.055,core_z+0.176),(0.105,core_y-0.055,core_z+0.176),
+  (-0.155,core_y+0.075,core_z+0.176),(-0.045,core_y+0.075,core_z+0.176),(0.075,core_y+0.075,core_z+0.176)
+], name="circuit_trace_vertical", group="core/cartridge/electronics")
+_circuit_via = cyl(0.004,0.0035,segs=10,axis=z)
+  | mat("circuit_via_gold", color=(0.82,0.52,0.12), metallic=0.90, roughness=0.22)
+circuit_vias = inst(_circuit_via, at=[
+  (-0.20,core_y-0.13,core_z+0.178),(-0.10,core_y-0.13,core_z+0.178),(0.00,core_y-0.13,core_z+0.178),(0.10,core_y-0.13,core_z+0.178),
+  (-0.20,core_y+0.13,core_z+0.178),(-0.10,core_y+0.13,core_z+0.178),(0.00,core_y+0.13,core_z+0.178),(0.10,core_y+0.13,core_z+0.178)
+], name="circuit_via", group="core/cartridge/electronics")
+_edge_finger = box(0.018,0.045,0.0035)
+  | mat("edge_connector_gold", color=(0.86,0.54,0.12), metallic=0.90, roughness=0.20)
+edge_connector_fingers = inst(_edge_finger,
+  at=[(-0.20+0.030*i,core_y-0.147,core_z+0.176) for i in range(12)],
+  name="edge_connector_finger", group="core/cartridge/electronics")
+_chip_large = box(0.075,0.045,0.006)
+  | bevel(all,0.002,segs=1)
+  | mat("chip_package_black", color=(0.012,0.016,0.018), metallic=0.20, roughness=0.30)
+circuit_chips_large = inst(_chip_large,
+  at=[(-0.145,core_y-0.095,core_z+0.177),(0.045,core_y-0.055,core_z+0.177),(-0.075,core_y+0.090,core_z+0.177)],
+  name="circuit_chip_large", group="core/cartridge/electronics")
+_chip_small = box(0.038,0.028,0.005)
+  | bevel(all,0.0015,segs=1)
+  | mat("chip_package_black", color=(0.012,0.016,0.018), metallic=0.20, roughness=0.30)
+circuit_chips_small = inst(_chip_small,
+  at=[(0.105,core_y-0.120,core_z+0.176),(-0.190,core_y+0.050,core_z+0.176),(0.085,core_y+0.115,core_z+0.176)],
+  name="circuit_chip_small", group="core/cartridge/electronics")
+
 # Smoked blue transparent top cover, kept separate for material and replacement.
 top_cover = box(0.49, 0.36, 0.025, at=(-0.035, core_y - 0.005, core_z + core_h / 2 + 0.035))
   | bevel(all, 0.010, segs=1)
   | mat("smoked_blue_cover", color=(0.08,0.34,0.62), metallic=0.0, roughness=0.10, alpha=0.42, transmission=0.58, ior=1.46)
   | group("core/cartridge")
+
+cover_retaining_frame = union([
+  box(0.51,0.018,0.012,at=(-0.035,core_y-0.174,core_z+core_h/2+0.050)),
+  box(0.51,0.018,0.012,at=(-0.035,core_y+0.164,core_z+core_h/2+0.050)),
+  box(0.018,0.36,0.012,at=(-0.281,core_y-0.005,core_z+core_h/2+0.050)),
+  box(0.018,0.36,0.012,at=( 0.211,core_y-0.005,core_z+core_h/2+0.050))
+])
+  | mat("cover_frame_steel", color=rail_steel, metallic=0.86, roughness=0.27)
+  | group("core/cartridge/hardware")
+_cover_screw = cyl(0.007,0.010,segs=16,axis=z)
+  | mat("cover_screw_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.26)
+cover_screws = inst(_cover_screw, at=[
+  (-0.245,core_y-0.155,core_z+core_h/2+0.058),(0.175,core_y-0.155,core_z+core_h/2+0.058),
+  (-0.245,core_y+0.145,core_z+core_h/2+0.058),(0.175,core_y+0.145,core_z+core_h/2+0.058)
+], name="cover_screw", group="core/cartridge/hardware")
 
 # Small amber cartridge status lamp and yellow warning plate.
 core_status_lamp = box(0.055, 0.012, 0.025, at=(-0.21, core_y - core_d / 2 - 0.034, core_z + 0.065))

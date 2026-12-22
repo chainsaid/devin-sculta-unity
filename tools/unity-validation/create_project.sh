@@ -110,6 +110,7 @@ asset_names = [
     "airlock_corridor_module",
     "airlock_corridor_connection_trim",
     "airlock_door_corridor_adapter",
+    "tunnel_corridor_transition_adapter",
     "airlock_pressure_door",
     "eva_service_platform",
     "docking_tunnel_midsection",

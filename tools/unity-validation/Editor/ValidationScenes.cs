@@ -1048,25 +1048,41 @@ namespace DeepOrbitValidation
             var root = StartScene(out var scene);
             const string sceneName = "TunnelToCorridorTransition";
             var camera = ValidationUtility.CreateCamera(root, "Validation camera");
-            ValidationUtility.SetupEnvironment(root, new Vector3(0f, 1.1f, 0.9f), 5.5f, false);
-            ValidationUtility.CreateColoredBox(root, "transition analysis neutral ground", new Vector3(0f, -1.62f, 0.8f), new Vector3(11.5f, 0.045f, 8.0f), new Color(0.145f, 0.155f, 0.160f, 1f), 0.02f, 0.30f);
-            ValidationUtility.CreateBackdropWall(root, "transition positive end neutral backdrop", new Vector3(0f, 0.9f, 5.25f), new Vector2(12f, 7.2f), true);
+            ValidationUtility.SetupEnvironment(root, new Vector3(0f, 1.1f, 1.25f), 6.2f, false);
+            ValidationUtility.CreateColoredBox(root, "transition analysis neutral ground", new Vector3(0f, -1.62f, 2.30f), new Vector3(11.5f, 0.045f, 11.2f), new Color(0.145f, 0.155f, 0.160f, 1f), 0.02f, 0.30f);
+            ValidationUtility.CreateBackdropWall(root, "transition positive end neutral backdrop", new Vector3(0f, 1.2f, 7.55f), new Vector2(12f, 8.2f), true);
 
             const float floorAlignedX = -3.30f;
             const float centerAlignedX = 3.30f;
             const float interfaceZ = 1.80f;
+            const float adapterHalfLength = 0.72f;
+            const float adapterLength = 1.44f;
             var cyan = new Color(0.04f, 0.72f, 1.0f, 1f);
             var red = new Color(1.0f, 0.08f, 0.025f, 1f);
 
-            GameObject[] BuildStation(float x, float tunnelRootY, string label, out float corridorWalkTop, out float tunnelWalkTop)
+            GameObject[] BuildStation(
+                float x,
+                float tunnelRootY,
+                string label,
+                bool useProductionAdapter,
+                out float corridorWalkTop,
+                out float tunnelWalkTop,
+                out GameObject adapter,
+                out GameObject firstTunnel,
+                out GameObject secondCorridor)
             {
                 var objects = new List<GameObject>();
                 objects.Add(ValidationUtility.InstantiateAsset(assets["airlock_corridor_module"].prefab, root, label + "_corridor_a", new Vector3(x, 0f, 0f)));
-                objects.Add(ValidationUtility.InstantiateAsset(assets["airlock_corridor_module"].prefab, root, label + "_corridor_b", new Vector3(x, 0f, 1.20f)));
-                var tunnel0 = ValidationUtility.InstantiateAsset(assets["docking_tunnel_midsection"].prefab, root, label + "_tunnel_a", new Vector3(x, 0f, interfaceZ + 0.49f));
-                var tunnel1 = ValidationUtility.InstantiateAsset(assets["docking_tunnel_midsection"].prefab, root, label + "_tunnel_b", new Vector3(x, 0f, interfaceZ + 1.47f));
+                secondCorridor = ValidationUtility.InstantiateAsset(assets["airlock_corridor_module"].prefab, root, label + "_corridor_b", new Vector3(x, 0f, 1.20f));
+                objects.Add(secondCorridor);
 
-                var corridorGrid = FindExactTransform(objects[1], "floor_grate_grid");
+                float tunnelOffset = useProductionAdapter ? adapterLength : 0f;
+                var tunnel0 = ValidationUtility.InstantiateAsset(assets["docking_tunnel_midsection"].prefab, root, label + "_tunnel_a", new Vector3(x, 0f, interfaceZ + tunnelOffset + 0.49f));
+                var tunnel1 = ValidationUtility.InstantiateAsset(assets["docking_tunnel_midsection"].prefab, root, label + "_tunnel_b", new Vector3(x, 0f, interfaceZ + tunnelOffset + 1.47f));
+                var tunnel2 = ValidationUtility.InstantiateAsset(assets["docking_tunnel_midsection"].prefab, root, label + "_tunnel_c", new Vector3(x, 0f, interfaceZ + tunnelOffset + 2.45f));
+                firstTunnel = tunnel0;
+
+                var corridorGrid = FindExactTransform(secondCorridor, "floor_grate_grid");
                 var tunnelGrid = FindExactTransform(tunnel0, "walkway_grating_grid");
                 var corridorGridRenderer = corridorGrid == null ? null : corridorGrid.GetComponent<MeshRenderer>();
                 var tunnelGridRenderer = tunnelGrid == null ? null : tunnelGrid.GetComponent<MeshRenderer>();
@@ -1076,20 +1092,74 @@ namespace DeepOrbitValidation
                 float finalTunnelY = tunnelRootY;
                 if (tunnelRootY < -100f)
                     finalTunnelY = corridorWalkTop - tunnelLocalWalkTop;
-                tunnel0.transform.position = new Vector3(x, finalTunnelY, interfaceZ + 0.49f);
-                tunnel1.transform.position = new Vector3(x, finalTunnelY, interfaceZ + 1.47f);
+                tunnel0.transform.position = new Vector3(x, finalTunnelY, interfaceZ + tunnelOffset + 0.49f);
+                tunnel1.transform.position = new Vector3(x, finalTunnelY, interfaceZ + tunnelOffset + 1.47f);
+                tunnel2.transform.position = new Vector3(x, finalTunnelY, interfaceZ + tunnelOffset + 2.45f);
                 tunnelWalkTop = finalTunnelY + tunnelLocalWalkTop;
                 objects.Add(tunnel0);
                 objects.Add(tunnel1);
+                objects.Add(tunnel2);
 
-                // Small validation proxy only: four cyan rails project the corridor clear opening
-                // half a metre into the circular tunnel mouth. This is not a production adapter.
-                CreateRectangularFrameProxy(root, label + "_corridor_opening_projection", new Vector3(x, 1.15f, interfaceZ), 1.24f, 2.10f, 0.48f, cyan);
+                adapter = null;
+                if (useProductionAdapter)
+                {
+                    // The adapter source uses negative Y for the rectangular corridor end and
+                    // positive Y for the circular tunnel end. After the same 180-degree Unity Y
+                    // installation rotation as the door adapter, source Y maps onto positive Unity Z.
+                    adapter = ValidationUtility.InstantiateAsset(
+                        assets["tunnel_corridor_transition_adapter"].prefab,
+                        root,
+                        label + "_production_transition_adapter",
+                        new Vector3(x, 0f, interfaceZ + adapterHalfLength));
+                    adapter.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                    objects.Add(adapter);
+
+                    ValidationUtility.CreateColoredBox(
+                        root,
+                        label + "_rectangular interface cyan witness",
+                        new Vector3(x + 1.08f, 1.15f, interfaceZ),
+                        new Vector3(0.020f, 2.24f, 0.020f),
+                        cyan,
+                        0.10f,
+                        0.35f);
+                    ValidationUtility.CreateColoredBox(
+                        root,
+                        label + "_circular interface cyan witness",
+                        new Vector3(x + 2.98f, 2.284f, interfaceZ + adapterLength),
+                        new Vector3(0.020f, 4.75f, 0.020f),
+                        cyan,
+                        0.10f,
+                        0.35f);
+                }
+                else
+                {
+                    // Reference station only: thin cyan rails project the corridor opening into
+                    // the circular tunnel mouth. This remains a scale witness, not a design.
+                    CreateRectangularFrameProxy(root, label + "_corridor_opening_projection", new Vector3(x, 1.15f, interfaceZ), 1.24f, 2.10f, 0.48f, cyan);
+                }
                 return objects.ToArray();
             }
 
-            var floorStation = BuildStation(floorAlignedX, -999f, "floor_aligned", out float floorCorridorTop, out float floorTunnelTop);
-            var centerStation = BuildStation(centerAlignedX, 1.15f, "centerline_aligned", out float centerCorridorTop, out float centerTunnelTop);
+            var floorStation = BuildStation(
+                floorAlignedX,
+                -999f,
+                "production_adapter",
+                true,
+                out float floorCorridorTop,
+                out float floorTunnelTop,
+                out GameObject productionAdapter,
+                out GameObject productionTunnel0,
+                out GameObject productionCorridorB);
+            var centerStation = BuildStation(
+                centerAlignedX,
+                1.15f,
+                "centerline_reference",
+                false,
+                out float centerCorridorTop,
+                out float centerTunnelTop,
+                out GameObject referenceAdapter,
+                out GameObject referenceTunnel0,
+                out GameObject referenceCorridorB);
 
             float centerFloorStep = centerCorridorTop - centerTunnelTop;
             ValidationUtility.CreateColoredBox(root, "centerline floor step red measure", new Vector3(centerAlignedX + 0.88f, (centerCorridorTop + centerTunnelTop) * 0.5f, interfaceZ + 0.16f), new Vector3(0.035f, Mathf.Max(0.01f, centerFloorStep), 0.035f), red, 0.12f, 0.32f);
@@ -1108,39 +1178,190 @@ namespace DeepOrbitValidation
             AddMeasurement(report, sceneName, "floor-aligned tunnel center offset above corridor center", centerFloorStep, "m",
                 "exactly the measured centerline-aligned walking-surface step: raising the tunnel center by this amount aligns the two walkway surfaces");
             AddMeasurement(report, sceneName, "centerline-aligned floor step", centerFloorStep, "m",
-                "corridor walkway top minus tunnel walkway top when both center axes share y=1.150 m; red witness bar in scene");
+                "corridor walkway top minus tunnel walkway top when both center axes share y=1.150 m; red witness bar in the right reference station");
             AddMeasurement(report, sceneName, "tunnel circular inner diameter minus corridor clear width", 4.600f - 1.240f, "m",
                 "authored clear dimensions: tunnel inner diameter 4.600 m versus corridor clear width 1.240 m");
             AddMeasurement(report, sceneName, "tunnel circular inner diameter minus corridor clear height", 4.600f - 2.100f, "m",
                 "authored clear dimensions: tunnel inner diameter 4.600 m versus corridor clear height 2.100 m");
             AddMeasurement(report, sceneName, "circular tunnel area divided by corridor opening area", (Mathf.PI * 2.3f * 2.3f) / (1.24f * 2.10f), "ratio",
                 "simple clear-section ratio only; tunnel usable walking zone is much narrower than the full circular bore");
-            AddMeasurement(report, sceneName, "transition adapter requirement", "required", "",
-                "direct circular-to-rectangular abutment leaves either a large unsupported annular opening (floor-aligned) or a measured floor step (centerline-aligned); cyan rails are a scale proxy, not an adapter design");
 
-            ValidationUtility.AddPointLight(root, "floor station interior fill", new Vector3(floorAlignedX, 1.5f, 0.6f), 4.5f, 1.25f, new Color(1f, 0.70f, 0.44f));
+            if (productionAdapter != null)
+            {
+                var adapterCorridorFrameRenderer = FindExactMeshRenderer(productionAdapter, "corridor_backing_frame");
+                var adapterCorridorGasketRenderer = FindExactMeshRenderer(productionAdapter, "corridor_compression_gasket");
+                var adapterTunnelFlangeRenderer = FindExactMeshRenderer(productionAdapter, "tunnel_pressure_flange");
+                var adapterWalkwayRenderer = FindExactMeshRenderer(productionAdapter, "walkway_grating_grid");
+                var positiveFrame = FindExactTransform(productionCorridorB, "corridor_end_frame_0");
+                var positiveFrameRenderer = positiveFrame == null ? null : positiveFrame.GetComponent<MeshRenderer>();
+
+                Bounds adapterBounds;
+                if (ValidationUtility.TryComputeBounds(productionAdapter, out adapterBounds))
+                {
+                    AddMeasurement(report, sceneName, "transition adapter overall unity bounds", ValidationUtility.Vec(adapterBounds.size), "m",
+                        "Unity-axis renderer bounds of the production circular-to-rectangular pressure transition");
+                    AddMeasurement(report, sceneName, "transition adapter axial span relative to corridor interface",
+                        ValidationUtility.F(adapterBounds.min.z - interfaceZ) + " .. +" + ValidationUtility.F(adapterBounds.max.z - interfaceZ), "m",
+                        "small negative values are compressible seals/bolted fishplates; primary pressure shell extends toward the circular tunnel");
+                }
+
+                if (positiveFrameRenderer != null && adapterCorridorFrameRenderer != null)
+                {
+                    AddMeasurement(report, sceneName, "adapter rectangular backing frame to corridor end-frame axial gap",
+                        adapterCorridorFrameRenderer.bounds.min.z - positiveFrameRenderer.bounds.max.z, "m",
+                        "zero means the adapter structural backing frame lands flush at the measured corridor end plane; compressible seals may protrude negative");
+                }
+
+                Bounds fishplateBounds;
+                int fishplateMatches;
+                if (TryGetNamedRendererBounds(productionAdapter, "fishplate", out fishplateBounds, out fishplateMatches))
+                {
+                    AddMeasurement(report, sceneName, "adapter rectangular fishplates straddle corridor interface",
+                        fishplateBounds.min.z < interfaceZ && fishplateBounds.max.z > interfaceZ ? "yes" : "no", "",
+                        "bolted plates must clamp across the zero-thickness rectangular interface; matches=" + fishplateMatches +
+                        ", z=" + ValidationUtility.F(fishplateBounds.min.z) + ".." + ValidationUtility.F(fishplateBounds.max.z));
+                }
+                if (adapterCorridorGasketRenderer != null)
+                {
+                    AddMeasurement(report, sceneName, "adapter rectangular compression gasket axial span",
+                        ValidationUtility.F(adapterCorridorGasketRenderer.bounds.min.z) + ".." + ValidationUtility.F(adapterCorridorGasketRenderer.bounds.max.z), "m",
+                        "compressible gasket deliberately crosses the structural interface plane z=" + ValidationUtility.F(interfaceZ));
+                }
+
+                float rectangularWidth = 0f;
+                float rectangularHeight = 0f;
+                string rectangularEvidence = "unmeasured";
+                bool haveRectangularAperture = adapterCorridorFrameRenderer != null &&
+                    TryMeasureRingAperture(adapterCorridorFrameRenderer, out rectangularWidth, out rectangularHeight, out rectangularEvidence);
+                if (haveRectangularAperture)
+                {
+                    AddMeasurement(report, sceneName, "adapter rectangular collar measured clear opening",
+                        ValidationUtility.F(rectangularWidth) + " x " + ValidationUtility.F(rectangularHeight), "m",
+                        rectangularEvidence);
+                    AddMeasurement(report, sceneName, "adapter rectangular collar matches corridor aperture",
+                        Mathf.Abs(rectangularWidth - 1.24f) < 0.004f && Mathf.Abs(rectangularHeight - 2.10f) < 0.004f ? "yes" : "review", "",
+                        "target is the validated corridor clear opening 1.240 x 2.100 m");
+                }
+                else
+                {
+                    AddMeasurement(report, sceneName, "adapter rectangular collar measured clear opening", "incomplete", "", rectangularEvidence);
+                }
+
+                float circularWidth = 0f;
+                float circularHeight = 0f;
+                string circularEvidence = "unmeasured";
+                bool haveCircularAperture = adapterTunnelFlangeRenderer != null &&
+                    TryMeasureRingAperture(adapterTunnelFlangeRenderer, out circularWidth, out circularHeight, out circularEvidence);
+                if (haveCircularAperture)
+                {
+                    AddMeasurement(report, sceneName, "adapter circular flange measured clear diameter",
+                        ValidationUtility.F(circularWidth) + " x " + ValidationUtility.F(circularHeight), "m",
+                        circularEvidence);
+                    AddMeasurement(report, sceneName, "adapter circular aperture matches tunnel bore",
+                        Mathf.Abs(circularWidth - 4.60f) < 0.01f && Mathf.Abs(circularHeight - 4.60f) < 0.01f ? "yes" : "review", "",
+                        "target is the validated circular docking-tunnel inner diameter 4.600 m");
+                    if (haveRectangularAperture)
+                    {
+                        AddMeasurement(report, sceneName, "adapter measured circular/rectangular clear-area ratio",
+                            (Mathf.PI * circularWidth * circularHeight * 0.25f) / (rectangularWidth * rectangularHeight), "ratio",
+                            "ellipse-equivalent circular scan area divided by measured rectangular collar aperture; authored target is about 6.3821");
+                    }
+                }
+                else
+                {
+                    AddMeasurement(report, sceneName, "adapter circular flange measured clear diameter", "incomplete", "", circularEvidence);
+                }
+
+                if (adapterTunnelFlangeRenderer != null)
+                {
+                    float centerOffset = adapterTunnelFlangeRenderer.bounds.center.y - 1.15f;
+                    AddMeasurement(report, sceneName, "adapter circular center offset above corridor center", centerOffset, "m",
+                        "floor-aligned eccentric transition target is the validation-002 measured offset 1.134 m");
+                }
+
+                MeshRenderer nearestTunnelSplice = null;
+                foreach (string spliceName in new[] { "front_splice_frame", "rear_splice_frame" })
+                {
+                    var candidate = FindExactMeshRenderer(productionTunnel0, spliceName);
+                    if (candidate != null && (nearestTunnelSplice == null || candidate.bounds.min.z < nearestTunnelSplice.bounds.min.z))
+                        nearestTunnelSplice = candidate;
+                }
+                if (adapterTunnelFlangeRenderer != null && nearestTunnelSplice != null)
+                {
+                    AddMeasurement(report, sceneName, "adapter circular flange to tunnel splice axial gap",
+                        nearestTunnelSplice.bounds.min.z - adapterTunnelFlangeRenderer.bounds.max.z, "m",
+                        "zero means the adapter circular pressure flange lands flush on the first tunnel module splice plane");
+                }
+
+                Bounds circularBoltBounds;
+                int circularBoltMatches;
+                if (TryGetNamedRendererBounds(productionAdapter, "transition_tunnel_flange_bolt", out circularBoltBounds, out circularBoltMatches))
+                {
+                    float circularInterfaceZ = interfaceZ + adapterLength;
+                    AddMeasurement(report, sceneName, "adapter circular flange bolts straddle tunnel interface",
+                        circularBoltBounds.min.z < circularInterfaceZ && circularBoltBounds.max.z > circularInterfaceZ ? "yes" : "no", "",
+                        "bolted clamp logic across circular interface z=" + ValidationUtility.F(circularInterfaceZ) +
+                        "; bolt aggregate z=" + ValidationUtility.F(circularBoltBounds.min.z) + ".." + ValidationUtility.F(circularBoltBounds.max.z) +
+                        ", matches=" + circularBoltMatches);
+                }
+
+                var productionTunnelGrid = FindExactTransform(productionTunnel0, "walkway_grating_grid");
+                var productionTunnelGridRenderer = productionTunnelGrid == null ? null : productionTunnelGrid.GetComponent<MeshRenderer>();
+                var productionCorridorGrid = FindExactTransform(productionCorridorB, "floor_grate_grid");
+                var productionCorridorGridRenderer = productionCorridorGrid == null ? null : productionCorridorGrid.GetComponent<MeshRenderer>();
+                if (adapterWalkwayRenderer != null && productionCorridorGridRenderer != null)
+                {
+                    AddMeasurement(report, sceneName, "adapter walkway top minus corridor grate top",
+                        adapterWalkwayRenderer.bounds.max.y - productionCorridorGridRenderer.bounds.max.y, "m",
+                        "near zero means the adapter floor-aligned grate lands on the corridor walking datum");
+                }
+                if (adapterWalkwayRenderer != null && productionTunnelGridRenderer != null)
+                {
+                    AddMeasurement(report, sceneName, "adapter walkway top minus tunnel grate top",
+                        adapterWalkwayRenderer.bounds.max.y - productionTunnelGridRenderer.bounds.max.y, "m",
+                        "near zero means the adapter floor-aligned grate lands on the floor-aligned tunnel walking datum");
+                }
+            }
+
+            ValidationUtility.AddPointLight(root, "production corridor interior fill", new Vector3(floorAlignedX, 1.5f, 0.6f), 4.5f, 1.25f, new Color(1f, 0.70f, 0.44f));
             ValidationUtility.AddPointLight(root, "center station interior fill", new Vector3(centerAlignedX, 1.5f, 0.6f), 4.5f, 1.25f, new Color(1f, 0.70f, 0.44f));
-            ValidationUtility.AddPointLight(root, "tunnel mouth cool fill", new Vector3(0f, 2.6f, 2.8f), 7f, 1.15f, new Color(0.50f, 0.70f, 1f));
-            ValidationUtility.AddPointLight(root, "floor aligned tunnel bore fill", new Vector3(floorAlignedX, 1.35f, 2.45f), 4.2f, 1.35f, new Color(1f, 0.68f, 0.42f));
+            ValidationUtility.AddPointLight(root, "production adapter roof fill", new Vector3(floorAlignedX, 3.1f, 2.55f), 6.5f, 2.05f, new Color(0.56f, 0.72f, 1f));
+            ValidationUtility.AddPointLight(root, "production adapter low walkway fill", new Vector3(floorAlignedX, 0.55f, 2.20f), 3.8f, 1.50f, new Color(1f, 0.66f, 0.38f));
+            ValidationUtility.AddPointLight(root, "production adapter rectangular collar fill", new Vector3(floorAlignedX, 1.42f, 1.48f), 2.4f, 1.15f, new Color(1f, 0.70f, 0.43f));
+            ValidationUtility.AddPointLight(root, "production tunnel bore fill", new Vector3(floorAlignedX, 2.25f, 3.72f), 5.8f, 6.5f, new Color(0.62f, 0.76f, 1f));
+            ValidationUtility.AddPointLight(root, "production tunnel far bore fill", new Vector3(floorAlignedX, 2.15f, 4.68f), 5.0f, 5.0f, new Color(1f, 0.68f, 0.42f));
+            ValidationUtility.AddPointLight(root, "production tunnel deep bore fill", new Vector3(floorAlignedX, 2.10f, 5.62f), 4.8f, 4.2f, new Color(0.60f, 0.75f, 1f));
             ValidationUtility.AddPointLight(root, "center aligned tunnel bore fill", new Vector3(centerAlignedX, 1.35f, 2.45f), 4.2f, 1.35f, new Color(1f, 0.68f, 0.42f));
 
             RenderPerspectiveShot(report, sceneName, "transition_mockup_overview", camera, screenshotRoot,
-                new Vector3(0f, 5.8f, -6.5f), new Vector3(0f, 0.85f, 1.55f), 50f,
-                "two analysis stations: left walkway-aligned, right centerline-aligned; cyan proxy rails show corridor opening projection", 0.025f, 45f);
-            RenderPerspectiveShot(report, sceneName, "transition_floor_aligned_context", camera, screenshotRoot,
-                new Vector3(floorAlignedX + 3.05f, 2.25f, -2.10f), new Vector3(floorAlignedX, 1.20f, 1.85f), 48f,
-                "walkway-aligned station exterior context; continuous floor plane but large circular/rectangular section mismatch", 0.018f, 30f);
-            RenderPerspectiveShot(report, sceneName, "transition_floor_aligned_interior", camera, screenshotRoot,
-                new Vector3(floorAlignedX, 1.24f, -0.82f), new Vector3(floorAlignedX, 1.18f, 2.15f), 54f,
-                "interior corridor view toward circular tunnel mouth in walkway-aligned configuration", 0.012f, 16f);
+                new Vector3(0f, 6.8f, -7.8f), new Vector3(0f, 1.05f, 2.25f), 50f,
+                "left station is the production floor-aligned adapter assembly; right station remains the direct centerline-aligned reference", 0.025f, 50f);
+            RenderPerspectiveShot(report, sceneName, "transition_production_adapter_context", camera, screenshotRoot,
+                new Vector3(floorAlignedX + 3.35f, 3.05f, -1.85f), new Vector3(floorAlignedX, 1.80f, 2.55f), 48f,
+                "production adapter exterior context between rectangular corridor and raised circular tunnel", 0.018f, 32f);
+            RenderPerspectiveShot(report, sceneName, "transition_production_adapter_interior", camera, screenshotRoot,
+                new Vector3(floorAlignedX, 1.30f, -0.68f), new Vector3(floorAlignedX, 1.56f, 3.05f), 55f,
+                "interior corridor view through the rectangular collar, floor-aligned walkway and morphing pressure shell into the circular tunnel", 0.012f, 20f);
+            RenderPerspectiveShot(report, sceneName, "transition_adapter_walkway_macro", camera, screenshotRoot,
+                new Vector3(floorAlignedX + 0.34f, 0.72f, 0.70f), new Vector3(floorAlignedX - 0.02f, 0.18f, 2.78f), 52f,
+                "low walkway macro: grate/threshold continuity, toe boards, guide rails and freestanding handrails", 0.010f, 12f);
+            RenderPerspectiveShot(report, sceneName, "transition_adapter_rectangular_collar_macro", camera, screenshotRoot,
+                new Vector3(floorAlignedX + 0.43f, 1.48f, 0.95f), new Vector3(floorAlignedX - 0.42f, 1.28f, interfaceZ + 0.01f), 46f,
+                "rectangular collar macro: backing frame, compression gasket, bolted fishplates and corridor interface closure", 0.012f, 14f);
+            RenderPerspectiveShot(report, sceneName, "transition_adapter_circular_flange_macro", camera, screenshotRoot,
+                new Vector3(floorAlignedX + 2.80f, 3.00f, 0.90f), new Vector3(floorAlignedX + 1.35f, 2.48f, interfaceZ + adapterLength - 0.12f), 47f,
+                "exterior circular-flange macro: pressure flange edge, ochre collar, shell hoops/stringers and tunnel-side closure", 0.018f, 24f);
             RenderPerspectiveShot(report, sceneName, "transition_centerline_floor_step", camera, screenshotRoot,
                 new Vector3(centerAlignedX + 2.15f, 1.65f, 0.05f), new Vector3(centerAlignedX + 0.35f, 0.68f, interfaceZ + 0.10f), 45f,
-                "centerline-aligned station: red bar measures the walking-surface step at the interface", 0.012f, 14f);
+                "reference-only centerline-aligned station: red bar measures why direct centerline abutment is not the production solution", 0.012f, 14f);
             RenderPerspectiveShot(report, sceneName, "transition_rectangular_opening_macro", camera, screenshotRoot,
-                new Vector3(floorAlignedX + 2.35f, 2.55f, 3.75f), new Vector3(floorAlignedX, 1.15f, interfaceZ + 0.12f), 45f,
-                "reverse view from tunnel side: small rectangular corridor opening proxy inside the large circular bore", 0.018f, 20f);
+                new Vector3(floorAlignedX, 2.28f, 4.65f), new Vector3(floorAlignedX, 1.28f, interfaceZ + 0.06f), 50f,
+                "reverse production view from tunnel side: small rectangular corridor collar remains readable inside the large circular transition", 0.018f, 24f);
 
             _ = centerStation;
+            _ = referenceAdapter;
+            _ = referenceTunnel0;
+            _ = referenceCorridorB;
             return SaveScene(scene, sceneName);
         }
 

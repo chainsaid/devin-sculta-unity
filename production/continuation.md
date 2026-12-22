@@ -25,6 +25,7 @@ Completed locally:
 15. Cryo closed/partial-open variant master with seals/connectors/valves: `production/asset-review-010.md`.
 16. GF-731 raised wayfinding hard-surface master kit: `production/asset-review-011.md`.
 17. Hull-breach loose fragments, blackened-edge treatment and service anchors: `production/asset-review-012.md`.
+18. Docking/airlock pitch tiling validation assembly: `production/asset-review-013.md`.
 
 Current Sculta masters:
 
@@ -38,6 +39,7 @@ Current Sculta masters:
 - `assets/sculta/gf731_wayfinding_kit.sculta`
 - `assets/sculta/hull_breach_fragment_kit.sculta`
 - `assets/sculta/recovery_drone.sculta`
+- `assets/sculta/tiling_validation_assembly.sculta`
 - `assets/sculta/unity_calibration_assembly.sculta`
 
 Generated GLB/PNG/log artifacts are disposable under ignored `build/sculta/`.
@@ -60,14 +62,14 @@ Windows player/gameplay acceptance remains a later optional phase and cannot be 
 
 These can continue without any engine work:
 
-1. Docking/airlock tiling validation assembly: test `0.98 m` tunnel pitch and `1.20 m` corridor pitch repetition in one small strict-validated scene.
-2. Hull-breach follow-up: modular reuse around a non-circular breach, doubler plates, cable-end collars and Unity close-up review.
-3. Wayfinding follow-up: additional `CRYO`/`B-12`/`DANGER` variants, left/right direction signs, curved wall-mounted variants and Unity close-up review.
-4. Cryo follow-up: single-pod export/layout if needed, latch linkage, manifold gauge, valve packing and Unity close-up review.
-5. Docking-tunnel follow-up: clamp pose/clearance test, light-out/damaged variants and Unity close-up intersection review.
-6. Airlock-corridor follow-up: door-plus-modules tiling assembly, plain/no-window variant, damaged/light-out variant and Unity close-up review.
-7. Data-core follow-up: chip legs/connector keying, solenoid return spring/locked pose, rail bearing detail and Unity close-up review.
-8. Drone follow-up: faceted limb armor panels, blue joint accents, hydraulic hoses/end fittings, foot tread detail and Unity pivot validation.
+1. Data-core follow-up: chip legs/connector keying, solenoid return spring/locked pose, rail bearing detail and Unity close-up review.
+2. Drone follow-up: faceted limb armor panels, blue joint accents, hydraulic hoses/end fittings, foot tread detail and Unity pivot validation.
+3. Hull-breach follow-up: modular reuse around a non-circular breach, doubler plates, cable-end collars and Unity close-up review.
+4. Wayfinding follow-up: additional `CRYO`/`B-12`/`DANGER` variants, left/right direction signs, curved wall-mounted variants and Unity close-up review.
+5. Cryo follow-up: single-pod export/layout if needed, latch linkage, manifold gauge, valve packing and Unity close-up review.
+6. Docking-tunnel follow-up: clamp pose/clearance test, light-out/damaged variants and Unity close-up intersection review.
+7. Airlock-corridor follow-up: door-plus-modules tiling assembly, plain/no-window variant, damaged/light-out variant and Unity close-up review.
+8. Tiling follow-up: Unity import of production GLBs at the validated pitches, plus a possible tunnel-to-corridor transition adapter.
 
 ## Validation habit
 
@@ -77,7 +79,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-012.md`; revisit them during Unity close-up import review.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-013.md`; revisit them during Unity close-up import review.
 
 ## Important interaction rule
 

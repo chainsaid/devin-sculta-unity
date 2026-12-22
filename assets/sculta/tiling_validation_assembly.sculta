@@ -1,0 +1,320 @@
+# Deep Orbit — docking/airlock tiling validation assembly
+# Meters, Z-up. Both tested modules run along Y. This is a dimensional validation scene,
+# not a replacement for the detailed production masters. It repeats the key interface,
+# floor, lighting and service cadence of the 0.98 m docking midsection and 1.20 m corridor.
+
+# Layout offsets place the two systems side by side while aligning their walking datums.
+dock_x = -1.95
+corr_x = 2.45
+corr_z = -2.35
+corr_center_z = 1.15 + corr_z
+floor_z = -2.25
+
+ivory = (0.64,0.63,0.57)
+old_ivory = (0.50,0.51,0.46)
+pad_ivory = (0.56,0.55,0.49)
+dark_steel = (0.13,0.15,0.15)
+worn_steel = (0.30,0.32,0.31)
+rubber_black = (0.025,0.030,0.032)
+oxidized_yellow = (0.76,0.45,0.065)
+warm_lamp = (1.0,0.66,0.24)
+cold_white = (0.72,0.88,1.0)
+glass_blue = (0.18,0.36,0.46)
+copper = (0.70,0.25,0.06)
+cable_red = (0.40,0.030,0.016)
+marker_cyan = (0.04,0.55,0.88)
+marker_red = (0.62,0.055,0.025)
+
+# -----------------------------------------------------------------------------
+# Docking midsection pitch repetition: centers at -0.98, 0 and +0.98 m.
+# Geometry stops at the same interface planes as the production module, so adjacent
+# half-flanges/bolt rows form the doubled splice visible in real tiling.
+_dock_shell_proto = pipe(2.62,2.48,0.76,segs=24)
+  | rot(90,0,0)
+  | move(dock_x,0,0)
+  | mat("valid_dock_shell_ivory", color=ivory, metallic=0.24, roughness=0.56)
+dock_shells = inst(_dock_shell_proto,
+  at=[(0,-0.98+0.98*i,0) for i in range(3)],
+  name="valid_dock_shell", group="tiling/docking/shell")
+_dock_liner_proto = pipe(2.46,2.38,0.80,segs=24)
+  | rot(90,0,0)
+  | move(dock_x,0,0)
+  | mat("valid_dock_liner_worn", color=old_ivory, metallic=0.36, roughness=0.50)
+dock_liners = inst(_dock_liner_proto,
+  at=[(0,-0.98+0.98*i,0) for i in range(3)],
+  name="valid_dock_liner", group="tiling/docking/shell")
+
+_dock_splice_proto = pipe(2.70,2.38,0.11,segs=24)
+  | rot(90,0,0)
+  | move(dock_x,0,0)
+  | mat("valid_dock_splice_steel", color=dark_steel, metallic=0.80, roughness=0.33)
+dock_splice_frames = inst(_dock_splice_proto,
+  at=[(0,-0.98+0.98*i-0.435,0) for i in range(3)] + [(0,-0.98+0.98*i+0.435,0) for i in range(3)],
+  name="valid_dock_splice_frame", group="tiling/docking/interfaces")
+_dock_collar_proto = pipe(2.69,2.60,0.090,segs=24)
+  | rot(90,0,0)
+  | move(dock_x,0,0)
+  | mat("valid_dock_ochre_collar", color=oxidized_yellow, metallic=0.16, roughness=0.58)
+dock_identity_collars = inst(_dock_collar_proto,
+  at=[(0,-0.98+0.98*i-0.335,0) for i in range(3)] + [(0,-0.98+0.98*i+0.335,0) for i in range(3)],
+  name="valid_dock_identity_collar", group="tiling/docking/interfaces")
+_dock_gasket_proto = pipe(2.415,2.335,0.045,segs=24)
+  | rot(90,0,0)
+  | move(dock_x,0,0)
+  | mat("valid_dock_rubber_gasket", color=rubber_black, metallic=0.0, roughness=0.82)
+dock_compression_gaskets = inst(_dock_gasket_proto,
+  at=[(0,-0.98+0.98*i-0.460,0) for i in range(3)] + [(0,-0.98+0.98*i+0.460,0) for i in range(3)],
+  name="valid_dock_compression_gasket", group="tiling/docking/interfaces")
+
+_dock_hoop_proto = pipe(2.39,2.30,0.064,segs=24)
+  | rot(90,0,0)
+  | move(dock_x,0,0)
+  | mat("valid_dock_hoop_steel", color=worn_steel, metallic=0.82, roughness=0.30)
+dock_hoop_ribs = inst(_dock_hoop_proto,
+  at=[(0,-0.98+0.98*i-0.24,0) for i in range(3)] + [(0,-0.98+0.98*i+0.24,0) for i in range(3)],
+  name="valid_dock_hoop_rib", group="tiling/docking/frame")
+
+_dock_stringer_proto = cyl(0.043,0.86,segs=16,axis=y)
+  | mat("valid_dock_stringer_steel", color=(0.19,0.21,0.21), metallic=0.84, roughness=0.30)
+dock_longitudinal_stringers = inst(_dock_stringer_proto,
+  at=[(dock_x+2.325*cos(2*pi*(k%8)/8),-0.98+0.98*floor(k/8),2.325*sin(2*pi*(k%8)/8)) for k in range(24)],
+  name="valid_dock_stringer", group="tiling/docking/frame")
+
+# Walkway and cargo-guide cadence, segmented per module.
+_dock_walkway_frame_proto = union([
+  box(0.070,0.90,0.10,at=(dock_x-0.42,0,floor_z)),
+  box(0.070,0.90,0.10,at=(dock_x+0.42,0,floor_z)),
+  box(0.84,0.052,0.10,at=(dock_x,-0.425,floor_z)),
+  box(0.84,0.052,0.10,at=(dock_x, 0.425,floor_z))
+])
+  | mat("valid_dock_walkway_frame", color=(0.11,0.13,0.13), metallic=0.78, roughness=0.40)
+dock_walkway_frames = inst(_dock_walkway_frame_proto,
+  at=[(0,-0.98+0.98*i,0) for i in range(3)],
+  name="valid_dock_walkway_frame", group="tiling/docking/guide_track")
+_dock_walkway_grid_proto = union(
+  [box(0.036,0.80,0.034,at=(dock_x-0.30+0.15*j,0,floor_z+0.058)) for j in range(5)]
+  + [box(0.80,0.030,0.030,at=(dock_x,-0.38+0.12*j,floor_z+0.067)) for j in range(7)])
+  | mat("valid_dock_walkway_grate", color=(0.16,0.17,0.16), metallic=0.82, roughness=0.38)
+dock_walkway_grids = inst(_dock_walkway_grid_proto,
+  at=[(0,-0.98+0.98*i,0) for i in range(3)],
+  name="valid_dock_walkway_grid", group="tiling/docking/guide_track")
+_dock_cargo_rail_proto = cyl(0.025,0.88,segs=16,axis=y)
+  | mat("valid_dock_guide_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+dock_cargo_rails = inst(_dock_cargo_rail_proto,
+  at=[(dock_x-0.25,-0.98+0.98*i,floor_z+0.108) for i in range(3)] + [(dock_x+0.25,-0.98+0.98*i,floor_z+0.108) for i in range(3)],
+  name="valid_dock_cargo_rail", group="tiling/docking/guide_track")
+
+# Low warm inspection strips make the per-module lighting cadence visible from outside.
+_dock_inspection_strip_proto = box(0.026,0.76,0.020)
+  | mat("valid_dock_strip_warm", color=warm_lamp, metallic=0.0, roughness=0.18, emissive=(1.0,0.46,0.10), emissive_strength=1.55)
+dock_inspection_strips = inst(_dock_inspection_strip_proto,
+  at=[(dock_x-0.47,-0.98+0.98*i,floor_z+0.125) for i in range(3)] + [(dock_x+0.47,-0.98+0.98*i,floor_z+0.125) for i in range(3)],
+  name="valid_dock_inspection_strip", group="tiling/docking/lighting")
+
+# Exterior stiffeners and end-face splice bolts show whether the repeated module cadence
+# remains crisp instead of blending into continuous tubes.
+_dock_stiffener_proto = box(0.038,0.56,0.095)
+  | bevel(all,0.006,segs=1)
+  | mat("valid_dock_stiffener_steel", color=(0.23,0.25,0.24), metallic=0.82, roughness=0.32)
+dock_outer_stiffeners = inst(_dock_stiffener_proto,
+  at=[(dock_x+2.645*cos(2*pi*((k%8)+0.5)/8),-0.98+0.98*floor(k/8),2.645*sin(2*pi*((k%8)+0.5)/8)) for k in range(24)],
+  rot=[(0,-360*((k%8)+0.5)/8,0) for k in range(24)],
+  name="valid_dock_outer_stiffener", group="tiling/docking/shell")
+_dock_splice_bolt_proto = cyl(0.022,0.032,segs=16,axis=y)
+  | mat("valid_dock_splice_bolt_steel", color=(0.09,0.10,0.10), metallic=0.88, roughness=0.26)
+dock_splice_bolts = inst(_dock_splice_bolt_proto,
+  at=[(dock_x+2.54*cos(2*pi*(k%12)/12),-0.98+0.98*floor(k/12)-0.466,2.54*sin(2*pi*(k%12)/12)) for k in range(36)]
+   + [(dock_x+2.54*cos(2*pi*(k%12)/12),-0.98+0.98*floor(k/12)+0.466,2.54*sin(2*pi*(k%12)/12)) for k in range(36)],
+  name="valid_dock_splice_bolt", group="tiling/docking/fasteners")
+
+# -----------------------------------------------------------------------------
+# Airlock corridor pitch repetition: centers at -1.20, 0 and +1.20 m.
+# The cross-section is dimensionally matched to the production corridor but simplified
+# to the pieces needed to judge tiling cadence and seam doubling.
+def rrect(w,h,r,zc) = [( w/2-r + r*cos((0+22.5*i)*pi/180), zc + h/2-r + r*sin((0+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((90+22.5*i)*pi/180), zc + h/2-r + r*sin((90+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((180+22.5*i)*pi/180), zc - h/2+r + r*sin((180+22.5*i)*pi/180)) for i in range(5)] + [( w/2-r + r*cos((270+22.5*i)*pi/180), zc - h/2+r + r*sin((270+22.5*i)*pi/180)) for i in range(5)]
+
+_corr_end_frame_proto = extrude2d(rrect(1.68,2.46,0.22,corr_center_z),-0.050,0.050,holes=[rrect(1.24,2.10,0.14,corr_center_z)])
+  | rot(90,0,0)
+  | move(corr_x,0,0)
+  | mat("valid_corridor_frame_steel", color=dark_steel, metallic=0.80, roughness=0.32)
+corridor_end_frames = inst(_corr_end_frame_proto,
+  at=[(0,-1.20+1.20*i-0.55,0) for i in range(3)] + [(0,-1.20+1.20*i+0.55,0) for i in range(3)],
+  name="valid_corridor_end_frame", group="tiling/corridor/interfaces")
+_corr_end_gasket_proto = extrude2d(rrect(1.34,2.20,0.16,corr_center_z),-0.048,0.048,holes=[rrect(1.24,2.10,0.14,corr_center_z)])
+  | rot(90,0,0)
+  | move(corr_x,0,0)
+  | mat("valid_corridor_gasket_rubber", color=rubber_black, metallic=0.0, roughness=0.82)
+corridor_end_gaskets = inst(_corr_end_gasket_proto,
+  at=[(0,-1.20+1.20*i-0.552,0) for i in range(3)] + [(0,-1.20+1.20*i+0.552,0) for i in range(3)],
+  name="valid_corridor_end_gasket", group="tiling/corridor/interfaces")
+_corr_center_hoop_proto = extrude2d(rrect(1.60,2.38,0.20,corr_center_z),-0.035,0.035,holes=[rrect(1.25,2.11,0.145,corr_center_z)])
+  | rot(90,0,0)
+  | move(corr_x,0,0)
+  | mat("valid_corridor_hoop_steel", color=worn_steel, metallic=0.82, roughness=0.30)
+corridor_center_hoops = inst(_corr_center_hoop_proto,
+  at=[(0,-1.20+1.20*i,0) for i in range(3)],
+  name="valid_corridor_center_hoop", group="tiling/corridor/frame")
+
+_corr_wall_left_proto = box(0.10,1.08,2.06,at=(corr_x-0.67,0,corr_center_z))
+  | bevel(vertical,0.010,segs=1)
+  | mat("valid_corridor_wall_ivory", color=ivory, metallic=0.22, roughness=0.55)
+corridor_left_walls = inst(_corr_wall_left_proto,
+  at=[(0,-1.20+1.20*i,0) for i in range(3)],
+  name="valid_corridor_left_wall", group="tiling/corridor/walls")
+_corr_wall_right_proto = box(0.10,1.08,2.06,at=(corr_x+0.67,0,corr_center_z))
+  | bevel(vertical,0.010,segs=1)
+  | cut(box(0.16,0.44,0.14,at=(corr_x+0.67,0,corr_center_z+0.43)))
+  | mat("valid_corridor_wall_ivory", color=ivory, metallic=0.22, roughness=0.55)
+corridor_right_walls = inst(_corr_wall_right_proto,
+  at=[(0,-1.20+1.20*i,0) for i in range(3)],
+  name="valid_corridor_right_wall", group="tiling/corridor/walls")
+
+# Rigid pads and ochre identification bands. Window-side pads are intentionally omitted.
+_corr_wall_pad_proto = box(0.025,0.46,0.52)
+  | bevel(all,0.010,segs=2)
+  | mat("valid_corridor_pad_ivory", color=pad_ivory, metallic=0.04, roughness=0.72)
+corridor_wall_pads = inst(_corr_wall_pad_proto,
+  at=[(corr_x-0.605,-1.20+1.20*i-0.27,corr_center_z-0.40) for i in range(3)]
+   + [(corr_x-0.605,-1.20+1.20*i+0.27,corr_center_z-0.40) for i in range(3)]
+   + [(corr_x-0.605,-1.20+1.20*i-0.27,corr_center_z+0.30) for i in range(3)]
+   + [(corr_x-0.605,-1.20+1.20*i+0.27,corr_center_z+0.30) for i in range(3)]
+   + [(corr_x+0.605,-1.20+1.20*i-0.27,corr_center_z-0.40) for i in range(3)]
+   + [(corr_x+0.605,-1.20+1.20*i+0.27,corr_center_z-0.40) for i in range(3)],
+  name="valid_corridor_wall_pad", group="tiling/corridor/padding")
+_corr_band_proto = box(0.012,1.02,0.065)
+  | mat("valid_corridor_ochre_band", color=oxidized_yellow, metallic=0.10, roughness=0.58)
+corridor_left_bands = inst(_corr_band_proto,
+  at=[(corr_x-0.586,-1.20+1.20*i,corr_center_z+0.34) for i in range(3)],
+  name="valid_corridor_left_band", group="tiling/corridor/padding")
+
+# Window frame/glass repeated once per module on the right wall.
+_corr_window_frame_proto = union([
+  box(0.040,0.56,0.045,at=(corr_x+0.608,0,corr_center_z+0.32)),
+  box(0.040,0.56,0.045,at=(corr_x+0.608,0,corr_center_z+0.54)),
+  box(0.040,0.045,0.22,at=(corr_x+0.608,-0.2575,corr_center_z+0.43)),
+  box(0.040,0.045,0.22,at=(corr_x+0.608, 0.2575,corr_center_z+0.43))
+])
+  | mat("valid_corridor_window_frame", color=dark_steel, metallic=0.82, roughness=0.30)
+corridor_window_frames = inst(_corr_window_frame_proto,
+  at=[(0,-1.20+1.20*i,0) for i in range(3)],
+  name="valid_corridor_window_frame", group="tiling/corridor/window")
+_corr_window_glass_proto = box(0.018,0.46,0.155,at=(corr_x+0.660,0,corr_center_z+0.43))
+  | mat("valid_corridor_window_glass", color=glass_blue, metallic=0.0, roughness=0.14, alpha=0.42, transmission=0.48, ior=1.46)
+corridor_window_glass = inst(_corr_window_glass_proto,
+  at=[(0,-1.20+1.20*i,0) for i in range(3)],
+  name="valid_corridor_window_glass", group="tiling/corridor/window")
+
+# Floor and ceiling open grates repeated per module.
+_corr_floor_frame_proto = union([
+  box(0.060,1.08,0.070,at=(corr_x-0.42,0,corr_z+0.065)),
+  box(0.060,1.08,0.070,at=(corr_x+0.42,0,corr_z+0.065)),
+  box(0.84,0.055,0.070,at=(corr_x,-0.512,corr_z+0.065)),
+  box(0.84,0.055,0.070,at=(corr_x, 0.512,corr_z+0.065))
+])
+  | mat("valid_corridor_floor_frame", color=(0.12,0.14,0.13), metallic=0.80, roughness=0.38)
+corridor_floor_frames = inst(_corr_floor_frame_proto,
+  at=[(0,-1.20+1.20*i,0) for i in range(3)],
+  name="valid_corridor_floor_frame", group="tiling/corridor/floor")
+_corr_floor_grid_proto = union(
+  [box(0.032,0.96,0.026,at=(corr_x-0.32+0.16*j,0,corr_z+0.096)) for j in range(5)]
+  + [box(0.78,0.026,0.026,at=(corr_x,-0.43+0.12*j,corr_z+0.103)) for j in range(8)])
+  | mat("valid_corridor_floor_grate", color=(0.18,0.19,0.18), metallic=0.84, roughness=0.36)
+corridor_floor_grids = inst(_corr_floor_grid_proto,
+  at=[(0,-1.20+1.20*i,0) for i in range(3)],
+  name="valid_corridor_floor_grid", group="tiling/corridor/floor")
+_corr_ceiling_frame_proto = union([
+  box(0.045,1.08,0.040,at=(corr_x-0.28,0,corr_z+2.175)),
+  box(0.045,1.08,0.040,at=(corr_x+0.28,0,corr_z+2.175)),
+  box(0.56,0.045,0.040,at=(corr_x,-0.517,corr_z+2.175)),
+  box(0.56,0.045,0.040,at=(corr_x, 0.517,corr_z+2.175))
+])
+  | mat("valid_corridor_ceiling_frame", color=(0.12,0.14,0.13), metallic=0.80, roughness=0.38)
+corridor_ceiling_frames = inst(_corr_ceiling_frame_proto,
+  at=[(0,-1.20+1.20*i,0) for i in range(3)],
+  name="valid_corridor_ceiling_frame", group="tiling/corridor/ceiling")
+_corr_ceiling_grid_proto = union(
+  [box(0.024,0.98,0.020,at=(corr_x-0.20+0.10*j,0,corr_z+2.168)) for j in range(5)]
+  + [box(0.50,0.022,0.020,at=(corr_x,-0.42+0.12*j,corr_z+2.162)) for j in range(8)])
+  | mat("valid_corridor_ceiling_grate", color=(0.18,0.19,0.18), metallic=0.84, roughness=0.36)
+corridor_ceiling_grids = inst(_corr_ceiling_grid_proto,
+  at=[(0,-1.20+1.20*i,0) for i in range(3)],
+  name="valid_corridor_ceiling_grid", group="tiling/corridor/ceiling")
+
+# Service pipes visible through the floor/ceiling grates.
+_corr_floor_pipe_proto = cyl(0.027,1.06,segs=16,axis=y)
+  | mat("valid_corridor_pipe_black", color=rubber_black, metallic=0.05, roughness=0.78)
+corridor_floor_pipes = inst(_corr_floor_pipe_proto,
+  at=[(corr_x-0.18,-1.20+1.20*i,corr_z+0.020) for i in range(3)],
+  name="valid_corridor_floor_pipe", group="tiling/corridor/services")
+_corr_ceiling_pipe_proto = cyl(0.018,1.06,segs=16,axis=y)
+  | mat("valid_corridor_pipe_copper", color=copper, metallic=0.76, roughness=0.36)
+corridor_ceiling_pipes = inst(_corr_ceiling_pipe_proto,
+  at=[(corr_x+0.15,-1.20+1.20*i,corr_z+2.248) for i in range(3)],
+  name="valid_corridor_ceiling_pipe", group="tiling/corridor/services")
+
+# Lamp housings and lenses make the 1.20 m light cadence visible.
+_corr_lamp_housing_proto = box(0.15,0.27,0.035)
+  | bevel(all,0.008,segs=1)
+  | mat("valid_corridor_lamp_housing", color=dark_steel, metallic=0.78, roughness=0.32)
+corridor_lamp_housings = inst(_corr_lamp_housing_proto,
+  at=[(corr_x-0.43,-1.20+1.20*i-0.28,corr_z+2.165) for i in range(3)]
+   + [(corr_x-0.43,-1.20+1.20*i+0.28,corr_z+2.165) for i in range(3)]
+   + [(corr_x+0.43,-1.20+1.20*i-0.28,corr_z+2.165) for i in range(3)]
+   + [(corr_x+0.43,-1.20+1.20*i+0.28,corr_z+2.165) for i in range(3)],
+  name="valid_corridor_lamp_housing", group="tiling/corridor/lighting")
+_corr_lamp_lens_proto = box(0.11,0.22,0.014)
+  | mat("valid_corridor_lamp_lens", color=warm_lamp, metallic=0.0, roughness=0.18, emissive=(1.0,0.43,0.08), emissive_strength=1.9)
+corridor_lamp_lenses = inst(_corr_lamp_lens_proto,
+  at=[(corr_x-0.43,-1.20+1.20*i-0.28,corr_z+2.143) for i in range(3)]
+   + [(corr_x-0.43,-1.20+1.20*i+0.28,corr_z+2.143) for i in range(3)]
+   + [(corr_x+0.43,-1.20+1.20*i-0.28,corr_z+2.143) for i in range(3)]
+   + [(corr_x+0.43,-1.20+1.20*i+0.28,corr_z+2.143) for i in range(3)],
+  name="valid_corridor_lamp_lens", group="tiling/corridor/lighting")
+
+# Grab rails and frame bolts complete the repetition read.
+_corr_grab_rail_proto = cyl(0.022,0.84,segs=18,axis=y)
+  | mat("valid_corridor_grab_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+corridor_grab_rails = inst(_corr_grab_rail_proto,
+  at=[(corr_x-0.52,-1.20+1.20*i,corr_center_z-0.10) for i in range(3)] + [(corr_x+0.52,-1.20+1.20*i,corr_center_z-0.10) for i in range(3)],
+  name="valid_corridor_grab_rail", group="tiling/corridor/handholds")
+_corr_frame_bolt_proto = cyl(0.012,0.026,segs=16,axis=y)
+  | mat("valid_corridor_frame_bolt", color=(0.09,0.10,0.10), metallic=0.88, roughness=0.26)
+corridor_frame_bolts = inst(_corr_frame_bolt_proto,
+  at=[(corr_x-0.48,-1.20+1.20*i-0.574,corr_z+2.29) for i in range(3)]
+   + [(corr_x+0.48,-1.20+1.20*i-0.574,corr_z+2.29) for i in range(3)]
+   + [(corr_x-0.73,-1.20+1.20*i-0.574,corr_center_z) for i in range(3)]
+   + [(corr_x+0.73,-1.20+1.20*i-0.574,corr_center_z) for i in range(3)]
+   + [(corr_x-0.48,-1.20+1.20*i+0.574,corr_z+2.29) for i in range(3)]
+   + [(corr_x+0.48,-1.20+1.20*i+0.574,corr_z+2.29) for i in range(3)]
+   + [(corr_x-0.73,-1.20+1.20*i+0.574,corr_center_z) for i in range(3)]
+   + [(corr_x+0.73,-1.20+1.20*i+0.574,corr_center_z) for i in range(3)],
+  name="valid_corridor_frame_bolt", group="tiling/corridor/fasteners")
+
+# -----------------------------------------------------------------------------
+# Shared pitch ruler between the two systems. Cyan ticks mark docking interfaces at
+# Y=±0.49/±1.47; red ticks mark airlock interfaces at Y=±0.60/±1.80.
+pitch_ruler = box(0.11,3.72,0.025,at=(1.16,0,floor_z-0.002))
+  | bevel(all,0.004,segs=1)
+  | mat("pitch_ruler_dark_steel", color=(0.075,0.085,0.085), metallic=0.82, roughness=0.32)
+  | group("tiling/pitch_reference")
+_dock_tick_proto = box(0.19,0.022,0.040)
+  | mat("pitch_tick_cyan", color=marker_cyan, metallic=0.20, roughness=0.40, emissive=(0.02,0.20,0.42), emissive_strength=0.7)
+dock_pitch_ticks = inst(_dock_tick_proto,
+  at=[(1.16,-1.47,floor_z+0.025),(1.16,-0.49,floor_z+0.025),(1.16,0.49,floor_z+0.025),(1.16,1.47,floor_z+0.025)],
+  name="dock_pitch_tick", group="tiling/pitch_reference")
+_corridor_tick_proto = box(0.19,0.022,0.040)
+  | mat("pitch_tick_red", color=marker_red, metallic=0.16, roughness=0.44, emissive=(0.35,0.015,0.005), emissive_strength=0.7)
+corridor_pitch_ticks = inst(_corridor_tick_proto,
+  at=[(1.16,-1.80,floor_z+0.032),(1.16,-0.60,floor_z+0.032),(1.16,0.60,floor_z+0.032),(1.16,1.80,floor_z+0.032)],
+  name="corridor_pitch_tick", group="tiling/pitch_reference")
+
+pitch_label_dock = text3d("D 0.98",height=0.105,depth=0.009)
+  | rot(0,0,90)
+  | move(1.13,-0.94,floor_z+0.045)
+  | mat("pitch_label_cyan", color=marker_cyan, metallic=0.10, roughness=0.48)
+  | group("tiling/pitch_reference")
+pitch_label_corridor = text3d("A 1.20",height=0.105,depth=0.009)
+  | rot(0,0,90)
+  | move(1.13,1.05,floor_z+0.045)
+  | mat("pitch_label_red", color=marker_red, metallic=0.10, roughness=0.48)
+  | group("tiling/pitch_reference")

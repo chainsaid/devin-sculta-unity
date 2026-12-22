@@ -20,6 +20,8 @@ cable_red = (0.43,0.035,0.018)
 cable_blue = (0.025,0.16,0.30)
 oxidized_yellow = (0.76,0.45,0.065)
 copper = (0.72,0.26,0.065)
+scorch_black = (0.026,0.020,0.014)
+insulation_gold = (0.78,0.43,0.065)
 warm_lamp = (1.0,0.66,0.24)
 
 # Curved annular sheet macro. The inner radius is deliberately modulated so each skin petal
@@ -32,6 +34,18 @@ def breach_sheet(a0,a1,rin,rout,yy,curl,seed,thick) = sheet([
       breach_z + (rin + (rout-rin)*i/3 + 0.055*sin(j*1.73+seed)*(1-i/3)) * sin((a0+(a1-a0)*j/6)*pi/180)
     ) for j in range(7)
   ] for i in range(4)
+], t=thick)
+
+# Narrow scorch-lip sheet macro. Unlike breach_sheet, the same angular tear noise is carried
+# through every radial row, so the outer edge is a constant offset from the matched inner tear.
+def scorch_lip_sheet(a0,a1,rin,width,yy,curl,seed,thick) = sheet([
+  [
+    (
+      (rin + width*i/2 + 0.055*sin(j*1.73+seed)) * cos((a0+(a1-a0)*j/6)*pi/180),
+      yy + curl*(i/2)*(i/2) + 0.012*sin(j*1.31+seed),
+      breach_z + (rin + width*i/2 + 0.055*sin(j*1.73+seed)) * sin((a0+(a1-a0)*j/6)*pi/180)
+    ) for j in range(7)
+  ] for i in range(3)
 ], t=thick)
 
 # Bulkhead context cheeks and header. These are backing/mounting pieces, not a solid cap over the breach.
@@ -69,19 +83,32 @@ outer_skin_upper_left = breach_sheet(129,177,0.70,1.22,-0.165,-0.060,8.0,0.009)
   | group("breach/skin_petals")
 outer_skin_lower_left = breach_sheet(187,210,0.82,1.18,-0.158,-0.025,11.0,0.009)
   | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
-  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
   | pivot((-0.78,-0.16,breach_z-0.28))
   | group("breach/skin_petals")
 outer_skin_bottom = breach_sheet(247,294,0.68,1.16,-0.162,-0.045,14.0,0.009)
   | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
-  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
   | pivot((0.0,-0.16,breach_z-0.78))
   | group("breach/skin_petals")
 outer_skin_lower_right = breach_sheet(304,355,0.75,1.24,-0.166,-0.075,17.0,0.009)
   | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
-  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
   | pivot((0.78,-0.16,breach_z-0.28))
   | group("breach/skin_petals")
+
+# Controlled blackened-edge lips on the lower/right perimeter. These narrow sheets reuse the
+# same seed/radius/curl parameters as the underlying petals so their inside edges follow the
+# torn line exactly, then sit slightly forward as a heat-darkened hard-surface layer.
+scorch_lip_lower_left = scorch_lip_sheet(188,210,0.82,0.040,-0.162,-0.025,11.0,0.006)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62)
+  | group("breach/scorched_edges")
+scorch_lip_bottom = scorch_lip_sheet(249,292,0.68,0.040,-0.166,-0.045,14.0,0.006)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62)
+  | group("breach/scorched_edges")
+scorch_lip_lower_right = scorch_lip_sheet(306,353,0.75,0.040,-0.170,-0.075,17.0,0.006)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62)
+  | group("breach/scorched_edges")
 
 # Darker inner liner fragments, visible as a separate layer behind the sandwich core.
 inner_liner_upper_right = breach_sheet(14,82,0.84,1.15,liner_y,0.010,23.0,0.009)
@@ -274,6 +301,108 @@ cable_tail_upper_right = tube([(0.99,-0.235,2.36),(1.08,-0.260,2.45),(1.15,-0.24
 cable_tail_lower_left = tube([(-1.06,-0.235,0.70),(-1.16,-0.250,0.61),(-1.25,-0.235,0.54)],r=0.012)
   | mat("cable_tail_red", color=cable_red, metallic=0.04, roughness=0.72)
   | group("breach/services")
+
+# -----------------------------------------------------------------------------
+# Loose salvageable fragment subset on the deck. These are independent pivot-ready hard-surface
+# pieces reusing the breach construction language, not copies welded back into the wall.
+def loose_torn_sheet(a0,a1,rin,rout,curl,seed,thick) = sheet([
+  [
+    (
+      (rin + (rout-rin)*i/3 + 0.035*sin(j*1.73+seed)*(1-i/3)) * cos((a0+(a1-a0)*j/6)*pi/180),
+      (rin + (rout-rin)*i/3 + 0.035*sin(j*1.73+seed)*(1-i/3)) * sin((a0+(a1-a0)*j/6)*pi/180),
+      curl*(i/3)*(i/3) + 0.007*sin(j*1.31+seed)
+    ) for j in range(7)
+  ] for i in range(4)
+], t=thick)
+
+loose_skin_petal = loose_torn_sheet(8,82,0.15,0.43,0.045,3.0,0.008)
+  | rot(0,0,-18)
+  | move(0.18,-0.45,0.202)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
+  | pivot("center")
+  | group("breach/loose_fragments")
+
+# Detached honeycomb cassette: shallow dark backing/frame with exposed hollow hex cells.
+loose_honeycomb_cassette = box(0.34,0.54,0.025,at=(-0.55,-0.315,0.165))
+  | add(box(0.34,0.035,0.045,at=(-0.55,-0.5675,0.180)))
+  | add(box(0.34,0.035,0.045,at=(-0.55,-0.0625,0.180)))
+  | add(box(0.035,0.54,0.045,at=(-0.7025,-0.315,0.180)))
+  | add(box(0.035,0.54,0.045,at=(-0.3975,-0.315,0.180)))
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | pivot("center")
+  | group("breach/loose_fragments")
+_loose_honeycomb_cell = pipe(0.041,0.033,0.070,segs=6)
+  | mat("honeycomb_aluminum", color=honeycomb_aluminum, metallic=0.82, roughness=0.34)
+loose_honeycomb_cells = inst(_loose_honeycomb_cell,
+  at=[(-0.6475 + (i%3)*0.095 + (floor(i/3)%2)*0.0475,-0.470 + floor(i/3)*0.105,0.200) for i in range(12)],
+  name="loose_honeycomb_cell", group="breach/loose_fragments")
+
+# Broken rectangular hoop-rib fragment. Three overlapping segments form a salvageable arc;
+# the fourth end piece is detached but adjacent, with bright fracture caps at the break.
+def loose_rib_piece(x,y,angle) = box(0.30,0.065,0.045)
+  | bevel(all,0.006,segs=1)
+  | rot(0,0,angle)
+  | move(x,y,0.214)
+loose_broken_rib_arc = loose_rib_piece(0.78,-0.24,-18)
+  | add(loose_rib_piece(0.89,-0.19,-6))
+  | add(loose_rib_piece(1.00,-0.15,8))
+  | mat("hoop_reinforcement_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | pivot("center")
+  | group("breach/loose_fragments")
+loose_broken_rib_end = loose_rib_piece(1.23,-0.25,38)
+  | mat("hoop_reinforcement_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | pivot("center")
+  | group("breach/loose_fragments")
+loose_rib_fracture_cap_left = box(0.065,0.075,0.052)
+  | bevel(all,0.006,segs=1)
+  | rot(8,-4,-22)
+  | move(0.665,-0.270,0.215)
+  | mat("fracture_bright_metal", color=bright_fracture, metallic=0.92, roughness=0.22)
+  | pivot("center")
+  | group("breach/loose_fragments")
+loose_rib_fracture_cap_end = box(0.065,0.075,0.052)
+  | bevel(all,0.006,segs=1)
+  | rot(-6,5,38)
+  | move(1.145,-0.205,0.215)
+  | mat("fracture_bright_metal", color=bright_fracture, metallic=0.92, roughness=0.22)
+  | pivot("center")
+  | group("breach/loose_fragments")
+
+# Angular gold-insulation tabs around exposed sandwich-core sectors. They are intentionally
+# faceted hard-surface patches: flexible shredded foil remains a Unity material/detail layer.
+def foil_patch_shape(w,h,seed) = sheet([
+  [
+    (
+      -w/2 + w*i/2 + 0.008*sin(j*1.91+seed)*(i-1),
+      0.012*sin(i*2.13+j*1.37+seed),
+      -h/2 + h*j/3 + 0.008*sin(i*1.71+seed)*(j/3)
+    ) for i in range(3)
+  ] for j in range(4)
+], t=0.007)
+_insulation_foil_patch = foil_patch_shape(0.26,0.20,4.0)
+  | mat("insulation_gold_foil", color=insulation_gold, metallic=0.72, roughness=0.34)
+insulation_foil_tabs = inst(_insulation_foil_patch,
+  at=[(0.66,-0.045,2.18),(0.87,-0.035,1.94),(0.55,-0.050,2.29),(-0.73,-0.040,0.78),(-0.91,-0.030,1.00)],
+  rot=[(0,18,0),(0,-22,0),(0,47,0),(0,-32,0),(0,28,0)],
+  scale=[(1.0,1.0,1.0),(0.86,1.0,1.10),(0.72,1.0,0.90),(0.95,1.0,0.82),(0.78,1.0,1.05)],
+  name="insulation_foil_tab", group="breach/insulation_anchors")
+
+# Bolted clamp bars pin the insulation tabs and the upper cable bundle back to the structure.
+_service_clamp_proto = box(0.18,0.030,0.026)
+  | add(cyl(0.011,0.020,segs=12,axis=y,at=(-0.065,-0.010,0)))
+  | add(cyl(0.011,0.020,segs=12,axis=y,at=( 0.065,-0.010,0)))
+  | mat("service_clamp_steel", color=(0.16,0.18,0.18), metallic=0.86, roughness=0.28)
+insulation_clamps = inst(_service_clamp_proto,
+  at=[(0.66,-0.066,2.25),(0.87,-0.057,2.00),(0.55,-0.070,2.34),(-0.73,-0.060,0.84),(-0.91,-0.050,1.06)],
+  rot=[(0,18,0),(0,-22,0),(0,47,0),(0,-32,0),(0,28,0)],
+  scale=[(1.0,1.0,1.0),(0.88,1.0,1.0),(0.76,1.0,1.0),(0.92,1.0,1.0),(0.82,1.0,1.0)],
+  name="insulation_clamp", group="breach/insulation_anchors")
+cable_bundle_clamps = inst(_service_clamp_proto,
+  at=[(-1.117,-0.255,2.065),(-0.829,-0.255,2.408),(-0.441,-0.255,2.632)],
+  rot=[(0,-150,0),(0,-130,0),(0,-110,0)],
+  scale=[(1.25,1.0,1.0),(1.18,1.0,1.0),(1.08,1.0,1.0)],
+  name="cable_bundle_clamp", group="breach/service_anchors")
 
 # Small practical lamp at the left cheek so the assembled fragment retains the ship's warm service-light language.
 service_lamp_housing = box(0.18,0.070,0.080,at=(-1.43,-0.005,2.23))

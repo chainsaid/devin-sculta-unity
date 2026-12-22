@@ -135,6 +135,117 @@ leg_rear_right = make_leg(1, 1)
   | pivot((0.185, 0.080, 0.205))
   | group("drone/limbs")
 
+# Layered ivory armor sleeves over the dark structural limb tubes. They are separate
+# close-up nodes so the limbs read as segmented mechanical assemblies rather than wires.
+def make_upper_sleeve(sx, sy) = tube([
+    (sx * 0.205, sy * 0.091, 0.190),
+    (sx * 0.255, sy * 0.124, 0.145)
+  ], r=0.028)
+
+def make_lower_sleeve(sx, sy) = tube([
+    (sx * 0.287, sy * 0.144, 0.116),
+    (sx * 0.320, sy * 0.172, 0.064)
+  ], r=0.024)
+
+leg_front_left_upper_sleeve = make_upper_sleeve(-1,-1)
+  | mat("limb_armor_ivory", color=ivory, metallic=0.24, roughness=0.50)
+  | pivot((-0.185,-0.080,0.205))
+  | group("drone/limbs/armor")
+leg_front_right_upper_sleeve = make_upper_sleeve(1,-1)
+  | mat("limb_armor_ivory", color=ivory, metallic=0.24, roughness=0.50)
+  | pivot((0.185,-0.080,0.205))
+  | group("drone/limbs/armor")
+leg_rear_left_upper_sleeve = make_upper_sleeve(-1,1)
+  | mat("limb_armor_ivory", color=ivory, metallic=0.24, roughness=0.50)
+  | pivot((-0.185,0.080,0.205))
+  | group("drone/limbs/armor")
+leg_rear_right_upper_sleeve = make_upper_sleeve(1,1)
+  | mat("limb_armor_ivory", color=ivory, metallic=0.24, roughness=0.50)
+  | pivot((0.185,0.080,0.205))
+  | group("drone/limbs/armor")
+leg_front_left_lower_sleeve = make_lower_sleeve(-1,-1)
+  | mat("limb_armor_ivory", color=ivory, metallic=0.24, roughness=0.50)
+  | pivot((-0.275,-0.135,0.130))
+  | group("drone/limbs/armor")
+leg_front_right_lower_sleeve = make_lower_sleeve(1,-1)
+  | mat("limb_armor_ivory", color=ivory, metallic=0.24, roughness=0.50)
+  | pivot((0.275,-0.135,0.130))
+  | group("drone/limbs/armor")
+leg_rear_left_lower_sleeve = make_lower_sleeve(-1,1)
+  | mat("limb_armor_ivory", color=ivory, metallic=0.24, roughness=0.50)
+  | pivot((-0.275,0.135,0.130))
+  | group("drone/limbs/armor")
+leg_rear_right_lower_sleeve = make_lower_sleeve(1,1)
+  | mat("limb_armor_ivory", color=ivory, metallic=0.24, roughness=0.50)
+  | pivot((0.275,0.135,0.130))
+  | group("drone/limbs/armor")
+
+# Bright pivot caps at hips, knees and ankles. They overlap the dark joint spheres as bolted bearing covers.
+_limb_pivot_cap = cyl(0.024,0.020,segs=18,axis=x)
+  | mat("limb_pivot_cap_steel", color=(0.40,0.42,0.41), metallic=0.92, roughness=0.22)
+limb_pivot_caps = inst(_limb_pivot_cap, at=[
+  (-0.185,-0.080,0.205),(0.185,-0.080,0.205),(-0.185,0.080,0.205),(0.185,0.080,0.205),
+  (-0.275,-0.135,0.130),(0.275,-0.135,0.130),(-0.275,0.135,0.130),(0.275,0.135,0.130),
+  (-0.335,-0.185,0.045),(0.335,-0.185,0.045),(-0.335,0.185,0.045),(0.335,0.185,0.045)
+], name="limb_pivot_cap", group="drone/limbs/bearings")
+
+# Compact upper-limb hydraulic actuators. Barrel and bright rod are separate parts, staged partially extended.
+def make_limb_hydraulic_barrel(sx, sy) = tube([
+    (sx * 0.198, sy * 0.068, 0.246),
+    (sx * 0.242, sy * 0.108, 0.191)
+  ], r=0.012)
+
+def make_limb_hydraulic_rod(sx, sy) = tube([
+    (sx * 0.238, sy * 0.105, 0.196),
+    (sx * 0.278, sy * 0.137, 0.153)
+  ], r=0.0065)
+
+leg_front_left_hydraulic_barrel = make_limb_hydraulic_barrel(-1,-1)
+  | mat("limb_hydraulic_barrel_dark", color=(0.075,0.085,0.085), metallic=0.82, roughness=0.28)
+  | pivot((-0.198,-0.068,0.246))
+  | group("drone/limbs/hydraulics")
+leg_front_right_hydraulic_barrel = make_limb_hydraulic_barrel(1,-1)
+  | mat("limb_hydraulic_barrel_dark", color=(0.075,0.085,0.085), metallic=0.82, roughness=0.28)
+  | pivot((0.198,-0.068,0.246))
+  | group("drone/limbs/hydraulics")
+leg_rear_left_hydraulic_barrel = make_limb_hydraulic_barrel(-1,1)
+  | mat("limb_hydraulic_barrel_dark", color=(0.075,0.085,0.085), metallic=0.82, roughness=0.28)
+  | pivot((-0.198,0.068,0.246))
+  | group("drone/limbs/hydraulics")
+leg_rear_right_hydraulic_barrel = make_limb_hydraulic_barrel(1,1)
+  | mat("limb_hydraulic_barrel_dark", color=(0.075,0.085,0.085), metallic=0.82, roughness=0.28)
+  | pivot((0.198,0.068,0.246))
+  | group("drone/limbs/hydraulics")
+leg_front_left_hydraulic_rod = make_limb_hydraulic_rod(-1,-1)
+  | mat("limb_hydraulic_rod_bright", color=(0.48,0.50,0.49), metallic=0.95, roughness=0.17)
+  | pivot((-0.278,-0.137,0.153))
+  | group("drone/limbs/hydraulics")
+leg_front_right_hydraulic_rod = make_limb_hydraulic_rod(1,-1)
+  | mat("limb_hydraulic_rod_bright", color=(0.48,0.50,0.49), metallic=0.95, roughness=0.17)
+  | pivot((0.278,-0.137,0.153))
+  | group("drone/limbs/hydraulics")
+leg_rear_left_hydraulic_rod = make_limb_hydraulic_rod(-1,1)
+  | mat("limb_hydraulic_rod_bright", color=(0.48,0.50,0.49), metallic=0.95, roughness=0.17)
+  | pivot((-0.278,0.137,0.153))
+  | group("drone/limbs/hydraulics")
+leg_rear_right_hydraulic_rod = make_limb_hydraulic_rod(1,1)
+  | mat("limb_hydraulic_rod_bright", color=(0.48,0.50,0.49), metallic=0.95, roughness=0.17)
+  | pivot((0.278,0.137,0.153))
+  | group("drone/limbs/hydraulics")
+
+# Rear rubber foot pads and their metal hinge pins; front legs terminate in manipulator claws instead.
+_rear_foot_pad = box(0.090,0.078,0.026)
+  | bevel(all,0.008,segs=1)
+  | mat("rear_foot_pad_rubber", color=rubber_black, metallic=0.04, roughness=0.82)
+rear_foot_pads = inst(_rear_foot_pad,
+  at=[(-0.342,0.196,0.024),(0.342,0.196,0.024)],
+  name="rear_foot_pad", group="drone/limbs/feet")
+_rear_foot_hinge = cyl(0.014,0.070,segs=16,axis=x)
+  | mat("rear_foot_hinge_steel", color=(0.38,0.40,0.39), metallic=0.90, roughness=0.23)
+rear_foot_hinges = inst(_rear_foot_hinge,
+  at=[(-0.338,0.184,0.047),(0.338,0.184,0.047)],
+  name="rear_foot_hinge", group="drone/limbs/feet")
+
 # Front manipulator claws, each a two-pincer assembly separate from the leg.
 def make_claw(sx) = tube([
     (sx * 0.335, -0.185, 0.045),
@@ -155,6 +266,22 @@ claw_right = make_claw(1)
   | mat("claw_steel", color=(0.20,0.22,0.22), metallic=0.86, roughness=0.27)
   | pivot((0.335, -0.185, 0.045))
   | group("drone/manipulators")
+
+# Separate claw knuckle bearings make the two-pincer assemblies readable at close range.
+_claw_knuckle = sphere(0.014,segs=16)
+  | mat("claw_knuckle_steel", color=(0.40,0.42,0.41), metallic=0.92, roughness=0.22)
+claw_knuckles = inst(_claw_knuckle, at=[
+  (-0.335,-0.185,0.045),(0.335,-0.185,0.045),
+  (-0.382,-0.225,0.035),(0.382,-0.225,0.035),
+  (-0.382,-0.220,0.020),(0.382,-0.220,0.020)
+], name="claw_knuckle", group="drone/manipulators/bearings")
+_claw_tip = box(0.020,0.026,0.012)
+  | bevel(all,0.003,segs=1)
+  | mat("claw_tip_dark", color=(0.09,0.10,0.10), metallic=0.88, roughness=0.25)
+claw_tips = inst(_claw_tip, at=[
+  (-0.405,-0.255,0.055),(0.405,-0.255,0.055),
+  (-0.410,-0.245,0.012),(0.410,-0.245,0.012)
+], name="claw_tip", group="drone/manipulators")
 
 # Short exposed service wires inside the open bay.
 service_wire_red = tube([(-0.085,-0.045,0.292),(-0.045,-0.065,0.302),(-0.010,-0.045,0.296)], r=0.004)

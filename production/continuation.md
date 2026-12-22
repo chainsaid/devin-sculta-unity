@@ -21,6 +21,7 @@ Completed locally:
 11. Crew-airlock corridor continuation module: `production/asset-review-006.md`.
 12. Docking-ring clamp jaw/hydraulic refinement: `production/asset-review-007.md`.
 13. Data-core connector/lock/circuit refinement: `production/asset-review-008.md`.
+14. Recovery-drone limb/manipulator refinement: `production/asset-review-009.md`.
 
 Current Sculta masters:
 
@@ -55,13 +56,13 @@ Windows player/gameplay acceptance remains a later optional phase and cannot be 
 
 These can continue without any engine work:
 
-1. Drone refinement: segmented mechanical limbs, rear foot pads, hydraulic details and claw knuckles.
-2. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
-3. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
-4. Hull-breach follow-up: loose detached fragment subset, blackened-edge material slots and Unity close-up intersection review.
-5. Docking-tunnel follow-up: two/three-module tiling test, clamp pose/clearance test, light-out/damaged variants and Unity close-up intersection review.
-6. Airlock-corridor follow-up: door-plus-modules tiling assembly, plain/no-window variant, damaged/light-out variant and Unity close-up review.
-7. Data-core follow-up: chip legs/connector keying, solenoid return spring/locked pose, rail bearing detail and Unity close-up review.
+1. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
+2. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
+3. Hull-breach follow-up: loose detached fragment subset, blackened-edge material slots and Unity close-up intersection review.
+4. Docking-tunnel follow-up: two/three-module tiling test, clamp pose/clearance test, light-out/damaged variants and Unity close-up intersection review.
+5. Airlock-corridor follow-up: door-plus-modules tiling assembly, plain/no-window variant, damaged/light-out variant and Unity close-up review.
+6. Data-core follow-up: chip legs/connector keying, solenoid return spring/locked pose, rail bearing detail and Unity close-up review.
+7. Drone follow-up: faceted limb armor panels, blue joint accents, hydraulic hoses/end fittings, foot tread detail and Unity pivot validation.
 
 ## Validation habit
 
@@ -71,7 +72,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-008.md`; revisit them during Unity close-up import review.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-009.md`; revisit them during Unity close-up import review.
 
 ## Important interaction rule
 

@@ -1,6 +1,6 @@
 # Deep Orbit continuation notes
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Current production state
 
@@ -22,6 +22,7 @@ Completed locally:
 12. Docking-ring clamp jaw/hydraulic refinement: `production/asset-review-007.md`.
 13. Data-core connector/lock/circuit refinement: `production/asset-review-008.md`.
 14. Recovery-drone limb/manipulator refinement: `production/asset-review-009.md`.
+15. Cryo closed/partial-open variant master with seals/connectors/valves: `production/asset-review-010.md`.
 
 Current Sculta masters:
 
@@ -56,9 +57,9 @@ Windows player/gameplay acceptance remains a later optional phase and cannot be 
 
 These can continue without any engine work:
 
-1. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
-2. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
-3. Hull-breach follow-up: loose detached fragment subset, blackened-edge material slots and Unity close-up intersection review.
+1. GF-731 wayfinding hard-surface kit: signage/stencil plates, compartment codes, warning triangles, direction arrows, mounting screws/backing plates.
+2. Hull-breach follow-up: loose detached fragment subset, blackened-edge material slots and cable/insulation anchor detail.
+3. Cryo follow-up: single-pod export/layout if needed, latch linkage, manifold gauge, valve packing and Unity close-up review.
 4. Docking-tunnel follow-up: two/three-module tiling test, clamp pose/clearance test, light-out/damaged variants and Unity close-up intersection review.
 5. Airlock-corridor follow-up: door-plus-modules tiling assembly, plain/no-window variant, damaged/light-out variant and Unity close-up review.
 6. Data-core follow-up: chip legs/connector keying, solenoid return spring/locked pose, rail bearing detail and Unity close-up review.
@@ -72,7 +73,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-009.md`; revisit them during Unity close-up import review.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-010.md`; revisit them during Unity close-up import review.
 
 ## Important interaction rule
 

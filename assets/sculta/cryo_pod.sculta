@@ -1,147 +1,509 @@
-# Deep Orbit — cryogenic archive pod hard-surface master
-# Meters, Z-up. Pod length is Y; head/hinge end is -Y. The organic quilted cushion,
-# frost accumulation and flexible seals are intentionally left to Unity materials/assets.
+# Deep Orbit — cryogenic archive pod variant master
+# Meters, Z-up. Pod length is Y; head/hinge end is -Y. This file is intentionally
+# a two-pod parametric variant family: CA-735 closed at left and CA-734 partial-open
+# hero at right. Shared local prototypes keep the canopy, shell, seal, plumbing and
+# hardware dimensionally identical while preserving independent moving nodes.
+# Quilted cushion cloth, frost accumulation, condensation and flexible pipe slack are
+# deliberately left to Unity materials/detail assets.
 
+# Layout and primary dimensions.
+closed_x = -0.58
+hero_x = 0.58
 pod_w = 0.82
 pod_l = 1.92
-base_h = 0.34
-base_z = 0.24
+hinge_y = -0.80
+hinge_z = 0.595
+partial_angle = 42.0
 
-ivory = (0.67,0.67,0.62)
-dark_steel = (0.13,0.15,0.15)
-rubber_black = (0.025,0.030,0.032)
-oxidized_yellow = (0.78,0.48,0.08)
-cold_glass = (0.38,0.58,0.68)
+# Canopy parameters. The canopy prototypes are modeled in hinge-local coordinates,
+# so each GLB instance origin is the physical hinge axis and `rot` is the open angle.
+canopy_half_w = 0.32
+canopy_len = 1.56
+canopy_arch = 0.225
+canopy_xs = [-0.32,-0.24,-0.16,-0.08,0.0,0.08,0.16,0.24,0.32]
+canopy_ys = [0.0,0.195,0.39,0.585,0.78,0.975,1.17,1.365,1.56]
+def canopy_width_scale(y) = 0.82 + 0.18*sin(pi*y/canopy_len)
+
+# Materials / identification colors. Sculta materials are preview materials only.
+ivory = (0.67,0.67,0.60)
+ivory_shadow = (0.48,0.49,0.45)
+dark_steel = (0.12,0.14,0.14)
+worn_steel = (0.28,0.30,0.29)
+bright_steel = (0.52,0.55,0.53)
+rubber_black = (0.022,0.027,0.029)
+oxidized_yellow = (0.78,0.47,0.065)
+cold_glass = (0.36,0.57,0.68)
+frost_glass = (0.68,0.82,0.86)
 cyan = (0.03,0.65,0.95)
 green = (0.04,0.75,0.24)
 amber = (1.0,0.48,0.06)
+red = (0.55,0.025,0.012)
+copper = (0.70,0.25,0.06)
 
-# Lower machinery pedestal. Beveled but still mechanically rectangular.
-pod_base = box(pod_w, pod_l, base_h, at=(0, 0, base_z))
-  | bevel(vertical, 0.055, segs=3)
+# Chamfered octagonal plan loop. Positive Y is the foot end.
+def cryo_loop(w,l,c,cy) = [
+  (-w/2+c,-l/2+cy), (w/2-c,-l/2+cy),
+  (w/2,-l/2+c+cy), (w/2,l/2-c+cy),
+  (w/2-c,l/2+cy), (-w/2+c,l/2+cy),
+  (-w/2,l/2-c+cy), (-w/2,-l/2+c+cy)
+]
+
+# One-piece lower shell with a real recessed occupant tray. The tray cutter leaves
+# deep head/foot machinery lands instead of reading as a simple open box.
+_tray_cutter = extrude2d(cryo_loop(0.68,1.50,0.07,0.02),0.415,0.64)
+_cryo_shell_proto = extrude2d(cryo_loop(pod_w,pod_l,0.10,0.0),0.06,0.58)
+  | bevel(vertical,0.020,segs=2)
+  | cut(_tray_cutter)
   | mat("cryo_ivory_shell", color=ivory, metallic=0.24, roughness=0.50)
-  | pivot((0, 0, 0.07))
-  | group("cryo/base")
+pod_shell_closed = inst(_cryo_shell_proto,
+  at=[(closed_x,0,0)],
+  name="pod_shell_closed", group="cryo/ca735_closed/base")
+pod_shell_hero = inst(_cryo_shell_proto,
+  at=[(hero_x,0,0)],
+  name="pod_shell_hero", group="cryo/ca734_partial_open/base")
 
-# Dark bottom plinth and four small foot pads.
-bottom_plinth = box(0.72, 1.76, 0.10, at=(0, 0, 0.10))
-  | bevel(vertical, 0.025, segs=1)
+# Dark underside plinth and individual rubber leveling feet.
+_bottom_plinth_proto = extrude2d(cryo_loop(0.72,1.76,0.075,0.0),0.025,0.075)
+  | bevel(vertical,0.012,segs=1)
   | mat("cryo_dark_plinth", color=dark_steel, metallic=0.76, roughness=0.35)
-  | group("cryo/base")
-_foot = cyl(0.055, 0.045, axis=z, segs=24)
+bottom_plinths = inst(_bottom_plinth_proto,
+  at=[(closed_x,0,0),(hero_x,0,0)],
+  name="cryo_bottom_plinth", group="cryo/base/underside")
+_foot_proto = cyl(0.055,0.045,segs=24,axis=z)
   | mat("foot_rubber", color=rubber_black, metallic=0.02, roughness=0.82)
-pod_feet = inst(_foot, at=[
-  (-0.30,-0.75,0.045), (0.30,-0.75,0.045), (-0.30,0.75,0.045), (0.30,0.75,0.045)
-], name="cryo_foot", group="cryo/base")
+pod_feet = inst(_foot_proto, at=[
+  (closed_x-0.30,-0.75,0.040),(closed_x+0.30,-0.75,0.040),
+  (closed_x-0.30, 0.75,0.040),(closed_x+0.30, 0.75,0.040),
+  (hero_x-0.30,-0.75,0.040),(hero_x+0.30,-0.75,0.040),
+  (hero_x-0.30, 0.75,0.040),(hero_x+0.30, 0.75,0.040)
+], name="cryo_foot", group="cryo/base/underside")
 
-# Curved hard support shell inside the pod. This is a structural/pad-support surface,
-# not the final cloth cushion. Width X uses a shallow trough; length Y rises slightly at head.
-xs = [-0.34, -0.17, 0.0, 0.17, 0.34]
-ys = [-0.72, -0.36, 0.0, 0.36, 0.72]
-pad_support = sheet([
-  [(x, y, 0.46 + 0.085 * (x / 0.34) * (x / 0.34) + 0.035 * (0.72 - y) / 1.44) for x in xs]
-  for y in ys
-], t=0.035)
-  | mat("pad_support_ivory", color=(0.58,0.58,0.54), metallic=0.10, roughness=0.62)
-  | group("cryo/interior")
+# Hard occupant support shell. It is the structural substrate for the future Unity
+# quilted/frozen cushion, not the cushion itself.
+pad_xs = [-0.31,-0.155,0.0,0.155,0.31]
+pad_ys = [-0.68,-0.34,0.0,0.34,0.68]
+_pad_support_proto = sheet([
+  [(x,y,0.445 + 0.070*(x/0.31)*(x/0.31) + 0.026*(0.68-y)/1.36) for x in pad_xs]
+  for y in pad_ys
+], t=0.032)
+  | mat("pad_support_ivory", color=ivory_shadow, metallic=0.10, roughness=0.64)
+pad_supports = inst(_pad_support_proto,
+  at=[(closed_x,0,0),(hero_x,0,0)],
+  name="cryo_pad_support", group="cryo/interior")
 
-# Raised side rails / shell cheeks around the occupant tray.
-side_shell_left = box(0.075, 1.54, 0.22, at=(-0.385, 0.02, 0.47))
-  | bevel(vertical, 0.025, segs=2)
-  | mat("cryo_ivory_shell", color=ivory, metallic=0.24, roughness=0.50)
-  | group("cryo/base")
-side_shell_right = box(0.075, 1.54, 0.22, at=(0.385, 0.02, 0.47))
-  | bevel(vertical, 0.025, segs=2)
-  | mat("cryo_ivory_shell", color=ivory, metallic=0.24, roughness=0.50)
-  | group("cryo/base")
+# Head bolster substrate and two hard restraint-anchor bars visible inside the open pod.
+_pillow_proto = cyl(0.072,0.54,segs=24,axis=x,at=(0,-0.56,0.515))
+  | mat("pillow_support_shell", color=(0.54,0.55,0.51), metallic=0.08, roughness=0.66)
+pillow_supports = inst(_pillow_proto,
+  at=[(closed_x,0,0),(hero_x,0,0)],
+  name="cryo_pillow_support", group="cryo/interior")
+_restraint_anchor_proto = box(0.030,0.54,0.018,at=(0,0.05,0.495))
+  | bevel(all,0.005,segs=1)
+  | mat("restraint_anchor_steel", color=worn_steel, metallic=0.80, roughness=0.34)
+restraint_anchor_left = inst(_restraint_anchor_proto,
+  at=[(closed_x-0.15,0,0),(hero_x-0.15,0,0)],
+  name="restraint_anchor_left", group="cryo/interior/restraint_points")
+restraint_anchor_right = inst(_restraint_anchor_proto,
+  at=[(closed_x+0.15,0,0),(hero_x+0.15,0,0)],
+  name="restraint_anchor_right", group="cryo/interior/restraint_points")
 
-# Transparent curved canopy sheet, modeled closed around origin then rotated into open service pose.
-canopy_xs = [-0.34, -0.17, 0.0, 0.17, 0.34]
-canopy_ys = [-0.72, -0.48, -0.24, 0.0, 0.24, 0.48, 0.72]
-canopy_sheet = sheet([
-  [(x, y, 0.105 * (1 - (x / 0.34) * (x / 0.34)) + 0.010 * cos(pi * y / 1.44)) for x in canopy_xs]
+# Continuous rubber compression seal around the tray. It is a real closed tube loop;
+# the canopy edge intentionally compresses into it by a few millimetres when closed.
+_tray_seal_proto = tube([
+  (-0.295,-0.700,0.586),(0.295,-0.700,0.586),
+  (0.326,-0.668,0.586),(0.326,0.710,0.586),
+  (0.295,0.742,0.586),(-0.295,0.742,0.586),
+  (-0.326,0.710,0.586),(-0.326,-0.668,0.586),
+  (-0.295,-0.700,0.586)
+],r=0.014)
+  | mat("canopy_compression_seal", color=rubber_black, metallic=0.0, roughness=0.84)
+tray_seals = inst(_tray_seal_proto,
+  at=[(closed_x,0,0),(hero_x,0,0)],
+  name="cryo_tray_seal", group="cryo/canopy/seals")
+
+# Curved transparent canopy sheet. Rim faces receive a separate frost-ready material
+# slot so edge thickness remains visible even before Unity frost/ice shaders exist.
+_canopy_sheet_proto = sheet([
+  [(x*canopy_width_scale(y),y,canopy_arch*(1-(x/canopy_half_w)*(x/canopy_half_w)) + 0.018*sin(pi*y/canopy_len)) for x in canopy_xs]
   for y in canopy_ys
 ], t=0.012)
-  | rot(65, 0, 0)
-  | move(0, -0.43, 1.20)
-  | mat("frosted_canopy_glass", color=cold_glass, metallic=0.0, roughness=0.24, alpha=0.34, transmission=0.48, ior=1.46)
-  | pivot((0, -0.76, 0.57))
-  | group("cryo/canopy")
+  | mat("frosted_canopy_glass", color=cold_glass, metallic=0.0, roughness=0.22, alpha=0.25, transmission=0.62, ior=1.46)
+  | mat("canopy_edge_frost_glass", color=frost_glass, metallic=0.0, roughness=0.42, alpha=0.46, transmission=0.32, ior=1.46, faces=rim)
+canopy_sheet_closed = inst(_canopy_sheet_proto,
+  at=[(closed_x,hinge_y,hinge_z)], rot=[(0,0,0)],
+  name="canopy_sheet_closed", group="cryo/ca735_closed/canopy")
+canopy_sheet_hero = inst(_canopy_sheet_proto,
+  at=[(hero_x,hinge_y,hinge_z)], rot=[(partial_angle,0,0)],
+  name="canopy_sheet_hero", group="cryo/ca734_partial_open/canopy")
 
-# Canopy perimeter frame, rotated with the same open transform.
-_canopy_frame_horizontal = union([
-  cyl(0.018, 1.46, axis=y, at=(-0.355, 0, 0.010)),
-  cyl(0.018, 1.46, axis=y, at=( 0.355, 0, 0.010)),
-  cyl(0.018, 0.72, axis=x, at=(0, -0.725, 0.010)),
-  cyl(0.018, 0.72, axis=x, at=(0,  0.725, 0.010)),
-  cyl(0.012, 1.42, axis=y, at=(0, 0, 0.112)),
-  cyl(0.010, 0.105, axis=z, at=(0, -0.725, 0.060)),
-  cyl(0.010, 0.105, axis=z, at=(0,  0.725, 0.060))
-])
-canopy_frame = _canopy_frame_horizontal
-  | rot(65, 0, 0)
-  | move(0, -0.43, 1.20)
+# Canopy frame is split into continuous tube parts rather than a disconnected union.
+# Every piece is hinge-local and shares the same instanced rotation as the glass.
+_canopy_side_rail_left_proto = tube([
+  (-canopy_half_w*canopy_width_scale(y),y,0.018*sin(pi*y/canopy_len)+0.006) for y in canopy_ys
+],r=0.018)
   | mat("canopy_frame_steel", color=dark_steel, metallic=0.82, roughness=0.29)
-  | pivot((0, -0.76, 0.57))
-  | group("cryo/canopy")
+canopy_side_rail_left_closed = inst(_canopy_side_rail_left_proto,
+  at=[(closed_x,hinge_y,hinge_z)], rot=[(0,0,0)],
+  name="canopy_side_rail_left_closed", group="cryo/ca735_closed/canopy/frame")
+canopy_side_rail_left_hero = inst(_canopy_side_rail_left_proto,
+  at=[(hero_x,hinge_y,hinge_z)], rot=[(partial_angle,0,0)],
+  name="canopy_side_rail_left_hero", group="cryo/ca734_partial_open/canopy/frame")
 
-# Hinge shaft and two blocky hinge brackets at the head end.
-canopy_hinge_shaft = cyl(0.025, 0.76, axis=x, at=(0, -0.78, 0.57))
+_canopy_side_rail_right_proto = tube([
+  (canopy_half_w*canopy_width_scale(y),y,0.018*sin(pi*y/canopy_len)+0.006) for y in canopy_ys
+],r=0.018)
   | mat("canopy_frame_steel", color=dark_steel, metallic=0.82, roughness=0.29)
-  | pivot((0, -0.78, 0.57))
-  | group("cryo/canopy")
-_hinge_block = box(0.075, 0.095, 0.11)
-  | bevel(vertical, 0.010, segs=1)
-  | mat("hinge_block_steel", color=(0.18,0.20,0.20), metallic=0.82, roughness=0.30)
-canopy_hinge_blocks = inst(_hinge_block, at=[(-0.31,-0.76,0.52),(0.31,-0.76,0.52)], name="canopy_hinge_block", group="cryo/canopy")
+canopy_side_rail_right_closed = inst(_canopy_side_rail_right_proto,
+  at=[(closed_x,hinge_y,hinge_z)], rot=[(0,0,0)],
+  name="canopy_side_rail_right_closed", group="cryo/ca735_closed/canopy/frame")
+canopy_side_rail_right_hero = inst(_canopy_side_rail_right_proto,
+  at=[(hero_x,hinge_y,hinge_z)], rot=[(partial_angle,0,0)],
+  name="canopy_side_rail_right_hero", group="cryo/ca734_partial_open/canopy/frame")
 
-# Hydraulic lift struts, represented as outer black sleeves plus bright inner rods.
-lift_strut_left = tube([(-0.345,-0.66,0.39),(-0.335,-0.57,0.76)], r=0.016)
-  | add(tube([(-0.335,-0.57,0.72),(-0.325,-0.49,1.02)], r=0.008))
-  | mat("lift_strut_dark", color=dark_steel, metallic=0.82, roughness=0.28)
-  | pivot((-0.345,-0.66,0.39))
-  | group("cryo/canopy/hardware")
-lift_strut_right = tube([(0.345,-0.66,0.39),(0.335,-0.57,0.76)], r=0.016)
-  | add(tube([(0.335,-0.57,0.72),(0.325,-0.49,1.02)], r=0.008))
-  | mat("lift_strut_dark", color=dark_steel, metallic=0.82, roughness=0.28)
-  | pivot((0.345,-0.66,0.39))
-  | group("cryo/canopy/hardware")
+_canopy_head_hoop_proto = tube([
+  (x*canopy_width_scale(0),0.0,canopy_arch*(1-(x/canopy_half_w)*(x/canopy_half_w))+0.006) for x in canopy_xs
+],r=0.018)
+  | mat("canopy_frame_steel", color=dark_steel, metallic=0.82, roughness=0.29)
+canopy_head_hoop_closed = inst(_canopy_head_hoop_proto,
+  at=[(closed_x,hinge_y,hinge_z)], rot=[(0,0,0)],
+  name="canopy_head_hoop_closed", group="cryo/ca735_closed/canopy/frame")
+canopy_head_hoop_hero = inst(_canopy_head_hoop_proto,
+  at=[(hero_x,hinge_y,hinge_z)], rot=[(partial_angle,0,0)],
+  name="canopy_head_hoop_hero", group="cryo/ca734_partial_open/canopy/frame")
 
-# Side control panel with a separate display glass and status lenses.
-control_panel = box(0.020, 0.27, 0.18, at=(-0.424, -0.45, 0.31))
-  | bevel(all, 0.008, segs=1)
-  | mat("control_panel_dark", color=(0.035,0.045,0.045), metallic=0.52, roughness=0.36)
-  | group("cryo/controls")
-control_display = box(0.012, 0.16, 0.075, at=(-0.438, -0.45, 0.34))
-  | mat("display_cyan_glass", color=(0.015,0.12,0.16), metallic=0.05, roughness=0.20, emissive=(0.01,0.24,0.30), emissive_strength=1.15)
-  | group("cryo/controls")
-status_green = cyl(0.012, 0.010, axis=x, segs=16, at=(-0.443,-0.52,0.27))
-  | mat("green_status_lens_cryo", color=green, metallic=0.0, roughness=0.18, emissive=(0.01,0.55,0.08), emissive_strength=1.7)
-  | group("cryo/controls")
-status_amber = cyl(0.012, 0.010, axis=x, segs=16, at=(-0.443,-0.47,0.27))
-  | mat("amber_status_lens_cryo", color=amber, metallic=0.0, roughness=0.18, emissive=(1.0,0.18,0.01), emissive_strength=1.7)
-  | group("cryo/controls")
+_canopy_foot_hoop_proto = tube([
+  (x*canopy_width_scale(canopy_len),canopy_len,canopy_arch*(1-(x/canopy_half_w)*(x/canopy_half_w))+0.006) for x in canopy_xs
+],r=0.018)
+  | mat("canopy_frame_steel", color=dark_steel, metallic=0.82, roughness=0.29)
+canopy_foot_hoop_closed = inst(_canopy_foot_hoop_proto,
+  at=[(closed_x,hinge_y,hinge_z)], rot=[(0,0,0)],
+  name="canopy_foot_hoop_closed", group="cryo/ca735_closed/canopy/frame")
+canopy_foot_hoop_hero = inst(_canopy_foot_hoop_proto,
+  at=[(hero_x,hinge_y,hinge_z)], rot=[(partial_angle,0,0)],
+  name="canopy_foot_hoop_hero", group="cryo/ca734_partial_open/canopy/frame")
 
-# Pipe manifold at the foot/end of the pod.
-pipe_manifold = cyl(0.055, 0.42, axis=x, at=(0, 0.88, 0.25))
-  | mat("pipe_steel", color=(0.22,0.24,0.24), metallic=0.84, roughness=0.30)
-  | group("cryo/plumbing")
-pod_pipe_left = tube([(-0.24,0.86,0.25),(-0.34,0.78,0.22),(-0.36,0.55,0.18),(-0.36,0.30,0.18)], r=0.018)
-  | mat("pipe_rubber_black", color=rubber_black, metallic=0.05, roughness=0.76)
-  | group("cryo/plumbing")
-pod_pipe_right = tube([(0.24,0.86,0.25),(0.34,0.78,0.22),(0.36,0.55,0.18),(0.36,0.30,0.18)], r=0.018)
-  | mat("pipe_rubber_black", color=rubber_black, metallic=0.05, roughness=0.76)
-  | group("cryo/plumbing")
+# The center spine is split into two overlapping manufactured tube segments. Besides
+# reading as a serviceable joint, this avoids treating a 1.56 m slender tube as one
+# extreme-aspect part.
+_canopy_spine_head_proto = tube([
+  (0,y,canopy_arch+0.018*sin(pi*y/canopy_len)+0.008) for y in [0.0,0.26,0.52,0.78,0.80]
+],r=0.014)
+  | mat("canopy_spine_steel", color=worn_steel, metallic=0.84, roughness=0.28)
+canopy_spine_head_closed = inst(_canopy_spine_head_proto,
+  at=[(closed_x,hinge_y,hinge_z)], rot=[(0,0,0)],
+  name="canopy_spine_head_closed", group="cryo/ca735_closed/canopy/frame")
+canopy_spine_head_hero = inst(_canopy_spine_head_proto,
+  at=[(hero_x,hinge_y,hinge_z)], rot=[(partial_angle,0,0)],
+  name="canopy_spine_head_hero", group="cryo/ca734_partial_open/canopy/frame")
+_canopy_spine_foot_proto = tube([
+  (0,y,canopy_arch+0.018*sin(pi*y/canopy_len)+0.008) for y in [0.76,1.04,1.30,1.56]
+],r=0.014)
+  | mat("canopy_spine_steel", color=worn_steel, metallic=0.84, roughness=0.28)
+canopy_spine_foot_closed = inst(_canopy_spine_foot_proto,
+  at=[(closed_x,hinge_y,hinge_z)], rot=[(0,0,0)],
+  name="canopy_spine_foot_closed", group="cryo/ca735_closed/canopy/frame")
+canopy_spine_foot_hero = inst(_canopy_spine_foot_proto,
+  at=[(hero_x,hinge_y,hinge_z)], rot=[(partial_angle,0,0)],
+  name="canopy_spine_foot_hero", group="cryo/ca734_partial_open/canopy/frame")
 
-# Yellow inventory plate; final `CA-734` text/decal belongs in Unity.
-inventory_plate = box(0.20, 0.012, 0.09, at=(-0.20, -0.965, 0.33))
-  | mat("safety_yellow_paint_cryo", color=oxidized_yellow, metallic=0.08, roughness=0.58)
-  | group("cryo/trim")
+# Hinge shaft, real holed brackets and end caps. The bracket bore has 6 mm radial
+# clearance around the 52 mm shaft, so the mechanical fit remains readable close-up.
+_canopy_hinge_shaft_proto = cyl(0.026,0.76,segs=28,axis=x)
+  | mat("canopy_frame_steel", color=dark_steel, metallic=0.82, roughness=0.29)
+hinge_shaft_closed = inst(_canopy_hinge_shaft_proto,
+  at=[(closed_x,hinge_y,hinge_z)],
+  name="hinge_shaft_closed", group="cryo/ca735_closed/canopy/hinge")
+hinge_shaft_hero = inst(_canopy_hinge_shaft_proto,
+  at=[(hero_x,hinge_y,hinge_z)],
+  name="hinge_shaft_hero", group="cryo/ca734_partial_open/canopy/hinge")
+_hinge_block_proto = box(0.078,0.105,0.125)
+  | bevel(all,0.009,segs=1)
+  | cut(cyl(0.032,0.11,segs=24,axis=x))
+  | mat("hinge_block_steel", color=(0.17,0.19,0.19), metallic=0.82, roughness=0.30)
+canopy_hinge_blocks = inst(_hinge_block_proto, at=[
+  (closed_x-0.31,hinge_y,hinge_z),(closed_x+0.31,hinge_y,hinge_z),
+  (hero_x-0.31,hinge_y,hinge_z),(hero_x+0.31,hinge_y,hinge_z)
+], name="canopy_hinge_block", group="cryo/canopy/hinge")
+_hinge_cap_proto = cyl(0.039,0.018,segs=24,axis=x)
+  | mat("hinge_cap_bright_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+canopy_hinge_caps = inst(_hinge_cap_proto, at=[
+  (closed_x-0.385,hinge_y,hinge_z),(closed_x+0.385,hinge_y,hinge_z),
+  (hero_x-0.385,hinge_y,hinge_z),(hero_x+0.385,hinge_y,hinge_z)
+], name="canopy_hinge_cap", group="cryo/canopy/hinge")
 
-# Small shell fasteners along both side shells.
-_cryo_bolt = cyl(0.008, 0.010, axis=x, segs=14)
+# Hydraulic lift struts. Attachment coordinates are derived from the same hinge-local
+# point used by the canopy rotation, then split into dark barrel and bright rod.
+strut_base_y = -0.650
+strut_base_z = 0.405
+attach_yrel = 0.72
+attach_zrel = 0.035
+pa_cos = cos(partial_angle*pi/180)
+pa_sin = sin(partial_angle*pi/180)
+closed_attach_y = hinge_y + attach_yrel
+closed_attach_z = hinge_z + attach_zrel
+hero_attach_y = hinge_y + attach_yrel*pa_cos - attach_zrel*pa_sin
+hero_attach_z = hinge_z + attach_yrel*pa_sin + attach_zrel*pa_cos
+closed_mid_y = strut_base_y + (closed_attach_y-strut_base_y)*0.56
+closed_mid_z = strut_base_z + (closed_attach_z-strut_base_z)*0.56
+hero_mid_y = strut_base_y + (hero_attach_y-strut_base_y)*0.56
+hero_mid_z = strut_base_z + (hero_attach_z-strut_base_z)*0.56
+
+def lift_barrel(podx,mid_y,mid_z) = tube([
+  (podx-0.425,strut_base_y,strut_base_z),(podx-0.384,mid_y,mid_z)
+],r=0.014) | mat("lift_strut_barrel", color=dark_steel, metallic=0.82, roughness=0.28)
+def lift_rod(podx,end_y,end_z,mid_y,mid_z) = tube([
+  (podx-0.384,mid_y,mid_z),(podx-0.352,end_y,end_z)
+],r=0.008) | mat("lift_strut_bright_rod", color=bright_steel, metallic=0.92, roughness=0.22)
+
+lift_barrel_left_closed = lift_barrel(closed_x,closed_mid_y,closed_mid_z)
+  | pivot((closed_x-0.425,strut_base_y,strut_base_z))
+  | group("cryo/ca735_closed/canopy/hardware")
+lift_rod_left_closed = lift_rod(closed_x,closed_attach_y,closed_attach_z,closed_mid_y,closed_mid_z)
+  | pivot((closed_x-0.384,closed_mid_y,closed_mid_z))
+  | group("cryo/ca735_closed/canopy/hardware")
+lift_barrel_left_hero = lift_barrel(hero_x,hero_mid_y,hero_mid_z)
+  | pivot((hero_x-0.425,strut_base_y,strut_base_z))
+  | group("cryo/ca734_partial_open/canopy/hardware")
+lift_rod_left_hero = lift_rod(hero_x,hero_attach_y,hero_attach_z,hero_mid_y,hero_mid_z)
+  | pivot((hero_x-0.384,hero_mid_y,hero_mid_z))
+  | group("cryo/ca734_partial_open/canopy/hardware")
+
+# Mirror-image right struts are separate parts so both sides retain independent pivots.
+def lift_barrel_right(podx,mid_y,mid_z) = tube([
+  (podx+0.425,strut_base_y,strut_base_z),(podx+0.384,mid_y,mid_z)
+],r=0.014) | mat("lift_strut_barrel", color=dark_steel, metallic=0.82, roughness=0.28)
+def lift_rod_right(podx,end_y,end_z,mid_y,mid_z) = tube([
+  (podx+0.384,mid_y,mid_z),(podx+0.352,end_y,end_z)
+],r=0.008) | mat("lift_strut_bright_rod", color=bright_steel, metallic=0.92, roughness=0.22)
+lift_barrel_right_closed = lift_barrel_right(closed_x,closed_mid_y,closed_mid_z)
+  | pivot((closed_x+0.425,strut_base_y,strut_base_z))
+  | group("cryo/ca735_closed/canopy/hardware")
+lift_rod_right_closed = lift_rod_right(closed_x,closed_attach_y,closed_attach_z,closed_mid_y,closed_mid_z)
+  | pivot((closed_x+0.384,closed_mid_y,closed_mid_z))
+  | group("cryo/ca735_closed/canopy/hardware")
+lift_barrel_right_hero = lift_barrel_right(hero_x,hero_mid_y,hero_mid_z)
+  | pivot((hero_x+0.425,strut_base_y,strut_base_z))
+  | group("cryo/ca734_partial_open/canopy/hardware")
+lift_rod_right_hero = lift_rod_right(hero_x,hero_attach_y,hero_attach_z,hero_mid_y,hero_mid_z)
+  | pivot((hero_x+0.384,hero_mid_y,hero_mid_z))
+  | group("cryo/ca734_partial_open/canopy/hardware")
+
+# Visible pin/clevis hardware at both ends of the slim hydraulic struts.
+_strut_pin_proto = cyl(0.016,0.046,segs=18,axis=x)
+  | mat("strut_pin_bright_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+strut_base_pins = inst(_strut_pin_proto,
+  at=[(closed_x-0.425,strut_base_y,strut_base_z),(closed_x+0.425,strut_base_y,strut_base_z),
+      (hero_x-0.425,strut_base_y,strut_base_z),(hero_x+0.425,strut_base_y,strut_base_z)],
+  name="strut_base_pin", group="cryo/canopy/hardware")
+strut_attach_pins_closed = inst(_strut_pin_proto,
+  at=[(closed_x-0.352,closed_attach_y,closed_attach_z),(closed_x+0.352,closed_attach_y,closed_attach_z)],
+  name="strut_attach_pin_closed", group="cryo/ca735_closed/canopy/hardware")
+strut_attach_pins_hero = inst(_strut_pin_proto,
+  at=[(hero_x-0.352,hero_attach_y,hero_attach_z),(hero_x+0.352,hero_attach_y,hero_attach_z)],
+  name="strut_attach_pin_hero", group="cryo/ca734_partial_open/canopy/hardware")
+
+# Closed-pod foot latch claws. They are absent on the open hero pod, making state change legible.
+_latch_proto = box(0.052,0.090,0.030,at=(0,0,0))
+  | add(box(0.052,0.026,0.072,at=(0,0.032,0.034)))
+  | mat("canopy_latch_steel", color=dark_steel, metallic=0.84, roughness=0.28)
+closed_foot_latches = inst(_latch_proto,
+  at=[(closed_x-0.22,0.745,0.596),(closed_x+0.22,0.745,0.596)],
+  name="closed_foot_latch", group="cryo/ca735_closed/canopy/latches")
+
+# Side control panel family: recessed bezel, display glass, screws and state-dependent lenses.
+_control_panel_proto = box(0.022,0.285,0.190)
+  | bevel(all,0.008,segs=1)
+  | mat("control_panel_dark", color=(0.032,0.042,0.042), metallic=0.52, roughness=0.36)
+control_panels = inst(_control_panel_proto,
+  at=[(closed_x-0.417,-0.43,0.300),(hero_x-0.417,-0.43,0.300)],
+  name="cryo_control_panel", group="cryo/controls")
+_control_display_proto = box(0.010,0.165,0.078)
+  | mat("display_cyan_glass", color=(0.012,0.11,0.15), metallic=0.05, roughness=0.20, emissive=(0.01,0.22,0.28), emissive_strength=1.25)
+control_displays = inst(_control_display_proto,
+  at=[(closed_x-0.432,-0.43,0.333),(hero_x-0.432,-0.43,0.333)],
+  name="cryo_control_display", group="cryo/controls")
+status_green_closed = cyl(0.012,0.011,segs=16,axis=x,at=(closed_x-0.438,-0.515,0.264))
+  | mat("green_status_lens_cryo", color=green, metallic=0.0, roughness=0.18, emissive=(0.01,0.55,0.08), emissive_strength=1.8)
+  | group("cryo/ca735_closed/controls")
+status_amber_hero = cyl(0.012,0.011,segs=16,axis=x,at=(hero_x-0.438,-0.515,0.264))
+  | mat("amber_status_lens_cryo", color=amber, metallic=0.0, roughness=0.18, emissive=(1.0,0.18,0.01), emissive_strength=1.8)
+  | group("cryo/ca734_partial_open/controls")
+_status_blue_proto = cyl(0.009,0.011,segs=16,axis=x)
+  | mat("blue_status_lens_cryo", color=cyan, metallic=0.0, roughness=0.18, emissive=(0.01,0.28,0.65), emissive_strength=1.7)
+status_blue_lenses = inst(_status_blue_proto,
+  at=[(closed_x-0.438,-0.468,0.264),(hero_x-0.438,-0.468,0.264)],
+  name="blue_status_lens", group="cryo/controls")
+
+# Service access panels on the right flank, with separate darker inset strips and bolts.
+_access_panel_proto = box(0.018,0.42,0.155)
+  | bevel(all,0.006,segs=1)
+  | mat("service_panel_ivory", color=(0.56,0.56,0.51), metallic=0.28, roughness=0.52)
+service_panels = inst(_access_panel_proto,
+  at=[(closed_x+0.411,-0.05,0.245),(hero_x+0.411,-0.05,0.245)],
+  name="cryo_service_panel", group="cryo/service_panels")
+_panel_seam_proto = box(0.010,0.34,0.010)
+  | mat("panel_seam_dark_cryo", color=(0.10,0.11,0.11), metallic=0.60, roughness=0.42)
+service_panel_seams = inst(_panel_seam_proto,
+  at=[(closed_x+0.423,-0.05,0.300),(closed_x+0.423,-0.05,0.190),
+      (hero_x+0.423,-0.05,0.300),(hero_x+0.423,-0.05,0.190)],
+  name="service_panel_seam", group="cryo/service_panels")
+
+# Shallow horizontal construction seams break up the large side-shell planes without
+# pretending to be surface decals; they are thin raised metal strips.
+_side_seam_proto = box(0.014,0.56,0.016)
+  | mat("side_construction_seam_dark", color=(0.115,0.125,0.120), metallic=0.68, roughness=0.40)
+side_construction_seams = inst(_side_seam_proto,
+  at=[(closed_x-0.416,-0.32,0.145),(closed_x-0.416,0.36,0.145),
+      (closed_x-0.416,-0.32,0.382),(closed_x-0.416,0.36,0.382),
+      (closed_x+0.416,-0.32,0.145),(closed_x+0.416,0.36,0.145),
+      (closed_x+0.416,-0.32,0.382),(closed_x+0.416,0.36,0.382),
+      (hero_x-0.416,-0.32,0.145),(hero_x-0.416,0.36,0.145),
+      (hero_x-0.416,-0.32,0.382),(hero_x-0.416,0.36,0.382),
+      (hero_x+0.416,-0.32,0.145),(hero_x+0.416,0.36,0.145),
+      (hero_x+0.416,-0.32,0.382),(hero_x+0.416,0.36,0.382)],
+  name="side_construction_seam", group="cryo/base/panel_breaks")
+
+# Head-end circular service ports and dark center bores, placed below the inventory plate.
+_head_port_proto = cyl(0.034,0.026,segs=6,axis=y)
+  | mat("pipe_connector_hex_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+head_service_ports = inst(_head_port_proto,
+  at=[(closed_x-0.265,-0.972,0.135),(closed_x+0.265,-0.972,0.135),
+      (hero_x-0.265,-0.972,0.135),(hero_x+0.265,-0.972,0.135)],
+  name="head_service_port", group="cryo/plumbing/connectors")
+_head_port_bore_proto = cyl(0.020,0.010,segs=20,axis=y)
+  | mat("connector_bore_dark", color=(0.012,0.016,0.016), metallic=0.40, roughness=0.48)
+head_service_bores = inst(_head_port_bore_proto,
+  at=[(closed_x-0.265,-0.990,0.135),(closed_x+0.265,-0.990,0.135),
+      (hero_x-0.265,-0.990,0.135),(hero_x+0.265,-0.990,0.135)],
+  name="head_service_bore", group="cryo/plumbing/connectors")
+
+# Small perimeter fasteners on the solid rim lands; the open pod exposes these close-up.
+_rim_bolt_proto = cyl(0.007,0.012,segs=14,axis=z)
   | mat("cryo_bolt_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.27)
-cryo_bolts = inst(_cryo_bolt, at=[
-  (-0.428,-0.62,0.48), (-0.428,0.00,0.48), (-0.428,0.62,0.48),
-  (0.428,-0.62,0.48), (0.428,0.00,0.48), (0.428,0.62,0.48)
-], name="cryo_bolt", group="cryo/fasteners")
+rim_bolts = inst(_rim_bolt_proto,
+  at=[(closed_x-0.355,-0.46,0.586),(closed_x+0.355,-0.46,0.586),
+      (closed_x-0.355,0.46,0.586),(closed_x+0.355,0.46,0.586),
+      (closed_x-0.23,-0.855,0.586),(closed_x+0.23,-0.855,0.586),
+      (closed_x-0.23,0.855,0.586),(closed_x+0.23,0.855,0.586),
+      (hero_x-0.355,-0.46,0.586),(hero_x+0.355,-0.46,0.586),
+      (hero_x-0.355,0.46,0.586),(hero_x+0.355,0.46,0.586),
+      (hero_x-0.23,-0.855,0.586),(hero_x+0.23,-0.855,0.586),
+      (hero_x-0.23,0.855,0.586),(hero_x+0.23,0.855,0.586)],
+  name="cryo_rim_bolt", group="cryo/fasteners")
+
+# Foot-end manifold, connector collars and rigid pipe runs. Connector collars use hex
+# section geometry; flexible slack and frost remain downstream material/detail work.
+_pipe_manifold_proto = cyl(0.052,0.46,segs=28,axis=x,at=(0,0.865,0.245))
+  | mat("pipe_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+pipe_manifolds = inst(_pipe_manifold_proto,
+  at=[(closed_x,0,0),(hero_x,0,0)],
+  name="cryo_pipe_manifold", group="cryo/plumbing")
+_pipe_run_left_proto = tube([(-0.23,0.86,0.245),(-0.34,0.78,0.215),(-0.425,0.54,0.175),(-0.425,0.28,0.175)],r=0.018)
+  | mat("pipe_rubber_black", color=rubber_black, metallic=0.05, roughness=0.76)
+pipe_runs_left = inst(_pipe_run_left_proto,
+  at=[(closed_x,0,0),(hero_x,0,0)],
+  name="cryo_pipe_run_left", group="cryo/plumbing")
+_pipe_run_right_proto = tube([(0.23,0.86,0.245),(0.34,0.78,0.215),(0.425,0.54,0.175),(0.425,0.28,0.175)],r=0.018)
+  | mat("pipe_rubber_black", color=rubber_black, metallic=0.05, roughness=0.76)
+pipe_runs_right = inst(_pipe_run_right_proto,
+  at=[(closed_x,0,0),(hero_x,0,0)],
+  name="cryo_pipe_run_right", group="cryo/plumbing")
+_connector_collar_proto = cyl(0.066,0.038,segs=6,axis=x)
+  | mat("pipe_connector_hex_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+pipe_connector_collars = inst(_connector_collar_proto,
+  at=[(closed_x-0.18,0.865,0.245),(closed_x+0.18,0.865,0.245),
+      (hero_x-0.18,0.865,0.245),(hero_x+0.18,0.865,0.245)],
+  name="pipe_connector_collar", group="cryo/plumbing/connectors")
+
+# Right-side cryo service valve: valve body, stem and a spoked handwheel in the Y/Z plane.
+_valve_body_proto = cyl(0.035,0.070,segs=20,axis=x)
+  | mat("valve_body_copper", color=copper, metallic=0.76, roughness=0.34)
+valve_bodies = inst(_valve_body_proto,
+  at=[(closed_x+0.425,0.48,0.225),(hero_x+0.425,0.48,0.225)],
+  name="cryo_valve_body", group="cryo/plumbing/valves")
+_valve_wheel_proto = torus(0.048,0.008,segs=28,rings=8)
+  | rot(0,90,0)
+  | add(cyl(0.016,0.036,segs=20,axis=x))
+  | add(box(0.012,0.096,0.012))
+  | add(box(0.012,0.012,0.096))
+  | mat("valve_wheel_yellow", color=oxidized_yellow, metallic=0.42, roughness=0.40)
+valve_wheels = inst(_valve_wheel_proto,
+  at=[(closed_x+0.468,0.48,0.225),(hero_x+0.468,0.48,0.225)],
+  rot=[(0,0,0),(0,0,22)],
+  name="cryo_valve_wheel", group="cryo/plumbing/valves")
+
+# Head-end inventory/warning plates with true geometric stencil text and triangular hazard frames.
+_inventory_plate_proto = box(0.285,0.016,0.158)
+  | bevel(all,0.005,segs=1)
+  | mat("safety_yellow_paint_cryo", color=oxidized_yellow, metallic=0.08, roughness=0.58)
+inventory_plates = inst(_inventory_plate_proto,
+  at=[(closed_x,-0.966,0.275),(hero_x,-0.966,0.275)],
+  name="cryo_inventory_plate", group="cryo/markings")
+ca735_text = text3d("CA-735",height=0.066,depth=0.006)
+  | rot(90,0,0)
+  | move(closed_x,-0.972,0.302)
+  | mat("stencil_black_cryo", color=(0.018,0.020,0.020), metallic=0.12, roughness=0.58)
+  | group("cryo/ca735_closed/markings")
+ca734_text = text3d("CA-734",height=0.066,depth=0.006)
+  | rot(90,0,0)
+  | move(hero_x,-0.972,0.302)
+  | mat("stencil_black_cryo", color=(0.018,0.020,0.020), metallic=0.12, roughness=0.58)
+  | group("cryo/ca734_partial_open/markings")
+_warning_triangle_proto = extrude2d([(-0.038,-0.031),(0.038,-0.031),(0.0,0.041)],-0.0035,0.0035,holes=[[(-0.024,-0.019),(0.024,-0.019),(0.0,0.024)]])
+  | rot(90,0,0)
+  | mat("stencil_black_cryo", color=(0.018,0.020,0.020), metallic=0.12, roughness=0.58)
+warning_triangles = inst(_warning_triangle_proto,
+  at=[(closed_x,-0.974,0.238),(hero_x,-0.974,0.238)],
+  name="cryo_warning_triangle", group="cryo/markings")
+_warning_stem_proto = box(0.007,0.004,0.022)
+  | mat("stencil_black_cryo", color=(0.018,0.020,0.020), metallic=0.12, roughness=0.58)
+warning_marks = inst(_warning_stem_proto,
+  at=[(closed_x,-0.979,0.238),(hero_x,-0.979,0.238)],
+  name="cryo_warning_mark", group="cryo/markings")
+
+# Foot-end vent slats and low status light bar.
+_vent_slat_proto = box(0.155,0.012,0.010)
+  | mat("vent_dark_cryo", color=(0.045,0.052,0.052), metallic=0.56, roughness=0.44)
+foot_vent_slats = inst(_vent_slat_proto,
+  at=[(closed_x,0.966,0.150),(closed_x,0.966,0.176),(closed_x,0.966,0.202),
+      (hero_x,0.966,0.150),(hero_x,0.966,0.176),(hero_x,0.966,0.202)],
+  name="foot_vent_slat", group="cryo/trim")
+_foot_light_proto = box(0.030,0.012,0.012)
+  | mat("foot_light_cyan", color=cyan, metallic=0.0, roughness=0.18, emissive=(0.01,0.30,0.62), emissive_strength=1.6)
+foot_status_lights = inst(_foot_light_proto,
+  at=[(closed_x-0.06,0.968,0.105),(closed_x-0.02,0.968,0.105),(closed_x+0.02,0.968,0.105),
+      (hero_x-0.06,0.968,0.105),(hero_x-0.02,0.968,0.105),(hero_x+0.02,0.968,0.105)],
+  name="foot_status_light", group="cryo/trim")
+
+# Loose occupant sensor lead inside the hero pod: hard-surface cable, metal plug and hex collar.
+hero_sensor_cable = tube([
+  (hero_x-0.16,-0.28,0.500),(hero_x-0.11,-0.05,0.488),
+  (hero_x-0.02,0.18,0.482),(hero_x+0.08,0.36,0.490)
+],r=0.0105)
+  | mat("sensor_lead_black", color=rubber_black, metallic=0.03, roughness=0.80)
+  | group("cryo/ca734_partial_open/interior")
+hero_sensor_plug = cyl(0.024,0.070,segs=20,axis=y,at=(hero_x+0.09,0.405,0.493))
+  | mat("sensor_plug_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+  | pivot((hero_x+0.09,0.405,0.493))
+  | group("cryo/ca734_partial_open/interior")
+hero_sensor_collar = cyl(0.030,0.024,segs=6,axis=y,at=(hero_x+0.09,0.376,0.493))
+  | mat("sensor_collar_dark", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("cryo/ca734_partial_open/interior")
+
+# Exterior shell fasteners: side panel bolts, control-panel screws and inventory-plate rivets.
+_shell_bolt_proto = cyl(0.008,0.012,segs=14,axis=x)
+  | mat("cryo_bolt_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.27)
+shell_bolts = inst(_shell_bolt_proto,
+  at=[(closed_x-0.423,-0.57,0.31),(closed_x-0.423,-0.29,0.31),
+      (closed_x+0.423,-0.24,0.29),(closed_x+0.423,0.14,0.29),
+      (hero_x-0.423,-0.57,0.31),(hero_x-0.423,-0.29,0.31),
+      (hero_x+0.423,-0.24,0.29),(hero_x+0.423,0.14,0.29)],
+  name="cryo_shell_bolt", group="cryo/fasteners")
+_plate_rivet_proto = cyl(0.005,0.008,segs=12,axis=y)
+  | mat("cryo_bolt_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.27)
+plate_rivets = inst(_plate_rivet_proto,
+  at=[(closed_x-0.125,-0.977,0.218),(closed_x+0.125,-0.977,0.218),
+      (closed_x-0.125,-0.977,0.332),(closed_x+0.125,-0.977,0.332),
+      (hero_x-0.125,-0.977,0.218),(hero_x+0.125,-0.977,0.218),
+      (hero_x-0.125,-0.977,0.332),(hero_x+0.125,-0.977,0.332)],
+  name="inventory_plate_rivet", group="cryo/fasteners")

@@ -28,6 +28,7 @@ Completed locally:
 18. Docking/airlock pitch tiling validation assembly: `production/asset-review-013.md`.
 19. Data-core connector keying, PCB solder legs and engaged service-lock refinement: `production/asset-review-014.md`.
 20. Recovery-drone faceted limb armor, hydraulic hose/end-fitting, tread and split-claw refinement: `production/asset-review-015.md`.
+21. Data-core rail bearing/connector contact refinement plus engaged/retracted lock-travel variant master: `production/asset-review-016.md`.
 
 Current Sculta masters:
 
@@ -35,6 +36,7 @@ Current Sculta masters:
 - `assets/sculta/airlock_pressure_door.sculta`
 - `assets/sculta/cryo_pod.sculta`
 - `assets/sculta/data_core_rack.sculta`
+- `assets/sculta/data_core_lock_variants.sculta`
 - `assets/sculta/docking_tunnel_midsection.sculta`
 - `assets/sculta/docking_tunnel_ring.sculta`
 - `assets/sculta/eva_service_platform.sculta`
@@ -65,7 +67,7 @@ Windows player/gameplay acceptance remains a later optional phase and cannot be 
 These can continue without any engine work:
 
 1. Drone follow-up: Unity pivot validation, per-pincer knuckle parenting if articulation requires it, plus body panel seams/hatch latch hardware in a later body-focused pass.
-2. Data-core follow-up: rail bearing cages/end fasteners, connector pin chamfers/contact springs/keyway lead-ins, retracted-lock variant and Unity close-up review.
+2. Data-core follow-up: Unity close-up review of connector gap/bearing cages/contact shadows; optional true sloped keyway lead-ins and connector latch shell if the rear connector becomes a hero close-up.
 3. Hull-breach follow-up: modular reuse around a non-circular breach, doubler plates, cable-end collars and Unity close-up review.
 4. Wayfinding follow-up: additional `CRYO`/`B-12`/`DANGER` variants, left/right direction signs, curved wall-mounted variants and Unity close-up review.
 5. Cryo follow-up: single-pod export/layout if needed, latch linkage, manifold gauge, valve packing and Unity close-up review.

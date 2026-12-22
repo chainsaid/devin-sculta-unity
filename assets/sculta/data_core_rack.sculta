@@ -100,14 +100,48 @@ rail_end_stops = inst(_rail_end_stop, at=[
   (-0.345,-0.630,bay_z-core_h/2-0.025),(0.345,-0.630,bay_z-core_h/2-0.025),
   (-0.345,-0.630,bay_z+core_h/2+0.025),(0.345,-0.630,bay_z+core_h/2+0.025)
 ], name="rail_end_stop", group="rack/slides")
-_carriage_roller = cyl(0.016,0.082,segs=16,axis=x)
+_carriage_roller = cyl(0.007,0.082,segs=12,axis=x)
   | mat("carriage_roller_bright", color=(0.43,0.45,0.44), metallic=0.92, roughness=0.20)
 carriage_rollers = inst(_carriage_roller, at=[
-  (-0.345,-0.455,bay_z-core_h/2-0.025),(0.345,-0.455,bay_z-core_h/2-0.025),
-  (-0.345,-0.175,bay_z-core_h/2-0.025),(0.345,-0.175,bay_z-core_h/2-0.025),
-  (-0.345,-0.455,bay_z+core_h/2+0.025),(0.345,-0.455,bay_z+core_h/2+0.025),
-  (-0.345,-0.175,bay_z+core_h/2+0.025),(0.345,-0.175,bay_z+core_h/2+0.025)
-], name="carriage_roller", group="rack/slides")
+  (-0.345,-0.483,bay_z-core_h/2-0.025),(-0.345,-0.455,bay_z-core_h/2-0.025),(-0.345,-0.427,bay_z-core_h/2-0.025),(0.345,-0.483,bay_z-core_h/2-0.025),
+  (0.345,-0.455,bay_z-core_h/2-0.025),(0.345,-0.427,bay_z-core_h/2-0.025),(-0.345,-0.203,bay_z-core_h/2-0.025),(-0.345,-0.175,bay_z-core_h/2-0.025),
+  (-0.345,-0.147,bay_z-core_h/2-0.025),(0.345,-0.203,bay_z-core_h/2-0.025),(0.345,-0.175,bay_z-core_h/2-0.025),(0.345,-0.147,bay_z-core_h/2-0.025),
+  (-0.345,-0.483,bay_z+core_h/2+0.025),(-0.345,-0.455,bay_z+core_h/2+0.025),(-0.345,-0.427,bay_z+core_h/2+0.025),(0.345,-0.483,bay_z+core_h/2+0.025),
+  (0.345,-0.455,bay_z+core_h/2+0.025),(0.345,-0.427,bay_z+core_h/2+0.025),(-0.345,-0.203,bay_z+core_h/2+0.025),(-0.345,-0.175,bay_z+core_h/2+0.025),
+  (-0.345,-0.147,bay_z+core_h/2+0.025),(0.345,-0.203,bay_z+core_h/2+0.025),(0.345,-0.175,bay_z+core_h/2+0.025),(0.345,-0.147,bay_z+core_h/2+0.025)
+], name="carriage_roller", group="rack/slides/bearing_cages")
+
+# Thin rectangular bearing-cage retainers on the outward faces of the carriage blocks.
+# They frame the three needle rollers per block instead of leaving the rail carriages
+# as plain solid boxes with one oversized pin.
+_bearing_cage_retainer = union([
+  box(0.008,0.072,0.006,at=(0,0,0.023)),
+  box(0.008,0.072,0.006,at=(0,0,-0.023)),
+  box(0.008,0.006,0.052,at=(0,0.033,0)),
+  box(0.008,0.006,0.052,at=(0,-0.033,0))
+])
+  | mat("bearing_cage_steel", color=(0.55,0.57,0.54), metallic=0.92, roughness=0.20)
+bearing_cage_retainers = inst(_bearing_cage_retainer, at=[
+  (-0.384,-0.455,bay_z-core_h/2-0.025),(0.384,-0.455,bay_z-core_h/2-0.025),
+  (-0.384,-0.175,bay_z-core_h/2-0.025),(0.384,-0.175,bay_z-core_h/2-0.025),
+  (-0.384,-0.455,bay_z+core_h/2+0.025),(0.384,-0.455,bay_z+core_h/2+0.025),
+  (-0.384,-0.175,bay_z+core_h/2+0.025),(0.384,-0.175,bay_z+core_h/2+0.025)
+], name="bearing_cage_retainer", group="rack/slides/bearing_cages")
+
+# Hex end bolts and washer discs clamp the front rail end stops. The fastener axes
+# follow the extraction direction so their end faces remain readable from the front.
+_rail_end_washer = cyl(0.014,0.004,segs=20,axis=y)
+  | mat("rail_end_washer_dark", color=(0.075,0.085,0.085), metallic=0.86, roughness=0.28)
+rail_end_washers = inst(_rail_end_washer, at=[
+  (-0.345,-0.650,bay_z-core_h/2-0.025),(0.345,-0.650,bay_z-core_h/2-0.025),
+  (-0.345,-0.650,bay_z+core_h/2+0.025),(0.345,-0.650,bay_z+core_h/2+0.025)
+], name="rail_end_washer", group="rack/slides/end_fasteners")
+_rail_end_bolt = cyl(0.009,0.012,segs=6,axis=y)
+  | mat("rail_end_bolt_steel", color=(0.48,0.50,0.48), metallic=0.92, roughness=0.22)
+rail_end_bolts = inst(_rail_end_bolt, at=[
+  (-0.345,-0.657,bay_z-core_h/2-0.025),(0.345,-0.657,bay_z-core_h/2-0.025),
+  (-0.345,-0.657,bay_z+core_h/2+0.025),(0.345,-0.657,bay_z+core_h/2+0.025)
+], name="rail_end_bolt", group="rack/slides/end_fasteners")
 
 # Main cartridge chassis, deliberately separate so it can slide/animate in Unity.
 cartridge_body = box(core_w, core_d, core_h, at=(0, core_y, core_z))
@@ -176,6 +210,16 @@ rear_connector_pins = inst(_rear_pin,
   at=[(-0.1125+0.045*(i%6),0.005,core_z-0.022+0.044*floor(i/6)) for i in range(12)],
   name="rear_connector_pin", group="core/cartridge/connector")
 
+
+# Stepped/chamfered pin tips. The narrow end points toward the rack socket (+Y),
+# overlapping the cylindrical pin root enough to read as one machined contact.
+_rear_pin_tip = cone(0.0025,0.006,0.010,segs=12)
+  | rot(90,0,0)
+  | mat("connector_pin_gold", color=(0.86,0.54,0.12), metallic=0.90, roughness=0.20)
+rear_connector_pin_tips = inst(_rear_pin_tip,
+  at=[(-0.1125+0.045*(i%6),0.0265,core_z-0.022+0.044*floor(i/6)) for i in range(12)],
+  name="rear_connector_pin_tip", group="core/cartridge/connector")
+
 # Asymmetric polarizing keys and one larger guide pin make the blind-mate connector
 # impossible to insert backwards. They protrude into the extraction gap but remain clear
 # of the rack socket in this partially withdrawn service pose.
@@ -201,13 +245,26 @@ rack_connector_socket = box(0.38,0.100,0.140,at=(0,0.105,core_z))
   | bevel(all,0.006,segs=1)
   | cut(cyl(0.010,0.130,segs=12,axis=y),at=_socket_positions)
   | cut(box(0.110,0.130,0.018,at=(-0.060,0.105,core_z+0.046)))
+  | cut(box(0.124,0.020,0.030,at=(-0.060,0.048,core_z+0.046)))
   | cut(box(0.062,0.130,0.018,at=(0.105,0.105,core_z-0.046)))
+  | cut(box(0.076,0.020,0.030,at=(0.105,0.048,core_z-0.046)))
   | cut(cyl(0.012,0.130,segs=16,axis=y,at=(0.155,0.105,core_z+0.043)))
+  | cut(cyl(0.018,0.020,segs=20,axis=y,at=(0.155,0.048,core_z+0.043)))
   | mat("rack_connector_socket_dark", color=(0.045,0.055,0.055), metallic=0.55, roughness=0.34)
   | group("rack/connector")
 socket_cable_tail = tube([(0.15,0.155,core_z+0.03),(0.24,0.19,core_z+0.12),(0.24,0.17,core_z+0.27)],r=0.014)
   | mat("socket_cable_rubber", color=rubber_black, metallic=0.04, roughness=0.78)
   | group("rack/connector")
+
+
+# Gold socket contact springs sit just inside the front mouth of each drilled socket.
+# They are real helical geometry, visible before the withdrawn pin tips enter the bores.
+_socket_contact_spring = thread(0.006,0.008,0.003,4)
+  | rot(90,0,0)
+  | mat("socket_contact_spring_gold", color=(0.82,0.48,0.10), metallic=0.90, roughness=0.22)
+socket_contact_springs = inst(_socket_contact_spring,
+  at=[(-0.1125+0.045*(i%6),0.067,core_z-0.022+0.044*floor(i/6)) for i in range(12)],
+  name="socket_contact_spring", group="rack/connector/contact_springs")
 
 # Engaged service-lock solenoid on the right bay wall. The mechanism is staged slightly
 # forward so the plunger, compressed return spring and holed cartridge lock plate remain

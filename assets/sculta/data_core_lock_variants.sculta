@@ -1,0 +1,159 @@
+# Deep Orbit — data-core service-lock travel variants
+# Meters, Z-up. Compact mechanism master showing the same solenoid lock in
+# engaged and retracted states without disturbing the hero data-core scene.
+
+plate_w = 0.72
+plate_d = 0.24
+plate_t = 0.025
+lock_z = 0.105
+
+ivory = (0.66,0.65,0.59)
+dark_steel = (0.15,0.17,0.17)
+rail_steel = (0.28,0.30,0.30)
+bright_steel = (0.62,0.64,0.61)
+copper = (0.55,0.18,0.045)
+oxidized_yellow = (0.78,0.48,0.08)
+rubber_black = (0.025,0.030,0.032)
+
+# Validation base and rear reference rail. This is mechanism context, not ship architecture.
+variant_base = box(plate_w,plate_d,plate_t,z0=0)
+  | bevel(vertical,0.008,segs=1)
+  | mat("lock_variant_base_dark", color=(0.075,0.085,0.085), metallic=0.72, roughness=0.36)
+  | group("lock_variants/context")
+rear_reference_rail = box(0.66,0.026,0.072,at=(0,0.092,0.061))
+  | bevel(all,0.004,segs=1)
+  | mat("lock_variant_rail_steel", color=rail_steel, metallic=0.84, roughness=0.28)
+  | group("lock_variants/context")
+
+# Shared construction helpers. ox is the solenoid-center datum for one state.
+def lock_plate(ox) = box(0.025,0.105,0.045,at=(ox-0.115,0,lock_z))
+  | cut(cyl(0.016,0.050,segs=18,axis=x,at=(ox-0.115,0,lock_z)))
+def coil_body(ox) = cyl(0.045,0.140,segs=24,axis=x,at=(ox+0.030,0,lock_z))
+def support_pedestal(ox) = box(0.130,0.096,0.045,at=(ox+0.030,0.008,0.0475))
+  | bevel(all,0.004,segs=1)
+def plate_stand(ox) = box(0.050,0.034,0.040,at=(ox-0.115,0.034,0.045))
+  | bevel(all,0.003,segs=1)
+
+# -----------------------------------------------------------------------------
+# Engaged state at left: plunger passes through the bored cartridge lock plate.
+engaged_lock_plate = lock_plate(-0.18)
+  | mat("cartridge_lock_plate_steel", color=rail_steel, metallic=0.86, roughness=0.27)
+  | group("lock_variants/engaged/lock_plate")
+engaged_lock_stand = plate_stand(-0.18)
+  | mat("lock_variant_stand_dark", color=dark_steel, metallic=0.80, roughness=0.30)
+  | group("lock_variants/engaged/context")
+engaged_support = support_pedestal(-0.18)
+  | mat("solenoid_mount_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("lock_variants/engaged/mount")
+engaged_coil = coil_body(-0.18)
+  | mat("solenoid_coil_copper", color=copper, metallic=0.78, roughness=0.30)
+  | group("lock_variants/engaged/solenoid")
+_engaged_cap = cyl(0.052,0.022,segs=20,axis=x)
+  | mat("solenoid_cap_steel", color=dark_steel, metallic=0.84, roughness=0.28)
+engaged_end_caps = inst(_engaged_cap,
+  at=[(-0.220,0,lock_z),(-0.100,0,lock_z)],
+  name="engaged_end_cap", group="lock_variants/engaged/solenoid")
+engaged_plunger = cyl(0.014,0.100,segs=18,axis=x,at=(-0.265,0,lock_z))
+  | mat("solenoid_plunger_bright", color=bright_steel, metallic=0.95, roughness=0.16)
+  | pivot((-0.215,0,lock_z))
+  | group("lock_variants/engaged/plunger")
+engaged_return_spring = thread(0.016,0.022,0.007,7)
+  | rot(0,90,0)
+  | move(-0.282,0,lock_z)
+  | mat("solenoid_spring_steel", color=bright_steel, metallic=0.94, roughness=0.18)
+  | group("lock_variants/engaged/plunger")
+engaged_spring_retainer = pipe(0.024,0.015,0.012,segs=20)
+  | rot(0,90,0)
+  | move(-0.288,0,lock_z)
+  | mat("solenoid_cap_steel", color=dark_steel, metallic=0.84, roughness=0.28)
+  | group("lock_variants/engaged/plunger")
+
+# -----------------------------------------------------------------------------
+# Retracted state at right: the same plunger is withdrawn into the solenoid,
+# leaving a visible gap at the cartridge lock plate bore.
+retracted_lock_plate = lock_plate(0.18)
+  | mat("cartridge_lock_plate_steel", color=rail_steel, metallic=0.86, roughness=0.27)
+  | group("lock_variants/retracted/lock_plate")
+retracted_lock_stand = plate_stand(0.18)
+  | mat("lock_variant_stand_dark", color=dark_steel, metallic=0.80, roughness=0.30)
+  | group("lock_variants/retracted/context")
+retracted_support = support_pedestal(0.18)
+  | mat("solenoid_mount_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("lock_variants/retracted/mount")
+retracted_coil = coil_body(0.18)
+  | mat("solenoid_coil_copper", color=copper, metallic=0.78, roughness=0.30)
+  | group("lock_variants/retracted/solenoid")
+_retracted_cap = cyl(0.052,0.022,segs=20,axis=x)
+  | mat("solenoid_cap_steel", color=dark_steel, metallic=0.84, roughness=0.28)
+retracted_end_caps = inst(_retracted_cap,
+  at=[(0.140,0,lock_z),(0.260,0,lock_z)],
+  name="retracted_end_cap", group="lock_variants/retracted/solenoid")
+retracted_plunger = cyl(0.014,0.100,segs=18,axis=x,at=(0.155,0,lock_z))
+  | mat("solenoid_plunger_bright", color=bright_steel, metallic=0.95, roughness=0.16)
+  | pivot((0.205,0,lock_z))
+  | group("lock_variants/retracted/plunger")
+retracted_return_spring = thread(0.016,0.022,0.009,7)
+  | rot(0,90,0)
+  | move(0.084,0,lock_z)
+  | mat("solenoid_spring_steel", color=bright_steel, metallic=0.94, roughness=0.18)
+  | group("lock_variants/retracted/plunger")
+retracted_spring_retainer = pipe(0.024,0.015,0.012,segs=20)
+  | rot(0,90,0)
+  | move(0.078,0,lock_z)
+  | mat("solenoid_cap_steel", color=dark_steel, metallic=0.84, roughness=0.28)
+  | group("lock_variants/retracted/plunger")
+
+# Fixed witness rails and moving plunger pointers make the travel difference readable
+# from the normal iso inspection view. Each pointer is a separate moving node in the
+# same group as its plunger; the slotted dark rail remains fixed to the solenoid mount.
+def witness_rail(ox) = box(0.170,0.012,0.010,at=(ox+0.005,-0.052,0.158))
+  | bevel(all,0.002,segs=1)
+def witness_pointer(x) = union([
+  box(0.034,0.012,0.008,at=(x,-0.060,0.162)),
+  box(0.006,0.012,0.048,at=(x,-0.054,0.136))
+])
+  | bevel(all,0.0015,segs=1)
+
+engaged_witness_rail = witness_rail(-0.18)
+  | mat("witness_rail_dark", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("lock_variants/engaged/witness")
+retracted_witness_rail = witness_rail(0.18)
+  | mat("witness_rail_dark", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("lock_variants/retracted/witness")
+engaged_witness_pointer = witness_pointer(-0.235)
+  | mat("witness_pointer_yellow", color=oxidized_yellow, metallic=0.18, roughness=0.44, emissive=(0.20,0.08,0.0), emissive_strength=0.35)
+  | pivot((-0.215,0,lock_z))
+  | group("lock_variants/engaged/plunger")
+retracted_witness_pointer = witness_pointer(0.175)
+  | mat("witness_pointer_yellow", color=oxidized_yellow, metallic=0.18, roughness=0.44, emissive=(0.20,0.08,0.0), emissive_strength=0.35)
+  | pivot((0.205,0,lock_z))
+  | group("lock_variants/retracted/plunger")
+
+# Travel scale between the two specimens: 25 mm nominal plunger withdrawal gap.
+travel_scale_bar = box(0.150,0.012,0.006,at=(0,-0.070,0.030))
+  | mat("travel_scale_yellow", color=oxidized_yellow, metallic=0.10, roughness=0.56)
+  | group("lock_variants/context")
+_travel_tick = box(0.0025,0.018,0.008)
+  | mat("travel_scale_tick_dark", color=rubber_black, metallic=0.05, roughness=0.76)
+travel_scale_ticks = inst(_travel_tick,
+  at=[(-0.075,-0.070,0.035),(-0.050,-0.070,0.035),(-0.025,-0.070,0.035),(0,-0.070,0.035),(0.025,-0.070,0.035),(0.050,-0.070,0.035),(0.075,-0.070,0.035)],
+  name="travel_scale_tick", group="lock_variants/context")
+
+# Large physical labels on the horizontal base. They are part of the validation
+# master, making the two states unambiguous without relying on external annotation.
+engaged_label = text3d("ENGAGED",height=0.026,depth=0.004)
+  | move(-0.292,-0.094,0.027)
+  | mat("lock_label_ivory", color=ivory, metallic=0.10, roughness=0.58)
+  | group("lock_variants/engaged/label")
+retracted_label = text3d("RETRACTED",height=0.026,depth=0.004)
+  | move(0.180,-0.094,0.027)
+  | mat("lock_label_ivory", color=ivory, metallic=0.10, roughness=0.58)
+  | group("lock_variants/retracted/label")
+
+# Short red wire tails identify the powered solenoids and give plausible routing direction.
+engaged_wire_tail = tube([(-0.075,0.030,0.128),(-0.040,0.070,0.135),(-0.010,0.090,0.105)],r=0.006)
+  | mat("solenoid_wire_red", color=(0.36,0.018,0.010), metallic=0.06, roughness=0.72)
+  | group("lock_variants/engaged/wiring")
+retracted_wire_tail = tube([(0.285,0.030,0.128),(0.320,0.070,0.135),(0.340,0.090,0.105)],r=0.006)
+  | mat("solenoid_wire_red", color=(0.36,0.018,0.010), metallic=0.06, roughness=0.72)
+  | group("lock_variants/retracted/wiring")

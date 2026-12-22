@@ -1,6 +1,6 @@
 # Sculta production pipeline — local rules
 
-These rules implement the Sculta-only asset pipeline required by `DeepOrbit-Prompt.md` while UE 5.9/Windows access is unavailable.
+These rules implement the Sculta-only asset pipeline required by `DeepOrbit-Prompt.md` while Unity/Windows validation is deferred.
 
 ## Directory layout
 
@@ -15,8 +15,8 @@ These rules implement the Sculta-only asset pipeline required by `DeepOrbit-Prom
 3. Every functional moving part must be a separate named part: door leaves, handles, cartridges, drone hatch, limbs, clamps. Do not boolean-merge parts merely to preview them together.
 4. Prefix cutters and temporary construction meshes with `_` so they do not enter exported scenes.
 5. Use physically meaningful dimensions from `production/reference-breakdown.md`; avoid arbitrary mechanical clutter.
-6. Sculta materials are for preview/identification only. Final appearance is UE materials, decals, wear masks and lighting.
-7. Before UE mass production, the calibration assembly and these prototypes must be imported into the target UE 5.9 project and checked for units, axes, winding, normals, material slots, hierarchy, collision and close-up shading.
+6. Sculta materials are for preview/identification only. Final appearance is Unity materials, decals, wear masks and lighting.
+7. Before mass production for Unity, the calibration assembly and these prototypes must be imported into the target Unity 6000.6.0f1 project and checked for units, axes, winding, normals, material slots, hierarchy, collision and close-up shading.
 
 ## Export/verification rules
 
@@ -29,7 +29,7 @@ sculta eval --strict --critique --scene \
   assets/sculta/<name>.sculta
 ```
 
-Acceptance before handoff to UE:
+Acceptance before handoff to Unity:
 
 - `WT=ok`
 - `NM=0`
@@ -45,7 +45,7 @@ Use stable snake-case asset names:
 - `airlock_pressure_door`
 - `eva_service_platform`
 - `data_core_rack`
-- `recovery_drone` (planned)
-- `ue_calibration_assembly` (planned)
+- `recovery_drone`
+- `unity_calibration_assembly`
 
 Versions belong in git history, not file names. Variants should be controlled by parameters or clearly named separate scripts.

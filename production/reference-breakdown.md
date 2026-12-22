@@ -110,7 +110,7 @@ Global visual constants across the set:
   1. Frost thickness/opacity variation and its relationship to curved pod surfaces.
   2. Layered low-frequency fog near floor plus localized flashlight scattering.
   3. Repeated pods with individual state variation rather than identical copies.
-- **Production warning:** the scene depends on lighting and volumetrics as much as geometry. Cryo pods can be Sculta hard shells, but padding/frost/ice will need UE materials and possibly licensed organic/detail assets.
+- **Production warning:** the scene depends on lighting and volumetrics as much as geometry. Cryo pods can be Sculta hard shells, but padding/frost/ice will need Unity materials and possibly licensed organic/detail assets.
 
 ## 07 — Hull Breach
 
@@ -127,7 +127,7 @@ Global visual constants across the set:
   1. Torn-edge construction thickness: outer skin, honeycomb, insulation, cables, frame all separate.
   2. Physical drone pose and taut cable/cargo relationship.
   3. Earth/aurora depth treatment that feels distant rather than like a skybox sticker.
-- **Production warning:** Sculta can produce structural fragments, rails, drone shell, winch, and crate, but torn foil/organic damage needs UE-native cloth/foil materials or licensed damaged-edge assets.
+- **Production warning:** Sculta can produce structural fragments, rails, drone shell, winch, and crate, but torn foil/organic damage needs Unity-native cloth/foil materials or licensed damaged-edge assets.
 
 ## 08 — Drone Upgrade
 
@@ -144,7 +144,7 @@ Global visual constants across the set:
   1. Dense, correctly scaled small parts: screws, springs, bearings, connectors, hand tools.
   2. Contact-rich hand/module pose and open drone interior with layered electronics.
   3. Material contrast among ceramic/painted shell, rubber, copper, glass, cloth, oily steel, emissive lamps.
-- **Production warning:** the drone is a reusable hero asset. Build it as modular Sculta hard-surface geometry with separable shell, hatch, lamps, limbs, claws, and upgrade bay; cloth wires/organic hand pose remain UE-side problems.
+- **Production warning:** the drone is a reusable hero asset. Build it as modular Sculta hard-surface geometry with separable shell, hatch, lamps, limbs, claws, and upgrade bay; cloth wires/organic hand pose remain Unity-side problems.
 
 ## Cross-scene production priorities
 

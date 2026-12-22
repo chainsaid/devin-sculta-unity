@@ -108,7 +108,7 @@ rear_vents = inst(_vent_slat, at=[
   (0,0.153,0.165), (0,0.153,0.185), (0,0.153,0.205), (0,0.153,0.225)
 ], name="rear_vent", group="drone/body")
 
-# Articulated pipe/frame limbs. Each limb is a separate named part for later UE articulation.
+# Articulated pipe/frame limbs. Each limb is a separate named part for later Unity articulation.
 def make_leg(sx, sy) = tube([
     (sx * 0.185, sy * 0.080, 0.205),
     (sx * 0.275, sy * 0.135, 0.130),
@@ -164,7 +164,7 @@ service_wire_black = tube([(0.075,-0.040,0.292),(0.045,-0.065,0.302),(0.015,-0.0
   | mat("wire_black", color=rubber_black, metallic=0.02, roughness=0.78)
   | group("drone/electronics")
 
-# Blank identification plate; final stencil/decal belongs in UE.
+# Blank identification plate; final stencil/decal belongs in Unity.
 drone_id_plate = box(0.11, 0.010, 0.045, at=(-0.155, -0.160, 0.270))
   | mat("safety_yellow_paint_drone", color=oxidized_yellow, metallic=0.08, roughness=0.58)
   | group("drone/trim")

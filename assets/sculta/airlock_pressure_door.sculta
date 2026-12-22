@@ -66,7 +66,7 @@ frame_sill = box(door_w + 2 * frame_w, frame_d, 0.07, z0=opening_z0 - 0.07)
   | mat("frame_steel", color=edge_metal, metallic=0.72, roughness=0.34)
   | group("airlock/frame")
 
-# Closed pressure-door leaf. Kept as a separate node with a hinge pivot for UE animation.
+# Closed pressure-door leaf. Kept as a separate node with a hinge pivot for Unity animation.
 win_w = 0.46
 win_h = 0.34
 win_z = 1.47
@@ -163,7 +163,7 @@ status_lamp_guard = union([
   | mat("hinge_steel", color=(0.20,0.22,0.22), metallic=0.82, roughness=0.30)
   | group("airlock/trim")
 
-# Replaceable warning/identification plates; final text and decals belong in UE.
+# Replaceable warning/identification plates; final text and decals belong in Unity.
 warning_plate = box(0.25, 0.012, 0.11, at=(0.30, -0.083, 0.38))
   | mat("safety_yellow_paint", color=oxidized_yellow, metallic=0.08, roughness=0.58)
   | group("airlock/trim")

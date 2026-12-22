@@ -19,9 +19,16 @@ Repository revision when scanned: `38a0cf2` (`Adapt prompt for a Sculta-only ass
 | Rust/Cargo | cargo 1.100.1 at `/opt/homebrew/bin/cargo` |
 | Sculta CLI | `sculta 0.4.7` at `/Volumes/SSD/zhaozhenlong/.local/bin/sculta` |
 
-## Unreal/Windows target status
+## Unity/Windows target status
 
-The Deep Orbit prompt targets **Windows + Unreal Engine 5.9**. This machine is macOS and currently has no detectable local Epic/UE installation at:
+The Deep Orbit prompt now targets **Windows + Unity 6000.6.0f1**. Unity Hub is installed locally, with these editors present:
+
+- `/Applications/Unity/Hub/Editor/2022.3.62f2`
+- `/Applications/Unity/Hub/Editor/6000.6.0f1`
+
+Unity `.glb` editor import requires the Unity glTFast package (`com.unity.cloud.gltfast`).
+
+No Epic/UE installation was detected at the previously checked locations, but Unreal is no longer relevant to the current pipeline:
 
 - `/Users/Shared/Epic Games`
 - `/Applications/Epic Games Launcher.app`
@@ -29,9 +36,9 @@ The Deep Orbit prompt targets **Windows + Unreal Engine 5.9**. This machine is m
 
 Consequences:
 
-1. UE editor verification, PIE visual review, hardware ray tracing checks, Windows packaging, and final gameplay acceptance cannot truthfully be performed on this machine.
-2. The correct execution route is to use a real Windows machine with UE 5.9 installed, or a controlled remote Windows workstation, when UE work begins.
-3. In the meantime, the prompt explicitly allows independent work to continue: reference analysis, original asset production, sound planning, modular construction standards, and pipeline calibration preparation.
+1. Unity preview, scene assembly and import calibration can be performed locally if desired.
+2. Windows player/gameplay acceptance still cannot truthfully be claimed from this macOS editor alone; final Windows behavior must be checked on a Windows machine or controlled remote Windows workstation.
+3. The user's current goal is modeling rather than game production, so engine validation is optional and should not block asset production.
 
 ## Non-blocking work now in progress locally
 

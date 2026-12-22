@@ -1,6 +1,6 @@
 # Deep Orbit — cryogenic archive pod hard-surface master
 # Meters, Z-up. Pod length is Y; head/hinge end is -Y. The organic quilted cushion,
-# frost accumulation and flexible seals are intentionally left to UE materials/assets.
+# frost accumulation and flexible seals are intentionally left to Unity materials/assets.
 
 pod_w = 0.82
 pod_l = 1.92
@@ -133,7 +133,7 @@ pod_pipe_right = tube([(0.24,0.86,0.25),(0.34,0.78,0.22),(0.36,0.55,0.18),(0.36,
   | mat("pipe_rubber_black", color=rubber_black, metallic=0.05, roughness=0.76)
   | group("cryo/plumbing")
 
-# Yellow inventory plate; final `CA-734` text/decal belongs in UE.
+# Yellow inventory plate; final `CA-734` text/decal belongs in Unity.
 inventory_plate = box(0.20, 0.012, 0.09, at=(-0.20, -0.965, 0.33))
   | mat("safety_yellow_paint_cryo", color=oxidized_yellow, metallic=0.08, roughness=0.58)
   | group("cryo/trim")

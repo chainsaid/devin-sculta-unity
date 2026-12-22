@@ -83,7 +83,7 @@ slide_rails_upper = union([
   | mat("slide_rail_steel", color=rail_steel, metallic=0.86, roughness=0.27)
   | group("rack/slides")
 
-# Main cartridge chassis, deliberately separate so it can slide/animate in UE.
+# Main cartridge chassis, deliberately separate so it can slide/animate in Unity.
 cartridge_body = box(core_w, core_d, core_h, at=(0, core_y, core_z))
   | bevel(vertical, 0.018, segs=2)
   | mat("cartridge_ivory", color=(0.58,0.58,0.54), metallic=0.30, roughness=0.48)

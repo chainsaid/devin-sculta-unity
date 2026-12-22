@@ -4,7 +4,7 @@ Last updated: 2026-12-22
 
 ## Current production state
 
-The prompt has been adapted to a **Sculta-only external modeling pipeline**; Blender must not be installed or used. Local production has started on macOS despite the UE/Windows blocker.
+The prompt has been adapted to a **Sculta-only external modeling pipeline**; Blender must not be installed or used. Local production has started on macOS; engine validation is optional because the current goal is modeling rather than game production.
 
 Completed locally:
 
@@ -22,25 +22,27 @@ Current Sculta masters:
 - `assets/sculta/data_core_rack.sculta`
 - `assets/sculta/eva_service_platform.sculta`
 - `assets/sculta/recovery_drone.sculta`
-- `assets/sculta/ue_calibration_assembly.sculta`
+- `assets/sculta/unity_calibration_assembly.sculta`
 
 Generated GLB/PNG/log artifacts are disposable under ignored `build/sculta/`.
 
-## Hard blocker
+## Engine status
 
-This machine is macOS and has no detected Epic/UE installation. The target remains **Windows + Unreal Engine 5.9**. Do not claim editor, PIE, rendering, gameplay, performance or packaging verification until a real Windows UE 5.9 machine/session is available.
+The prompt now targets **Unity 6000.6.0f1** rather than Unreal Engine. Unity Hub and Unity `6000.6.0f1` are installed locally, so import/preview validation is possible when wanted. It is still not a blocker for modeling work.
 
-When UE access exists, the first tasks are:
+When Unity preview or assembly validation is desired, the first tasks are:
 
-1. Verify actual UE 5.9 build, GPU, rendering backend and active device.
-2. Create isolated UE project `DeepOrbit` on the Windows machine.
-3. Import `build/sculta/ue_calibration_assembly.glb` before any mass production.
+1. Create or open an isolated Unity 6000.6.0f1 project.
+2. Install Unity glTFast (`com.unity.cloud.gltfast`).
+3. Import `build/sculta/unity_calibration_assembly.glb` before mass production.
 4. Check meters, axis conversion, winding/normals, material slots, node hierarchy, pivots, collision and close-up shading.
-5. Record corrected import settings in the project and in `production/machine-scan.md` or a new UE calibration note.
+5. Record corrected import settings in the project and in `production/machine-scan.md` or a new Unity calibration note.
+
+Windows player/gameplay acceptance remains a later optional phase and cannot be claimed from macOS editor work alone.
 
 ## Immediate next independent work
 
-These can continue without UE:
+These can continue without any engine work:
 
 1. Docking tunnel ring module: repeated structural ring, rails, lights, damaged insulation attachment points.
 2. Hull breach structural fragment kit: outer skin, honeycomb core, frame pieces, cable attachment points.
@@ -58,8 +60,8 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md`; revisit them during UE close-up import review.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md`; revisit them during Unity close-up import review.
 
 ## Important interaction rule
 
-Sculta materials are preview/identification materials only. Final photorealism must come from UE materials, decals, wear masks, lighting, volumetrics and physically correct scale. Do not use reference images as projected gameplay shortcuts.
+Sculta materials are preview/identification materials only. Final photorealism must come from Unity materials, decals, wear masks, lighting, volumetrics and physically correct scale. Do not use reference images as projected gameplay shortcuts.

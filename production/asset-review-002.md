@@ -12,7 +12,7 @@ Both new assets pass strict Sculta evaluation with `WT=ok` and `NM=0` for every 
 | `recovery_drone` | 18 | 26 | 53 | 25 | 21 | 0.84 × 0.46 × 0.46 | 44 |
 | `cryo_pod` | 18 | 12 | 39 | 21 | 16 | 0.87 × 1.93 × 1.86 | 35 |
 
-The warning counts are high because these are assemblies with many separately movable/manufactured parts deliberately seated into one another: lamp lenses in housings, limbs in shell sockets, connector teeth in the PCB, canopy frame against glass, hinge hardware against the canopy/body, pipes into the base, and service wires against the board/module. These are not watertightness failures. They still require close-up UE import review for unintended visible intersections.
+The warning counts are high because these are assemblies with many separately movable/manufactured parts deliberately seated into one another: lamp lenses in housings, limbs in shell sockets, connector teeth in the PCB, canopy frame against glass, hinge hardware against the canopy/body, pipes into the base, and service wires against the board/module. These are not watertightness failures. They still require close-up Unity import review for unintended visible intersections.
 
 ## `recovery_drone`
 
@@ -57,7 +57,7 @@ Included:
 Visual inspection notes:
 
 - The open canopy reads clearly and the curved transparent sheet is visible rather than a flat cardboard lid.
-- The pad support is intentionally hard-surface only. The reference's quilted frozen cushion, cloth-like wrinkles, thick frost and organic canopy ice are UE material/detail problems, not Sculta geometry at this stage.
+- The pad support is intentionally hard-surface only. The reference's quilted frozen cushion, cloth-like wrinkles, thick frost and organic canopy ice are Unity material/detail problems, not Sculta geometry at this stage.
 - The canopy is a very upright service-open pose; final archive scenes may need both a partially open hero pose and closed pod variants.
 
 Next quality pass:
@@ -66,7 +66,7 @@ Next quality pass:
 2. Canopy rubber seal profile and frost-ready edge material slots.
 3. Better reclining torso/leg support shapes while staying hard-surface appropriate.
 4. Pipe connectors, valve wheels and service access panels.
-5. UE-side quilted cushion, frost mesh/decals, fog/volume lighting and per-pod state variation.
+5. Unity-side quilted cushion, frost mesh/decals, fog/volume lighting and per-pod state variation.
 
 ## Current asset inventory after this batch
 
@@ -75,6 +75,6 @@ Next quality pass:
 - `data_core_rack`
 - `eva_service_platform`
 - `recovery_drone`
-- `ue_calibration_assembly`
+- `unity_calibration_assembly`
 
 Next highest-value independent asset: docking tunnel ring module or hull-breach structural fragment kit.

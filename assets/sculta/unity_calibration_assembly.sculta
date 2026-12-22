@@ -1,5 +1,5 @@
-# Deep Orbit — UE import calibration assembly
-# Purpose: verify meters, Z-up conversion, winding/normals, material slots, hierarchy,
+# Deep Orbit — Unity import calibration assembly
+# Purpose: verify meters, axis conversion, winding/normals, material slots, hierarchy,
 # collision and multi-part node preservation before mass-producing Sculta assets.
 # Meters, Z-up.
 

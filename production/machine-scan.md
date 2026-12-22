@@ -28,6 +28,13 @@ The Deep Orbit prompt now targets **Windows + Unity 6000.6.0f1**. Unity Hub is i
 
 Unity `.glb` editor import requires the Unity glTFast package (`com.unity.cloud.gltfast`).
 
+Validated on 2026-12-23 by `production/unity-validation-001.md`:
+
+- Unity editor `6000.6.0f1` can run the validation batch in `-batchmode` without `-nographics` and exit successfully.
+- The disposable validation project uses glTFast `6.22.0`, URP `17.6.0`, Linear color space, the template-derived `PC_RPAsset` and quality level `PC`.
+- The reusable scaffold is `tools/unity-validation/`; generated project/render artifacts remain in ignored `build/unity-validation/`.
+- License entitlement resolution succeeded. One non-fatal access-token refresh line appeared in the editor log, followed by successful license update; it did not block validation.
+
 No Epic/UE installation was detected at the previously checked locations, but Unreal is no longer relevant to the current pipeline:
 
 - `/Users/Shared/Epic Games`

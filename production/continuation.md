@@ -32,6 +32,8 @@ Completed locally:
 22. Wayfinding small-text, CRYO/B-12/DANGER/EXIT variants and curved corridor-mount master: `production/asset-review-017.md`.
 23. Hull-breach doubler/cable-end refinement plus non-circular reuse variant: `production/asset-review-018.md`.
 24. Airlock-corridor bolted connection trim with threshold/service connector and restrained light-out cue: `production/asset-review-019.md`.
+25. Reusable Unity 6000.6.0f1 validation scaffold: `tools/unity-validation/`.
+26. First rendered Unity GLB import/tiling/hero close-up validation pass: `production/unity-validation-001.md`.
 
 Current Sculta masters:
 
@@ -56,30 +58,25 @@ Generated GLB/PNG/log artifacts are disposable under ignored `build/sculta/`.
 
 ## Engine status
 
-The prompt now targets **Unity 6000.6.0f1** rather than Unreal Engine. Unity Hub and Unity `6000.6.0f1` are installed locally, so import/preview validation is possible when wanted. It is still not a blocker for modeling work.
+The prompt now targets **Unity 6000.6.0f1** rather than Unreal Engine. Unity Hub and Unity `6000.6.0f1` are installed locally. The first reusable Unity validation scaffold now exists in `tools/unity-validation/`; it creates the disposable project in ignored `build/unity-validation/`, pins glTFast `6.22.0` and URP `17.6.0`, imports the current GLB batch through the editor importer, builds tiling/hero scenes and renders screenshots.
 
-When Unity preview or assembly validation is desired, the first tasks are:
+The first rendered validation pass is documented in `production/unity-validation-001.md`. Key results: calibration pivots pass after accounting for glTFast X-handedness conversion, all 14 batch assets import with zero missing materials/shaders/scripts, production corridor and docking tiling read cleanly, wayfinding text faces the correct Unity `+Z` side without visible mirroring, and no z-fighting is confirmed in the final still set. No immediate Sculta source correction was required.
 
-1. Create or open an isolated Unity 6000.6.0f1 project.
-2. Install Unity glTFast (`com.unity.cloud.gltfast`).
-3. Import `build/sculta/unity_calibration_assembly.glb` before mass production.
-4. Check meters, axis conversion, winding/normals, material slots, node hierarchy, pivots, collision and close-up shading.
-5. Record corrected import settings in the project and in `production/machine-scan.md` or a new Unity calibration note.
-
-Windows player/gameplay acceptance remains a later optional phase and cannot be claimed from macOS editor work alone.
+Windows player/gameplay acceptance remains a later optional phase and cannot be claimed from macOS editor work alone. Unity visual/import validation likewise does not replace later collision, articulation, lighting or interactive grazing-angle checks.
 
 ## Immediate next independent work
 
-These can continue without any engine work:
+These can continue without blocking on further engine setup:
 
-1. Drone follow-up: Unity pivot validation, per-pincer knuckle parenting if articulation requires it, plus body panel seams/hatch latch hardware in a later body-focused pass.
-2. Data-core follow-up: Unity close-up review of connector gap/bearing cages/contact shadows; optional true sloped keyway lead-ins and connector latch shell if the rear connector becomes a hero close-up.
-3. Hull-breach follow-up: Unity close-up review of doubler z-fighting, crimp/copper readability, honeycomb seating and foil scale; optional generalized small/medium/large non-circular tear presets.
-4. Wayfinding follow-up: Unity close-up review of segmented small text, screw/washer z-fighting and curved-sheet shading; optional continuous-stroke block-letter library or radius variants if hero placement requires them.
-5. Cryo follow-up: single-pod export/layout if needed, latch linkage, manifold gauge, valve packing and Unity close-up review.
-6. Docking-tunnel follow-up: clamp pose/clearance test, light-out/damaged variants and Unity close-up intersection review.
-7. Airlock-corridor follow-up: door-plus-modules tiling assembly, sparse placement validation for `airlock_corridor_connection_trim`, plain/no-window variant, full damaged/light-out module variant and Unity close-up review.
-8. Tiling follow-up: Unity import of production GLBs at the validated pitches, plus a possible tunnel-to-corridor transition adapter.
+1. Import the remaining `airlock_pressure_door` and `eva_service_platform` masters through the same Unity validation scaffold.
+2. Build a door-plus-corridor tiling assembly and evaluate a tunnel-to-corridor transition adapter.
+3. Drone follow-up: per-pincer knuckle/articulation validation if required, plus body panel seams/hatch latch hardware in a later body-focused pass.
+4. Data-core follow-up: optional true sloped keyway lead-ins and connector latch shell if the rear connector becomes a hero close-up; articulation/collision validation remains separate.
+5. Hull-breach follow-up: optional generalized small/medium/large non-circular tear presets; interactive/grazing-angle inspection only if doubler or honeycomb seams become hero shots.
+6. Wayfinding follow-up: optional continuous-stroke block-letter library or radius variants if hero placement requires them; current segmented text is validated as readable and correctly oriented.
+7. Cryo follow-up: single-pod export/layout if needed, latch linkage, manifold gauge and valve packing; investigate the small rotated-instance bounds delta only if precise rotated-part bounds matter.
+8. Docking/airlock follow-up: clamp pose/clearance test, plain/no-window corridor variant, full damaged/light-out module variant and selective damage/collision pass.
+9. Refine the experimental Unity winding metric before using it as a pass/fail diagnostic; visual/source-side inspection in validation 001 found no confirmed inverted-normal defect.
 
 ## Validation habit
 
@@ -89,7 +86,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-014.md`; revisit them during Unity close-up import review.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-019.md`; the first Unity close-up interpretation is in `production/unity-validation-001.md`.
 
 ## Important interaction rule
 

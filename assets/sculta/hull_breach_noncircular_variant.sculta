@@ -1,0 +1,227 @@
+# Deep Orbit — non-circular hull-breach reuse variant
+# Meters, Z-up. Bulkhead plane is X/Z, thickness is Y, exterior/preview front is -Y.
+# This separate master reuses the circular hero breach's petal/core/rib/cassette
+# construction language around an irregular vertically elongated opening.
+
+breach_z = 0.88
+ivory = (0.64,0.63,0.57)
+ivory_inner = (0.47,0.48,0.44)
+dark_steel = (0.12,0.14,0.14)
+worn_steel = (0.30,0.32,0.31)
+bright_fracture = (0.48,0.50,0.47)
+honeycomb_aluminum = (0.56,0.57,0.52)
+rubber_black = (0.025,0.030,0.032)
+oxidized_yellow = (0.76,0.45,0.065)
+copper = (0.72,0.26,0.065)
+scorch_black = (0.026,0.020,0.014)
+insulation_gold = (0.78,0.43,0.065)
+
+# Irregular elliptical annular sheet macro. X/Z radius scale and angular modulation
+# make the opening vertically elongated and non-circular while retaining the same
+# jagged tear-noise logic as the circular hero petals.
+def nc_breach_sheet(a0,a1,rin,rout,yy,curl,seed,thick) = sheet([
+  [
+    (
+      (rin + (rout-rin)*i/3 + 0.034*sin(j*1.73+seed)*(1-i/3)) * (0.78+0.08*sin(2*(a0+(a1-a0)*j/6)*pi/180)) * cos((a0+(a1-a0)*j/6)*pi/180),
+      yy + curl*(i/3)*(i/3) + 0.008*sin(j*1.31+seed),
+      breach_z + (rin + (rout-rin)*i/3 + 0.034*sin(j*1.73+seed)*(1-i/3)) * (1.10+0.06*cos(2*(a0+(a1-a0)*j/6)*pi/180)) * sin((a0+(a1-a0)*j/6)*pi/180)
+    ) for j in range(7)
+  ] for i in range(4)
+], t=thick)
+
+# Rectangular wall-frame context. The petals overlap its straight inner edges,
+# making the visible opening ragged instead of a clean rectangular cutout.
+nc_wall_left = box(0.28,0.105,1.46,at=(-0.54,0.055,0.86))
+  | bevel(vertical,0.010,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("noncircular_breach/context_bulkhead")
+nc_wall_right = box(0.28,0.105,1.46,at=(0.54,0.055,0.86))
+  | bevel(vertical,0.010,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("noncircular_breach/context_bulkhead")
+nc_wall_header = box(0.84,0.105,0.20,at=(0,0.055,1.49))
+  | bevel(all,0.008,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("noncircular_breach/context_bulkhead")
+nc_wall_sill = box(0.84,0.105,0.20,at=(0,0.055,0.23))
+  | bevel(all,0.008,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("noncircular_breach/context_bulkhead")
+
+# Independent ragged outer-skin petals around the non-circular opening.
+nc_skin_top = nc_breach_sheet(65,125,0.30,0.56,-0.055,-0.030,2.0,0.008)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((0,-0.055,1.18))
+  | group("noncircular_breach/skin_petals")
+nc_skin_upper_left = nc_breach_sheet(138,195,0.31,0.55,-0.058,-0.042,5.0,0.008)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((-0.26,-0.055,1.02))
+  | group("noncircular_breach/skin_petals")
+nc_skin_lower_left = nc_breach_sheet(225,260,0.30,0.54,-0.054,-0.025,8.0,0.008)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
+  | pivot((-0.24,-0.055,0.68))
+  | group("noncircular_breach/skin_petals")
+nc_skin_bottom_right = nc_breach_sheet(266,333,0.31,0.56,-0.060,-0.048,11.0,0.008)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
+  | pivot((0.18,-0.055,0.58))
+  | group("noncircular_breach/skin_petals")
+nc_skin_upper_right = nc_breach_sheet(338,390,0.30,0.55,-0.057,-0.036,14.0,0.008)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((0.25,-0.055,1.03))
+  | group("noncircular_breach/skin_petals")
+
+# Separate inner liner fragments behind the sandwich layer.
+nc_inner_liner_left = nc_breach_sheet(125,245,0.36,0.53,0.040,0.004,23.0,0.008)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("noncircular_breach/inner_liner")
+nc_inner_liner_right = nc_breach_sheet(285,405,0.36,0.54,0.040,0.006,29.0,0.008)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("noncircular_breach/inner_liner")
+
+# Dark backing and exposed honeycomb in the upper-right/lower-left sectors.
+nc_core_backing_upper = nc_breach_sheet(30,64,0.34,0.49,0.005,0.0,41.0,0.009)
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | group("noncircular_breach/sandwich_core")
+nc_core_backing_lower = nc_breach_sheet(198,224,0.34,0.49,0.005,0.0,43.0,0.009)
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | group("noncircular_breach/sandwich_core")
+_nc_honeycomb_cell = pipe(0.035,0.028,0.075,segs=6)
+  | rot(90,0,0)
+  | mat("honeycomb_aluminum", color=honeycomb_aluminum, metallic=0.82, roughness=0.34)
+nc_honeycomb_cells = inst(_nc_honeycomb_cell,
+  at=[(0.38*0.78*cos((34+12*i)*pi/180),-0.015,breach_z+0.38*1.10*sin((34+12*i)*pi/180)) for i in range(3)]
+   + [(0.44*0.78*cos((40+12*i)*pi/180),-0.015,breach_z+0.44*1.10*sin((40+12*i)*pi/180)) for i in range(2)]
+   + [(0.38*0.78*cos((200+12*i)*pi/180),-0.015,breach_z+0.38*1.10*sin((200+12*i)*pi/180)) for i in range(3)]
+   + [(0.44*0.78*cos((206+12*i)*pi/180),-0.015,breach_z+0.44*1.10*sin((206+12*i)*pi/180)) for i in range(2)],
+  name="nc_honeycomb_cell", group="noncircular_breach/sandwich_core")
+
+# Broken reinforcement ribs reused in a non-circular arrangement. Varied scale and
+# rotations prevent them from reading as a simple circular-ring copy.
+_nc_rib_segment = box(0.052,0.060,0.24)
+  | bevel(all,0.006,segs=1)
+  | mat("hoop_reinforcement_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+nc_reinforcement_ribs = inst(_nc_rib_segment,
+  at=[(0.50*0.78*cos((28+42*i)*pi/180),0.025,breach_z+0.50*1.10*sin((28+42*i)*pi/180)) for i in range(8)],
+  rot=[(0,-(28+42*i),0) for i in range(8)],
+  scale=[(1,1,1),(1,1,0.78),(1,1,0.92),(1,1,0.68),(1,1,1),(1,1,0.82),(1,1,0.74),(1,1,0.88)],
+  name="nc_reinforcement_rib", group="noncircular_breach/reinforcement")
+
+# Small bolted doublers on sound perimeter areas, matching the hero-breach reinforcement detail.
+_nc_doubler = box(0.135,0.014,0.082)
+  | bevel(all,0.005,segs=1)
+  | add(cyl(0.009,0.020,segs=12,axis=y,at=(-0.040,-0.008,0)))
+  | add(cyl(0.009,0.020,segs=12,axis=y,at=( 0.040,-0.008,0)))
+  | mat("rim_doubler_steel", color=(0.20,0.22,0.21), metallic=0.86, roughness=0.28)
+nc_doubler_plates = inst(_nc_doubler,
+  at=[(0.54*0.78*cos((15+90*i)*pi/180),-0.072,breach_z+0.54*1.10*sin((15+90*i)*pi/180)) for i in range(4)],
+  rot=[(0,-(15+90*i),0) for i in range(4)],
+  name="nc_doubler_plate", group="noncircular_breach/reinforcement/doubler_plates")
+
+# Gold insulation tabs reused at the exposed core edges.
+def nc_foil_patch_shape(w,h,seed) = sheet([
+  [
+    (
+      -w/2 + w*i/2 + 0.006*sin(j*1.91+seed)*(i-1),
+      0.009*sin(i*2.13+j*1.37+seed),
+      -h/2 + h*j/3 + 0.006*sin(i*1.71+seed)*(j/3)
+    ) for i in range(3)
+  ] for j in range(4)
+], t=0.006)
+_nc_foil_patch = nc_foil_patch_shape(0.13,0.11,4.0)
+  | mat("insulation_gold_foil", color=insulation_gold, metallic=0.72, roughness=0.34)
+nc_insulation_tabs = inst(_nc_foil_patch,
+  at=[(0.24,-0.032,1.20),(0.30,-0.026,1.03),(-0.26,-0.030,0.66),(-0.18,-0.034,0.55)],
+  rot=[(0,18,0),(0,-22,0),(0,-32,0),(0,28,0)],
+  scale=[(1.0,1.0,1.0),(0.82,1.0,1.08),(0.92,1.0,0.86),(0.76,1.0,1.02)],
+  name="nc_insulation_tab", group="noncircular_breach/insulation_anchors")
+
+# Foreground deck strip and loose reused fragments. These demonstrate that the petal,
+# cassette and rib nodes can furnish a differently shaped breach without editing the hero.
+nc_deck_strip = box(1.28,0.42,0.070,at=(0,-0.19,0.060))
+  | mat("deck_dark_galvanized", color=(0.105,0.120,0.118), metallic=0.80, roughness=0.40)
+  | group("noncircular_breach/deck_context")
+
+def nc_loose_torn_sheet(a0,a1,rin,rout,curl,seed,thick) = sheet([
+  [
+    (
+      (rin + (rout-rin)*i/3 + 0.024*sin(j*1.73+seed)*(1-i/3)) * cos((a0+(a1-a0)*j/6)*pi/180),
+      (rin + (rout-rin)*i/3 + 0.024*sin(j*1.73+seed)*(1-i/3)) * sin((a0+(a1-a0)*j/6)*pi/180),
+      curl*(i/3)*(i/3) + 0.005*sin(j*1.31+seed)
+    ) for j in range(7)
+  ] for i in range(4)
+], t=thick)
+nc_loose_skin_petal = nc_loose_torn_sheet(8,76,0.10,0.30,0.035,3.0,0.007)
+  | rot(0,0,-22)
+  | move(0.28,-0.30,0.130)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
+  | pivot("center")
+  | group("noncircular_breach/loose_fragments")
+
+nc_loose_cassette = box(0.25,0.34,0.022,at=(-0.34,-0.24,0.115))
+  | add(box(0.25,0.028,0.038,at=(-0.34,-0.397,0.132)))
+  | add(box(0.25,0.028,0.038,at=(-0.34,-0.083,0.132)))
+  | add(box(0.028,0.34,0.038,at=(-0.452,-0.24,0.132)))
+  | add(box(0.028,0.34,0.038,at=(-0.228,-0.24,0.132)))
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | pivot("center")
+  | group("noncircular_breach/loose_fragments")
+_nc_loose_cell = pipe(0.032,0.025,0.055,segs=6)
+  | mat("honeycomb_aluminum", color=honeycomb_aluminum, metallic=0.82, roughness=0.34)
+nc_loose_honeycomb_cells = inst(_nc_loose_cell,
+  at=[(-0.405+(i%3)*0.065+(floor(i/3)%2)*0.032,-0.345+floor(i/3)*0.070,0.145) for i in range(9)],
+  name="nc_loose_honeycomb_cell", group="noncircular_breach/loose_fragments")
+
+# Two loose rib pieces with a bright fracture cap, echoing the hero kit's salvageable rib arc.
+nc_loose_rib_piece_a = box(0.22,0.050,0.038,at=(0.05,-0.31,0.125))
+  | bevel(all,0.005,segs=1)
+  | rot(0,0,-12)
+  | mat("hoop_reinforcement_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | pivot("center")
+  | group("noncircular_breach/loose_fragments")
+nc_loose_rib_piece_b = box(0.16,0.050,0.038,at=(0.23,-0.28,0.126))
+  | bevel(all,0.005,segs=1)
+  | rot(0,0,24)
+  | mat("hoop_reinforcement_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | pivot("center")
+  | group("noncircular_breach/loose_fragments")
+nc_loose_rib_fracture_cap = box(0.050,0.056,0.044,at=(0.155,-0.292,0.128))
+  | bevel(all,0.005,segs=1)
+  | rot(5,-4,12)
+  | mat("fracture_bright_metal", color=bright_fracture, metallic=0.92, roughness=0.22)
+  | pivot("center")
+  | group("noncircular_breach/loose_fragments")
+
+# One severed cable tail with a crimped end collar, reused at the lower-right rim.
+nc_service_cable_tail = tube([(0.34,-0.090,0.59),(0.42,-0.105,0.51),(0.48,-0.098,0.44)],r=0.010)
+  | mat("pipe_red_sheathed", color=(0.43,0.035,0.018), metallic=0.08, roughness=0.68)
+  | group("noncircular_breach/services")
+nc_cable_end_collar = tube([(0.452,-0.101,0.470),(0.480,-0.098,0.440)],r=0.015)
+  | mat("cable_end_collar_dark", color=(0.075,0.082,0.080), metallic=0.72, roughness=0.34)
+  | group("noncircular_breach/services/cable_end_collars")
+nc_cable_end_crimp = tube([(0.466,-0.099,0.454),(0.478,-0.098,0.442)],r=0.018)
+  | mat("cable_end_crimp_bright", color=bright_fracture, metallic=0.90, roughness=0.24)
+  | group("noncircular_breach/services/cable_end_collars")
+nc_cable_end_wires = union([
+  tube([(0.480,-0.098,0.440),(0.497,-0.093,0.423)],r=0.0024),
+  tube([(0.480,-0.098,0.440),(0.493,-0.086,0.428)],r=0.0021),
+  tube([(0.480,-0.098,0.440),(0.494,-0.108,0.424)],r=0.0021)
+])
+  | mat("exposed_copper_wire", color=copper, metallic=0.86, roughness=0.30)
+  | group("noncircular_breach/services/cable_end_collars")
+
+# Panel fasteners and seams make the wall context read as manufactured plating.
+_nc_wall_bolt = cyl(0.010,0.016,segs=14,axis=y)
+  | mat("rim_bolt_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.26)
+nc_wall_fasteners = inst(_nc_wall_bolt,
+  at=[(-0.61,-0.005,0.34),(-0.61,-0.005,0.86),(-0.61,-0.005,1.38),
+      ( 0.61,-0.005,0.34),( 0.61,-0.005,0.86),( 0.61,-0.005,1.38),
+      (-0.30,-0.005,1.49),(0.30,-0.005,1.49)],
+  name="nc_wall_fastener", group="noncircular_breach/fasteners")

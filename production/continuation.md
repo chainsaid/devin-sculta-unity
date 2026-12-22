@@ -30,6 +30,7 @@ Completed locally:
 20. Recovery-drone faceted limb armor, hydraulic hose/end-fitting, tread and split-claw refinement: `production/asset-review-015.md`.
 21. Data-core rail bearing/connector contact refinement plus engaged/retracted lock-travel variant master: `production/asset-review-016.md`.
 22. Wayfinding small-text, CRYO/B-12/DANGER/EXIT variants and curved corridor-mount master: `production/asset-review-017.md`.
+23. Hull-breach doubler/cable-end refinement plus non-circular reuse variant: `production/asset-review-018.md`.
 
 Current Sculta masters:
 
@@ -44,6 +45,7 @@ Current Sculta masters:
 - `assets/sculta/gf731_wayfinding_kit.sculta`
 - `assets/sculta/gf731_curved_wayfinding_variant.sculta`
 - `assets/sculta/hull_breach_fragment_kit.sculta`
+- `assets/sculta/hull_breach_noncircular_variant.sculta`
 - `assets/sculta/recovery_drone.sculta`
 - `assets/sculta/tiling_validation_assembly.sculta`
 - `assets/sculta/unity_calibration_assembly.sculta`
@@ -70,7 +72,7 @@ These can continue without any engine work:
 
 1. Drone follow-up: Unity pivot validation, per-pincer knuckle parenting if articulation requires it, plus body panel seams/hatch latch hardware in a later body-focused pass.
 2. Data-core follow-up: Unity close-up review of connector gap/bearing cages/contact shadows; optional true sloped keyway lead-ins and connector latch shell if the rear connector becomes a hero close-up.
-3. Hull-breach follow-up: modular reuse around a non-circular breach, doubler plates, cable-end collars and Unity close-up review.
+3. Hull-breach follow-up: Unity close-up review of doubler z-fighting, crimp/copper readability, honeycomb seating and foil scale; optional generalized small/medium/large non-circular tear presets.
 4. Wayfinding follow-up: Unity close-up review of segmented small text, screw/washer z-fighting and curved-sheet shading; optional continuous-stroke block-letter library or radius variants if hero placement requires them.
 5. Cryo follow-up: single-pod export/layout if needed, latch linkage, manifold gauge, valve packing and Unity close-up review.
 6. Docking-tunnel follow-up: clamp pose/clearance test, light-out/damaged variants and Unity close-up intersection review.

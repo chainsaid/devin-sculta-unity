@@ -274,6 +274,29 @@ pipe_anchor_sockets = inst(_pipe_anchor,
    + [(1.23*cos(305*pi/180),-0.155,breach_z+1.23*sin(305*pi/180))],
   name="pipe_anchor_socket", group="breach/service_anchors")
 
+# Bolted doubler plates reinforce selected sound rim fasteners. Their long axis is radial,
+# tying intact outer construction back into the hoop line without covering the torn petals.
+_rim_doubler_plate = box(0.20,0.016,0.110)
+  | bevel(all,0.006,segs=1)
+  | add(cyl(0.012,0.026,segs=14,axis=y,at=(-0.060,-0.010,0)))
+  | add(cyl(0.012,0.026,segs=14,axis=y,at=( 0.060,-0.010,0)))
+  | mat("rim_doubler_steel", color=(0.20,0.22,0.21), metallic=0.86, roughness=0.28)
+rim_doubler_plates = inst(_rim_doubler_plate,
+  at=[(1.20*cos((20+60*i)*pi/180),-0.184,breach_z+1.20*sin((20+60*i)*pi/180)) for i in range(6)],
+  rot=[(0,-(20+60*i),0) for i in range(6)],
+  name="rim_doubler_plate", group="breach/reinforcement/doubler_plates")
+
+# Square doubler/backing plates behind the pipe-anchor hex flanges. They make the pass-throughs
+# read as bolted reinforcement rather than small sockets floating on the torn skin.
+_pipe_anchor_doubler = box(0.155,0.016,0.155)
+  | bevel(all,0.008,segs=1)
+  | mat("pipe_anchor_doubler_steel", color=(0.18,0.20,0.19), metallic=0.84, roughness=0.30)
+pipe_anchor_doubler_plates = inst(_pipe_anchor_doubler,
+  at=[(1.23*cos((115+35*i)*pi/180),-0.168,breach_z+1.23*sin((115+35*i)*pi/180)) for i in range(3)]
+   + [(1.23*cos(305*pi/180),-0.168,breach_z+1.23*sin(305*pi/180))],
+  rot=[(0,-115,0),(0,-150,0),(0,-185,0),(0,-305,0)],
+  name="pipe_anchor_doubler", group="breach/service_anchors/doubler_plates")
+
 # Broken service pipe/cable runs following the upper rim. They terminate at hard anchor points;
 # flexible slack, foil and cloth-like tearing remain Unity-side detail work.
 pipe_run_black = tube([(1.29*cos((160-6*i)*pi/180),-0.205,breach_z+1.29*sin((160-6*i)*pi/180)) for i in range(11)],r=0.032)
@@ -301,6 +324,37 @@ cable_tail_upper_right = tube([(0.99,-0.235,2.36),(1.08,-0.260,2.45),(1.15,-0.24
 cable_tail_lower_left = tube([(-1.06,-0.235,0.70),(-1.16,-0.250,0.61),(-1.25,-0.235,0.54)],r=0.012)
   | mat("cable_tail_red", color=cable_red, metallic=0.04, roughness=0.72)
   | group("breach/services")
+
+# Crimped cable-end collars and exposed copper wire ends. The collars are short rigid tube
+# assemblies aligned with the existing tail directions; separate bright crimp bands overlap
+# the darker strain-relief sleeves as manufactured hardware.
+cable_end_collar_upper = tube([(1.115,-0.252,2.485),(1.147,-0.246,2.517)],r=0.016)
+  | mat("cable_end_collar_dark", color=(0.075,0.082,0.080), metallic=0.72, roughness=0.34)
+  | group("breach/services/cable_end_collars")
+cable_end_crimp_upper = tube([(1.132,-0.249,2.502),(1.145,-0.247,2.515)],r=0.019)
+  | mat("cable_end_crimp_bright", color=bright_fracture, metallic=0.90, roughness=0.24)
+  | group("breach/services/cable_end_collars")
+cable_end_wires_upper = union([
+  tube([(1.147,-0.246,2.517),(1.169,-0.241,2.539)],r=0.0025),
+  tube([(1.147,-0.246,2.517),(1.164,-0.230,2.535)],r=0.0022),
+  tube([(1.147,-0.246,2.517),(1.166,-0.255,2.534)],r=0.0022)
+])
+  | mat("exposed_copper_wire", color=copper, metallic=0.86, roughness=0.30)
+  | group("breach/services/cable_end_collars")
+
+cable_end_collar_lower = tube([(-1.207,-0.243,0.574),(-1.246,-0.236,0.543)],r=0.019)
+  | mat("cable_end_collar_dark", color=(0.075,0.082,0.080), metallic=0.72, roughness=0.34)
+  | group("breach/services/cable_end_collars")
+cable_end_crimp_lower = tube([(-1.226,-0.240,0.559),(-1.244,-0.236,0.545)],r=0.023)
+  | mat("cable_end_crimp_bright", color=bright_fracture, metallic=0.90, roughness=0.24)
+  | group("breach/services/cable_end_collars")
+cable_end_wires_lower = union([
+  tube([(-1.246,-0.236,0.543),(-1.273,-0.231,0.520)],r=0.0032),
+  tube([(-1.246,-0.236,0.543),(-1.270,-0.226,0.533)],r=0.0028),
+  tube([(-1.246,-0.236,0.543),(-1.268,-0.244,0.515)],r=0.0028)
+])
+  | mat("exposed_copper_wire", color=copper, metallic=0.86, roughness=0.30)
+  | group("breach/services/cable_end_collars")
 
 # -----------------------------------------------------------------------------
 # Loose salvageable fragment subset on the deck. These are independent pivot-ready hard-surface

@@ -454,6 +454,12 @@ namespace DeepOrbitValidation
                 ", " + meshState;
         }
 
+        private static Vector3 RendererCenter(Transform transform)
+        {
+            var renderer = transform == null ? null : transform.GetComponent<MeshRenderer>();
+            return renderer == null ? Vector3.zero : renderer.bounds.center;
+        }
+
         private static bool TryComputeKeywordCenter(GameObject root, string needle, out Vector3 center)
         {
             center = Vector3.zero;
@@ -1394,48 +1400,74 @@ namespace DeepOrbitValidation
             var leftUpper = FindExactTransform(drone, "claw_left_upper_pincer");
             var rightLower = FindExactTransform(drone, "claw_right_lower_pincer");
             var rightUpper = FindExactTransform(drone, "claw_right_upper_pincer");
-            AddLocalXRotation(leftUpper, -22f);
-            AddLocalXRotation(leftLower, 22f);
-            AddLocalXRotation(rightUpper, -22f);
-            AddLocalXRotation(rightLower, 22f);
+            var leftLowerChain = leftLower == null ? null : leftLower.parent;
+            var leftUpperChain = leftUpper == null ? null : leftUpper.parent;
+            var rightLowerChain = rightLower == null ? null : rightLower.parent;
+            var rightUpperChain = rightUpper == null ? null : rightUpper.parent;
+            var leftLowerTip = FindExactTransform(drone, "claw_left_lower_tip");
+            var leftUpperTip = FindExactTransform(drone, "claw_left_upper_tip");
+            var rightLowerTip = FindExactTransform(drone, "claw_right_lower_tip");
+            var rightUpperTip = FindExactTransform(drone, "claw_right_upper_tip");
+            Vector3 leftLowerTipBefore = RendererCenter(leftLowerTip);
+            Vector3 leftUpperTipBefore = RendererCenter(leftUpperTip);
+            Vector3 rightLowerTipBefore = RendererCenter(rightLowerTip);
+            Vector3 rightUpperTipBefore = RendererCenter(rightUpperTip);
+
+            AddLocalXRotation(leftUpperChain, -22f);
+            AddLocalXRotation(leftLowerChain, 22f);
+            AddLocalXRotation(rightUpperChain, -22f);
+            AddLocalXRotation(rightLowerChain, 22f);
 
             foreach (var pair in new[]
             {
-                new { Name = "left lower", Node = leftLower },
-                new { Name = "left upper", Node = leftUpper },
-                new { Name = "right lower", Node = rightLower },
-                new { Name = "right upper", Node = rightUpper }
+                new { Name = "left lower", Shell = leftLower, Chain = leftLowerChain, Tip = leftLowerTip, Before = leftLowerTipBefore, Expected = "lower_chain" },
+                new { Name = "left upper", Shell = leftUpper, Chain = leftUpperChain, Tip = leftUpperTip, Before = leftUpperTipBefore, Expected = "upper_chain" },
+                new { Name = "right lower", Shell = rightLower, Chain = rightLowerChain, Tip = rightLowerTip, Before = rightLowerTipBefore, Expected = "lower_chain" },
+                new { Name = "right upper", Shell = rightUpper, Chain = rightUpperChain, Tip = rightUpperTip, Before = rightUpperTipBefore, Expected = "upper_chain" }
             })
             {
-                float outside = MeshOriginOutsideDistance(pair.Node);
-                AddArticulation(report, sceneName, "drone " + pair.Name + " pincer", pair.Node,
-                    "mesh-local pivot origin audit plus ±22 degree temporary X-axis pose",
-                    outside <= 0.020f ? "pivot-ready shell; attachments not linked" : "pivot placement suspect",
-                    PivotEvidence(pair.Node) + "; knuckles/tips are sibling nodes and were not rotated by this hierarchy test");
+                float outside = MeshOriginOutsideDistance(pair.Shell);
+                float tipTravel = pair.Tip == null ? 0f : Vector3.Distance(pair.Before, RendererCenter(pair.Tip));
+                bool chainParented = pair.Chain != null && pair.Chain.name == pair.Expected &&
+                    pair.Shell != null && pair.Shell.parent == pair.Chain &&
+                    pair.Tip != null && pair.Tip.parent == pair.Chain;
+                bool linked = chainParented && tipTravel > 0.008f;
+                AddArticulation(report, sceneName, "drone " + pair.Name + " pincer chain", pair.Chain,
+                    "rotate exported chain parent ±22 degrees about local X; moving knuckle/tip must be children and follow",
+                    linked ? "pivot chain linked" : (chainParented ? "chain hierarchy present but motion response weak" : "chain hierarchy incomplete"),
+                    "chain localPosition=" + (pair.Chain == null ? "missing" : ValidationUtility.Vec(pair.Chain.localPosition)) +
+                    ", childCount=" + (pair.Chain == null ? "0" : pair.Chain.childCount.ToString()) +
+                    ", shell parent=" + (pair.Shell == null || pair.Shell.parent == null ? "missing" : pair.Shell.parent.name) +
+                    ", tip parent=" + (pair.Tip == null || pair.Tip.parent == null ? "missing" : pair.Tip.parent.name) +
+                    ", tip bounds-center travel=" + ValidationUtility.F(tipTravel) + " m, shell " + PivotEvidence(pair.Shell));
             }
+
             var wrist0 = FindExactTransform(drone, "claw_wrist_hub_0");
-            var tip0 = FindExactTransform(drone, "claw_tip_0");
-            var knuckle0 = FindExactTransform(drone, "claw_knuckle_0");
-            AddArticulation(report, sceneName, "drone claw tip/knuckle chain", tip0,
-                "parenting audit during pincer pose",
-                "hierarchy limitation",
-                "tip0 parent=" + (tip0 == null || tip0.parent == null ? "missing" : tip0.parent.name) +
-                ", knuckle0 parent=" + (knuckle0 == null || knuckle0.parent == null ? "missing" : knuckle0.parent.name) +
-                "; both remain static when pincer shell nodes rotate");
+            var baseKnuckle0 = FindExactTransform(drone, "claw_base_knuckle_0");
+            var movingKnuckle = FindExactTransform(drone, "claw_left_upper_mid_knuckle");
+            AddArticulation(report, sceneName, "drone claw fixed/moving bearing split", movingKnuckle,
+                "parenting audit after chain pose",
+                movingKnuckle != null && movingKnuckle.parent != null && movingKnuckle.parent.name == "upper_chain" &&
+                baseKnuckle0 != null && baseKnuckle0.parent != null && baseKnuckle0.parent.name == "bearings"
+                    ? "moving bearing follows chain; wrist/base bearing remains fixed clevis hardware"
+                    : "bearing hierarchy incomplete",
+                "moving knuckle parent=" + (movingKnuckle == null || movingKnuckle.parent == null ? "missing" : movingKnuckle.parent.name) +
+                ", base knuckle parent=" + (baseKnuckle0 == null || baseKnuckle0.parent == null ? "missing" : baseKnuckle0.parent.name) +
+                ", wrist hub parent=" + (wrist0 == null || wrist0.parent == null ? "missing" : wrist0.parent.name));
             AddArticulation(report, sceneName, "drone hydraulic actuator", FindExactTransform(drone, "leg_front_left_hydraulic_rod"),
                 "hydraulic node audit",
                 "separate rigid nodes; no validated kinematic constraint",
                 PivotEvidence(FindExactTransform(drone, "leg_front_left_hydraulic_rod")) + "; hose is a separate fixed mesh");
 
-            Vector3 focus = leftUpper == null || leftLower == null
+            Vector3 focus = leftUpperChain == null || leftLowerChain == null
                 ? (wrist0 == null ? bounds.center : wrist0.position)
-                : (leftUpper.position + leftLower.position) * 0.5f;
+                : (leftUpperChain.position + leftLowerChain.position) * 0.5f;
             RenderPerspectiveShot(report, sceneName, "articulation_drone_context", camera, screenshotRoot,
                 bounds.center + new Vector3(1.05f, 0.72f, 1.10f), bounds.center + new Vector3(0f, 0.16f, 0.04f), 43f,
-                "context: drone pincer shells posed open in a temporary validation scene; sibling tips/knuckles intentionally left unposed to expose hierarchy behavior", 0.012f, 12f);
+                "context: drone claw-chain parents posed open; moving mid-knuckles and tips are children of the same pivot groups", 0.012f, 12f);
             RenderPerspectiveShot(report, sceneName, "articulation_drone_pincer_macro", camera, screenshotRoot,
                 focus + new Vector3(0.22f, 0.13f, 0.22f), focus, 39f,
-                "macro: left wrist/pincer pivot pose; compare moving shell against static knuckles/tips", 0.006f, 5f);
+                "macro: left wrist pivot-chain pose; pincer shell, moving knuckle and tip articulate together while base clevis hardware stays fixed", 0.006f, 5f);
             return SaveScene(scene, sceneName);
         }
 
@@ -1448,19 +1480,29 @@ namespace DeepOrbitValidation
             var ring = ValidationUtility.InstantiateAsset(assets["docking_tunnel_ring"].prefab, root, "docking_tunnel_ring_posed", Vector3.zero);
             ValidationUtility.AddPointLight(root, "clamp macro fill", new Vector3(-2.5f, 0.8f, 1.5f), 4.5f, 1.3f, new Color(0.65f, 0.78f, 1f));
 
+            var jawChain0 = FindExactTransform(ring, "jaw_chain_0");
             var jaw0 = FindExactTransform(ring, "docking_clamp_jaw_0");
             var barrel0 = FindExactTransform(ring, "docking_hydraulic_barrel_0");
             var rod0 = FindExactTransform(ring, "docking_hydraulic_rod_0");
             var drivePin0 = FindExactTransform(ring, "docking_hydraulic_drive_pin_0");
             var jawRenderer = jaw0 == null ? null : jaw0.GetComponent<MeshRenderer>();
             Vector3 jawCenter = jawRenderer == null ? new Vector3(-2.48f, 0.1f, 0.52f) : jawRenderer.bounds.center;
-            Vector3 compensatedPivot = new Vector3(Mathf.Sign(jawCenter.x) * 2.52f, 0f, Mathf.Sign(jawCenter.z) * 0.43f);
+            Vector3 shearPivot = jawChain0 == null
+                ? new Vector3(Mathf.Sign(jawCenter.x) * 2.52f, 0f, Mathf.Sign(jawCenter.z) * 0.43f)
+                : jawChain0.position;
+            Vector3 jawBefore = RendererCenter(jaw0);
+            Vector3 drivePinBefore = RendererCenter(drivePin0);
 
-            ValidationUtility.CreateColoredBox(root, "cyan clamp shear-pin pivot witness", compensatedPivot, new Vector3(0.07f, 0.07f, 0.07f), new Color(0.03f, 0.75f, 1f, 1f), 0.15f, 0.28f);
-            if (jaw0 != null)
-                jaw0.RotateAround(compensatedPivot, Vector3.up, 16f);
-            if (drivePin0 != null)
-                drivePin0.RotateAround(compensatedPivot, Vector3.up, 16f);
+            ValidationUtility.CreateColoredBox(root, "cyan clamp shear-pin pivot witness", shearPivot, new Vector3(0.07f, 0.07f, 0.07f), new Color(0.03f, 0.75f, 1f, 1f), 0.15f, 0.28f);
+            if (jawChain0 != null)
+                jawChain0.localRotation = Quaternion.Euler(0f, 16f, 0f) * jawChain0.localRotation;
+            else
+            {
+                if (jaw0 != null)
+                    jaw0.RotateAround(shearPivot, Vector3.up, 16f);
+                if (drivePin0 != null)
+                    drivePin0.RotateAround(shearPivot, Vector3.up, 16f);
+            }
 
             foreach (var pair in new[]
             {
@@ -1471,26 +1513,36 @@ namespace DeepOrbitValidation
             {
                 float outside = MeshOriginOutsideDistance(pair.Node);
                 AddArticulation(report, sceneName, "docking " + pair.Label, pair.Node,
-                    "mesh-local pivot origin audit; jaw pose uses RotateAround compensation",
-                    outside <= 0.020f ? "pivot-ready" : "pivot not encoded at node origin",
-                    PivotEvidence(pair.Node) + "; compensated shear-pin pivot=" + ValidationUtility.Vec(compensatedPivot));
+                    "mesh-local pivot origin audit after exporting unique cardinal pivot nodes",
+                    outside <= 0.060f ? "pivot-ready" : "pivot not encoded at node origin",
+                    PivotEvidence(pair.Node) + "; exported shear-pin pivot=" + ValidationUtility.Vec(shearPivot) +
+                    (pair.Node == jaw0 ? "; jaw origin may sit up to the 0.045 m shear-pin-hole radius outside solid mesh" : ""));
             }
-            AddArticulation(report, sceneName, "docking clamp jaw 0 compensated pose", jaw0,
-                "16 degree temporary rotation about inferred shear-pin axis",
-                "visual compensated pose only",
-                "mesh vertices remain in tunnel-absolute coordinates while node origin is the tunnel axis; RotateAround validates geometry clearance but is not a production animation rig");
+
+            float jawTravel = Vector3.Distance(jawBefore, RendererCenter(jaw0));
+            float drivePinTravel = Vector3.Distance(drivePinBefore, RendererCenter(drivePin0));
+            bool chainLinked = jawChain0 != null && jaw0 != null && drivePin0 != null &&
+                jaw0.parent == jawChain0 && drivePin0.parent == jawChain0 && jawTravel > 0.015f && drivePinTravel > 0.015f;
+            AddArticulation(report, sceneName, "docking clamp jaw 0 shear-pin chain", jawChain0,
+                "16 degree local-Y rotation of exported jaw_chain_0 pivot group",
+                chainLinked ? "jaw and drive pin linked under shear-pin pivot group" : "shear-pin pivot group incomplete",
+                "chain localPosition=" + (jawChain0 == null ? "missing" : ValidationUtility.Vec(jawChain0.localPosition)) +
+                ", jaw parent=" + (jaw0 == null || jaw0.parent == null ? "missing" : jaw0.parent.name) +
+                ", drive-pin parent=" + (drivePin0 == null || drivePin0.parent == null ? "missing" : drivePin0.parent.name) +
+                ", jaw bounds-center travel=" + ValidationUtility.F(jawTravel) + " m" +
+                ", drive-pin bounds-center travel=" + ValidationUtility.F(drivePinTravel) + " m");
             AddArticulation(report, sceneName, "docking hydraulic chain", rod0,
                 "two-pivot hydraulic linkage audit",
-                "not animation-ready as hierarchy",
-                "barrel/rod/drive pin are sibling instanced nodes with cardinal rotations; no parent/child constraint or telescoping linkage is encoded");
+                "barrel/rod pivot-ready; telescoping linkage constraint still not encoded",
+                PivotEvidence(rod0) + "; barrel and rod are unique pivot-bearing nodes, but a production rig still needs a two-point telescoping constraint");
 
-            Vector3 target = jawRenderer == null ? compensatedPivot : jawCenter;
+            Vector3 target = jawRenderer == null ? shearPivot : jawCenter;
             RenderPerspectiveShot(report, sceneName, "articulation_docking_context", camera, screenshotRoot,
                 new Vector3(4.30f, 3.25f, -4.55f), new Vector3(0f, 0f, 0f), 46f,
-                "context: docking ring with clamp jaw 0 posed by world-space RotateAround compensation; cyan cube marks inferred shear-pin pivot", 0.025f, 25f);
+                "context: docking ring with exported jaw_chain_0 rotated about its shear-pin pivot; cyan cube marks the encoded pivot", 0.025f, 25f);
             RenderPerspectiveShot(report, sceneName, "articulation_docking_clamp_macro", camera, screenshotRoot,
                 target + new Vector3(0.95f, 0.55f, 0.85f), target, 40f,
-                "macro: posed clamp jaw, static hydraulic barrel/rod and shear-pin pivot witness; exposes missing pivot-local mesh encoding", 0.008f, 8f);
+                "macro: clamp jaw and drive pin articulate together; barrel/rod have local pivots but still need a telescoping constraint", 0.008f, 8f);
             return SaveScene(scene, sceneName);
         }
 
@@ -1766,7 +1818,7 @@ namespace DeepOrbitValidation
                 },
                 ["recovery_drone"] = new[]
                 {
-                    new DetailSpec("left_manipulator_closeup", new[] { "claw_left", "claw_wrist_hub_0", "claw_knuckle_0", "claw_tip_0" }, new Vector3(0.75f, 0.35f, 1f), 1.55f, false, false, "split claw pivot hierarchy, knuckles and hardened tips"),
+                    new DetailSpec("left_manipulator_closeup", new[] { "claw_left", "claw_wrist_hub_0", "claw_left_upper_mid_knuckle", "claw_left_upper_tip" }, new Vector3(0.75f, 0.35f, 1f), 1.55f, false, false, "split claw pivot hierarchy, knuckles and hardened tips"),
                     new DetailSpec("hydraulic_hose_closeup", new[] { "leg_front_left_hydraulic", "hose_body_fitting_front_left", "hose_actuator_fitting_front_left" }, new Vector3(0.85f, 0.30f, -0.75f), 1.50f, false, false, "hydraulic hose slack and end-fitting contact")
                 }
             };

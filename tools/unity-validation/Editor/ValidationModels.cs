@@ -15,6 +15,7 @@ namespace DeepOrbitValidation
         public float gltf_size_y;
         public float gltf_size_z;
         public int gltf_nodes;
+        public int gltf_scene_roots;
         public int gltf_mesh_nodes;
         public int gltf_mesh_definitions;
         public int gltf_primitives;
@@ -49,7 +50,9 @@ namespace DeepOrbitValidation
         public float size_delta_y;
         public float size_delta_z;
         public string axis_size_check = "not run";
+        public string bounds_contributors = "";
         public int gltf_nodes;
+        public int gltf_scene_roots;
         public int gltf_mesh_nodes;
         public int gltf_mesh_definitions;
         public int gltf_primitives;

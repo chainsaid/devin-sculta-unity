@@ -132,7 +132,7 @@ namespace DeepOrbitValidation
             if (skybox != null)
                 RenderSettings.skybox = skybox;
             RenderSettings.ambientMode = AmbientMode.Skybox;
-            RenderSettings.ambientIntensity = 0.85f;
+            RenderSettings.ambientIntensity = 0.95f;
             RenderSettings.fog = false;
 
             if (includeFloor)

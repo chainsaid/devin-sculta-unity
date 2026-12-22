@@ -24,8 +24,9 @@ namespace DeepOrbitValidation
             public bool orthographic;
             public bool firstRendererOnly;
             public string note;
+            public float fieldOfView;
 
-            public DetailSpec(string suffix, string[] keywords, Vector3 direction, float margin = 1.25f, bool orthographic = false, bool firstRendererOnly = false, string note = "")
+            public DetailSpec(string suffix, string[] keywords, Vector3 direction, float margin = 1.25f, bool orthographic = false, bool firstRendererOnly = false, string note = "", float fieldOfView = 36f)
             {
                 this.suffix = suffix;
                 this.keywords = keywords;
@@ -34,6 +35,7 @@ namespace DeepOrbitValidation
                 this.orthographic = orthographic;
                 this.firstRendererOnly = firstRendererOnly;
                 this.note = note;
+                this.fieldOfView = fieldOfView;
             }
         }
 
@@ -93,7 +95,8 @@ namespace DeepOrbitValidation
             bool firstRendererOnly = false,
             float margin = 1.22f,
             bool orthographic = false,
-            string note = "")
+            string note = "",
+            float fieldOfView = 36f)
         {
             if (!ValidationUtility.TryComputeBounds(subject, out Bounds fallbackBounds))
             {
@@ -114,9 +117,31 @@ namespace DeepOrbitValidation
                 targetNote += " keyword_match=none_fallback_to_asset_bounds";
             }
 
+            float previousFieldOfView = camera.fieldOfView;
+            camera.fieldOfView = fieldOfView;
             ValidationUtility.FrameCamera(camera, bounds, direction, margin, orthographic);
+            GameObject detailFill = null;
+            if (keywords != null)
+            {
+                detailFill = new GameObject("temporary detail fill light");
+                detailFill.transform.rotation = camera.transform.rotation;
+                var light = detailFill.AddComponent<Light>();
+                light.type = LightType.Directional;
+                light.color = new Color(0.78f, 0.86f, 1.0f, 1.0f);
+                light.intensity = 0.25f;
+                light.shadows = LightShadows.None;
+            }
             string output = Path.Combine(screenshotRoot, shotName + ".png");
-            ValidationUtility.RenderCameraShot(report, sceneName, shotName, camera, output, targetNote);
+            try
+            {
+                ValidationUtility.RenderCameraShot(report, sceneName, shotName, camera, output, targetNote);
+            }
+            finally
+            {
+                if (detailFill != null)
+                    UnityEngine.Object.DestroyImmediate(detailFill);
+                camera.fieldOfView = previousFieldOfView;
+            }
         }
 
         private static string BuildCalibration(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
@@ -147,14 +172,14 @@ namespace DeepOrbitValidation
 
             camera.orthographic = false;
             camera.fieldOfView = 55f;
-            camera.transform.position = new Vector3(2.45f, -1.10f, -3.75f);
-            camera.transform.LookAt(new Vector3(2.45f, -1.10f, 2.8f));
+            camera.transform.position = new Vector3(-2.45f, -1.10f, -3.75f);
+            camera.transform.LookAt(new Vector3(-2.45f, -1.10f, 2.8f));
             camera.nearClipPlane = 0.015f;
             camera.farClipPlane = 30f;
             ValidationUtility.RenderCameraShot(report, sceneName, "tiling_validation_corridor_axis", camera, Path.Combine(screenshotRoot, "tiling_validation_corridor_axis.png"), "inside repeated simplified corridor; checks pitch cadence and seam doubling");
 
-            camera.transform.position = new Vector3(-1.95f, -0.92f, -3.75f);
-            camera.transform.LookAt(new Vector3(-1.95f, -0.92f, 2.8f));
+            camera.transform.position = new Vector3(1.95f, -0.92f, -3.75f);
+            camera.transform.LookAt(new Vector3(1.95f, -0.92f, 2.8f));
             ValidationUtility.RenderCameraShot(report, sceneName, "tiling_validation_docking_axis", camera, Path.Combine(screenshotRoot, "tiling_validation_docking_axis.png"), "inside repeated simplified docking tunnel; checks pitch cadence and ring seam doubling");
 
             return SaveScene(scene, sceneName);
@@ -221,8 +246,8 @@ namespace DeepOrbitValidation
             ValidationUtility.RenderCameraShot(report, sceneName, "production_docking_axis_tiling", camera, Path.Combine(screenshotRoot, "production_docking_axis_tiling.png"), "inside production docking tunnel at walkway eye height; repeated 0.98 m pitch and entry ring");
 
             camera.fieldOfView = 38f;
-            camera.transform.position = new Vector3(corridorX - 0.72f, corridorY + 1.55f, -2.10f);
-            camera.transform.LookAt(new Vector3(corridorX + 0.10f, corridorY + 1.05f, -0.58f));
+            camera.transform.position = new Vector3(corridorX - 0.34f, corridorY + 1.32f, -2.55f);
+            camera.transform.LookAt(new Vector3(corridorX, corridorY + 1.15f, -0.58f));
             ValidationUtility.RenderCameraShot(report, sceneName, "production_trim_joint_closeup", camera, Path.Combine(screenshotRoot, "production_trim_joint_closeup.png"), "sparse airlock connection collar at tiled interface; gasket/fishplate/contact-shadow inspection");
 
             camera.transform.position = new Vector3(tunnelX + 1.55f, -0.68f, -1.65f);
@@ -242,56 +267,57 @@ namespace DeepOrbitValidation
                 },
                 ["airlock_corridor_connection_trim"] = new[]
                 {
-                    new DetailSpec("service_connector_closeup", new[] { "service_connector", "service_socket" }, new Vector3(0.75f, 0.38f, -1f), 1.55f, false, false, "socket shells, inserts, cover hinge and cable contact"),
-                    new DetailSpec("threshold_closeup", new[] { "threshold_bridge", "connection_threshold" }, new Vector3(0.55f, 0.22f, -1f), 1.50f, false, false, "threshold cleats/hinges and joint contact")
+                    new DetailSpec("service_connector_closeup", new[] { "service_connector", "service_socket" }, new Vector3(0.75f, 0.38f, 1f), 1.55f, false, false, "socket shells, inserts, cover hinge and cable contact"),
+                    new DetailSpec("threshold_closeup", new[] { "threshold_bridge", "connection_threshold" }, new Vector3(0.55f, 0.22f, 1f), 1.50f, false, false, "threshold cleats/hinges and joint contact")
                 },
                 ["docking_tunnel_midsection"] = new[]
                 {
-                    new DetailSpec("liner_hoop_detail", new[] { "mid_hoop_rib", "inner_liner", "mid_compression" }, new Vector3(0.8f, 0.30f, -1f), 1.35f, false, true, "liner/rib/gasket shading and tiling-layer separation")
+                    new DetailSpec("liner_hoop_detail", new[] { "mid_light_housing_0", "mid_light_lens_0", "mid_outer_panel_seam_0" }, new Vector3(0.8f, 0.30f, -1f), 1.45f, false, false, "local liner/seam/light layering near the hoop; contact-shadow and material-index check")
                 },
                 ["docking_tunnel_ring"] = new[]
                 {
-                    new DetailSpec("docking_clamp_closeup", new[] { "docking_clamp_0", "docking_clamp_jaw_0", "docking_hydraulic_barrel_0", "docking_hydraulic_rod_0" }, new Vector3(0.9f, 0.50f, -1f), 1.55f, false, false, "clamp jaw, pin and hydraulic contact-shadow inspection")
+                    new DetailSpec("docking_clamp_closeup", new[] { "docking_clamp_0", "docking_clamp_jaw_0", "docking_hydraulic_barrel_0", "docking_hydraulic_rod_0" }, new Vector3(-0.9f, 0.45f, 0.65f), 1.55f, false, false, "clamp jaw, pin and hydraulic contact-shadow inspection")
                 },
                 ["hull_breach_fragment_kit"] = new[]
                 {
-                    new DetailSpec("rim_doubler_closeup", new[] { "rim_doubler_plate_0" }, new Vector3(0.45f, 0.22f, -1f), 1.65f, false, true, "bolted doubler on curled petal; z-fighting/contact inspection"),
-                    new DetailSpec("copper_crimp_closeup", new[] { "cable_end_wires_lower", "cable_end_crimp_lower", "cable_end_collar_lower" }, new Vector3(0.45f, 0.24f, -1f), 1.60f, false, false, "lower cable collar/crimp/exposed copper readability"),
-                    new DetailSpec("honeycomb_closeup", new[] { "honeycomb_cell_0", "honeycomb_cell_1", "honeycomb_cell_2" }, new Vector3(0.45f, 0.24f, -1f), 1.50f, false, false, "exposed honeycomb cell seating and backing contact")
+                    new DetailSpec("rim_doubler_closeup", new[] { "rim_doubler_plate_0" }, new Vector3(-1f, 0.18f, 0.25f), 1.65f, false, true, "bolted doubler on curled petal; z-fighting/contact inspection"),
+                    new DetailSpec("copper_crimp_closeup", new[] { "cable_end_wires_lower", "cable_end_crimp_lower", "cable_end_collar_lower" }, new Vector3(0.45f, 0.24f, 1f), 1.60f, false, false, "lower cable collar/crimp/exposed copper readability"),
+                    new DetailSpec("honeycomb_closeup", new[] { "honeycomb_cell_0" }, new Vector3(0.45f, 0.24f, 1f), 1.55f, false, true, "exposed honeycomb cell seating and backing contact")
                 },
                 ["hull_breach_noncircular_variant"] = new[]
                 {
-                    new DetailSpec("nc_honeycomb_doubler_closeup", new[] { "nc_honeycomb_cell_0", "nc_honeycomb_cell_1", "nc_doubler" }, new Vector3(0.45f, 0.24f, -1f), 1.50f, false, false, "non-circular honeycomb/doubler seating"),
-                    new DetailSpec("nc_copper_closeup", new[] { "nc_cable_end_wires", "nc_cable_end_crimp", "nc_cable_end_collar" }, new Vector3(0.45f, 0.24f, -1f), 1.60f, false, false, "non-circular cable crimp/copper readability")
+                    new DetailSpec("nc_honeycomb_doubler_closeup", new[] { "nc_honeycomb_cell_0" }, new Vector3(0.45f, 0.24f, 1f), 1.55f, false, true, "non-circular honeycomb/doubler seating"),
+                    new DetailSpec("nc_copper_closeup", new[] { "nc_cable_end_wires", "nc_cable_end_crimp", "nc_cable_end_collar" }, new Vector3(0.45f, 0.24f, 1f), 1.60f, false, false, "non-circular cable crimp/copper readability")
                 },
                 ["gf731_wayfinding_kit"] = new[]
                 {
-                    new DetailSpec("airlock_small_text", new[] { "direction_airlock" }, new Vector3(0f, 0.055f, -1f), 1.38f, true, false, "orthographic small AIRLOCK text and screw/washer z-fighting check"),
-                    new DetailSpec("danger_exit_text", new[] { "danger_text", "exit_left_text", "exit_left_arrow" }, new Vector3(0f, 0.055f, -1f), 1.40f, true, false, "orthographic variant text readability and segmented-font review")
+                    new DetailSpec("airlock_small_text", new[] { "direction_airlock" }, new Vector3(0f, 0.055f, 1f), 1.38f, true, false, "orthographic small AIRLOCK text and screw/washer z-fighting check"),
+                    new DetailSpec("danger_exit_text", new[] { "danger_text", "exit_left_text", "exit_left_arrow" }, new Vector3(0f, 0.055f, 1f), 1.40f, true, false, "orthographic variant text readability and segmented-font review")
                 },
                 ["gf731_curved_wayfinding_variant"] = new[]
                 {
-                    new DetailSpec("curved_insert_closeup", new[] { "exit_insert", "curved_band_fastener", "curved" }, new Vector3(0.25f, 0.12f, -1f), 1.38f, false, false, "curved sheet shading, insert text and fastener contact")
+                    new DetailSpec("curved_insert_closeup", new[] { "exit_insert" }, new Vector3(0.25f, 0.12f, 1f), 1.38f, false, false, "curved sheet shading, insert text and fastener contact")
                 },
                 ["cryo_pod"] = new[]
                 {
-                    new DetailSpec("canopy_hinge_closeup", new[] { "hinge_shaft_hero", "canopy_hinge_block", "canopy_hinge_cap" }, new Vector3(0.85f, 0.30f, -0.75f), 1.55f, false, false, "hero canopy hinge hardware and contact shadows"),
-                    new DetailSpec("tray_seal_closeup", new[] { "cryo_tray_seal" }, new Vector3(0.85f, 0.26f, -0.75f), 1.48f, false, false, "tray seal seating and translucent canopy/material layering")
+                    new DetailSpec("canopy_hinge_closeup", new[] { "ca734_partial_open/canopy/hinge" }, new Vector3(0.85f, 0.30f, 0.75f), 1.55f, false, false, "hero canopy hinge hardware and contact shadows"),
+                    new DetailSpec("tray_seal_closeup", new[] { "cryo_tray_seal_0" }, new Vector3(0.65f, 0.75f, 0.55f), 1.48f, false, false, "tray seal seating and translucent canopy/material layering")
                 },
                 ["data_core_rack"] = new[]
                 {
-                    new DetailSpec("rear_connector_closeup", new[] { "rear_connector", "rear_key", "rear_guide_pin" }, new Vector3(0.75f, 0.30f, -1f), 1.55f, false, false, "cartridge blind-mate plug, keying and pin tips"),
-                    new DetailSpec("rack_socket_closeup", new[] { "rack_connector_socket", "socket_contact_spring" }, new Vector3(-0.70f, 0.34f, 1f), 1.55f, false, false, "rack socket/contact springs viewed from the rear side"),
-                    new DetailSpec("lock_bearing_closeup", new[] { "solenoid", "rail_carriage_block_0", "rail_bearing" }, new Vector3(0.9f, 0.34f, -0.65f), 1.55f, false, false, "service lock, carriage bearing cage and contact shadows")
+                    new DetailSpec("rear_connector_closeup", new[] { "rear_connector", "rear_key", "rear_guide_pin" }, new Vector3(1f, 0.18f, -0.35f), 1.0f, false, false, "cartridge blind-mate plug, keying and pin tips", 65f),
+                    new DetailSpec("rack_socket_closeup", new[] { "rack_connector_socket", "socket_contact_spring" }, new Vector3(1f, 0.15f, 0.02f), 1.0f, false, false, "rack socket/contact springs viewed edge-on through the side opening", 65f),
+                    new DetailSpec("service_lock_closeup", new[] { "rack/lock" }, new Vector3(0.75f, 0.32f, 1f), 1.50f, false, false, "service solenoid, plunger, spring and lock contact"),
+                    new DetailSpec("bearing_cage_closeup", new[] { "bearing_cage_retainer_0", "carriage_roller_0", "rail_carriage_block_0" }, new Vector3(1f, 0.30f, -0.45f), 1.60f, false, false, "carriage bearing cage/roller contact and z-fighting inspection")
                 },
                 ["data_core_lock_variants"] = new[]
                 {
-                    new DetailSpec("engaged_lock_closeup", new[] { "engaged_lock", "engaged_plunger", "engaged_witness" }, new Vector3(0.85f, 0.35f, -0.75f), 1.48f, false, false, "engaged plunger/plate/witness relationship"),
-                    new DetailSpec("travel_scale_closeup", new[] { "travel_scale", "witness_pointer" }, new Vector3(0.30f, 0.22f, -1f), 1.45f, false, false, "travel scale ticks and witness pointer readability")
+                    new DetailSpec("engaged_lock_closeup", new[] { "engaged_lock", "engaged_plunger", "engaged_witness" }, new Vector3(0.85f, 0.35f, 0.75f), 1.48f, false, false, "engaged plunger/plate/witness relationship"),
+                    new DetailSpec("travel_scale_closeup", new[] { "travel_scale", "witness_pointer" }, new Vector3(0.30f, 0.60f, 0.75f), 1.45f, false, false, "travel scale ticks and witness pointer readability")
                 },
                 ["recovery_drone"] = new[]
                 {
-                    new DetailSpec("left_manipulator_closeup", new[] { "claw_left", "claw_wrist_hub_0", "claw_knuckle_0", "claw_tip_0" }, new Vector3(0.75f, 0.35f, -1f), 1.55f, false, false, "split claw pivot hierarchy, knuckles and hardened tips"),
+                    new DetailSpec("left_manipulator_closeup", new[] { "claw_left", "claw_wrist_hub_0", "claw_knuckle_0", "claw_tip_0" }, new Vector3(0.75f, 0.35f, 1f), 1.55f, false, false, "split claw pivot hierarchy, knuckles and hardened tips"),
                     new DetailSpec("hydraulic_hose_closeup", new[] { "leg_front_left_hydraulic", "hose_body_fitting_front_left", "hose_actuator_fitting_front_left" }, new Vector3(0.85f, 0.30f, -0.75f), 1.50f, false, false, "hydraulic hose slack and end-fitting contact")
                 }
             };
@@ -327,13 +353,13 @@ namespace DeepOrbitValidation
             var root = StartScene(out var scene);
             var camera = ValidationUtility.CreateCamera(root, "Validation camera");
             var instance = ValidationUtility.InstantiateAsset(assets[assetName].prefab, root, assetName, Vector3.zero);
-            ValidationUtility.CenterInstanceOnStage(instance, 0.018f);
+            ValidationUtility.CenterInstanceOnStage(instance, 0.0f);
 
             if (!ValidationUtility.TryComputeBounds(instance, out Bounds bounds))
                 bounds = new Bounds(Vector3.zero, Vector3.one);
             ValidationUtility.SetupEnvironment(root, bounds.center, Mathf.Max(bounds.extents.magnitude, 0.7f), true, -0.005f);
 
-            RenderFramed(report, sceneName, assetName + "_overview", instance, camera, screenshotRoot, new Vector3(1f, 0.62f, -1f), margin: 1.24f, note: "asset overview after centering on validation floor");
+            RenderFramed(report, sceneName, assetName + "_overview", instance, camera, screenshotRoot, new Vector3(1f, 0.62f, 1f), margin: 1.24f, note: "asset overview after centering on validation floor");
             foreach (var detail in detailSpecs)
             {
                 RenderFramed(
@@ -348,7 +374,8 @@ namespace DeepOrbitValidation
                     detail.firstRendererOnly,
                     detail.margin,
                     detail.orthographic,
-                    detail.note);
+                    detail.note,
+                    detail.fieldOfView);
             }
 
             string path = SaveScene(scene, sceneName);

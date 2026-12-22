@@ -131,6 +131,8 @@ for name in asset_names:
     dest = project / "Assets" / "ValidationContent" / "GLB" / f"{name}.glb"
     shutil.copy2(source, dest)
     info = inspector.inspect(source)
+    gltf_json, _binary = inspector.read_glb(source)
+    scene_roots = len(gltf_json.get("scenes", [{}])[gltf_json.get("scene", 0)].get("nodes", []))
     entries.append({
         "name": name,
         "source_path": os.path.relpath(source, root),
@@ -141,6 +143,7 @@ for name in asset_names:
         "gltf_size_y": info["size"][1],
         "gltf_size_z": info["size"][2],
         "gltf_nodes": info["nodes"],
+        "gltf_scene_roots": scene_roots,
         "gltf_mesh_nodes": info["mesh_nodes"],
         "gltf_mesh_definitions": info["mesh_definitions"],
         "gltf_primitives": info["primitive_nodes"],

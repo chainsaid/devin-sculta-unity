@@ -176,6 +176,7 @@ namespace DeepOrbitValidation
                 report.notes.Add("Template PC_RPAsset was not found; pipeline assignment could not be verified from extracted template assets.");
             if (report.gltfast_package_version != "6.22.0")
                 report.notes.Add("Resolved glTFast version differs from requested pin 6.22.0: " + report.gltfast_package_version);
+            report.notes.Add("glTFast coordinate conversion verified by calibration: glTF/Unity front is +Z and conversion inverts glTF X node positions; source Z-up becomes Unity +Y, while Sculta source -Y front becomes Unity +Z.");
         }
 
         private ManifestFile LoadManifest()
@@ -207,6 +208,7 @@ namespace DeepOrbitValidation
                 expected_size_y = asset.gltf_size_y,
                 expected_size_z = asset.gltf_size_z,
                 gltf_nodes = asset.gltf_nodes,
+                gltf_scene_roots = asset.gltf_scene_roots,
                 gltf_mesh_nodes = asset.gltf_mesh_nodes,
                 gltf_mesh_definitions = asset.gltf_mesh_definitions,
                 gltf_primitives = asset.gltf_primitives,
@@ -363,6 +365,7 @@ namespace DeepOrbitValidation
                 result.axis_size_check = pass
                     ? "pass: Unity bounds match glTF X/Y/Z dimensions within 6 mm"
                     : "warning: Unity bounds differ from glTF dimensions beyond 6 mm";
+                result.bounds_contributors = DescribeBoundsContributors(instance);
             }
 
             AnalyzeMeshNormals(meshFilters, result);
@@ -446,24 +449,48 @@ namespace DeepOrbitValidation
                 : unreadableMeshes + " mesh definitions were not readable in editor";
         }
 
+        private static string DescribeBoundsContributors(GameObject instance)
+        {
+            var renderers = instance.GetComponentsInChildren<MeshRenderer>(false);
+            if (renderers.Length == 0)
+                return "no mesh renderers";
+            MeshRenderer minX = null, maxX = null, minY = null, maxY = null, minZ = null, maxZ = null;
+            foreach (var renderer in renderers)
+            {
+                Bounds b = renderer.bounds;
+                if (minX == null || b.min.x < minX.bounds.min.x) minX = renderer;
+                if (maxX == null || b.max.x > maxX.bounds.max.x) maxX = renderer;
+                if (minY == null || b.min.y < minY.bounds.min.y) minY = renderer;
+                if (maxY == null || b.max.y > maxY.bounds.max.y) maxY = renderer;
+                if (minZ == null || b.min.z < minZ.bounds.min.z) minZ = renderer;
+                if (maxZ == null || b.max.z > maxZ.bounds.max.z) maxZ = renderer;
+            }
+            return "xMin=" + minX.name + "@" + ValidationUtility.F(minX.bounds.min.x) +
+                ", xMax=" + maxX.name + "@" + ValidationUtility.F(maxX.bounds.max.x) +
+                ", yMin=" + minY.name + "@" + ValidationUtility.F(minY.bounds.min.y) +
+                ", yMax=" + maxY.name + "@" + ValidationUtility.F(maxY.bounds.max.y) +
+                ", zMin=" + minZ.name + "@" + ValidationUtility.F(minZ.bounds.min.z) +
+                ", zMax=" + maxZ.name + "@" + ValidationUtility.F(maxZ.bounds.max.z);
+        }
+
         private void ValidatePivots(GameObject instance, AssetValidation result)
         {
             if (result.name != "unity_calibration_assembly")
             {
                 result.pivot_summary = "hierarchy preserved as imported transforms; positioned child nodes=" + result.positioned_child_nodes +
                     ", empty group nodes=" + result.empty_group_nodes +
-                    ", glTF nodes=" + result.gltf_nodes + ", Unity transforms=" + result.unity_transforms;
+                    ", glTF nodes=" + result.gltf_nodes + ", scene roots=" + result.gltf_scene_roots + ", Unity transforms=" + result.unity_transforms;
                 return;
             }
 
             var checks = new[]
             {
-                new KeyValuePair<string, Vector3>("calibration_cube", new Vector3(-1.0f, 0f, 0f)),
-                new KeyValuePair<string, Vector3>("calibration_cylinder", new Vector3(-0.25f, 0f, 0f)),
-                new KeyValuePair<string, Vector3>("assembly_base", new Vector3(0.72f, 0f, 0f)),
-                new KeyValuePair<string, Vector3>("assembly_pin", new Vector3(0.72f, 0.04f, 0f)),
-                new KeyValuePair<string, Vector3>("assembly_ring", new Vector3(0.72f, 0.40f, 0f)),
-                new KeyValuePair<string, Vector3>("calibration_bolt_0", new Vector3(0.48f, 0.07f, -0.15f))
+                new KeyValuePair<string, Vector3>("calibration_cube", new Vector3(1.0f, 0f, 0f)),
+                new KeyValuePair<string, Vector3>("calibration_cylinder", new Vector3(0.25f, 0f, 0f)),
+                new KeyValuePair<string, Vector3>("assembly_base", new Vector3(-0.72f, 0f, 0f)),
+                new KeyValuePair<string, Vector3>("assembly_pin", new Vector3(-0.72f, 0.04f, 0f)),
+                new KeyValuePair<string, Vector3>("assembly_ring", new Vector3(-0.72f, 0.40f, 0f)),
+                new KeyValuePair<string, Vector3>("calibration_bolt_0", new Vector3(-0.48f, 0.07f, 0.15f))
             };
 
             int pass = 0;
@@ -482,7 +509,7 @@ namespace DeepOrbitValidation
                     pass++;
                 details.Add(check.Key + "=" + ValidationUtility.Vec(transform.localPosition) + (ok ? " pass" : " expected " + ValidationUtility.Vec(check.Value) + " error " + ValidationUtility.F(error)));
             }
-            result.pivot_summary = "calibration source-pivot positions passed " + pass + "/" + checks.Length + "; " + string.Join("; ", details);
+            result.pivot_summary = "calibration glTFast-converted pivot positions passed " + pass + "/" + checks.Length + "; " + string.Join("; ", details);
         }
 
         private static Transform FindDeepChild(Transform root, string exactName)

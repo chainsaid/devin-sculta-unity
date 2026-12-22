@@ -29,6 +29,21 @@ namespace DeepOrbitValidation
     }
 
     [Serializable]
+    public class MeshWindingValidation
+    {
+        public string mesh_name;
+        public int instance_count;
+        public int submeshes;
+        public int triangles;
+        public float total_triangle_area;
+        public float area_weighted_mean_dot;
+        public float positive_area_ratio;
+        public float negative_area_ratio;
+        public float indeterminate_area_ratio;
+        public string classification;
+    }
+
+    [Serializable]
     public class AssetValidation
     {
         public string name;
@@ -72,13 +87,39 @@ namespace DeepOrbitValidation
         public int empty_group_nodes;
         public float winding_normal_mean_dot;
         public float winding_normal_positive_ratio;
+        public float winding_normal_negative_area_ratio;
         public float radial_normal_positive_ratio;
+        public int winding_consistent_mesh_count;
+        public int winding_mixed_mesh_count;
+        public int winding_inverted_mesh_count;
         public string mesh_readability_note = "";
+        public List<MeshWindingValidation> winding_meshes = new List<MeshWindingValidation>();
         public string pivot_summary = "";
         public List<string> material_names = new List<string>();
         public List<string> shader_names = new List<string>();
         public List<string> pivot_examples = new List<string>();
         public string hierarchy_file = "";
+    }
+
+    [Serializable]
+    public class MeasurementRecord
+    {
+        public string scene;
+        public string name;
+        public string value;
+        public string units = "";
+        public string details = "";
+    }
+
+    [Serializable]
+    public class ArticulationRecord
+    {
+        public string scene;
+        public string mechanism;
+        public string node;
+        public string test;
+        public string result;
+        public string evidence = "";
     }
 
     [Serializable]
@@ -117,5 +158,7 @@ namespace DeepOrbitValidation
         public List<AssetValidation> assets = new List<AssetValidation>();
         public List<SceneRecord> scenes = new List<SceneRecord>();
         public List<ShotRecord> shots = new List<ShotRecord>();
+        public List<MeasurementRecord> measurements = new List<MeasurementRecord>();
+        public List<ArticulationRecord> articulation = new List<ArticulationRecord>();
     }
 }

@@ -140,14 +140,14 @@ namespace DeepOrbitValidation
                 var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 floor.name = "Validation floor";
                 floor.transform.SetParent(parent.transform, false);
-                float floorSize = Mathf.Max(4.0f, radius * 3.0f);
+                float floorSize = Mathf.Max(6.0f, radius * 4.2f);
                 floor.transform.localScale = new Vector3(floorSize, 0.045f, floorSize);
                 floor.transform.position = new Vector3(center.x, floorY - 0.0225f, center.z);
                 floor.GetComponent<MeshRenderer>().sharedMaterial = MakeMaterial(
-                    "validation_floor_matte",
-                    new Color(0.105f, 0.115f, 0.125f, 1.0f),
-                    0.04f,
-                    0.24f);
+                    "validation_floor_neutral",
+                    new Color(0.155f, 0.165f, 0.170f, 1.0f),
+                    0.03f,
+                    0.28f);
             }
 
             var keyGo = new GameObject("Key directional light");
@@ -174,6 +174,45 @@ namespace DeepOrbitValidation
             AddPointLight(parent, "Reverse soft light", center + new Vector3(0.72f, 0.45f, 0.68f) * radius, radius * 3.0f, 1.05f, new Color(0.48f, 0.68f, 1.0f));
         }
 
+
+        public static GameObject CreateColoredBox(
+            GameObject parent,
+            string name,
+            Vector3 center,
+            Vector3 size,
+            Color color,
+            float metallic = 0.05f,
+            float smoothness = 0.32f)
+        {
+            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = name;
+            box.transform.SetParent(parent.transform, false);
+            box.transform.position = center;
+            box.transform.localScale = size;
+            box.GetComponent<MeshRenderer>().sharedMaterial = MakeMaterial(name + "_material", color, metallic, smoothness);
+            return box;
+        }
+
+        public static GameObject CreateBackdropWall(
+            GameObject parent,
+            string name,
+            Vector3 center,
+            Vector2 size,
+            bool verticalXyPlane)
+        {
+            Vector3 scale = verticalXyPlane
+                ? new Vector3(size.x, size.y, 0.045f)
+                : new Vector3(0.045f, size.y, size.x);
+            return CreateColoredBox(
+                parent,
+                name,
+                center,
+                scale,
+                new Color(0.205f, 0.215f, 0.220f, 1.0f),
+                0.02f,
+                0.30f);
+        }
+
         public static Light AddPointLight(GameObject parent, string name, Vector3 position, float range, float intensity, Color color, bool shadows = false)
         {
             var go = new GameObject(name);
@@ -197,7 +236,7 @@ namespace DeepOrbitValidation
             camera.nearClipPlane = 0.005f;
             camera.farClipPlane = 120f;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.018f, 0.024f, 0.032f, 1.0f);
+            camera.backgroundColor = new Color(0.105f, 0.115f, 0.125f, 1.0f);
             camera.allowHDR = true;
             return camera;
         }
@@ -233,7 +272,8 @@ namespace DeepOrbitValidation
             string shotName,
             Camera camera,
             string outputPath,
-            string note)
+            string note,
+            Vector3? lookTarget = null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
             var rt = new RenderTexture(ShotWidth, ShotHeight, 24, RenderTextureFormat.ARGB32)
@@ -265,7 +305,7 @@ namespace DeepOrbitValidation
                 UnityEngine.Object.DestroyImmediate(rt);
             }
 
-            Vector3 target = camera.transform.position + camera.transform.forward * 2f;
+            Vector3 target = lookTarget ?? camera.transform.position + camera.transform.forward * 2f;
             report.shots.Add(new ShotRecord
             {
                 scene = sceneName,

@@ -109,6 +109,8 @@ asset_names = [
     "tiling_validation_assembly",
     "airlock_corridor_module",
     "airlock_corridor_connection_trim",
+    "airlock_pressure_door",
+    "eva_service_platform",
     "docking_tunnel_midsection",
     "docking_tunnel_ring",
     "hull_breach_fragment_kit",

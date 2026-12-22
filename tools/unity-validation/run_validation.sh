@@ -16,6 +16,12 @@ fi
 "$ROOT/tools/unity-validation/create_project.sh"
 
 mkdir -p "$VALIDATION_ROOT/logs" "$VALIDATION_ROOT/reports" "$VALIDATION_ROOT/screenshots"
+python3 - "$VALIDATION_ROOT/screenshots" <<'PY_CLEAN'
+import sys
+from pathlib import Path
+for path in Path(sys.argv[1]).glob("*.png"):
+    path.unlink()
+PY_CLEAN
 rm -f "$EXCERPTS"
 
 set +e

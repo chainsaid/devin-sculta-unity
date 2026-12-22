@@ -375,50 +375,66 @@ namespace DeepOrbitValidation
 
         private void AnalyzeMeshNormals(MeshFilter[] meshFilters, AssetValidation result)
         {
-            float windingDotSum = 0f;
-            int windingSamples = 0;
-            int windingPositive = 0;
+            // Diagnostic-only winding check. The sign is bootstrapped from Unity's own cube
+            // primitive so the comparison follows Unity's front-face winding convention in
+            // Unity mesh coordinate space rather than assuming glTF/right-handed orientation.
+            float unityWindingSign = DetermineUnityWindingReferenceSign();
+            var meshInstances = new Dictionary<Mesh, int>();
+            foreach (var filter in meshFilters)
+            {
+                if (filter.sharedMesh == null)
+                    continue;
+                meshInstances.TryGetValue(filter.sharedMesh, out int count);
+                meshInstances[filter.sharedMesh] = count + 1;
+            }
+
+            float totalArea = 0f;
+            float positiveArea = 0f;
+            float negativeArea = 0f;
+            float dottedArea = 0f;
             int radialSamples = 0;
             int radialPositive = 0;
             int unreadableMeshes = 0;
 
-            foreach (var filter in meshFilters)
+            foreach (var pair in meshInstances.OrderBy(p => p.Key.name, StringComparer.Ordinal))
             {
-                Mesh mesh = filter.sharedMesh;
-                if (mesh == null)
-                    continue;
+                MeshWindingValidation stat = null;
+                bool readable = true;
                 try
                 {
-                    var vertices = mesh.vertices;
-                    var normals = mesh.normals;
-                    var triangles = mesh.triangles;
-                    if (vertices.Length == 0 || normals.Length != vertices.Length || triangles.Length < 3)
-                        continue;
+                    stat = AnalyzeMeshWinding(pair.Key, pair.Value, unityWindingSign);
+                }
+                catch
+                {
+                    readable = false;
+                    unreadableMeshes++;
+                }
 
+                if (!readable || stat == null)
+                    continue;
+
+                result.winding_meshes.Add(stat);
+                totalArea += stat.total_triangle_area;
+                positiveArea += stat.positive_area_ratio * stat.total_triangle_area;
+                negativeArea += stat.negative_area_ratio * stat.total_triangle_area;
+                dottedArea += stat.area_weighted_mean_dot * stat.total_triangle_area;
+                if (stat.classification == "consistent")
+                    result.winding_consistent_mesh_count++;
+                else if (stat.classification == "inverted")
+                    result.winding_inverted_mesh_count++;
+                else
+                    result.winding_mixed_mesh_count++;
+
+                try
+                {
+                    var vertices = pair.Key.vertices;
+                    var normals = pair.Key.normals;
+                    if (vertices.Length == 0 || normals.Length != vertices.Length)
+                        continue;
                     Vector3 centroid = Vector3.zero;
                     foreach (var vertex in vertices)
                         centroid += vertex;
                     centroid /= vertices.Length;
-
-                    int triangleCount = triangles.Length / 3;
-                    int stride = Mathf.Max(1, triangleCount / 12000);
-                    for (int tri = 0; tri < triangleCount; tri += stride)
-                    {
-                        int i0 = triangles[tri * 3];
-                        int i1 = triangles[tri * 3 + 1];
-                        int i2 = triangles[tri * 3 + 2];
-                        Vector3 geometric = Vector3.Cross(vertices[i1] - vertices[i0], vertices[i2] - vertices[i0]);
-                        Vector3 interpolated = normals[i0] + normals[i1] + normals[i2];
-                        if (geometric.sqrMagnitude > 0f && interpolated.sqrMagnitude > 0f)
-                        {
-                            float dot = Vector3.Dot(geometric.normalized, interpolated.normalized);
-                            windingDotSum += dot;
-                            windingSamples++;
-                            if (dot > 0.2f)
-                                windingPositive++;
-                        }
-                    }
-
                     int vertexStride = Mathf.Max(1, vertices.Length / 8000);
                     for (int i = 0; i < vertices.Length; i += vertexStride)
                     {
@@ -437,16 +453,123 @@ namespace DeepOrbitValidation
                 }
             }
 
-            if (windingSamples > 0)
+            if (totalArea > 0f)
             {
-                result.winding_normal_mean_dot = windingDotSum / windingSamples;
-                result.winding_normal_positive_ratio = windingPositive / (float)windingSamples;
+                result.winding_normal_mean_dot = dottedArea / totalArea;
+                result.winding_normal_positive_ratio = positiveArea / totalArea;
+                result.winding_normal_negative_area_ratio = negativeArea / totalArea;
             }
             if (radialSamples > 0)
                 result.radial_normal_positive_ratio = radialPositive / (float)radialSamples;
-            result.mesh_readability_note = unreadableMeshes == 0
-                ? "mesh vertex/normal data readable in editor"
-                : unreadableMeshes + " mesh definitions were not readable in editor";
+
+            string reference = unityWindingSign >= 0f ? "positive" : "negative";
+            result.mesh_readability_note =
+                "diagnostic only: area-weighted triangle winding vs authored normals in Unity mesh space; " +
+                "Unity cube reference sign=" + reference +
+                "; unique_mesh_definitions=" + meshInstances.Count +
+                "; consistent/mixed/inverted=" + result.winding_consistent_mesh_count + "/" +
+                result.winding_mixed_mesh_count + "/" + result.winding_inverted_mesh_count +
+                (unreadableMeshes == 0 ? "; mesh vertex/normal data readable in editor" : "; unreadable_mesh_definitions=" + unreadableMeshes);
+        }
+
+        private static float DetermineUnityWindingReferenceSign()
+        {
+            GameObject primitive = null;
+            try
+            {
+                primitive = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var filter = primitive.GetComponent<MeshFilter>();
+                if (filter == null || filter.sharedMesh == null)
+                    return 1f;
+                MeshWindingValidation stat = AnalyzeMeshWinding(filter.sharedMesh, 1, 1f);
+                if (stat.total_triangle_area <= 0f)
+                    return 1f;
+                return stat.area_weighted_mean_dot >= 0f ? 1f : -1f;
+            }
+            catch
+            {
+                return 1f;
+            }
+            finally
+            {
+                if (primitive != null)
+                    UnityEngine.Object.DestroyImmediate(primitive);
+            }
+        }
+
+        private static MeshWindingValidation AnalyzeMeshWinding(Mesh mesh, int instanceCount, float windingSign)
+        {
+            var stat = new MeshWindingValidation
+            {
+                mesh_name = mesh.name,
+                instance_count = instanceCount,
+                submeshes = mesh.subMeshCount
+            };
+
+            var vertices = mesh.vertices;
+            var normals = mesh.normals;
+            if (vertices.Length == 0 || normals.Length != vertices.Length)
+            {
+                stat.classification = "unreadable";
+                return stat;
+            }
+
+            float positiveArea = 0f;
+            float negativeArea = 0f;
+            float indeterminateArea = 0f;
+            float dottedArea = 0f;
+            for (int submesh = 0; submesh < mesh.subMeshCount; submesh++)
+            {
+                int[] triangles = mesh.GetTriangles(submesh);
+                for (int index = 0; index + 2 < triangles.Length; index += 3)
+                {
+                    int i0 = triangles[index];
+                    int i1 = triangles[index + 1];
+                    int i2 = triangles[index + 2];
+                    if (i0 < 0 || i1 < 0 || i2 < 0 || i0 >= vertices.Length || i1 >= vertices.Length || i2 >= vertices.Length)
+                        continue;
+
+                    Vector3 cross = Vector3.Cross(vertices[i1] - vertices[i0], vertices[i2] - vertices[i0]);
+                    float doubleArea = cross.magnitude;
+                    if (doubleArea <= 0.000000001f)
+                        continue;
+                    Vector3 geometric = cross / doubleArea * windingSign;
+                    Vector3 authored = normals[i0] + normals[i1] + normals[i2];
+                    if (authored.sqrMagnitude <= 0.000000001f)
+                        continue;
+
+                    float area = doubleArea * 0.5f;
+                    float dot = Vector3.Dot(geometric, authored.normalized);
+                    stat.triangles++;
+                    stat.total_triangle_area += area;
+                    dottedArea += dot * area;
+                    if (dot > 0.2f)
+                        positiveArea += area;
+                    else if (dot < -0.2f)
+                        negativeArea += area;
+                    else
+                        indeterminateArea += area;
+                }
+            }
+
+            if (stat.total_triangle_area > 0f)
+            {
+                stat.area_weighted_mean_dot = dottedArea / stat.total_triangle_area;
+                stat.positive_area_ratio = positiveArea / stat.total_triangle_area;
+                stat.negative_area_ratio = negativeArea / stat.total_triangle_area;
+                stat.indeterminate_area_ratio = indeterminateArea / stat.total_triangle_area;
+                if (stat.positive_area_ratio >= 0.995f)
+                    stat.classification = "consistent";
+                else if (stat.negative_area_ratio >= 0.995f)
+                    stat.classification = "inverted";
+                else
+                    stat.classification = "mixed";
+            }
+            else
+            {
+                stat.classification = "no finite triangle area";
+            }
+            return stat;
         }
 
         private static string DescribeBoundsContributors(GameObject instance)

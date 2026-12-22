@@ -48,7 +48,11 @@ namespace DeepOrbitValidation
             TryBuildScene(report, "Calibration", () => BuildCalibration(assets, report, screenshotRoot));
             TryBuildScene(report, "Tiling validation assembly", () => BuildTilingAssembly(assets, report, screenshotRoot));
             TryBuildScene(report, "Production corridor and tunnel tiling", () => BuildProductionTiling(assets, report, screenshotRoot));
+            TryBuildScene(report, "Door plus corridor assembly", () => BuildDoorPlusCorridor(assets, report, screenshotRoot));
+            TryBuildScene(report, "Tunnel to corridor transition", () => BuildTunnelToCorridorTransition(assets, report, screenshotRoot));
             BuildHeroAssets(assets, report, screenshotRoot);
+            BuildArticulationScenes(assets, report, screenshotRoot);
+            BuildGrazingScenes(assets, report, screenshotRoot);
         }
 
         private static void TryBuildScene(ValidationReport report, string name, Func<string> build)
@@ -134,13 +138,341 @@ namespace DeepOrbitValidation
             string output = Path.Combine(screenshotRoot, shotName + ".png");
             try
             {
-                ValidationUtility.RenderCameraShot(report, sceneName, shotName, camera, output, targetNote);
+                ValidationUtility.RenderCameraShot(report, sceneName, shotName, camera, output, targetNote, bounds.center);
             }
             finally
             {
                 if (detailFill != null)
                     UnityEngine.Object.DestroyImmediate(detailFill);
                 camera.fieldOfView = previousFieldOfView;
+            }
+        }
+
+        private static void AddMeasurement(ValidationReport report, string scene, string name, string value, string units, string details)
+        {
+            report.measurements.Add(new MeasurementRecord
+            {
+                scene = scene,
+                name = name,
+                value = value,
+                units = units,
+                details = details ?? ""
+            });
+        }
+
+        private static void AddMeasurement(ValidationReport report, string scene, string name, float value, string units, string details)
+        {
+            AddMeasurement(report, scene, name, ValidationUtility.F(value), units, details);
+        }
+
+        private static void AddArticulation(
+            ValidationReport report,
+            string scene,
+            string mechanism,
+            Transform node,
+            string test,
+            string result,
+            string evidence)
+        {
+            report.articulation.Add(new ArticulationRecord
+            {
+                scene = scene,
+                mechanism = mechanism,
+                node = node == null ? "missing" : ValidationUtility.TransformPath(node),
+                test = test,
+                result = result,
+                evidence = evidence ?? ""
+            });
+        }
+
+        private static void RenderPerspectiveShot(
+            ValidationReport report,
+            string sceneName,
+            string shotName,
+            Camera camera,
+            string screenshotRoot,
+            Vector3 position,
+            Vector3 target,
+            float fieldOfView,
+            string note,
+            float nearClip = 0.012f,
+            float farClip = 45f)
+        {
+            camera.orthographic = false;
+            camera.fieldOfView = fieldOfView;
+            camera.nearClipPlane = nearClip;
+            camera.farClipPlane = farClip;
+            camera.transform.position = position;
+            camera.transform.LookAt(target);
+            ValidationUtility.RenderCameraShot(report, sceneName, shotName, camera, Path.Combine(screenshotRoot, shotName + ".png"), note, target);
+        }
+
+        private static void RenderGrazingFramed(
+            ValidationReport report,
+            string sceneName,
+            string shotName,
+            GameObject subject,
+            Camera camera,
+            string screenshotRoot,
+            Vector3 direction,
+            string[] keywords,
+            bool firstRendererOnly,
+            float margin,
+            string note)
+        {
+            if (!ValidationUtility.TryComputeBounds(subject, out Bounds bounds))
+                return;
+            if (keywords != null && ValidationUtility.TryGetKeywordBounds(subject, keywords, firstRendererOnly, out Bounds keywordBounds, out int matched))
+            {
+                bounds = keywordBounds;
+                note += "; keyword_matches=" + matched;
+            }
+            else if (keywords != null)
+            {
+                note += "; keyword_match=none_fallback_to_asset_bounds";
+            }
+            camera.orthographic = false;
+            camera.fieldOfView = 43f;
+            ValidationUtility.FrameCamera(camera, bounds, direction, margin, false);
+            camera.nearClipPlane = 0.008f;
+            camera.farClipPlane = 30f;
+            note += "; grazing depth stress near=0.008 far=30";
+            ValidationUtility.RenderCameraShot(report, sceneName, shotName, camera, Path.Combine(screenshotRoot, shotName + ".png"), note, bounds.center);
+        }
+
+        private static Transform FindExactTransform(GameObject root, string exactName)
+        {
+            foreach (var transform in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (transform.name == exactName)
+                    return transform;
+            }
+            return null;
+        }
+
+        private static List<Transform> FindTransformsContaining(GameObject root, string needle)
+        {
+            var matches = new List<Transform>();
+            string lower = needle.ToLowerInvariant();
+            foreach (var transform in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (transform.name.ToLowerInvariant().Contains(lower))
+                    matches.Add(transform);
+            }
+            return matches;
+        }
+
+        private static bool TryGetNamedRendererBounds(GameObject root, string needle, out Bounds bounds, out int matchedRenderers)
+        {
+            return ValidationUtility.TryGetKeywordBounds(root, new[] { needle }, false, out bounds, out matchedRenderers);
+        }
+
+        private static MeshRenderer FindExtremeNamedRenderer(GameObject root, string needle, bool maximumZ)
+        {
+            MeshRenderer selected = null;
+            string lower = needle.ToLowerInvariant();
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!ValidationUtility.TransformPath(renderer.transform).ToLowerInvariant().Contains(lower))
+                    continue;
+                if (selected == null)
+                {
+                    selected = renderer;
+                    continue;
+                }
+                if (maximumZ)
+                {
+                    if (renderer.bounds.center.z > selected.bounds.center.z)
+                        selected = renderer;
+                }
+                else if (renderer.bounds.center.z < selected.bounds.center.z)
+                {
+                    selected = renderer;
+                }
+            }
+            return selected;
+        }
+
+        private static float MeshOriginOutsideDistance(Transform transform)
+        {
+            if (transform == null)
+                return float.PositiveInfinity;
+            var filter = transform.GetComponent<MeshFilter>();
+            if (filter == null || filter.sharedMesh == null)
+                return float.PositiveInfinity;
+            Vector3 closest = filter.sharedMesh.bounds.ClosestPoint(Vector3.zero);
+            return Vector3.Distance(closest, Vector3.zero);
+        }
+
+        private static string PivotEvidence(Transform transform)
+        {
+            if (transform == null)
+                return "node missing";
+            float outside = MeshOriginOutsideDistance(transform);
+            string meshState = float.IsInfinity(outside)
+                ? "no direct mesh"
+                : "mesh-local origin outside bounds by " + ValidationUtility.F(outside) + " m";
+            return "localPosition=" + ValidationUtility.Vec(transform.localPosition) +
+                ", localEuler=" + ValidationUtility.Vec(transform.localEulerAngles) +
+                ", parent=" + (transform.parent == null ? "<root>" : transform.parent.name) +
+                ", " + meshState;
+        }
+
+        private static bool TryComputeKeywordCenter(GameObject root, string needle, out Vector3 center)
+        {
+            center = Vector3.zero;
+            if (!TryGetNamedRendererBounds(root, needle, out Bounds bounds, out int matched) || matched == 0)
+                return false;
+            center = bounds.center;
+            return true;
+        }
+
+        private static bool TryMeasureRingAperture(MeshRenderer renderer, out float width, out float height, out string evidence)
+        {
+            width = 0f;
+            height = 0f;
+            evidence = "unmeasured";
+            if (renderer == null)
+                return false;
+            var filter = renderer.GetComponent<MeshFilter>();
+            if (filter == null || filter.sharedMesh == null)
+                return false;
+
+            string widthEvidence;
+            string heightEvidence;
+            bool haveWidth = TryMeasureLargestPlaneGap(
+                filter.sharedMesh,
+                renderer.localToWorldMatrix,
+                1,
+                renderer.bounds.center.y,
+                0,
+                out width,
+                out widthEvidence);
+            bool haveHeight = TryMeasureLargestPlaneGap(
+                filter.sharedMesh,
+                renderer.localToWorldMatrix,
+                0,
+                renderer.bounds.center.x,
+                1,
+                out height,
+                out heightEvidence);
+            evidence = "width scan: " + widthEvidence + "; height scan: " + heightEvidence;
+            return haveWidth && haveHeight;
+        }
+
+        private static bool TryMeasureLargestPlaneGap(
+            Mesh mesh,
+            Matrix4x4 localToWorld,
+            int planeAxis,
+            float planeValue,
+            int sampleAxis,
+            out float largestGap,
+            out string evidence)
+        {
+            largestGap = 0f;
+            evidence = "no intersections";
+            Vector3[] vertices = mesh.vertices;
+            var world = new Vector3[vertices.Length];
+            for (int i = 0; i < vertices.Length; i++)
+                world[i] = localToWorld.MultiplyPoint3x4(vertices[i]);
+
+            var samples = new List<float>();
+            const float epsilon = 0.0000001f;
+            for (int submesh = 0; submesh < mesh.subMeshCount; submesh++)
+            {
+                int[] triangles = mesh.GetTriangles(submesh);
+                for (int i = 0; i + 2 < triangles.Length; i += 3)
+                {
+                    for (int edge = 0; edge < 3; edge++)
+                    {
+                        Vector3 a = world[triangles[i + edge]];
+                        Vector3 b = world[triangles[i + (edge + 1) % 3]];
+                        float da = a[planeAxis] - planeValue;
+                        float db = b[planeAxis] - planeValue;
+                        if (Mathf.Abs(da) < epsilon && Mathf.Abs(db) < epsilon)
+                            continue;
+                        if (da * db > 0f)
+                            continue;
+                        float denominator = da - db;
+                        if (Mathf.Abs(denominator) < epsilon)
+                            continue;
+                        float t = da / denominator;
+                        if (t < -epsilon || t > 1f + epsilon)
+                            continue;
+                        samples.Add(Mathf.Lerp(a[sampleAxis], b[sampleAxis], Mathf.Clamp01(t)));
+                    }
+                }
+            }
+
+            if (samples.Count < 2)
+                return false;
+            samples.Sort();
+            var clusters = new List<float>();
+            float sum = samples[0];
+            int count = 1;
+            for (int i = 1; i < samples.Count; i++)
+            {
+                if (samples[i] - samples[i - 1] <= 0.0015f)
+                {
+                    sum += samples[i];
+                    count++;
+                }
+                else
+                {
+                    clusters.Add(sum / count);
+                    sum = samples[i];
+                    count = 1;
+                }
+            }
+            clusters.Add(sum / count);
+            if (clusters.Count < 2)
+            {
+                evidence = "only one intersection cluster at " + ValidationUtility.F(clusters[0]);
+                return false;
+            }
+
+            int best = 0;
+            largestGap = clusters[1] - clusters[0];
+            for (int i = 1; i + 1 < clusters.Count; i++)
+            {
+                float gap = clusters[i + 1] - clusters[i];
+                if (gap > largestGap)
+                {
+                    largestGap = gap;
+                    best = i;
+                }
+            }
+
+            var parts = new List<string>();
+            foreach (float cluster in clusters)
+                parts.Add(ValidationUtility.F(cluster));
+            evidence = "clusters=[" + string.Join(",", parts) + "], largest gap " +
+                ValidationUtility.F(clusters[best]) + ".." + ValidationUtility.F(clusters[best + 1]);
+            return largestGap > 0.001f;
+        }
+
+        private static void CreateRectangularFrameProxy(GameObject root, string name, Vector3 center, float width, float height, float depth, Color color)
+        {
+            const float rail = 0.018f;
+            // A wire-like scale witness only: one thin rectangle at the interface plus four thin
+            // corner projection rails. It deliberately does not form a solid/adapter-like throat.
+            ValidationUtility.CreateColoredBox(root, name + "_interface_left", center + new Vector3(-width * 0.5f, 0f, 0f), new Vector3(rail, height, rail), color, 0.15f, 0.28f);
+            ValidationUtility.CreateColoredBox(root, name + "_interface_right", center + new Vector3(width * 0.5f, 0f, 0f), new Vector3(rail, height, rail), color, 0.15f, 0.28f);
+            ValidationUtility.CreateColoredBox(root, name + "_interface_top", center + new Vector3(0f, height * 0.5f, 0f), new Vector3(width, rail, rail), color, 0.15f, 0.28f);
+            ValidationUtility.CreateColoredBox(root, name + "_interface_bottom", center + new Vector3(0f, -height * 0.5f, 0f), new Vector3(width, rail, rail), color, 0.15f, 0.28f);
+            foreach (int sx in new[] { -1, 1 })
+            {
+                foreach (int sy in new[] { -1, 1 })
+                {
+                    ValidationUtility.CreateColoredBox(
+                        root,
+                        name + "_projection_" + sx + "_" + sy,
+                        center + new Vector3(sx * width * 0.5f, sy * height * 0.5f, depth * 0.5f),
+                        new Vector3(rail, rail, depth),
+                        color,
+                        0.15f,
+                        0.28f);
+                }
             }
         }
 
@@ -166,9 +498,20 @@ namespace DeepOrbitValidation
             const string sceneName = "TilingValidationAssembly";
             var camera = ValidationUtility.CreateCamera(root, "Validation camera");
             ValidationUtility.SetupEnvironment(root, new Vector3(0f, -0.8f, 0f), 6.0f, false);
+            ValidationUtility.CreateColoredBox(root, "neutral ground below simplified tiling", new Vector3(0f, -2.62f, 0.2f), new Vector3(8f, 0.045f, 9f), new Color(0.145f, 0.155f, 0.160f, 1f), 0.02f, 0.30f);
+            var positiveEndWall = ValidationUtility.CreateBackdropWall(root, "positive end neutral backdrop", new Vector3(0f, -0.35f, 4.45f), new Vector2(8f, 6f), true);
+            var negativeEndWall = ValidationUtility.CreateBackdropWall(root, "negative end neutral backdrop", new Vector3(0f, -0.35f, -4.45f), new Vector2(8f, 6f), true);
+            ValidationUtility.AddPointLight(root, "positive backdrop soft light", new Vector3(0f, 0.3f, 3.35f), 5.5f, 1.1f, new Color(0.65f, 0.75f, 1.0f));
+            ValidationUtility.AddPointLight(root, "negative backdrop soft light", new Vector3(0f, 0.3f, -3.35f), 5.5f, 0.8f, new Color(0.65f, 0.75f, 1.0f));
 
             var instance = ValidationUtility.InstantiateAsset(assets["tiling_validation_assembly"].prefab, root, "tiling_validation_assembly", Vector3.zero);
-            RenderFramed(report, sceneName, "tiling_validation_iso", instance, camera, screenshotRoot, new Vector3(1f, 0.55f, -1f), margin: 1.22f, note: "dimensional validation assembly overview");
+            positiveEndWall.SetActive(false);
+            negativeEndWall.SetActive(false);
+            RenderPerspectiveShot(report, sceneName, "tiling_validation_iso", camera, screenshotRoot,
+                new Vector3(7.4f, 4.1f, -8.2f), new Vector3(0f, -0.85f, 0.05f), 45f,
+                "dimensional validation assembly overview; validation end walls temporarily hidden only for this exterior view", 0.02f, 35f);
+            positiveEndWall.SetActive(true);
+            negativeEndWall.SetActive(true);
 
             camera.orthographic = false;
             camera.fieldOfView = 55f;
@@ -176,11 +519,11 @@ namespace DeepOrbitValidation
             camera.transform.LookAt(new Vector3(-2.45f, -1.10f, 2.8f));
             camera.nearClipPlane = 0.015f;
             camera.farClipPlane = 30f;
-            ValidationUtility.RenderCameraShot(report, sceneName, "tiling_validation_corridor_axis", camera, Path.Combine(screenshotRoot, "tiling_validation_corridor_axis.png"), "inside repeated simplified corridor; checks pitch cadence and seam doubling");
+            ValidationUtility.RenderCameraShot(report, sceneName, "tiling_validation_corridor_axis", camera, Path.Combine(screenshotRoot, "tiling_validation_corridor_axis.png"), "inside repeated simplified corridor; checks pitch cadence and seam doubling", new Vector3(-2.45f, -1.10f, 2.8f));
 
             camera.transform.position = new Vector3(1.95f, -0.92f, -3.75f);
             camera.transform.LookAt(new Vector3(1.95f, -0.92f, 2.8f));
-            ValidationUtility.RenderCameraShot(report, sceneName, "tiling_validation_docking_axis", camera, Path.Combine(screenshotRoot, "tiling_validation_docking_axis.png"), "inside repeated simplified docking tunnel; checks pitch cadence and ring seam doubling");
+            ValidationUtility.RenderCameraShot(report, sceneName, "tiling_validation_docking_axis", camera, Path.Combine(screenshotRoot, "tiling_validation_docking_axis.png"), "inside repeated simplified docking tunnel; checks pitch cadence and ring seam doubling", new Vector3(1.95f, -0.92f, 2.8f));
 
             return SaveScene(scene, sceneName);
         }
@@ -228,10 +571,21 @@ namespace DeepOrbitValidation
                 ValidationUtility.AddPointLight(root, "corridor interior practical " + i, new Vector3(corridorX, corridorY + 1.82f, i * 1.2f), 2.4f, 1.45f, new Color(1.0f, 0.66f, 0.38f));
                 ValidationUtility.AddPointLight(root, "tunnel interior practical " + i, new Vector3(tunnelX, -0.72f, i * 0.98f), 3.2f, 1.75f, new Color(1.0f, 0.70f, 0.45f));
             }
+            ValidationUtility.CreateColoredBox(root, "neutral ground below production tiling", new Vector3(0f, -2.76f, 0.25f), new Vector3(12f, 0.045f, 9.5f), new Color(0.145f, 0.155f, 0.160f, 1f), 0.02f, 0.30f);
+            var positiveEndWall = ValidationUtility.CreateBackdropWall(root, "positive end neutral backdrop", new Vector3(0f, -0.45f, 4.65f), new Vector2(12f, 7f), true);
+            var negativeEndWall = ValidationUtility.CreateBackdropWall(root, "negative end neutral backdrop", new Vector3(0f, -0.45f, -4.65f), new Vector2(12f, 7f), true);
+            ValidationUtility.AddPointLight(root, "positive backdrop soft light", new Vector3(0f, -0.1f, 3.55f), 6.5f, 1.2f, new Color(0.65f, 0.75f, 1.0f));
+            ValidationUtility.AddPointLight(root, "negative backdrop soft light", new Vector3(0f, -0.1f, -3.55f), 6.5f, 0.85f, new Color(0.65f, 0.75f, 1.0f));
 
             if (!ValidationUtility.TryComputeBounds(root, out Bounds allBounds))
                 allBounds = new Bounds(Vector3.zero, Vector3.one);
-            RenderFramed(report, sceneName, "production_tiling_exterior_iso", root, camera, screenshotRoot, new Vector3(1f, 0.58f, -1f), margin: 1.25f, note: "production corridor modules and docking modules tiled side by side; sparse collar placement visible");
+            positiveEndWall.SetActive(false);
+            negativeEndWall.SetActive(false);
+            RenderPerspectiveShot(report, sceneName, "production_tiling_exterior_iso", camera, screenshotRoot,
+                new Vector3(7.2f, 3.4f, -7.0f), new Vector3(0f, -1.15f, 0.0f), 45f,
+                "production corridor modules and docking modules tiled side by side; sparse collar placement visible; validation end walls temporarily hidden only for this exterior view", 0.025f, 40f);
+            positiveEndWall.SetActive(true);
+            negativeEndWall.SetActive(true);
 
             camera.orthographic = false;
             camera.fieldOfView = 54f;
@@ -239,21 +593,641 @@ namespace DeepOrbitValidation
             camera.farClipPlane = 35f;
             camera.transform.position = new Vector3(corridorX, corridorY + 1.18f, -3.65f);
             camera.transform.LookAt(new Vector3(corridorX, corridorY + 1.18f, 3.2f));
-            ValidationUtility.RenderCameraShot(report, sceneName, "production_corridor_axis_tiling", camera, Path.Combine(screenshotRoot, "production_corridor_axis_tiling.png"), "inside production corridor at eye height; sparse trims at z=-0.60 and z=1.80");
+            ValidationUtility.RenderCameraShot(report, sceneName, "production_corridor_axis_tiling", camera, Path.Combine(screenshotRoot, "production_corridor_axis_tiling.png"), "inside production corridor at eye height; sparse trims at z=-0.60 and z=1.80", new Vector3(corridorX, corridorY + 1.18f, 3.2f));
 
             camera.transform.position = new Vector3(tunnelX, -1.05f, -3.75f);
             camera.transform.LookAt(new Vector3(tunnelX, -1.05f, 3.2f));
-            ValidationUtility.RenderCameraShot(report, sceneName, "production_docking_axis_tiling", camera, Path.Combine(screenshotRoot, "production_docking_axis_tiling.png"), "inside production docking tunnel at walkway eye height; repeated 0.98 m pitch and entry ring");
+            ValidationUtility.RenderCameraShot(report, sceneName, "production_docking_axis_tiling", camera, Path.Combine(screenshotRoot, "production_docking_axis_tiling.png"), "inside production docking tunnel at walkway eye height; repeated 0.98 m pitch and entry ring", new Vector3(tunnelX, -1.05f, 3.2f));
 
             camera.fieldOfView = 38f;
             camera.transform.position = new Vector3(corridorX - 0.34f, corridorY + 1.32f, -2.55f);
             camera.transform.LookAt(new Vector3(corridorX, corridorY + 1.15f, -0.58f));
-            ValidationUtility.RenderCameraShot(report, sceneName, "production_trim_joint_closeup", camera, Path.Combine(screenshotRoot, "production_trim_joint_closeup.png"), "sparse airlock connection collar at tiled interface; gasket/fishplate/contact-shadow inspection");
+            ValidationUtility.RenderCameraShot(report, sceneName, "production_trim_joint_closeup", camera, Path.Combine(screenshotRoot, "production_trim_joint_closeup.png"), "sparse airlock connection collar at tiled interface; gasket/fishplate/contact-shadow inspection", new Vector3(corridorX, corridorY + 1.15f, -0.58f));
 
             camera.transform.position = new Vector3(tunnelX + 1.55f, -0.68f, -1.65f);
             camera.transform.LookAt(new Vector3(tunnelX, -1.42f, -0.98f));
-            ValidationUtility.RenderCameraShot(report, sceneName, "production_docking_splice_closeup", camera, Path.Combine(screenshotRoot, "production_docking_splice_closeup.png"), "docking midsection seam closeup; splice/gasket overlap and tiling z-fighting inspection");
+            ValidationUtility.RenderCameraShot(report, sceneName, "production_docking_splice_closeup", camera, Path.Combine(screenshotRoot, "production_docking_splice_closeup.png"), "docking midsection seam closeup; splice/gasket overlap and tiling z-fighting inspection", new Vector3(tunnelX, -1.42f, -0.98f));
 
+            return SaveScene(scene, sceneName);
+        }
+
+
+        private static string BuildDoorPlusCorridor(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            var root = StartScene(out var scene);
+            const string sceneName = "DoorPlusCorridor";
+            var camera = ValidationUtility.CreateCamera(root, "Validation camera");
+            ValidationUtility.SetupEnvironment(root, new Vector3(0f, 1.05f, 0.9f), 2.7f, true, -0.085f);
+
+            var corridorA = ValidationUtility.InstantiateAsset(assets["airlock_corridor_module"].prefab, root, "corridor_module_a", new Vector3(0f, 0f, 0f));
+            var corridorB = ValidationUtility.InstantiateAsset(assets["airlock_corridor_module"].prefab, root, "corridor_module_b", new Vector3(0f, 0f, 1.20f));
+            var trim = ValidationUtility.InstantiateAsset(assets["airlock_corridor_connection_trim"].prefab, root, "connection_trim_module_joint", new Vector3(0f, 0f, 0.60f));
+            var door = ValidationUtility.InstantiateAsset(assets["airlock_pressure_door"].prefab, root, "airlock_pressure_door_structural_flush", new Vector3(0f, 0f, 1.91f));
+            door.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+
+            // Nominal installation assumption: the nearest face of the pressure-door frame is flush
+            // with the positive end face of the final corridor end frame at z=1.80 m.
+            ValidationUtility.CreateColoredBox(
+                root,
+                "cyan interface plane witness at corridor positive end",
+                new Vector3(1.02f, 1.12f, 1.80f),
+                new Vector3(0.020f, 2.24f, 0.020f),
+                new Color(0.05f, 0.80f, 1.0f, 1f),
+                0.10f,
+                0.35f);
+
+            for (int i = 0; i < 2; i++)
+            {
+                ValidationUtility.AddPointLight(root, "corridor assembly practical " + i, new Vector3(0f, 1.82f, i * 1.2f), 2.2f, 1.35f, new Color(1.0f, 0.68f, 0.40f));
+            }
+            ValidationUtility.AddPointLight(root, "door face soft fill", new Vector3(0f, 1.35f, 0.35f), 3.0f, 0.85f, new Color(0.58f, 0.72f, 1.0f));
+            ValidationUtility.AddPointLight(root, "threshold interface low fill", new Vector3(0f, 0.42f, 1.20f), 2.2f, 1.15f, new Color(0.55f, 0.70f, 1.0f));
+
+            Transform positiveFrame = FindExactTransform(corridorB, "corridor_end_frame_0");
+            Transform positiveThreshold = FindExactTransform(corridorB, "corridor_floor_threshold_0");
+            Transform doorFrameLeft = FindExactTransform(door, "frame_left");
+            Transform doorFrameRight = FindExactTransform(door, "frame_right");
+            Transform doorFrameHeader = FindExactTransform(door, "frame_header");
+            Transform doorFrameSill = FindExactTransform(door, "frame_sill");
+            Transform doorThreshold = FindExactTransform(door, "wall_threshold");
+            Transform corridorFloorGrid = FindExactTransform(corridorB, "floor_grate_grid");
+            Transform corridorCeilingGrid = FindExactTransform(corridorB, "ceiling_grate_grid");
+
+            var positiveFrameRenderer = positiveFrame == null ? null : positiveFrame.GetComponent<MeshRenderer>();
+            var positiveThresholdRenderer = positiveThreshold == null ? null : positiveThreshold.GetComponent<MeshRenderer>();
+            var doorThresholdRenderer = doorThreshold == null ? null : doorThreshold.GetComponent<MeshRenderer>();
+            var sillRenderer = doorFrameSill == null ? null : doorFrameSill.GetComponent<MeshRenderer>();
+            var floorGridRenderer = corridorFloorGrid == null ? null : corridorFloorGrid.GetComponent<MeshRenderer>();
+            var ceilingGridRenderer = corridorCeilingGrid == null ? null : corridorCeilingGrid.GetComponent<MeshRenderer>();
+
+            Bounds doorFrameBounds;
+            int doorFrameMatches;
+            bool haveDoorFrame = TryGetNamedRendererBounds(door, "frame_", out doorFrameBounds, out doorFrameMatches);
+
+            if (positiveFrameRenderer != null && haveDoorFrame)
+            {
+                float structuralGap = doorFrameBounds.min.z - positiveFrameRenderer.bounds.max.z;
+                AddMeasurement(report, sceneName, "door frame to corridor end-frame axial gap", structuralGap, "m",
+                    "positive means a gap, negative means intersection; nominal placement uses flush frame faces; corridor end maxZ=" + ValidationUtility.F(positiveFrameRenderer.bounds.max.z) +
+                    ", door frame minZ=" + ValidationUtility.F(doorFrameBounds.min.z));
+            }
+            if (positiveThresholdRenderer != null && doorThresholdRenderer != null)
+            {
+                float overlap = positiveThresholdRenderer.bounds.max.z - doorThresholdRenderer.bounds.min.z;
+                AddMeasurement(report, sceneName, "corridor end threshold into door threshold axial overlap", overlap, "m",
+                    "positive means axial overlap; corridor threshold maxZ=" + ValidationUtility.F(positiveThresholdRenderer.bounds.max.z) +
+                    ", door threshold minZ=" + ValidationUtility.F(doorThresholdRenderer.bounds.min.z));
+                float xOverlap = Mathf.Min(positiveThresholdRenderer.bounds.max.x, doorThresholdRenderer.bounds.max.x) -
+                    Mathf.Max(positiveThresholdRenderer.bounds.min.x, doorThresholdRenderer.bounds.min.x);
+                float yOverlap = Mathf.Min(positiveThresholdRenderer.bounds.max.y, doorThresholdRenderer.bounds.max.y) -
+                    Mathf.Max(positiveThresholdRenderer.bounds.min.y, doorThresholdRenderer.bounds.min.y);
+                AddMeasurement(report, sceneName, "threshold overlap x-direction clearance width", xOverlap, "m",
+                    "positive means the axially overlapping parts also overlap across x");
+                AddMeasurement(report, sceneName, "threshold overlap vertical clearance height", yOverlap, "m",
+                    "positive means the axially overlapping parts also overlap across y");
+                AddMeasurement(report, sceneName, "threshold volumetric intersection", overlap > 0f && xOverlap > 0f && yOverlap > 0f ? "confirmed" : "not confirmed", "",
+                    "uses renderer bounds as a conservative intersection proxy; shifting the door +" + ValidationUtility.F(Mathf.Max(0f, overlap)) +
+                    " m to remove axial overlap would open the same amount as a structural frame gap");
+            }
+            if (floorGridRenderer != null && doorThresholdRenderer != null)
+            {
+                float delta = floorGridRenderer.bounds.max.y - doorThresholdRenderer.bounds.max.y;
+                AddMeasurement(report, sceneName, "corridor floor grate top minus door threshold top", delta, "m",
+                    "positive means corridor walking grate is higher; floor grate topY=" + ValidationUtility.F(floorGridRenderer.bounds.max.y) +
+                    ", door threshold topY=" + ValidationUtility.F(doorThresholdRenderer.bounds.max.y));
+            }
+            if (floorGridRenderer != null && sillRenderer != null)
+            {
+                float delta = floorGridRenderer.bounds.max.y - sillRenderer.bounds.max.y;
+                AddMeasurement(report, sceneName, "corridor floor grate top minus door frame sill top", delta, "m",
+                    "positive means corridor walking grate is higher; sill topY=" + ValidationUtility.F(sillRenderer.bounds.max.y));
+            }
+            if (ceilingGridRenderer != null && doorFrameHeader != null)
+            {
+                AddMeasurement(report, sceneName, "ceiling grate lower surface reference", ceilingGridRenderer.bounds.min.y, "m",
+                    "corridor ceiling-grate lower bound; compare with authored clear opening heights rather than renderer outer bounds");
+            }
+            if (doorFrameLeft != null && doorFrameRight != null)
+            {
+                var leftRenderer = doorFrameLeft.GetComponent<MeshRenderer>();
+                var rightRenderer = doorFrameRight.GetComponent<MeshRenderer>();
+                if (leftRenderer != null && rightRenderer != null)
+                {
+                    float horizontalCenterOffset = (leftRenderer.bounds.center.x + rightRenderer.bounds.center.x) * 0.5f;
+                    AddMeasurement(report, sceneName, "door frame center x offset from corridor centerline", horizontalCenterOffset, "m",
+                        "corridor modules are centered at x=0; renderer-center average is a symmetry check, not a clear-opening measurement");
+                }
+            }
+
+            float corridorClearWidth = 0f;
+            float corridorClearHeight = 0f;
+            string corridorApertureEvidence = "unmeasured";
+            bool haveCorridorAperture = positiveFrameRenderer != null &&
+                TryMeasureRingAperture(positiveFrameRenderer, out corridorClearWidth, out corridorClearHeight, out corridorApertureEvidence);
+            float doorClearWidth = 0f;
+            float doorClearHeight = 0f;
+            bool haveDoorAperture = false;
+            string doorApertureEvidence = "unmeasured";
+            var doorLeftRenderer = doorFrameLeft == null ? null : doorFrameLeft.GetComponent<MeshRenderer>();
+            var doorRightRenderer = doorFrameRight == null ? null : doorFrameRight.GetComponent<MeshRenderer>();
+            var doorHeaderRenderer = doorFrameHeader == null ? null : doorFrameHeader.GetComponent<MeshRenderer>();
+            if (doorLeftRenderer != null && doorRightRenderer != null && doorHeaderRenderer != null && sillRenderer != null)
+            {
+                float leftInner = doorLeftRenderer.bounds.center.x < doorRightRenderer.bounds.center.x
+                    ? doorLeftRenderer.bounds.max.x
+                    : doorRightRenderer.bounds.max.x;
+                float rightInner = doorLeftRenderer.bounds.center.x < doorRightRenderer.bounds.center.x
+                    ? doorRightRenderer.bounds.min.x
+                    : doorLeftRenderer.bounds.min.x;
+                doorClearWidth = rightInner - leftInner;
+                doorClearHeight = doorHeaderRenderer.bounds.min.y - sillRenderer.bounds.max.y;
+                haveDoorAperture = doorClearWidth > 0f && doorClearHeight > 0f;
+                doorApertureEvidence = "box-frame inner faces: width " + ValidationUtility.F(leftInner) + ".." + ValidationUtility.F(rightInner) +
+                    ", height " + ValidationUtility.F(sillRenderer.bounds.max.y) + ".." + ValidationUtility.F(doorHeaderRenderer.bounds.min.y);
+            }
+
+            if (haveCorridorAperture)
+            {
+                AddMeasurement(report, sceneName, "corridor measured clear opening width", corridorClearWidth, "m",
+                    "mesh-plane intersection measurement of corridor_end_frame_0 inner aperture, not authored dimensions; " + corridorApertureEvidence);
+                AddMeasurement(report, sceneName, "corridor measured clear opening height", corridorClearHeight, "m",
+                    "mesh-plane intersection measurement of corridor_end_frame_0 inner aperture, not authored dimensions; " + corridorApertureEvidence);
+            }
+            if (haveDoorAperture)
+            {
+                AddMeasurement(report, sceneName, "door measured clear opening width", doorClearWidth, "m", doorApertureEvidence);
+                AddMeasurement(report, sceneName, "door measured clear opening height", doorClearHeight, "m", doorApertureEvidence);
+            }
+            if (haveCorridorAperture && haveDoorAperture)
+            {
+                float widthDifference = corridorClearWidth - doorClearWidth;
+                float heightDifference = corridorClearHeight - doorClearHeight;
+                AddMeasurement(report, sceneName, "corridor clear opening width minus door opening width", widthDifference, "m",
+                    "measured mesh/box aperture comparison; positive difference is shared approximately equally per side only because center offsets are zero");
+                AddMeasurement(report, sceneName, "corridor clear opening height minus door opening height", heightDifference, "m",
+                    "measured mesh/box aperture comparison; sill datums are effectively shared");
+                float corridorOpeningTop = positiveFrameRenderer.bounds.center.y + corridorClearHeight * 0.5f;
+                AddMeasurement(report, sceneName, "corridor ceiling grate underside versus door header underside", "requires adapter/trim review", "",
+                    "measured corridor opening top=" + ValidationUtility.F(corridorOpeningTop) + ", door header underside=" + ValidationUtility.F(doorHeaderRenderer.bounds.min.y) +
+                    "; corridor ceiling grate underside=" + (ceilingGridRenderer == null ? "unmeasured" : ValidationUtility.F(ceilingGridRenderer.bounds.min.y)));
+            }
+            else
+            {
+                AddMeasurement(report, sceneName, "clear-opening measurement", "incomplete", "",
+                    "corridor aperture measured=" + haveCorridorAperture + ", door aperture measured=" + haveDoorAperture);
+            }
+
+            RenderPerspectiveShot(report, sceneName, "door_corridor_context_iso", camera, screenshotRoot,
+                new Vector3(4.15f, 3.05f, -3.35f), new Vector3(0f, 1.0f, 0.95f), 45f,
+                "context view: two production corridor modules, sparse connection trim and pressure door in structural-flush nominal alignment", 0.02f, 35f);
+            RenderPerspectiveShot(report, sceneName, "door_corridor_interior_approach", camera, screenshotRoot,
+                new Vector3(0f, 1.24f, -1.28f), new Vector3(0f, 1.16f, 1.90f), 54f,
+                "interior approach along corridor axis; door hardware faces the corridor after 180-degree installation rotation", 0.012f, 18f);
+            RenderPerspectiveShot(report, sceneName, "door_corridor_threshold_macro", camera, screenshotRoot,
+                new Vector3(0.38f, 0.48f, 1.16f), new Vector3(0f, 0.105f, 1.80f), 42f,
+                "macro: corridor end threshold, door sill/threshold and axial overlap witness at the shared interface", 0.008f, 8f);
+            RenderPerspectiveShot(report, sceneName, "door_corridor_frame_joint_macro", camera, screenshotRoot,
+                new Vector3(-0.46f, 1.38f, 0.92f), new Vector3(-0.62f, 1.18f, 1.80f), 44f,
+                "macro: corridor positive end frame against pressure-door frame/bulkhead at x-negative side", 0.010f, 9f);
+            RenderPerspectiveShot(report, sceneName, "door_corridor_ceiling_axis", camera, screenshotRoot,
+                new Vector3(0.34f, 1.48f, -0.34f), new Vector3(0f, 2.02f, 1.72f), 48f,
+                "interior high-angle context: ceiling grate cadence terminates at the lower pressure-door header", 0.012f, 12f);
+            RenderPerspectiveShot(report, sceneName, "door_corridor_hardware_context", camera, screenshotRoot,
+                new Vector3(0.36f, 1.34f, 0.58f), new Vector3(0f, 1.10f, 1.82f), 44f,
+                "context+macro balance: pressure-door window, wheel, pull handle and hinge side inside corridor approach", 0.010f, 9f);
+
+            _ = corridorA;
+            _ = trim;
+            return SaveScene(scene, sceneName);
+        }
+
+
+        private static string BuildTunnelToCorridorTransition(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            var root = StartScene(out var scene);
+            const string sceneName = "TunnelToCorridorTransition";
+            var camera = ValidationUtility.CreateCamera(root, "Validation camera");
+            ValidationUtility.SetupEnvironment(root, new Vector3(0f, 1.1f, 0.9f), 5.5f, false);
+            ValidationUtility.CreateColoredBox(root, "transition analysis neutral ground", new Vector3(0f, -1.62f, 0.8f), new Vector3(11.5f, 0.045f, 8.0f), new Color(0.145f, 0.155f, 0.160f, 1f), 0.02f, 0.30f);
+            ValidationUtility.CreateBackdropWall(root, "transition positive end neutral backdrop", new Vector3(0f, 0.9f, 5.25f), new Vector2(12f, 7.2f), true);
+
+            const float floorAlignedX = -3.30f;
+            const float centerAlignedX = 3.30f;
+            const float interfaceZ = 1.80f;
+            var cyan = new Color(0.04f, 0.72f, 1.0f, 1f);
+            var red = new Color(1.0f, 0.08f, 0.025f, 1f);
+
+            GameObject[] BuildStation(float x, float tunnelRootY, string label, out float corridorWalkTop, out float tunnelWalkTop)
+            {
+                var objects = new List<GameObject>();
+                objects.Add(ValidationUtility.InstantiateAsset(assets["airlock_corridor_module"].prefab, root, label + "_corridor_a", new Vector3(x, 0f, 0f)));
+                objects.Add(ValidationUtility.InstantiateAsset(assets["airlock_corridor_module"].prefab, root, label + "_corridor_b", new Vector3(x, 0f, 1.20f)));
+                var tunnel0 = ValidationUtility.InstantiateAsset(assets["docking_tunnel_midsection"].prefab, root, label + "_tunnel_a", new Vector3(x, 0f, interfaceZ + 0.49f));
+                var tunnel1 = ValidationUtility.InstantiateAsset(assets["docking_tunnel_midsection"].prefab, root, label + "_tunnel_b", new Vector3(x, 0f, interfaceZ + 1.47f));
+
+                var corridorGrid = FindExactTransform(objects[1], "floor_grate_grid");
+                var tunnelGrid = FindExactTransform(tunnel0, "walkway_grating_grid");
+                var corridorGridRenderer = corridorGrid == null ? null : corridorGrid.GetComponent<MeshRenderer>();
+                var tunnelGridRenderer = tunnelGrid == null ? null : tunnelGrid.GetComponent<MeshRenderer>();
+                corridorWalkTop = corridorGridRenderer == null ? 0.116f : corridorGridRenderer.bounds.max.y;
+                float tunnelLocalWalkTop = tunnelGridRenderer == null ? -2.153f : tunnelGridRenderer.bounds.max.y;
+
+                float finalTunnelY = tunnelRootY;
+                if (tunnelRootY < -100f)
+                    finalTunnelY = corridorWalkTop - tunnelLocalWalkTop;
+                tunnel0.transform.position = new Vector3(x, finalTunnelY, interfaceZ + 0.49f);
+                tunnel1.transform.position = new Vector3(x, finalTunnelY, interfaceZ + 1.47f);
+                tunnelWalkTop = finalTunnelY + tunnelLocalWalkTop;
+                objects.Add(tunnel0);
+                objects.Add(tunnel1);
+
+                // Small validation proxy only: four cyan rails project the corridor clear opening
+                // half a metre into the circular tunnel mouth. This is not a production adapter.
+                CreateRectangularFrameProxy(root, label + "_corridor_opening_projection", new Vector3(x, 1.15f, interfaceZ), 1.24f, 2.10f, 0.48f, cyan);
+                return objects.ToArray();
+            }
+
+            var floorStation = BuildStation(floorAlignedX, -999f, "floor_aligned", out float floorCorridorTop, out float floorTunnelTop);
+            var centerStation = BuildStation(centerAlignedX, 1.15f, "centerline_aligned", out float centerCorridorTop, out float centerTunnelTop);
+
+            float centerFloorStep = centerCorridorTop - centerTunnelTop;
+            ValidationUtility.CreateColoredBox(root, "centerline floor step red measure", new Vector3(centerAlignedX + 0.88f, (centerCorridorTop + centerTunnelTop) * 0.5f, interfaceZ + 0.16f), new Vector3(0.035f, Mathf.Max(0.01f, centerFloorStep), 0.035f), red, 0.12f, 0.32f);
+            ValidationUtility.CreateColoredBox(root, "corridor walk plane witness", new Vector3(centerAlignedX + 0.88f, centerCorridorTop, interfaceZ + 0.16f), new Vector3(0.32f, 0.018f, 0.035f), red, 0.12f, 0.32f);
+            ValidationUtility.CreateColoredBox(root, "tunnel walk plane witness", new Vector3(centerAlignedX + 0.88f, centerTunnelTop, interfaceZ + 0.16f), new Vector3(0.32f, 0.018f, 0.035f), red, 0.12f, 0.32f);
+
+            Transform floorTunnelShell = FindExactTransform(floorStation[2], "tunnel_shell_core");
+            var floorTunnelShellRenderer = floorTunnelShell == null ? null : floorTunnelShell.GetComponent<MeshRenderer>();
+            if (floorTunnelShellRenderer != null)
+            {
+                AddMeasurement(report, sceneName, "tunnel shell outer x/y extents", ValidationUtility.F(floorTunnelShellRenderer.bounds.size.x) + " x " + ValidationUtility.F(floorTunnelShellRenderer.bounds.size.y), "m",
+                    "renderer outer extents of circular tunnel shell core; excludes alignment keys/junction boxes");
+            }
+            AddMeasurement(report, sceneName, "floor-aligned walkway vertical mismatch", floorCorridorTop - floorTunnelTop, "m",
+                "positive means corridor walking surface is higher; this station solves tunnel root elevation from measured walkway grids");
+            AddMeasurement(report, sceneName, "floor-aligned tunnel center offset above corridor center", centerFloorStep, "m",
+                "exactly the measured centerline-aligned walking-surface step: raising the tunnel center by this amount aligns the two walkway surfaces");
+            AddMeasurement(report, sceneName, "centerline-aligned floor step", centerFloorStep, "m",
+                "corridor walkway top minus tunnel walkway top when both center axes share y=1.150 m; red witness bar in scene");
+            AddMeasurement(report, sceneName, "tunnel circular inner diameter minus corridor clear width", 4.600f - 1.240f, "m",
+                "authored clear dimensions: tunnel inner diameter 4.600 m versus corridor clear width 1.240 m");
+            AddMeasurement(report, sceneName, "tunnel circular inner diameter minus corridor clear height", 4.600f - 2.100f, "m",
+                "authored clear dimensions: tunnel inner diameter 4.600 m versus corridor clear height 2.100 m");
+            AddMeasurement(report, sceneName, "circular tunnel area divided by corridor opening area", (Mathf.PI * 2.3f * 2.3f) / (1.24f * 2.10f), "ratio",
+                "simple clear-section ratio only; tunnel usable walking zone is much narrower than the full circular bore");
+            AddMeasurement(report, sceneName, "transition adapter requirement", "required", "",
+                "direct circular-to-rectangular abutment leaves either a large unsupported annular opening (floor-aligned) or a measured floor step (centerline-aligned); cyan rails are a scale proxy, not an adapter design");
+
+            ValidationUtility.AddPointLight(root, "floor station interior fill", new Vector3(floorAlignedX, 1.5f, 0.6f), 4.5f, 1.25f, new Color(1f, 0.70f, 0.44f));
+            ValidationUtility.AddPointLight(root, "center station interior fill", new Vector3(centerAlignedX, 1.5f, 0.6f), 4.5f, 1.25f, new Color(1f, 0.70f, 0.44f));
+            ValidationUtility.AddPointLight(root, "tunnel mouth cool fill", new Vector3(0f, 2.6f, 2.8f), 7f, 1.15f, new Color(0.50f, 0.70f, 1f));
+            ValidationUtility.AddPointLight(root, "floor aligned tunnel bore fill", new Vector3(floorAlignedX, 1.35f, 2.45f), 4.2f, 1.35f, new Color(1f, 0.68f, 0.42f));
+            ValidationUtility.AddPointLight(root, "center aligned tunnel bore fill", new Vector3(centerAlignedX, 1.35f, 2.45f), 4.2f, 1.35f, new Color(1f, 0.68f, 0.42f));
+
+            RenderPerspectiveShot(report, sceneName, "transition_mockup_overview", camera, screenshotRoot,
+                new Vector3(0f, 5.8f, -6.5f), new Vector3(0f, 0.85f, 1.55f), 50f,
+                "two analysis stations: left walkway-aligned, right centerline-aligned; cyan proxy rails show corridor opening projection", 0.025f, 45f);
+            RenderPerspectiveShot(report, sceneName, "transition_floor_aligned_context", camera, screenshotRoot,
+                new Vector3(floorAlignedX + 3.05f, 2.25f, -2.10f), new Vector3(floorAlignedX, 1.20f, 1.85f), 48f,
+                "walkway-aligned station exterior context; continuous floor plane but large circular/rectangular section mismatch", 0.018f, 30f);
+            RenderPerspectiveShot(report, sceneName, "transition_floor_aligned_interior", camera, screenshotRoot,
+                new Vector3(floorAlignedX, 1.24f, -0.82f), new Vector3(floorAlignedX, 1.18f, 2.15f), 54f,
+                "interior corridor view toward circular tunnel mouth in walkway-aligned configuration", 0.012f, 16f);
+            RenderPerspectiveShot(report, sceneName, "transition_centerline_floor_step", camera, screenshotRoot,
+                new Vector3(centerAlignedX + 2.15f, 1.65f, 0.05f), new Vector3(centerAlignedX + 0.35f, 0.68f, interfaceZ + 0.10f), 45f,
+                "centerline-aligned station: red bar measures the walking-surface step at the interface", 0.012f, 14f);
+            RenderPerspectiveShot(report, sceneName, "transition_rectangular_opening_macro", camera, screenshotRoot,
+                new Vector3(floorAlignedX + 2.35f, 2.55f, 3.75f), new Vector3(floorAlignedX, 1.15f, interfaceZ + 0.12f), 45f,
+                "reverse view from tunnel side: small rectangular corridor opening proxy inside the large circular bore", 0.018f, 20f);
+
+            _ = centerStation;
+            return SaveScene(scene, sceneName);
+        }
+
+
+        private static void AddLocalXRotation(Transform transform, float deltaDegrees)
+        {
+            if (transform != null)
+                transform.localRotation = Quaternion.Euler(deltaDegrees, 0f, 0f) * transform.localRotation;
+        }
+
+        private static void BuildArticulationScenes(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            TryBuildScene(report, "Articulation drone pincers", () => BuildDroneArticulation(assets, report, screenshotRoot));
+            TryBuildScene(report, "Articulation docking clamp", () => BuildDockingArticulation(assets, report, screenshotRoot));
+            TryBuildScene(report, "Articulation cryo canopy", () => BuildCryoArticulation(assets, report, screenshotRoot));
+            TryBuildScene(report, "Articulation data core", () => BuildDataCoreArticulation(assets, report, screenshotRoot));
+        }
+
+        private static string BuildDroneArticulation(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            var root = StartScene(out var scene);
+            const string sceneName = "ArticulationDrone";
+            var camera = ValidationUtility.CreateCamera(root, "Validation camera");
+            var drone = ValidationUtility.InstantiateAsset(assets["recovery_drone"].prefab, root, "recovery_drone_posed", Vector3.zero);
+            ValidationUtility.CenterInstanceOnStage(drone, 0f);
+            ValidationUtility.TryComputeBounds(drone, out Bounds bounds);
+            ValidationUtility.SetupEnvironment(root, bounds.center, Mathf.Max(bounds.extents.magnitude, 0.8f), true, -0.005f);
+
+            var leftLower = FindExactTransform(drone, "claw_left_lower_pincer");
+            var leftUpper = FindExactTransform(drone, "claw_left_upper_pincer");
+            var rightLower = FindExactTransform(drone, "claw_right_lower_pincer");
+            var rightUpper = FindExactTransform(drone, "claw_right_upper_pincer");
+            AddLocalXRotation(leftUpper, -22f);
+            AddLocalXRotation(leftLower, 22f);
+            AddLocalXRotation(rightUpper, -22f);
+            AddLocalXRotation(rightLower, 22f);
+
+            foreach (var pair in new[]
+            {
+                new { Name = "left lower", Node = leftLower },
+                new { Name = "left upper", Node = leftUpper },
+                new { Name = "right lower", Node = rightLower },
+                new { Name = "right upper", Node = rightUpper }
+            })
+            {
+                float outside = MeshOriginOutsideDistance(pair.Node);
+                AddArticulation(report, sceneName, "drone " + pair.Name + " pincer", pair.Node,
+                    "mesh-local pivot origin audit plus ±22 degree temporary X-axis pose",
+                    outside <= 0.020f ? "pivot-ready shell; attachments not linked" : "pivot placement suspect",
+                    PivotEvidence(pair.Node) + "; knuckles/tips are sibling nodes and were not rotated by this hierarchy test");
+            }
+            var wrist0 = FindExactTransform(drone, "claw_wrist_hub_0");
+            var tip0 = FindExactTransform(drone, "claw_tip_0");
+            var knuckle0 = FindExactTransform(drone, "claw_knuckle_0");
+            AddArticulation(report, sceneName, "drone claw tip/knuckle chain", tip0,
+                "parenting audit during pincer pose",
+                "hierarchy limitation",
+                "tip0 parent=" + (tip0 == null || tip0.parent == null ? "missing" : tip0.parent.name) +
+                ", knuckle0 parent=" + (knuckle0 == null || knuckle0.parent == null ? "missing" : knuckle0.parent.name) +
+                "; both remain static when pincer shell nodes rotate");
+            AddArticulation(report, sceneName, "drone hydraulic actuator", FindExactTransform(drone, "leg_front_left_hydraulic_rod"),
+                "hydraulic node audit",
+                "separate rigid nodes; no validated kinematic constraint",
+                PivotEvidence(FindExactTransform(drone, "leg_front_left_hydraulic_rod")) + "; hose is a separate fixed mesh");
+
+            Vector3 focus = leftUpper == null || leftLower == null
+                ? (wrist0 == null ? bounds.center : wrist0.position)
+                : (leftUpper.position + leftLower.position) * 0.5f;
+            RenderPerspectiveShot(report, sceneName, "articulation_drone_context", camera, screenshotRoot,
+                bounds.center + new Vector3(1.05f, 0.72f, 1.10f), bounds.center + new Vector3(0f, 0.16f, 0.04f), 43f,
+                "context: drone pincer shells posed open in a temporary validation scene; sibling tips/knuckles intentionally left unposed to expose hierarchy behavior", 0.012f, 12f);
+            RenderPerspectiveShot(report, sceneName, "articulation_drone_pincer_macro", camera, screenshotRoot,
+                focus + new Vector3(0.22f, 0.13f, 0.22f), focus, 39f,
+                "macro: left wrist/pincer pivot pose; compare moving shell against static knuckles/tips", 0.006f, 5f);
+            return SaveScene(scene, sceneName);
+        }
+
+        private static string BuildDockingArticulation(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            var root = StartScene(out var scene);
+            const string sceneName = "ArticulationDocking";
+            var camera = ValidationUtility.CreateCamera(root, "Validation camera");
+            ValidationUtility.SetupEnvironment(root, new Vector3(0f, 0f, 0f), 3.2f, true, -2.76f);
+            var ring = ValidationUtility.InstantiateAsset(assets["docking_tunnel_ring"].prefab, root, "docking_tunnel_ring_posed", Vector3.zero);
+            ValidationUtility.AddPointLight(root, "clamp macro fill", new Vector3(-2.5f, 0.8f, 1.5f), 4.5f, 1.3f, new Color(0.65f, 0.78f, 1f));
+
+            var jaw0 = FindExactTransform(ring, "docking_clamp_jaw_0");
+            var barrel0 = FindExactTransform(ring, "docking_hydraulic_barrel_0");
+            var rod0 = FindExactTransform(ring, "docking_hydraulic_rod_0");
+            var drivePin0 = FindExactTransform(ring, "docking_hydraulic_drive_pin_0");
+            var jawRenderer = jaw0 == null ? null : jaw0.GetComponent<MeshRenderer>();
+            Vector3 jawCenter = jawRenderer == null ? new Vector3(-2.48f, 0.1f, 0.52f) : jawRenderer.bounds.center;
+            Vector3 compensatedPivot = new Vector3(Mathf.Sign(jawCenter.x) * 2.52f, 0f, Mathf.Sign(jawCenter.z) * 0.43f);
+
+            ValidationUtility.CreateColoredBox(root, "cyan clamp shear-pin pivot witness", compensatedPivot, new Vector3(0.07f, 0.07f, 0.07f), new Color(0.03f, 0.75f, 1f, 1f), 0.15f, 0.28f);
+            if (jaw0 != null)
+                jaw0.RotateAround(compensatedPivot, Vector3.up, 16f);
+            if (drivePin0 != null)
+                drivePin0.RotateAround(compensatedPivot, Vector3.up, 16f);
+
+            foreach (var pair in new[]
+            {
+                new { Label = "clamp jaw 0", Node = jaw0 },
+                new { Label = "hydraulic barrel 0", Node = barrel0 },
+                new { Label = "hydraulic rod 0", Node = rod0 }
+            })
+            {
+                float outside = MeshOriginOutsideDistance(pair.Node);
+                AddArticulation(report, sceneName, "docking " + pair.Label, pair.Node,
+                    "mesh-local pivot origin audit; jaw pose uses RotateAround compensation",
+                    outside <= 0.020f ? "pivot-ready" : "pivot not encoded at node origin",
+                    PivotEvidence(pair.Node) + "; compensated shear-pin pivot=" + ValidationUtility.Vec(compensatedPivot));
+            }
+            AddArticulation(report, sceneName, "docking clamp jaw 0 compensated pose", jaw0,
+                "16 degree temporary rotation about inferred shear-pin axis",
+                "visual compensated pose only",
+                "mesh vertices remain in tunnel-absolute coordinates while node origin is the tunnel axis; RotateAround validates geometry clearance but is not a production animation rig");
+            AddArticulation(report, sceneName, "docking hydraulic chain", rod0,
+                "two-pivot hydraulic linkage audit",
+                "not animation-ready as hierarchy",
+                "barrel/rod/drive pin are sibling instanced nodes with cardinal rotations; no parent/child constraint or telescoping linkage is encoded");
+
+            Vector3 target = jawRenderer == null ? compensatedPivot : jawCenter;
+            RenderPerspectiveShot(report, sceneName, "articulation_docking_context", camera, screenshotRoot,
+                new Vector3(4.30f, 3.25f, -4.55f), new Vector3(0f, 0f, 0f), 46f,
+                "context: docking ring with clamp jaw 0 posed by world-space RotateAround compensation; cyan cube marks inferred shear-pin pivot", 0.025f, 25f);
+            RenderPerspectiveShot(report, sceneName, "articulation_docking_clamp_macro", camera, screenshotRoot,
+                target + new Vector3(0.95f, 0.55f, 0.85f), target, 40f,
+                "macro: posed clamp jaw, static hydraulic barrel/rod and shear-pin pivot witness; exposes missing pivot-local mesh encoding", 0.008f, 8f);
+            return SaveScene(scene, sceneName);
+        }
+
+        private static string BuildCryoArticulation(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            var root = StartScene(out var scene);
+            const string sceneName = "ArticulationCryo";
+            var camera = ValidationUtility.CreateCamera(root, "Validation camera");
+            var pod = ValidationUtility.InstantiateAsset(assets["cryo_pod"].prefab, root, "cryo_pod_canopy_posed", Vector3.zero);
+            ValidationUtility.CenterInstanceOnStage(pod, 0f);
+            ValidationUtility.TryComputeBounds(pod, out Bounds bounds);
+            ValidationUtility.SetupEnvironment(root, bounds.center, Mathf.Max(bounds.extents.magnitude, 1.0f), true, -0.005f);
+
+            string[] heroCanopyNames =
+            {
+                "canopy_sheet_hero",
+                "canopy_foot_hoop_hero",
+                "canopy_head_hoop_hero",
+                "canopy_side_rail_left_hero",
+                "canopy_side_rail_right_hero",
+                "canopy_spine_foot_hero",
+                "canopy_spine_head_hero"
+            };
+            var canopyNodes = new List<Transform>();
+            foreach (string nodeName in heroCanopyNames)
+            {
+                var node = FindExactTransform(pod, nodeName);
+                if (node != null)
+                    canopyNodes.Add(node);
+            }
+            float pivotSpread = 0f;
+            if (canopyNodes.Count > 1)
+            {
+                Vector3 reference = canopyNodes[0].position;
+                foreach (var node in canopyNodes)
+                    pivotSpread = Mathf.Max(pivotSpread, Vector3.Distance(reference, node.position));
+            }
+            foreach (var node in canopyNodes)
+                AddLocalXRotation(node, 28f);
+
+            var sheet = FindExactTransform(pod, "canopy_sheet_hero");
+            float sheetOutside = MeshOriginOutsideDistance(sheet);
+            AddArticulation(report, sceneName, "cryo hero canopy sheet/frame", sheet,
+                "shared hinge-pivot audit plus additional 28 degree temporary X-axis pose",
+                sheetOutside <= 0.020f && pivotSpread <= 0.002f ? "pivot-ready when sheet/frame nodes are driven synchronously" : "pivot spread suspect",
+                PivotEvidence(sheet) + "; synchronous canopy node count=" + canopyNodes.Count + ", pre-pose pivot spread=" + ValidationUtility.F(pivotSpread) + " m");
+            var rod = FindExactTransform(pod, "lift_rod_left_hero");
+            var barrel = FindExactTransform(pod, "lift_barrel_left_hero");
+            AddArticulation(report, sceneName, "cryo canopy lift struts", rod,
+                "lift barrel/rod hierarchy audit during canopy pose",
+                "separate staged transforms; not kinematically linked",
+                "rod parent=" + (rod == null || rod.parent == null ? "missing" : rod.parent.name) +
+                ", barrel parent=" + (barrel == null || barrel.parent == null ? "missing" : barrel.parent.name) +
+                "; rods remain at their authored 42-degree staged positions when canopy is posed farther open");
+
+            Vector3 hinge = sheet == null ? bounds.center : sheet.position;
+            RenderPerspectiveShot(report, sceneName, "articulation_cryo_context", camera, screenshotRoot,
+                bounds.center + new Vector3(2.65f, 1.85f, 2.40f), bounds.center + new Vector3(0f, 0.35f, 0f), 43f,
+                "context: hero canopy sheet/frame synchronously posed farther open; closed pod remains as built-in comparison", 0.015f, 15f);
+            RenderPerspectiveShot(report, sceneName, "articulation_cryo_canopy_macro", camera, screenshotRoot,
+                hinge + new Vector3(0.85f, 0.48f, 0.68f), hinge + new Vector3(0f, 0.05f, -0.10f), 40f,
+                "macro: hinge line, shared canopy pivots and lift-strut relationship after temporary pose", 0.008f, 6f);
+            return SaveScene(scene, sceneName);
+        }
+
+        private static string BuildDataCoreArticulation(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            var root = StartScene(out var scene);
+            const string sceneName = "ArticulationDataCore";
+            var camera = ValidationUtility.CreateCamera(root, "Validation camera");
+            var rack = ValidationUtility.InstantiateAsset(assets["data_core_rack"].prefab, root, "data_core_rack_posed", Vector3.zero);
+            ValidationUtility.CenterInstanceOnStage(rack, 0f);
+            ValidationUtility.TryComputeBounds(rack, out Bounds bounds);
+            ValidationUtility.SetupEnvironment(root, bounds.center, Mathf.Max(bounds.extents.magnitude, 0.8f), true, -0.005f);
+
+            var cartridgeBody = FindExactTransform(rack, "cartridge_body");
+            Transform cartridgeGroup = cartridgeBody == null ? null : cartridgeBody.parent;
+            var lockPlate = FindExactTransform(rack, "cartridge_lock_plate");
+            var plunger = FindExactTransform(rack, "solenoid_plunger");
+            Vector3 cartridgeBefore = cartridgeGroup == null ? Vector3.zero : cartridgeGroup.position;
+            Vector3 lockBefore = lockPlate == null ? Vector3.zero : lockPlate.position;
+            if (cartridgeGroup != null)
+                cartridgeGroup.position += Vector3.forward * 0.12f;
+            if (plunger != null)
+                plunger.position += plunger.right * 0.035f;
+            Vector3 cartridgeDelta = cartridgeGroup == null ? Vector3.zero : cartridgeGroup.position - cartridgeBefore;
+            Vector3 lockDelta = lockPlate == null ? Vector3.zero : lockPlate.position - lockBefore;
+
+            float plungerOutside = MeshOriginOutsideDistance(plunger);
+            AddArticulation(report, sceneName, "data-core cartridge extraction", cartridgeGroup,
+                "temporary +0.120 m translation along rack extraction axis",
+                cartridgeDelta.magnitude > 0.10f && lockDelta.magnitude > 0.10f ? "group translation valid; lock plate follows cartridge" : "cartridge group motion incomplete",
+                "cartridge group parent=" + (cartridgeGroup == null || cartridgeGroup.parent == null ? "missing" : cartridgeGroup.parent.name) +
+                ", cartridge delta=" + ValidationUtility.Vec(cartridgeDelta) + ", lock-plate delta=" + ValidationUtility.Vec(lockDelta));
+            AddArticulation(report, sceneName, "data-core service lock plunger", plunger,
+                "mesh-end pivot audit plus temporary 0.035 m translation along local X",
+                plungerOutside <= 0.020f ? "sliding pivot plausible; spring is static geometry" : "plunger pivot suspect",
+                PivotEvidence(plunger) + "; return spring is a sibling fixed mesh and does not compress procedurally");
+
+            Vector3 lockFocus = plunger == null ? bounds.center : plunger.position;
+            RenderPerspectiveShot(report, sceneName, "articulation_data_core_context", camera, screenshotRoot,
+                bounds.center + new Vector3(1.75f, 1.15f, 1.65f), bounds.center + new Vector3(0f, 0.35f, 0.05f), 43f,
+                "context: cartridge translated outward and service-lock plunger translated in a temporary validation pose", 0.012f, 12f);
+            RenderPerspectiveShot(report, sceneName, "articulation_data_core_lock_macro", camera, screenshotRoot,
+                lockFocus + new Vector3(0.62f, 0.34f, 0.55f), lockFocus, 40f,
+                "macro: solenoid plunger, static return spring and lock plate after temporary service pose", 0.006f, 5f);
+            return SaveScene(scene, sceneName);
+        }
+
+
+        private static void BuildGrazingScenes(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            TryBuildScene(report, "Grazing hull layering", () => BuildHullGrazing(assets, report, screenshotRoot));
+            TryBuildScene(report, "Grazing trim layering", () => BuildTrimGrazing(assets, report, screenshotRoot));
+            TryBuildScene(report, "Grazing wayfinding layering", () => BuildWayfindingGrazing(assets, report, screenshotRoot));
+        }
+
+        private static GameObject PrepareCenteredAssetScene(
+            Dictionary<string, LoadedAsset> assets,
+            string assetName,
+            string instanceName,
+            out UnityEngine.SceneManagement.Scene scene,
+            out Camera camera,
+            out Bounds bounds)
+        {
+            var root = StartScene(out scene);
+            camera = ValidationUtility.CreateCamera(root, "Validation camera");
+            var instance = ValidationUtility.InstantiateAsset(assets[assetName].prefab, root, instanceName, Vector3.zero);
+            ValidationUtility.CenterInstanceOnStage(instance, 0f);
+            if (!ValidationUtility.TryComputeBounds(instance, out bounds))
+                bounds = new Bounds(Vector3.zero, Vector3.one);
+            ValidationUtility.SetupEnvironment(root, bounds.center, Mathf.Max(bounds.extents.magnitude, 0.8f), true, -0.005f);
+            return instance;
+        }
+
+        private static string BuildHullGrazing(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            const string sceneName = "GrazingHull";
+            var hull = PrepareCenteredAssetScene(assets, "hull_breach_fragment_kit", "hull_breach_grazing", out var scene, out var camera, out _);
+            RenderGrazingFramed(report, sceneName, "grazing_hull_doubler_petal_a", hull, camera, screenshotRoot,
+                new Vector3(1f, 0.07f, 0.38f), new[] { "rim_doubler_plate_0" }, true, 1.45f,
+                "doubler/petal low grazing view along local X; inspect bolted doubler edge separation and curled petal contact");
+            RenderGrazingFramed(report, sceneName, "grazing_hull_doubler_petal_b", hull, camera, screenshotRoot,
+                new Vector3(-0.75f, 0.06f, 0.40f), new[] { "rim_doubler_plate_0" }, true, 1.45f,
+                "doubler/petal reverse low grazing view; inspect washer/bolt layering and plate lift");
+            RenderGrazingFramed(report, sceneName, "grazing_hull_doubler_petal_c", hull, camera, screenshotRoot,
+                new Vector3(0.22f, 0.055f, 1f), new[] { "rim_doubler_plate_0" }, true, 1.45f,
+                "doubler/petal axial grazing view; checks partial coplanar shimmer rather than only perpendicular readability");
+            RenderGrazingFramed(report, sceneName, "grazing_hull_honeycomb_backing_a", hull, camera, screenshotRoot,
+                new Vector3(1f, 0.065f, 0.36f), new[] { "honeycomb_cell_0" }, true, 1.55f,
+                "honeycomb/backing low grazing view along X; inspect cell wall contact against backing");
+            RenderGrazingFramed(report, sceneName, "grazing_hull_honeycomb_backing_b", hull, camera, screenshotRoot,
+                new Vector3(-0.55f, 0.06f, 0.82f), new[] { "honeycomb_cell_0" }, true, 1.55f,
+                "honeycomb/backing oblique reverse grazing view; inspect thin wall intersections");
+            RenderGrazingFramed(report, sceneName, "grazing_hull_honeycomb_backing_c", hull, camera, screenshotRoot,
+                new Vector3(0.20f, 0.055f, 1f), new[] { "honeycomb_cell_0" }, true, 1.55f,
+                "honeycomb/backing axial grazing view; checks coplanar backing/cell-floor shimmer");
+            return SaveScene(scene, sceneName);
+        }
+
+        private static string BuildTrimGrazing(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            const string sceneName = "GrazingTrim";
+            var trim = PrepareCenteredAssetScene(assets, "airlock_corridor_connection_trim", "connection_trim_grazing", out var scene, out var camera, out _);
+            RenderGrazingFramed(report, sceneName, "grazing_trim_fishplate_gasket_a", trim, camera, screenshotRoot,
+                new Vector3(1f, 0.12f, 0.30f), new[] { "connection_side_fishplate_0" }, false, 1.45f,
+                "side fishplate/gasket low grazing view along vertical plate plane; inspect plate/frame/gasket separation");
+            RenderGrazingFramed(report, sceneName, "grazing_trim_fishplate_gasket_b", trim, camera, screenshotRoot,
+                new Vector3(0.22f, 1f, 0.30f), new[] { "connection_top_bottom_fishplate_0" }, false, 1.50f,
+                "top fishplate/gasket grazing view along horizontal plate plane; reverse tangent direction");
+            RenderGrazingFramed(report, sceneName, "grazing_trim_fishplate_gasket_c", trim, camera, screenshotRoot,
+                new Vector3(-0.85f, 0.16f, 0.30f), new[] { "connection_side_fishplate_3" }, false, 1.45f,
+                "opposite-side fishplate/gasket low grazing view; checks symmetric collar layering");
+            RenderGrazingFramed(report, sceneName, "grazing_trim_threshold_a", trim, camera, screenshotRoot,
+                new Vector3(1f, 0.20f, 0.24f), new[] { "connection_threshold_cleat_2" }, false, 1.42f,
+                "threshold bridge/cleat low grazing view along width; inspect hinge/cleat/deck contact");
+            RenderGrazingFramed(report, sceneName, "grazing_trim_threshold_b", trim, camera, screenshotRoot,
+                new Vector3(0.24f, 0.20f, 1f), new[] { "connection_threshold_hinge_1" }, false, 1.42f,
+                "threshold axial grazing view; inspect bridge plate/gasket overlap at shallow angle");
+            return SaveScene(scene, sceneName);
+        }
+
+        private static string BuildWayfindingGrazing(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            const string sceneName = "GrazingWayfinding";
+            var kit = PrepareCenteredAssetScene(assets, "gf731_wayfinding_kit", "wayfinding_grazing", out var scene, out var camera, out _);
+            string[] airlockLayers = { "direction_airlock", "wayfinding_screw_10", "wayfinding_washer_10" };
+            RenderGrazingFramed(report, sceneName, "grazing_wayfinding_text_hardware_a", kit, camera, screenshotRoot,
+                new Vector3(1f, 0.10f, 0.28f), airlockLayers, false, 1.40f,
+                "AIRLOCK sign low grazing view along horizontal plate plane; text/backing/screw/washer layer separation");
+            RenderGrazingFramed(report, sceneName, "grazing_wayfinding_text_hardware_b", kit, camera, screenshotRoot,
+                new Vector3(0.14f, 1f, 0.28f), airlockLayers, false, 1.40f,
+                "AIRLOCK sign low grazing view along vertical plate plane; checks text/washer shimmer at shallow angle");
+            RenderGrazingFramed(report, sceneName, "grazing_wayfinding_text_hardware_c", kit, camera, screenshotRoot,
+                new Vector3(-0.85f, 0.14f, 0.28f), airlockLayers, false, 1.40f,
+                "AIRLOCK sign reverse grazing view; checks raised screw heads versus washers and plate backing");
+            RenderGrazingFramed(report, sceneName, "grazing_wayfinding_text_hardware_d", kit, camera, screenshotRoot,
+                new Vector3(0.32f, 0.85f, 0.30f), airlockLayers, false, 1.40f,
+                "AIRLOCK sign downward reverse grazing view; additional angle for coplanar layer inspection");
             return SaveScene(scene, sceneName);
         }
 
@@ -269,6 +1243,19 @@ namespace DeepOrbitValidation
                 {
                     new DetailSpec("service_connector_closeup", new[] { "service_connector", "service_socket" }, new Vector3(0.75f, 0.38f, 1f), 1.55f, false, false, "socket shells, inserts, cover hinge and cable contact"),
                     new DetailSpec("threshold_closeup", new[] { "threshold_bridge", "connection_threshold" }, new Vector3(0.55f, 0.22f, 1f), 1.50f, false, false, "threshold cleats/hinges and joint contact")
+                },
+                ["airlock_pressure_door"] = new[]
+                {
+                    new DetailSpec("door_hardware_closeup", new[] { "locking_wheel_front", "door_pull", "window_glass" }, new Vector3(0.62f, 0.24f, 1f), 1.62f, false, false, "pressure-door window, front locking wheel and pull hardware in context"),
+                    new DetailSpec("hinge_line_closeup", new[] { "door_hinge" }, new Vector3(-0.72f, 0.20f, 0.78f), 1.38f, false, false, "hinge barrels and leaf-edge pivot line in context"),
+                    new DetailSpec("threshold_closeup", new[] { "wall_threshold" }, new Vector3(0.55f, 0.20f, 0.85f), 1.35f, false, false, "sill cleats, threshold plate and floor contact"),
+                    new DetailSpec("window_seal_closeup", new[] { "window_glass", "window_seal" }, new Vector3(0.58f, 0.24f, 0.90f), 1.38f, false, false, "window glass/seal seating and frame layering")
+                },
+                ["eva_service_platform"] = new[]
+                {
+                    new DetailSpec("tether_anchor_closeup", new[] { "tether_ring", "anchor_plate" }, new Vector3(0.75f, 0.35f, 1f), 1.48f, false, false, "EVA tether ring/anchor plate and bolted deck contact"),
+                    new DetailSpec("pedestal_control_closeup", new[] { "pedestal_body", "pedestal_face", "status_" }, new Vector3(0.65f, 0.28f, 0.90f), 1.48f, false, false, "service pedestal control face and status lenses"),
+                    new DetailSpec("deck_hardware_closeup", new[] { "deck_bolt_0" }, new Vector3(0.75f, 0.22f, 0.80f), 1.35f, false, false, "deck bolt, grating aperture and toe-board/rail context")
                 },
                 ["docking_tunnel_midsection"] = new[]
                 {

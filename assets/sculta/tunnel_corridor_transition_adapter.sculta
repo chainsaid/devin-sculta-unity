@@ -1,0 +1,393 @@
+# Deep Orbit — circular docking tunnel to rectangular corridor transition adapter
+# Meters, Z-up. Adapter axis is Y. The rectangular corridor connection plane is Y=-0.72 m
+# and the circular tunnel connection plane is Y=+0.72 m.
+#
+# Assembly assumptions driven by Unity validation 002:
+# - corridor clear opening is 1.24 x 2.10 m, centered at Z=1.15 m;
+# - circular docking-tunnel structural bore is diameter 4.60 m;
+# - floor-aligned installation places the tunnel center 1.134 m above corridor center,
+#   so the circular center used here is Z=2.284 m;
+# - the adapter is a real 1.44 m long pressure-bulkhead transition, not a black hole or scale cheat.
+#
+# Functional groups: fixed pressure shell/flanges/hoops, floor-aligned walkway, freestanding
+# handrails, pipe/cable routing, lights and pivot-ready service access cover.
+
+adapter_half_l = 0.72
+adapter_length = 1.44
+rect_center_z = 1.15
+tunnel_center_z = 2.284
+shape_count = 32
+
+ivory = (0.64,0.63,0.57)
+old_ivory = (0.49,0.50,0.45)
+dark_steel = (0.13,0.15,0.15)
+worn_steel = (0.30,0.32,0.31)
+bright_steel = (0.44,0.46,0.45)
+rubber_black = (0.025,0.030,0.032)
+oxidized_yellow = (0.76,0.45,0.065)
+warm_lamp = (1.0,0.66,0.24)
+cold_lamp = (0.72,0.88,1.0)
+copper = (0.70,0.25,0.06)
+cable_red = (0.40,0.030,0.016)
+
+# Angularly aligned superellipse/circle sections. The half-step angular offset avoids zero-width
+# power singularities and keeps loft vertex correspondence untwisted. n=2 is circular; n=6 is
+# a rounded rectangular pressure-corridor section approximation.
+def shape_pts(a,b,n,zc,count) = [(a*cos(2*pi*(i+0.5)/count)*pow(abs(cos(2*pi*(i+0.5)/count)),2/n-1), zc + b*sin(2*pi*(i+0.5)/count)*pow(abs(sin(2*pi*(i+0.5)/count)),2/n-1)) for i in range(count)]
+
+# Rounded-rectangle loop used for exact corridor collar flanges. Same construction as the
+# production corridor module, in the extrude2d X/Y plane before rotation.
+def rrect(w,h,r,zc) = [( w/2-r + r*cos((0+22.5*i)*pi/180), zc + h/2-r + r*sin((0+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((90+22.5*i)*pi/180), zc + h/2-r + r*sin((90+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((180+22.5*i)*pi/180), zc - h/2+r + r*sin((180+22.5*i)*pi/180)) for i in range(5)] + [( w/2-r + r*cos((270+22.5*i)*pi/180), zc - h/2+r + r*sin((270+22.5*i)*pi/180)) for i in range(5)]
+
+def mix(a,b,t) = a+(b-a)*t
+def axial_y(t) = -adapter_half_l+adapter_length*t
+def center_z(t) = mix(rect_center_z,tunnel_center_z,t)
+def inner_a(t) = mix(0.62,2.30,t)
+def inner_b(t) = mix(1.05,2.30,t)
+def inner_n(t) = mix(6.0,2.0,t)
+def outer_a(t) = mix(0.95,2.76,t)
+def outer_b(t) = mix(1.35,2.76,t)
+def outer_n(t) = mix(6.0,2.0,t)
+
+# Main pressure-transition shell. Sculta loft sections are built along primitive +Z; after
+# rot(90,0,0), primitive +Z maps to world -Y while the section Y coordinate becomes world +Z.
+# Therefore the circular end is placed at primitive Z=-0.72 and the rectangular end at +0.72.
+_shell_outer = loft([
+  (-adapter_half_l,shape_pts(2.76,2.76,2,tunnel_center_z,shape_count)),
+  ( adapter_half_l,shape_pts(0.95,1.35,6,rect_center_z,shape_count))
+],segs=shape_count)
+_shell_inner = loft([
+  (-(adapter_half_l+0.03),shape_pts(2.30,2.30,2,tunnel_center_z,shape_count)),
+  ( (adapter_half_l+0.03),shape_pts(0.62,1.05,6,rect_center_z,shape_count))
+],segs=shape_count)
+transition_pressure_shell = _shell_outer
+  | cut(_shell_inner)
+  | rot(90,0,0)
+  | mat("transition_shell_ivory", color=ivory, metallic=0.24, roughness=0.56)
+  | group("transition_adapter/pressure_shell")
+
+# Circular tunnel pressure flange and compression seal. The inner flange radius never goes
+# below the 2.30 m bore radius; only the separate rubber gasket protrudes compressibly inward.
+tunnel_pressure_flange = pipe(2.88,2.30,0.14,segs=32)
+  | rot(90,0,0)
+  | move(0,0.65,tunnel_center_z)
+  | mat("transition_flange_dark_steel", color=dark_steel, metallic=0.80, roughness=0.32)
+  | group("transition_adapter/tunnel_flange")
+tunnel_identity_collar = pipe(2.93,2.77,0.12,segs=32)
+  | rot(90,0,0)
+  | move(0,0.43,tunnel_center_z)
+  | mat("transition_gf731_ochre_paint", color=oxidized_yellow, metallic=0.16, roughness=0.58)
+  | group("transition_adapter/tunnel_flange")
+tunnel_compression_gasket = pipe(2.32,2.27,0.040,segs=32)
+  | rot(90,0,0)
+  | move(0,0.695,tunnel_center_z)
+  | mat("transition_compression_rubber", color=rubber_black, metallic=0.0, roughness=0.84)
+  | group("transition_adapter/tunnel_flange/seals")
+
+# Exact rounded-rectangle corridor collar. It matches the corridor clear aperture while the
+# larger flange lands on the corridor structural frame, creating a bolted pressure boundary.
+corridor_backing_frame = extrude2d(rrect(1.90,2.70,0.24,rect_center_z),-0.035,0.035,holes=[rrect(1.24,2.10,0.14,rect_center_z)])
+  | rot(90,0,0)
+  | move(0,-0.685,0)
+  | mat("transition_corridor_frame_steel", color=dark_steel, metallic=0.80, roughness=0.32)
+  | group("transition_adapter/corridor_collar")
+corridor_compression_gasket = extrude2d(rrect(1.36,2.22,0.16,rect_center_z),-0.013,0.013,holes=[rrect(1.24,2.10,0.14,rect_center_z)])
+  | rot(90,0,0)
+  | move(0,-0.719,0)
+  | mat("transition_compression_rubber", color=rubber_black, metallic=0.0, roughness=0.84)
+  | group("transition_adapter/corridor_collar/seals")
+corridor_inner_bevel_frame = extrude2d(rrect(1.34,2.20,0.16,rect_center_z),-0.030,0.030,holes=[rrect(1.25,2.11,0.145,rect_center_z)])
+  | rot(90,0,0)
+  | move(0,-0.615,0)
+  | mat("transition_corridor_inner_worn", color=worn_steel, metallic=0.82, roughness=0.30)
+  | group("transition_adapter/corridor_collar")
+
+# Hoop ribs following the morphing outer shell. Values are explicit station interpolations of
+# the endpoint outer superellipse; holes bite slightly into the shell as welded ribs.
+def outer_hoop(y,a,b,n,zc,depth) = extrude2d(shape_pts(a+0.075,b+0.075,n,zc,shape_count),-depth/2,depth/2,holes=[shape_pts(a-0.010,b-0.010,n,zc,shape_count)])
+  | rot(90,0,0)
+  | move(0,y,0)
+external_hoop_corridor_side = outer_hoop(-0.36,1.4025,1.7025,5.0,1.4335,0.075)
+  | mat("transition_hoop_dark_steel", color=dark_steel, metallic=0.82, roughness=0.31)
+  | group("transition_adapter/external_hoops")
+external_hoop_mid = outer_hoop(0.0,1.855,2.055,4.0,1.717,0.075)
+  | mat("transition_hoop_dark_steel", color=dark_steel, metallic=0.82, roughness=0.31)
+  | group("transition_adapter/external_hoops")
+external_hoop_tunnel_side = outer_hoop(0.36,2.3075,2.4075,3.0,2.0005,0.075)
+  | mat("transition_hoop_dark_steel", color=dark_steel, metallic=0.82, roughness=0.31)
+  | group("transition_adapter/external_hoops")
+
+# Internal hoop ribs. Their inner edges protrude only where the local section is already wider
+# than the 1.24 x 2.10 m corridor bottleneck, so they do not create a new throat restriction.
+def inner_hoop(y,a,b,n,zc,depth) = extrude2d(shape_pts(a+0.025,b+0.025,n,zc,shape_count),-depth/2,depth/2,holes=[shape_pts(a-0.055,b-0.055,n,zc,shape_count)])
+  | rot(90,0,0)
+  | move(0,y,0)
+internal_hoop_corridor_side = inner_hoop(-0.216,1.208,1.4875,4.6,1.5469,0.060)
+  | mat("transition_inner_hoop_worn", color=worn_steel, metallic=0.82, roughness=0.30)
+  | group("transition_adapter/internal_hoops")
+internal_hoop_mid = inner_hoop(0.216,1.712,1.8625,3.4,1.8871,0.060)
+  | mat("transition_inner_hoop_worn", color=worn_steel, metallic=0.82, roughness=0.30)
+  | group("transition_adapter/internal_hoops")
+internal_hoop_tunnel_side = inner_hoop(0.504,2.048,2.1125,2.6,2.1139,0.060)
+  | mat("transition_inner_hoop_worn", color=worn_steel, metallic=0.82, roughness=0.30)
+  | group("transition_adapter/internal_hoops")
+
+# Eight raised external axial stringers follow the morphing shell surface. They are separate
+# parts rather than a disconnected union, preserving strict lint clarity.
+def shell_stringer(theta) = tube([
+  ((outer_a(0)+0.045)*cos(theta),axial_y(0),center_z(0)+(outer_b(0)+0.045)*sin(theta)),
+  ((outer_a(0.25)+0.045)*cos(theta),axial_y(0.25),center_z(0.25)+(outer_b(0.25)+0.045)*sin(theta)),
+  ((outer_a(0.50)+0.045)*cos(theta),axial_y(0.50),center_z(0.50)+(outer_b(0.50)+0.045)*sin(theta)),
+  ((outer_a(0.75)+0.045)*cos(theta),axial_y(0.75),center_z(0.75)+(outer_b(0.75)+0.045)*sin(theta)),
+  ((outer_a(1)+0.045)*cos(theta),axial_y(1),center_z(1)+(outer_b(1)+0.045)*sin(theta))
+],r=0.050)
+external_stringer_0 = shell_stringer(2*pi*0.5/8)
+  | mat("transition_stringer_steel", color=(0.20,0.22,0.22), metallic=0.84, roughness=0.30)
+  | group("transition_adapter/external_stringers")
+external_stringer_1 = shell_stringer(2*pi*1.5/8)
+  | mat("transition_stringer_steel", color=(0.20,0.22,0.22), metallic=0.84, roughness=0.30)
+  | group("transition_adapter/external_stringers")
+external_stringer_2 = shell_stringer(2*pi*2.5/8)
+  | mat("transition_stringer_steel", color=(0.20,0.22,0.22), metallic=0.84, roughness=0.30)
+  | group("transition_adapter/external_stringers")
+external_stringer_3 = shell_stringer(2*pi*3.5/8)
+  | mat("transition_stringer_steel", color=(0.20,0.22,0.22), metallic=0.84, roughness=0.30)
+  | group("transition_adapter/external_stringers")
+external_stringer_4 = shell_stringer(2*pi*4.5/8)
+  | mat("transition_stringer_steel", color=(0.20,0.22,0.22), metallic=0.84, roughness=0.30)
+  | group("transition_adapter/external_stringers")
+external_stringer_5 = shell_stringer(2*pi*5.5/8)
+  | mat("transition_stringer_steel", color=(0.20,0.22,0.22), metallic=0.84, roughness=0.30)
+  | group("transition_adapter/external_stringers")
+external_stringer_6 = shell_stringer(2*pi*6.5/8)
+  | mat("transition_stringer_steel", color=(0.20,0.22,0.22), metallic=0.84, roughness=0.30)
+  | group("transition_adapter/external_stringers")
+external_stringer_7 = shell_stringer(2*pi*7.5/8)
+  | mat("transition_stringer_steel", color=(0.20,0.22,0.22), metallic=0.84, roughness=0.30)
+  | group("transition_adapter/external_stringers")
+
+# Floor-aligned open walkway. The top datum matches the corridor grate top at Z≈0.116 m.
+walkway_support_frame = union([
+  box(0.070,1.38,0.10,at=(-0.42,0,0.065)),
+  box(0.070,1.38,0.10,at=( 0.42,0,0.065)),
+  box(0.84,0.055,0.10,at=(0,-0.662,0.065)),
+  box(0.84,0.055,0.10,at=(0, 0.662,0.065))
+])
+  | mat("transition_walkway_frame_dark", color=(0.11,0.13,0.13), metallic=0.78, roughness=0.40)
+  | group("transition_adapter/walkway/frame")
+walkway_grating_grid = union(
+  [box(0.036,1.26,0.034,at=(x,0,0.096)) for x in [-0.30,-0.15,0.0,0.15,0.30]]
+  + [box(0.80,0.030,0.030,at=(0,y,0.103)) for y in [-0.56,-0.42,-0.28,-0.14,0.0,0.14,0.28,0.42,0.56]])
+  | mat("transition_walkway_worn_grate", color=(0.16,0.17,0.16), metallic=0.82, roughness=0.38)
+  | group("transition_adapter/walkway/grate")
+walkway_end_threshold_corridor = box(0.88,0.055,0.055,at=(0,-0.665,0.090))
+  | mat("transition_threshold_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | group("transition_adapter/walkway/thresholds")
+walkway_end_threshold_tunnel = box(0.88,0.055,0.055,at=(0,0.665,0.090))
+  | mat("transition_threshold_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | group("transition_adapter/walkway/thresholds")
+
+# Underfloor structural tray and cross ribs close the bottom of the large transition shell.
+underfloor_longitudinal_beam_left = box(0.080,1.30,0.12,at=(-0.32,0,0.005))
+  | mat("transition_underfloor_dark", color=dark_steel, metallic=0.82, roughness=0.32)
+  | group("transition_adapter/walkway/underfloor")
+underfloor_longitudinal_beam_right = box(0.080,1.30,0.12,at=(0.32,0,0.005))
+  | mat("transition_underfloor_dark", color=dark_steel, metallic=0.82, roughness=0.32)
+  | group("transition_adapter/walkway/underfloor")
+_underfloor_cross = box(0.78,0.060,0.10)
+  | mat("transition_underfloor_dark", color=dark_steel, metallic=0.82, roughness=0.32)
+underfloor_cross_ribs = inst(_underfloor_cross,
+  at=[(0,-0.50,0.010),(0,-0.25,0.010),(0,0,0.010),(0,0.25,0.010),(0,0.50,0.010)],
+  name="transition_underfloor_cross_rib", group="transition_adapter/walkway/underfloor")
+
+# Raised yellow cargo/tether guide rails continuing both host systems.
+_cargo_guide_rail = cyl(0.025,1.30,segs=16,axis=y)
+  | mat("transition_guide_rail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+cargo_guide_rails = inst(_cargo_guide_rail,
+  at=[(-0.25,0,0.165),(0.25,0,0.165)],
+  name="transition_cargo_guide_rail", group="transition_adapter/walkway/guide_rails")
+_cargo_guide_saddle = cyl(0.014,0.035,segs=14,axis=z)
+  | mat("transition_guide_saddle_dark", color=dark_steel, metallic=0.82, roughness=0.32)
+cargo_guide_saddles = inst(_cargo_guide_saddle,
+  at=[(-0.25,-0.45,0.1325),(-0.25,0,0.1325),(-0.25,0.45,0.1325),
+      ( 0.25,-0.45,0.1325),( 0.25,0,0.1325),( 0.25,0.45,0.1325)],
+  name="transition_cargo_guide_saddle", group="transition_adapter/walkway/guide_rails")
+walkway_toe_board_left = box(0.025,1.26,0.10,at=(-0.435,0,0.165))
+  | mat("transition_walkway_frame_dark", color=(0.11,0.13,0.13), metallic=0.78, roughness=0.40)
+  | group("transition_adapter/walkway/frame")
+walkway_toe_board_right = box(0.025,1.26,0.10,at=(0.435,0,0.165))
+  | mat("transition_walkway_frame_dark", color=(0.11,0.13,0.13), metallic=0.78, roughness=0.40)
+  | group("transition_adapter/walkway/frame")
+
+# Freestanding handrails because the shell walls diverge away from the floor-aligned walkway.
+_handrail_post = cyl(0.020,0.82,segs=14,axis=z)
+  | mat("transition_handrail_post_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+handrail_posts = inst(_handrail_post,
+  at=[(-0.50,-0.45,0.525),(-0.50,0,0.525),(-0.50,0.45,0.525),
+      ( 0.50,-0.45,0.525),( 0.50,0,0.525),( 0.50,0.45,0.525)],
+  name="transition_handrail_post", group="transition_adapter/handrails/posts")
+_handrail_foot = cyl(0.045,0.012,segs=16,axis=z)
+  | mat("transition_handrail_foot_dark", color=dark_steel, metallic=0.82, roughness=0.32)
+handrail_post_feet = inst(_handrail_foot,
+  at=[(-0.50,-0.45,0.121),(-0.50,0,0.121),(-0.50,0.45,0.121),
+      ( 0.50,-0.45,0.121),( 0.50,0,0.121),( 0.50,0.45,0.121)],
+  name="transition_handrail_foot", group="transition_adapter/handrails/posts")
+handrail_top_left = cyl(0.022,1.26,segs=16,axis=y,at=(-0.50,0,0.96))
+  | mat("transition_handrail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | group("transition_adapter/handrails")
+handrail_top_right = cyl(0.022,1.26,segs=16,axis=y,at=(0.50,0,0.96))
+  | mat("transition_handrail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | group("transition_adapter/handrails")
+handrail_mid_left = cyl(0.016,1.26,segs=14,axis=y,at=(-0.50,0,0.58))
+  | mat("transition_handrail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | group("transition_adapter/handrails")
+handrail_mid_right = cyl(0.016,1.26,segs=14,axis=y,at=(0.50,0,0.58))
+  | mat("transition_handrail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | group("transition_adapter/handrails")
+
+# External pipe/cable routing follows the shell rather than cutting across the opening.
+def shell_cable(theta,rad) = tube([
+  ((outer_a(0)+0.085)*cos(theta),axial_y(0),center_z(0)+(outer_b(0)+0.085)*sin(theta)),
+  ((outer_a(0.25)+0.085)*cos(theta),axial_y(0.25),center_z(0.25)+(outer_b(0.25)+0.085)*sin(theta)),
+  ((outer_a(0.50)+0.085)*cos(theta),axial_y(0.50),center_z(0.50)+(outer_b(0.50)+0.085)*sin(theta)),
+  ((outer_a(0.75)+0.085)*cos(theta),axial_y(0.75),center_z(0.75)+(outer_b(0.75)+0.085)*sin(theta)),
+  ((outer_a(1)+0.085)*cos(theta),axial_y(1),center_z(1)+(outer_b(1)+0.085)*sin(theta))
+],r=rad)
+external_copper_pipe = shell_cable(0.72,0.030)
+  | mat("transition_copper_pipe", color=copper, metallic=0.76, roughness=0.36)
+  | group("transition_adapter/services/pipes")
+external_black_cable = shell_cable(2.42,0.024)
+  | mat("transition_black_cable", color=rubber_black, metallic=0.05, roughness=0.78)
+  | group("transition_adapter/services/cables")
+external_red_cable = shell_cable(5.30,0.014)
+  | mat("transition_red_cable", color=cable_red, metallic=0.06, roughness=0.70)
+  | group("transition_adapter/services/cables")
+
+# Twin pressure-service conduits run in the small ceiling zone above the protected corridor
+# clear opening. At the rectangular end their lowest point remains above Z=2.10 m.
+def roof_service_z(t) = center_z(t)+inner_b(t)-0.040
+def roof_service_line(xoff) = tube([
+  (xoff,axial_y(0.08),roof_service_z(0.08)),
+  (xoff,axial_y(0.25),roof_service_z(0.25)),
+  (xoff,axial_y(0.50),roof_service_z(0.50)),
+  (xoff,axial_y(0.75),roof_service_z(0.75)),
+  (xoff,axial_y(0.92),roof_service_z(0.92))
+],r=0.018)
+ceiling_service_conduit_black = roof_service_line(-0.12)
+  | mat("transition_black_cable", color=rubber_black, metallic=0.05, roughness=0.78)
+  | group("transition_adapter/services/ceiling")
+ceiling_service_conduit_copper = roof_service_line(0.12)
+  | mat("transition_copper_pipe", color=copper, metallic=0.76, roughness=0.36)
+  | group("transition_adapter/services/ceiling")
+ceiling_service_junction_corridor = box(0.34,0.12,0.070,at=(0,-0.615,2.365))
+  | bevel(all,0.008,segs=1)
+  | mat("transition_lamp_housing_dark", color=dark_steel, metallic=0.78, roughness=0.32)
+  | group("transition_adapter/services/ceiling")
+ceiling_service_junction_tunnel = box(0.34,0.12,0.070,at=(0,0.615,4.270))
+  | bevel(all,0.008,segs=1)
+  | mat("transition_lamp_housing_dark", color=dark_steel, metallic=0.78, roughness=0.32)
+  | group("transition_adapter/services/ceiling")
+
+# Overhead cold practical lights. Positions follow the rising inner roof line of the transition.
+_transition_lamp_housing = box(0.18,0.20,0.050)
+  | bevel(all,0.008,segs=1)
+  | mat("transition_lamp_housing_dark", color=dark_steel, metallic=0.78, roughness=0.32)
+transition_lamp_housings = inst(_transition_lamp_housing,
+  at=[(0,-0.432,2.650),(0,-0.144,3.127),(0,0.144,3.604),(0,0.432,4.081)],
+  name="transition_roof_lamp_housing", group="transition_adapter/lighting")
+_transition_lamp_lens = box(0.13,0.15,0.018)
+  | mat("transition_lamp_lens_cold", color=cold_lamp, metallic=0.0, roughness=0.16, emissive=(0.35,0.72,1.0), emissive_strength=2.0)
+transition_lamp_lenses = inst(_transition_lamp_lens,
+  at=[(0,-0.432,2.617),(0,-0.144,3.094),(0,0.144,3.571),(0,0.432,4.048)],
+  name="transition_roof_lamp_lens", group="transition_adapter/lighting")
+
+# Warm low-level inspection strips along the walkway edges, segmented like replaceable LED cassettes.
+_inspection_strip_segment = box(0.026,0.34,0.020)
+  | mat("transition_inspection_strip_warm", color=warm_lamp, metallic=0.0, roughness=0.18, emissive=(1.0,0.46,0.10), emissive_strength=1.55)
+inspection_strip_left_segments = inst(_inspection_strip_segment,
+  at=[(-0.410,-0.40,0.175),(-0.410,0,0.175),(-0.410,0.40,0.175)],
+  name="transition_inspection_strip_left", group="transition_adapter/lighting")
+inspection_strip_right_segments = inst(_inspection_strip_segment,
+  at=[(0.410,-0.40,0.175),(0.410,0,0.175),(0.410,0.40,0.175)],
+  name="transition_inspection_strip_right", group="transition_adapter/lighting")
+
+# Exterior maintenance hatch on the +X shell flank. The cover has an independent pivot and
+# the frame/handle are separate service hardware rather than surface decoration.
+service_hatch_backing = box(0.070,0.50,0.62,at=(1.875,0,1.45))
+  | bevel(all,0.012,segs=1)
+  | mat("transition_service_backing_dark", color=dark_steel, metallic=0.80, roughness=0.32)
+  | group("transition_adapter/service_hatch")
+service_hatch_cover = box(0.034,0.42,0.54,at=(1.925,0,1.45))
+  | bevel(all,0.010,segs=1)
+  | mat("transition_service_cover_ivory", color=(0.55,0.55,0.50), metallic=0.34, roughness=0.50)
+  | pivot((1.925,-0.205,1.45))
+  | group("transition_adapter/service_hatch/panel")
+service_hatch_pull = cyl(0.016,0.20,segs=16,axis=z,at=(1.955,0.08,1.45))
+  | add(cyl(0.011,0.050,segs=12,axis=x,at=(1.925,0.08,1.37)))
+  | add(cyl(0.011,0.050,segs=12,axis=x,at=(1.925,0.08,1.53)))
+  | mat("transition_handle_yellow", color=oxidized_yellow, metallic=0.36, roughness=0.42)
+  | pivot((1.955,0.08,1.45))
+  | group("transition_adapter/service_hatch/panel")
+_hatch_screw = cyl(0.010,0.016,segs=14,axis=x)
+  | mat("transition_bolt_dark_steel", color=(0.085,0.095,0.095), metallic=0.90, roughness=0.25)
+service_hatch_screws = inst(_hatch_screw,
+  at=[(1.948,-0.16,1.22),(1.948,0.16,1.22),(1.948,-0.16,1.68),(1.948,0.16,1.68)],
+  name="transition_hatch_screw", group="transition_adapter/service_hatch/fasteners")
+service_status_lens = cyl(0.024,0.018,segs=18,axis=x,at=(1.956,-0.12,1.62))
+  | mat("transition_status_warm", color=warm_lamp, metallic=0.0, roughness=0.18, emissive=(1.0,0.43,0.08), emissive_strength=1.8)
+  | group("transition_adapter/service_hatch")
+
+# Circular flange bolts. They sit around the bolted pressure interface at radius 2.58 m.
+_tunnel_flange_bolt = cyl(0.024,0.042,segs=16,axis=y)
+  | mat("transition_bolt_dark_steel", color=(0.085,0.095,0.095), metallic=0.90, roughness=0.25)
+tunnel_flange_bolts = inst(_tunnel_flange_bolt,
+  at=[(2.58*cos(2*pi*i/16),0.735,tunnel_center_z+2.58*sin(2*pi*i/16)) for i in range(16)],
+  name="transition_tunnel_flange_bolt", group="transition_adapter/tunnel_flange/fasteners")
+
+# Rectangular collar fishplates with captured fasteners. Side and header/sill plates use
+# different aspect ratios but the same bolted construction language as the corridor adapter.
+_side_fishplate_proto = union([
+  box(0.18,0.035,0.30),
+  cyl(0.012,0.046,segs=14,axis=y,at=(-0.045,0,-0.095)),
+  cyl(0.012,0.046,segs=14,axis=y,at=( 0.045,0,-0.095)),
+  cyl(0.012,0.046,segs=14,axis=y,at=(-0.045,0, 0.095)),
+  cyl(0.012,0.046,segs=14,axis=y,at=( 0.045,0, 0.095))
+])
+  | mat("transition_fishplate_steel", color=(0.25,0.27,0.26), metallic=0.82, roughness=0.31)
+corridor_side_fishplates = inst(_side_fishplate_proto,
+  at=[(-0.80,-0.717,0.48),(-0.80,-0.717,1.15),(-0.80,-0.717,1.82),
+      ( 0.80,-0.717,0.48),( 0.80,-0.717,1.15),( 0.80,-0.717,1.82)],
+  name="transition_corridor_side_fishplate", group="transition_adapter/corridor_collar/fishplates")
+_header_fishplate_proto = union([
+  box(0.30,0.035,0.18),
+  cyl(0.012,0.046,segs=14,axis=y,at=(-0.095,0,-0.045)),
+  cyl(0.012,0.046,segs=14,axis=y,at=( 0.095,0,-0.045)),
+  cyl(0.012,0.046,segs=14,axis=y,at=(-0.095,0, 0.045)),
+  cyl(0.012,0.046,segs=14,axis=y,at=( 0.095,0, 0.045))
+])
+  | mat("transition_fishplate_steel", color=(0.25,0.27,0.26), metallic=0.82, roughness=0.31)
+corridor_header_sill_fishplates = inst(_header_fishplate_proto,
+  at=[(-0.42,-0.717,2.42),(0,-0.717,2.46),(0.42,-0.717,2.42),
+      (-0.42,-0.717,-0.09),(0.42,-0.717,-0.09)],
+  name="transition_corridor_header_sill_fishplate", group="transition_adapter/corridor_collar/fishplates")
+
+# Independent perimeter bolts on exposed rectangular flange runs.
+_corridor_frame_bolt = cyl(0.012,0.040,segs=14,axis=y)
+  | mat("transition_bolt_dark_steel", color=(0.085,0.095,0.095), metallic=0.90, roughness=0.25)
+corridor_frame_bolts = inst(_corridor_frame_bolt,
+  at=[(-0.88,-0.724,0.95),(0.88,-0.724,0.95),(-0.88,-0.724,1.45),(0.88,-0.724,1.45),
+      (-0.58,-0.724,2.53),(0.58,-0.724,2.53),(-0.58,-0.724,-0.14),(0.58,-0.724,-0.14)],
+  name="transition_corridor_frame_bolt", group="transition_adapter/corridor_collar/fasteners")
+
+# Orientation witness keys and a blank data plate for later Unity-side markings.
+alignment_key_left = box(0.024,0.10,0.18,at=(-0.91,-0.735,0.82))
+  | bevel(all,0.004,segs=1)
+  | mat("transition_alignment_yellow", color=oxidized_yellow, metallic=0.16, roughness=0.50)
+  | group("transition_adapter/alignment")
+alignment_key_right = box(0.024,0.10,0.18,at=(0.91,-0.735,1.48))
+  | bevel(all,0.004,segs=1)
+  | mat("transition_alignment_yellow", color=oxidized_yellow, metallic=0.16, roughness=0.50)
+  | group("transition_adapter/alignment")
+transition_data_plate = box(0.22,0.014,0.090,at=(-0.72,-0.738,2.18))
+  | mat("transition_data_plate_dark", color=(0.045,0.055,0.055), metallic=0.48, roughness=0.40)
+  | group("transition_adapter/alignment")

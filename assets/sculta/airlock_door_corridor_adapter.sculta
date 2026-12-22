@@ -1,0 +1,289 @@
+# Deep Orbit — production adapter between crew pressure door and rectangular corridor
+# Meters, Z-up. Adapter axis is Y; the structural frame interface plane is Y=0.
+# Corridor-side hardware occupies negative Y and door-side hardware occupies positive Y.
+#
+# Measured installation assumptions from Unity validation 002:
+# - corridor clear opening: 1.24 × 2.10 m, sill underside datum Z=0.10, top Z=2.20;
+# - pressure-door clear opening: 1.08 × 2.05 m, same sill datum, top Z=2.15;
+# - structural frame faces are flush at Y=0, so this adapter is not an axial spacer;
+# - the existing corridor/door threshold parts form a 17.5 mm axial lap below this bridge.
+#   The adapter makes that lap a deliberate bolted/covered joint instead of translating the door.
+# The free passage is never narrower than the pressure-door bottleneck: 1.08 × 2.05 m.
+
+center_z = 1.15
+door_center_z = 1.125
+corridor_inner_w = 1.24
+corridor_inner_h = 2.10
+door_inner_w = 1.08
+door_inner_h = 2.05
+sill_z = 0.10
+
+ivory = (0.64,0.63,0.57)
+dark_steel = (0.12,0.14,0.14)
+worn_steel = (0.30,0.32,0.31)
+bright_steel = (0.48,0.50,0.47)
+rubber_black = (0.025,0.030,0.032)
+oxidized_yellow = (0.76,0.45,0.065)
+warm_lamp = (1.0,0.66,0.24)
+red_lens = (1.0,0.055,0.025)
+copper = (0.70,0.25,0.06)
+cable_red = (0.40,0.030,0.016)
+
+# Same rounded-rectangle point standard as the production corridor modules.
+def rrect(w,h,r,zc) = [( w/2-r + r*cos((0+22.5*i)*pi/180), zc + h/2-r + r*sin((0+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((90+22.5*i)*pi/180), zc + h/2-r + r*sin((90+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((180+22.5*i)*pi/180), zc - h/2+r + r*sin((180+22.5*i)*pi/180)) for i in range(5)] + [( w/2-r + r*cos((270+22.5*i)*pi/180), zc - h/2+r + r*sin((270+22.5*i)*pi/180)) for i in range(5)]
+
+# Thin bolted backing rings. They do not occupy the zero-thickness structural interface;
+# each ring is surface-mounted into its own side of the flush assembly.
+corridor_backing_ring = extrude2d(rrect(1.68,2.46,0.22,center_z),-0.017,0.017,holes=[rrect(corridor_inner_w,corridor_inner_h,0.14,center_z)])
+  | rot(90,0,0)
+  | move(0,-0.112,0)
+  | mat("adapter_backing_dark_steel", color=dark_steel, metallic=0.82, roughness=0.31)
+  | group("door_corridor_adapter/frame")
+door_backing_ring = extrude2d(rrect(1.34,2.26,0.12,1.16),-0.016,0.016,holes=[rrect(door_inner_w,door_inner_h,0.075,door_center_z)])
+  | rot(90,0,0)
+  | move(0,0.112,0)
+  | mat("adapter_door_backing_steel", color=(0.18,0.20,0.19), metallic=0.80, roughness=0.33)
+  | group("door_corridor_adapter/frame")
+
+# Side reducer cheeks: real inclined sheet metal, not a painted strip. At the corridor end
+# they begin at the 1.24 m corridor aperture and converge only to the 1.08 m door aperture.
+def jamb_reducer_sheet(side) = sheet([
+  [(side*0.612,-0.112,0.135),(side*0.588,-0.020,0.135),(side*0.550,0.105,0.135)],
+  [(side*0.612,-0.112,1.150),(side*0.588,-0.020,1.150),(side*0.550,0.105,1.150)],
+  [(side*0.612,-0.112,2.165),(side*0.588,-0.020,2.165),(side*0.550,0.105,2.165)]
+],t=0.012)
+
+jamb_reducer_left = jamb_reducer_sheet(-1)
+  | mat("adapter_reducer_worn_steel", color=(0.42,0.43,0.39), metallic=0.72, roughness=0.40)
+  | group("door_corridor_adapter/jamb_reducers")
+jamb_reducer_right = jamb_reducer_sheet(1)
+  | mat("adapter_reducer_worn_steel", color=(0.42,0.43,0.39), metallic=0.72, roughness=0.40)
+  | group("door_corridor_adapter/jamb_reducers")
+
+# Outer mounting angles and inner compressible stops make the width step mechanically explicit.
+jamb_outer_angle_left = box(0.040,0.225,2.10,at=(-0.625,-0.005,1.15))
+  | bevel(vertical,0.005,segs=1)
+  | mat("adapter_angle_dark_steel", color=dark_steel, metallic=0.84, roughness=0.30)
+  | group("door_corridor_adapter/jamb_reducers")
+jamb_outer_angle_right = box(0.040,0.225,2.10,at=(0.625,-0.005,1.15))
+  | bevel(vertical,0.005,segs=1)
+  | mat("adapter_angle_dark_steel", color=dark_steel, metallic=0.84, roughness=0.30)
+  | group("door_corridor_adapter/jamb_reducers")
+jamb_inner_stop_left = box(0.018,0.135,2.02,at=(-0.552,0.052,1.13))
+  | mat("adapter_compression_rubber", color=rubber_black, metallic=0.0, roughness=0.84)
+  | group("door_corridor_adapter/seals")
+jamb_inner_stop_right = box(0.018,0.135,2.02,at=(0.552,0.052,1.13))
+  | mat("adapter_compression_rubber", color=rubber_black, metallic=0.0, roughness=0.84)
+  | group("door_corridor_adapter/seals")
+
+# Short steel retainer caps clamp the rubber stops without reducing the door clear width.
+_jamb_stop_retainer = box(0.010,0.028,0.180)
+  | bevel(all,0.0025,segs=1)
+  | mat("adapter_retainer_bright_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+jamb_stop_retainers = inst(_jamb_stop_retainer,
+  at=[(-0.547,-0.025,0.46),(-0.547,-0.025,1.13),(-0.547,-0.025,1.80),
+      ( 0.547,-0.025,0.46),( 0.547,-0.025,1.13),( 0.547,-0.025,1.80)],
+  name="adapter_jamb_stop_retainer", group="door_corridor_adapter/seals")
+
+# Sloped header reducer panel. It closes the measured 50 mm height difference from the
+# corridor header underside down to the lower pressure-door header while staying above Z=2.15.
+header_reducer_panel = sheet([
+  [(-0.62+1.24*i/4,-0.112,2.188) for i in range(5)],
+  [(-0.62+1.24*i/4,-0.020,2.168) for i in range(5)],
+  [(-0.62+1.24*i/4, 0.112,2.148) for i in range(5)]
+],t=0.014)
+  | mat("adapter_header_worn_steel", color=(0.34,0.36,0.34), metallic=0.78, roughness=0.36)
+  | group("door_corridor_adapter/header_reducer")
+header_corridor_angle = box(1.25,0.035,0.042,at=(0,-0.110,2.190))
+  | bevel(all,0.004,segs=1)
+  | mat("adapter_angle_dark_steel", color=dark_steel, metallic=0.84, roughness=0.30)
+  | group("door_corridor_adapter/header_reducer")
+header_door_compression_gasket = box(1.08,0.116,0.020,at=(0,0.054,2.143))
+  | mat("adapter_compression_rubber", color=rubber_black, metallic=0.0, roughness=0.84)
+  | group("door_corridor_adapter/seals")
+header_gasket_retainer = box(1.12,0.026,0.026,at=(0,-0.012,2.158))
+  | mat("adapter_retainer_bright_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+  | group("door_corridor_adapter/seals")
+
+# Transverse header seam strips follow the slope and segment the reducer into maintainable pans.
+_header_seam = box(1.10,0.026,0.026)
+  | mat("adapter_header_seam_dark", color=dark_steel, metallic=0.82, roughness=0.32)
+header_seams = inst(_header_seam,
+  at=[(0,-0.058,2.176),(0,0.018,2.162),(0,0.086,2.151)],
+  rot=[(-10,0,0),(-10,0,0),(-10,0,0)],
+  name="adapter_header_seam", group="door_corridor_adapter/header_reducer")
+
+# Removable threshold bridge. Its top falls 6 mm from corridor grate height toward the
+# pressure-door threshold over 340 mm, a shallow approximately 1 degree service ramp.
+threshold_bridge = box(1.02,0.34,0.014)
+  | bevel(all,0.004,segs=1)
+  | rot(-1.0,0,0)
+  | move(0,0.015,0.108)
+  | mat("adapter_threshold_worn_steel", color=(0.26,0.28,0.27), metallic=0.84, roughness=0.34)
+  | pivot((0,0.185,0.105))
+  | group("door_corridor_adapter/threshold_bridge")
+
+# Raised anti-slip cleats sit on the same shallow slope; positions are explicitly height-matched.
+_threshold_cleat = box(0.94,0.026,0.022)
+  | bevel(all,0.002,segs=1)
+  | mat("adapter_threshold_cleat_dark", color=dark_steel, metallic=0.82, roughness=0.34)
+threshold_cleats = inst(_threshold_cleat,
+  at=[(0,-0.120,0.1232),(0,-0.060,0.1221),(0,0.000,0.1211),(0,0.060,0.1200),(0,0.120,0.1190)],
+  rot=[(-1,0,0),(-1,0,0),(-1,0,0),(-1,0,0),(-1,0,0)],
+  name="adapter_threshold_cleat", group="door_corridor_adapter/threshold_bridge")
+
+# Hinge barrels and underside ribs make the threshold read as a removable mechanical assembly.
+_threshold_hinge_barrel = cyl(0.016,0.18,segs=16,axis=x)
+  | mat("adapter_hinge_bright_steel", color=bright_steel, metallic=0.92, roughness=0.22)
+threshold_hinge_barrels = inst(_threshold_hinge_barrel,
+  at=[(-0.34,0.185,0.105),(0,0.185,0.105),(0.34,0.185,0.105)],
+  name="adapter_threshold_hinge", group="door_corridor_adapter/threshold_bridge/hinge")
+_threshold_support_rib = box(0.034,0.285,0.026)
+  | mat("adapter_threshold_support_dark", color=dark_steel, metallic=0.82, roughness=0.34)
+threshold_support_ribs = inst(_threshold_support_rib,
+  at=[(-0.33,0.005,0.095),(0,0.005,0.095),(0.33,0.005,0.095)],
+  rot=[(-1,0,0),(-1,0,0),(-1,0,0)],
+  name="adapter_threshold_support_rib", group="door_corridor_adapter/threshold_bridge")
+
+# Low-profile countersunk bridge fasteners along the outer walking edges.
+_threshold_bolt = cyl(0.0085,0.010,segs=16,axis=z)
+  | mat("adapter_bolt_dark_steel", color=(0.085,0.095,0.095), metallic=0.90, roughness=0.25)
+threshold_bolts = inst(_threshold_bolt,
+  at=[(-0.485,-0.125,0.124),(-0.485,0.125,0.119),(0.485,-0.125,0.124),(0.485,0.125,0.119),
+      (-0.485,-0.020,0.122),(-0.485,0.020,0.121),(0.485,-0.020,0.122),(0.485,0.020,0.121)],
+  rot=[(-1,0,0),(-1,0,0),(-1,0,0),(-1,0,0),(-1,0,0),(-1,0,0),(-1,0,0),(-1,0,0)],
+  name="adapter_threshold_bolt", group="door_corridor_adapter/threshold_bridge/fasteners")
+
+# Side curb angles outside the pressure-door aperture clamp the ends of the threshold lap.
+threshold_curb_left = box(0.038,0.35,0.070,at=(-0.575,0.015,0.090))
+  | bevel(all,0.004,segs=1)
+  | mat("adapter_angle_dark_steel", color=dark_steel, metallic=0.84, roughness=0.30)
+  | group("door_corridor_adapter/threshold_bridge")
+threshold_curb_right = box(0.038,0.35,0.070,at=(0.575,0.015,0.090))
+  | bevel(all,0.004,segs=1)
+  | mat("adapter_angle_dark_steel", color=dark_steel, metallic=0.84, roughness=0.30)
+  | group("door_corridor_adapter/threshold_bridge")
+
+# Bolted side fishplates. Corridor-side plates are larger because they bridge onto the
+# rounded corridor hoop; door-side plates are narrower and remain outside the 1.08 m opening.
+_corridor_side_fishplate = box(0.120,0.026,0.240)
+  | bevel(all,0.006,segs=1)
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=(-0.035,-0.015,-0.070)))
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=( 0.035,-0.015,-0.070)))
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=(-0.035,-0.015, 0.070)))
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=( 0.035,-0.015, 0.070)))
+  | mat("adapter_fishplate_steel", color=(0.25,0.27,0.26), metallic=0.80, roughness=0.34)
+corridor_side_fishplates = inst(_corridor_side_fishplate,
+  at=[(-0.705,-0.136,0.52),(-0.705,-0.136,1.15),(-0.705,-0.136,1.78),
+      ( 0.705,-0.136,0.52),( 0.705,-0.136,1.15),( 0.705,-0.136,1.78)],
+  name="adapter_corridor_side_fishplate", group="door_corridor_adapter/fishplates")
+
+_door_side_fishplate = box(0.095,0.026,0.210)
+  | bevel(all,0.005,segs=1)
+  | add(cyl(0.009,0.020,segs=14,axis=y,at=(-0.027,0.015,-0.060)))
+  | add(cyl(0.009,0.020,segs=14,axis=y,at=( 0.027,0.015,-0.060)))
+  | add(cyl(0.009,0.020,segs=14,axis=y,at=(-0.027,0.015, 0.060)))
+  | add(cyl(0.009,0.020,segs=14,axis=y,at=( 0.027,0.015, 0.060)))
+  | mat("adapter_door_fishplate_steel", color=(0.32,0.34,0.32), metallic=0.80, roughness=0.32)
+door_side_fishplates = inst(_door_side_fishplate,
+  at=[(-0.610,0.137,0.50),(-0.610,0.137,1.15),(-0.610,0.137,1.80),
+      ( 0.610,0.137,0.50),( 0.610,0.137,1.15),( 0.610,0.137,1.80)],
+  name="adapter_door_side_fishplate", group="door_corridor_adapter/fishplates")
+
+# Header and threshold fishplates complete the bolted rectangular perimeter.
+_header_fishplate = box(0.190,0.026,0.115)
+  | bevel(all,0.005,segs=1)
+  | add(cyl(0.009,0.020,segs=14,axis=y,at=(-0.055,-0.015,0)))
+  | add(cyl(0.009,0.020,segs=14,axis=y,at=( 0.055,-0.015,0)))
+  | mat("adapter_fishplate_steel", color=(0.25,0.27,0.26), metallic=0.80, roughness=0.34)
+header_fishplates = inst(_header_fishplate,
+  at=[(-0.38,-0.136,2.275),(0,-0.136,2.295),(0.38,-0.136,2.275),
+      (-0.32,0.137,2.235),(0.32,0.137,2.235)],
+  name="adapter_header_fishplate", group="door_corridor_adapter/fishplates")
+
+# Removable service access panel on the corridor face of the right jamb. It is pivot-ready
+# and visibly clamped by four screws rather than being an untextured flush patch.
+service_panel_bezel = box(0.255,0.020,0.355,at=(0.704,-0.151,1.10))
+  | bevel(all,0.008,segs=1)
+  | mat("adapter_service_bezel_dark", color=dark_steel, metallic=0.82, roughness=0.31)
+  | group("door_corridor_adapter/service_access")
+service_access_panel = box(0.220,0.018,0.315,at=(0.704,-0.166,1.10))
+  | bevel(all,0.006,segs=1)
+  | mat("adapter_service_panel_worn", color=(0.42,0.43,0.39), metallic=0.62, roughness=0.42)
+  | pivot((0.594,-0.166,1.10))
+  | group("door_corridor_adapter/service_access/panel")
+_service_panel_screw = cyl(0.008,0.014,segs=16,axis=y)
+  | mat("adapter_bolt_dark_steel", color=(0.085,0.095,0.095), metallic=0.90, roughness=0.25)
+service_panel_screws = inst(_service_panel_screw,
+  at=[(0.625,-0.181,0.965),(0.783,-0.181,0.965),(0.625,-0.181,1.235),(0.783,-0.181,1.235)],
+  name="adapter_service_panel_screw", group="door_corridor_adapter/service_access/panel")
+service_panel_pull = cyl(0.010,0.120,segs=14,axis=z,at=(0.755,-0.198,1.10))
+  | add(cyl(0.007,0.032,segs=12,axis=y,at=(0.755,-0.181,1.055)))
+  | add(cyl(0.007,0.032,segs=12,axis=y,at=(0.755,-0.181,1.145)))
+  | mat("adapter_grab_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | pivot((0.755,-0.198,1.10))
+  | group("door_corridor_adapter/service_access/panel")
+
+# Service junction box and short cable crossing at the upper left jamb. The cable is a real
+# tube penetrating both sides of the interface, with gland hardware rather than painted lines.
+service_junction_box = box(0.190,0.090,0.225,at=(-0.755,-0.116,1.94))
+  | bevel(all,0.010,segs=1)
+  | mat("adapter_service_box_dark", color=dark_steel, metallic=0.80, roughness=0.32)
+  | group("door_corridor_adapter/service_access")
+service_junction_cover = box(0.160,0.018,0.190,at=(-0.755,-0.170,1.94))
+  | bevel(all,0.006,segs=1)
+  | mat("adapter_service_panel_worn", color=(0.42,0.43,0.39), metallic=0.62, roughness=0.42)
+  | pivot((-0.755,-0.170,2.025))
+  | group("door_corridor_adapter/service_access")
+_service_gland = cyl(0.018,0.032,segs=16,axis=y)
+  | mat("adapter_retainer_bright_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+service_cable_glands = inst(_service_gland,
+  at=[(-0.795,-0.173,1.885),(-0.715,-0.173,1.885)],
+  name="adapter_service_cable_gland", group="door_corridor_adapter/service_access")
+service_crossing_cable = tube([(-0.795,-0.180,1.885),(-0.780,-0.110,2.080),(-0.720,0.005,2.265),(-0.455,0.118,2.255)],r=0.010)
+  | mat("adapter_service_cable_black", color=rubber_black, metallic=0.04, roughness=0.80)
+  | group("door_corridor_adapter/service_access/cables")
+service_crossing_wire_red = tube([(-0.715,-0.180,1.885),(-0.700,-0.105,2.050),(-0.650,0.030,2.235),(-0.405,0.118,2.235)],r=0.006)
+  | mat("adapter_service_wire_red", color=cable_red, metallic=0.08, roughness=0.68)
+  | group("door_corridor_adapter/service_access/cables")
+
+# Low guide lamps on the reducer cheeks; both are modeled as physical housings/lenses.
+_guide_lamp_housing = box(0.095,0.042,0.060)
+  | bevel(all,0.005,segs=1)
+  | mat("adapter_lamp_housing_dark", color=dark_steel, metallic=0.78, roughness=0.32)
+guide_lamp_housings = inst(_guide_lamp_housing,
+  at=[(-0.592,-0.128,1.94),(0.592,-0.128,1.94)],
+  name="adapter_guide_lamp_housing", group="door_corridor_adapter/lighting")
+guide_lamp_lens_left = box(0.070,0.014,0.038,at=(-0.592,-0.153,1.94))
+  | mat("adapter_lamp_lens_warm", color=warm_lamp, metallic=0.0, roughness=0.18, emissive=(1.0,0.43,0.08), emissive_strength=1.8)
+  | group("door_corridor_adapter/lighting")
+guide_lamp_lens_right = box(0.070,0.014,0.038,at=(0.592,-0.153,1.94))
+  | mat("adapter_lamp_lens_warm", color=warm_lamp, metallic=0.0, roughness=0.18, emissive=(1.0,0.43,0.08), emissive_strength=1.8)
+  | group("door_corridor_adapter/lighting")
+
+# Ochre installation witness keys and small blank inspection plates. Final stencils/decals
+# remain Unity-side, but these hard-surface plates establish material zoning and orientation.
+alignment_key_left = box(0.018,0.118,0.160,at=(-0.642,-0.135,0.72))
+  | bevel(all,0.003,segs=1)
+  | mat("adapter_alignment_yellow", color=oxidized_yellow, metallic=0.16, roughness=0.50)
+  | group("door_corridor_adapter/alignment")
+alignment_key_right = box(0.018,0.118,0.160,at=(0.642,-0.135,1.52))
+  | bevel(all,0.003,segs=1)
+  | mat("adapter_alignment_yellow", color=oxidized_yellow, metallic=0.16, roughness=0.50)
+  | group("door_corridor_adapter/alignment")
+inspection_data_plate = box(0.135,0.012,0.070,at=(-0.690,-0.151,1.72))
+  | mat("adapter_data_plate_dark", color=(0.045,0.055,0.055), metallic=0.48, roughness=0.40)
+  | group("door_corridor_adapter/alignment")
+threshold_witness_strip = box(0.72,0.018,0.018)
+  | rot(-1,0,0)
+  | move(0,-0.157,0.122)
+  | mat("adapter_alignment_yellow", color=oxidized_yellow, metallic=0.16, roughness=0.50)
+  | group("door_corridor_adapter/alignment")
+
+# Additional independent perimeter bolts on exposed backing-ring runs.
+_frame_bolt = cyl(0.010,0.022,segs=14,axis=y)
+  | mat("adapter_bolt_dark_steel", color=(0.085,0.095,0.095), metallic=0.90, roughness=0.25)
+adapter_frame_bolts = inst(_frame_bolt,
+  at=[(-0.755,-0.142,0.28),(0.755,-0.142,0.28),(-0.755,-0.142,2.02),(0.755,-0.142,2.02),
+      (-0.555,0.142,0.28),(0.555,0.142,0.28),(-0.555,0.142,2.03),(0.555,0.142,2.03)],
+  name="adapter_frame_bolt", group="door_corridor_adapter/fasteners")

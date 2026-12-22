@@ -35,11 +35,14 @@ Completed locally:
 25. Reusable Unity 6000.6.0f1 validation scaffold: `tools/unity-validation/`.
 26. First rendered Unity GLB import/tiling/hero close-up validation pass: `production/unity-validation-001.md`.
 27. Second rendered Unity assembly/interface, articulation-pivot and grazing-angle validation pass: `production/unity-validation-002.md`.
+28. Production airlock pressure-door/corridor interface adapter with measured Unity closure: `production/asset-review-020.md`.
+29. Third rendered Unity adapter-closure validation pass: `production/unity-validation-003.md`.
 
 Current Sculta masters:
 
 - `assets/sculta/airlock_corridor_connection_trim.sculta`
 - `assets/sculta/airlock_corridor_module.sculta`
+- `assets/sculta/airlock_door_corridor_adapter.sculta`
 - `assets/sculta/airlock_pressure_door.sculta`
 - `assets/sculta/cryo_pod.sculta`
 - `assets/sculta/data_core_rack.sculta`
@@ -63,7 +66,9 @@ The prompt now targets **Unity 6000.6.0f1** rather than Unreal Engine. Unity Hub
 
 The first rendered validation pass is documented in `production/unity-validation-001.md`. Key results: calibration pivots pass after accounting for glTFast X-handedness conversion, all 14 batch assets import with zero missing materials/shaders/scripts, production corridor and docking tiling read cleanly, wayfinding text faces the correct Unity `+Z` side without visible mirroring, and no z-fighting is confirmed in the final still set. No immediate Sculta source correction was required.
 
-The second rendered validation pass is documented in `production/unity-validation-002.md`. Key results: all 16 current GLBs import successfully, 26 scenes and 90 final screenshots completed, the missing pressure-door/EVA-platform assets are validated, door/corridor and tunnel/corridor interfaces are measured numerically, temporary articulation pivots are audited, and no z-fighting is confirmed or suspected in the final grazing-angle still set. The pressure door is centered and flush-capable but not directly plug-compatible because its threshold overlaps the corridor threshold by 17.5 mm in the renderer-bounds proxy while the apertures differ; a dedicated tunnel-to-corridor transition adapter is definitely required. No `.sculta` source was edited.
+The second rendered validation pass is documented in `production/unity-validation-002.md`. Key results: all 16 then-current GLBs import successfully, 26 scenes and 90 final screenshots completed, the missing pressure-door/EVA-platform assets are validated, door/corridor and tunnel/corridor interfaces are measured numerically, temporary articulation pivots are audited, and no z-fighting is confirmed or suspected in the final grazing-angle still set.
+
+The third rendered validation pass is documented in `production/unity-validation-003.md`. It adds the production `airlock_door_corridor_adapter` to the measured structural-flush assembly. Final adapter closure: structural frame gap remains `0 m`, the real 17.5 mm host-threshold overlap is covered by a removable bridge, bridge end heights are within approximately `2 mm` of both host walking datums, the corridor-to-door drop is `5.8 mm` versus the measured `6 mm`, and the hard reducer preserves the pressure-door bottleneck at a measured `1.0885 m` clear width. The tunnel-to-corridor transition adapter is still required.
 
 Windows player/gameplay acceptance remains a later optional phase and cannot be claimed from macOS editor work alone. Unity visual/import validation likewise does not replace later collision, articulation, lighting or interactive grazing-angle checks.
 
@@ -71,15 +76,14 @@ Windows player/gameplay acceptance remains a later optional phase and cannot be 
 
 These can continue without blocking on further engine setup:
 
-1. Design a production pressure-door/corridor threshold-head-frame adapter or deliberately revise the interface; do not simply translate the door, because validation 002 measured a 17.5 mm renderer-bounds threshold overlap under a flush structural frame placement.
-2. Design the required circular-to-rectangular tunnel/corridor transition adapter; validation 002 measured a 1.134 m floor/step tradeoff and a 6.3821 clear-section ratio, so direct abutment is not viable.
-3. Articulation follow-up: prepare production rigs or source hierarchies for drone pincer tips/knuckles, docking clamp shear-pin/hydraulic linkage, cryo lift-strut constraints and data-core spring/connector motion.
-4. Data-core follow-up: optional true sloped keyway lead-ins and connector latch shell if the rear connector becomes a hero close-up; collision validation remains separate.
-5. Hull-breach follow-up: optional generalized small/medium/large non-circular tear presets; interactive/video grazing-angle inspection only if doubler or honeycomb seams become hero shots.
-6. Wayfinding follow-up: optional continuous-stroke block-letter library or radius variants if hero placement requires them; current segmented text is validated as readable and correctly oriented.
-7. Cryo follow-up: single-pod export/layout if needed, latch linkage, manifold gauge and valve packing; investigate the small rotated-instance bounds delta only if precise rotated-part bounds matter.
-8. Docking/airlock follow-up: plain/no-window corridor variant, full damaged/light-out module variant and selective damage/collision pass.
-9. Perform collision/traversability validation separately; Unity validation 002 was visual/import/interface/temporary-pose validation, not gameplay collision validation.
+1. Design the required circular-to-rectangular tunnel/corridor transition adapter; validation 002 measured a 1.134 m floor/step tradeoff and a 6.3821 clear-section ratio, so direct abutment is not viable.
+2. Articulation follow-up: prepare production rigs or source hierarchies for drone pincer tips/knuckles, docking clamp shear-pin/hydraulic linkage, cryo lift-strut constraints and data-core spring/connector motion.
+3. Data-core follow-up: optional true sloped keyway lead-ins and connector latch shell if the rear connector becomes a hero close-up; collision validation remains separate.
+4. Hull-breach follow-up: optional generalized small/medium/large non-circular tear presets; interactive/video grazing-angle inspection only if doubler or honeycomb seams become hero shots.
+5. Wayfinding follow-up: optional continuous-stroke block-letter library or radius variants if hero placement requires them; current segmented text is validated as readable and correctly oriented.
+6. Cryo follow-up: single-pod export/layout if needed, latch linkage, manifold gauge and valve packing; investigate the small rotated-instance bounds delta only if precise rotated-part bounds matter.
+7. Docking/airlock follow-up: plain/no-window corridor variant, full damaged/light-out module variant and selective damage/collision pass.
+8. Perform collision/traversability validation separately; Unity validation 002 was visual/import/interface/temporary-pose validation, not gameplay collision validation.
 
 ## Validation habit
 
@@ -89,7 +93,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-019.md`; the Unity close-up, interface, articulation and grazing-angle interpretations are in `production/unity-validation-001.md` and `production/unity-validation-002.md`.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-020.md`; the Unity close-up, interface, articulation, grazing-angle and adapter-closure interpretations are in `production/unity-validation-001.md` through `production/unity-validation-003.md`.
 
 ## Important interaction rule
 

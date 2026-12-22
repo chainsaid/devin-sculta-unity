@@ -250,6 +250,142 @@ namespace DeepOrbitValidation
             return null;
         }
 
+        private static MeshRenderer FindExactMeshRenderer(GameObject root, string exactName)
+        {
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (renderer.transform.name == exactName)
+                    return renderer;
+            }
+            return null;
+        }
+
+        private static bool TryMeasureSlopedPlateEndHeights(
+            MeshRenderer renderer,
+            float endBand,
+            out float lowEndTop,
+            out float highEndTop,
+            out string evidence)
+        {
+            lowEndTop = float.NegativeInfinity;
+            highEndTop = float.NegativeInfinity;
+            evidence = "unmeasured";
+            if (renderer == null)
+                return false;
+            var filter = renderer.GetComponent<MeshFilter>();
+            if (filter == null || filter.sharedMesh == null)
+                return false;
+
+            Vector3[] vertices;
+            try
+            {
+                vertices = filter.sharedMesh.vertices;
+            }
+            catch (Exception exception)
+            {
+                evidence = "mesh vertices unreadable: " + exception.Message;
+                return false;
+            }
+
+            float lowZ = renderer.bounds.min.z;
+            float highZ = renderer.bounds.max.z;
+            int lowCount = 0;
+            int highCount = 0;
+            foreach (Vector3 vertex in vertices)
+            {
+                Vector3 world = renderer.transform.TransformPoint(vertex);
+                if (world.z <= lowZ + endBand)
+                {
+                    lowEndTop = Mathf.Max(lowEndTop, world.y);
+                    lowCount++;
+                }
+                if (world.z >= highZ - endBand)
+                {
+                    highEndTop = Mathf.Max(highEndTop, world.y);
+                    highCount++;
+                }
+            }
+            evidence = "endBand=" + ValidationUtility.F(endBand) + ", lowZ vertex count=" + lowCount +
+                ", highZ vertex count=" + highCount + ", plate world z=" + ValidationUtility.F(lowZ) + ".." + ValidationUtility.F(highZ);
+            return lowCount > 0 && highCount > 0;
+        }
+
+        private static bool TryMeasureAxialEndInnerX(
+            MeshRenderer renderer,
+            bool useMaximumZ,
+            bool innerIsMaximumX,
+            float endBand,
+            out float innerX,
+            out int count)
+        {
+            innerX = innerIsMaximumX ? float.NegativeInfinity : float.PositiveInfinity;
+            count = 0;
+            if (renderer == null)
+                return false;
+            var filter = renderer.GetComponent<MeshFilter>();
+            if (filter == null || filter.sharedMesh == null)
+                return false;
+
+            Vector3[] vertices;
+            try
+            {
+                vertices = filter.sharedMesh.vertices;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+
+            float endZ = useMaximumZ ? renderer.bounds.max.z : renderer.bounds.min.z;
+            foreach (Vector3 vertex in vertices)
+            {
+                Vector3 world = renderer.transform.TransformPoint(vertex);
+                bool inBand = useMaximumZ
+                    ? world.z >= endZ - endBand
+                    : world.z <= endZ + endBand;
+                if (!inBand)
+                    continue;
+                innerX = innerIsMaximumX ? Mathf.Max(innerX, world.x) : Mathf.Min(innerX, world.x);
+                count++;
+            }
+            return count > 0;
+        }
+
+        private static bool TryMeasureReducerDoorEndClearWidth(
+            MeshRenderer firstReducer,
+            MeshRenderer secondReducer,
+            float endBand,
+            out float clearWidth,
+            out string evidence)
+        {
+            clearWidth = 0f;
+            evidence = "unmeasured";
+            if (firstReducer == null || secondReducer == null)
+                return false;
+
+            bool firstIsNegativeX = firstReducer.bounds.center.x < secondReducer.bounds.center.x;
+            float firstInnerX;
+            float secondInnerX;
+            int firstCount;
+            int secondCount;
+            bool haveFirst = TryMeasureAxialEndInnerX(firstReducer, true, firstIsNegativeX, endBand, out firstInnerX, out firstCount);
+            bool haveSecond = TryMeasureAxialEndInnerX(secondReducer, true, !firstIsNegativeX, endBand, out secondInnerX, out secondCount);
+            if (!haveFirst || !haveSecond)
+            {
+                evidence = "door-end vertex samples missing: first=" + firstCount + ", second=" + secondCount;
+                return false;
+            }
+
+            float negativeInnerX = firstIsNegativeX ? firstInnerX : secondInnerX;
+            float positiveInnerX = firstIsNegativeX ? secondInnerX : firstInnerX;
+            clearWidth = positiveInnerX - negativeInnerX;
+            evidence = "door/high-Z end vertex scan, endBand=" + ValidationUtility.F(endBand) +
+                ", negative-side innerX=" + ValidationUtility.F(negativeInnerX) +
+                ", positive-side innerX=" + ValidationUtility.F(positiveInnerX) +
+                ", sample counts=" + (firstCount + secondCount);
+            return clearWidth > 0f;
+        }
+
         private static List<Transform> FindTransformsContaining(GameObject root, string needle)
         {
             var matches = new List<Transform>();
@@ -622,6 +758,8 @@ namespace DeepOrbitValidation
             var corridorA = ValidationUtility.InstantiateAsset(assets["airlock_corridor_module"].prefab, root, "corridor_module_a", new Vector3(0f, 0f, 0f));
             var corridorB = ValidationUtility.InstantiateAsset(assets["airlock_corridor_module"].prefab, root, "corridor_module_b", new Vector3(0f, 0f, 1.20f));
             var trim = ValidationUtility.InstantiateAsset(assets["airlock_corridor_connection_trim"].prefab, root, "connection_trim_module_joint", new Vector3(0f, 0f, 0.60f));
+            var adapter = ValidationUtility.InstantiateAsset(assets["airlock_door_corridor_adapter"].prefab, root, "airlock_door_corridor_adapter", new Vector3(0f, 0f, 1.80f));
+            adapter.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             var door = ValidationUtility.InstantiateAsset(assets["airlock_pressure_door"].prefab, root, "airlock_pressure_door_structural_flush", new Vector3(0f, 0f, 1.91f));
             door.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
@@ -642,6 +780,7 @@ namespace DeepOrbitValidation
             }
             ValidationUtility.AddPointLight(root, "door face soft fill", new Vector3(0f, 1.35f, 0.35f), 3.0f, 0.85f, new Color(0.58f, 0.72f, 1.0f));
             ValidationUtility.AddPointLight(root, "threshold interface low fill", new Vector3(0f, 0.42f, 1.20f), 2.2f, 1.15f, new Color(0.55f, 0.70f, 1.0f));
+            ValidationUtility.AddPointLight(root, "adapter interface inspection fill", new Vector3(0.22f, 0.72f, 1.62f), 1.65f, 1.35f, new Color(1.0f, 0.70f, 0.43f));
 
             Transform positiveFrame = FindExactTransform(corridorB, "corridor_end_frame_0");
             Transform positiveThreshold = FindExactTransform(corridorB, "corridor_floor_threshold_0");
@@ -719,6 +858,102 @@ namespace DeepOrbitValidation
                 }
             }
 
+            var adapterCorridorBackingRenderer = FindExactMeshRenderer(adapter, "corridor_backing_ring");
+            var adapterDoorBackingRenderer = FindExactMeshRenderer(adapter, "door_backing_ring");
+            var adapterBridgeRenderer = FindExactMeshRenderer(adapter, "threshold_bridge");
+            var adapterReducerLeftRenderer = FindExactMeshRenderer(adapter, "jamb_reducer_left");
+            var adapterReducerRightRenderer = FindExactMeshRenderer(adapter, "jamb_reducer_right");
+            var adapterStopLeftRenderer = FindExactMeshRenderer(adapter, "jamb_inner_stop_left");
+            var adapterStopRightRenderer = FindExactMeshRenderer(adapter, "jamb_inner_stop_right");
+
+            Bounds adapterBounds;
+            bool haveAdapterBounds = ValidationUtility.TryComputeBounds(adapter, out adapterBounds);
+            if (haveAdapterBounds)
+            {
+                AddMeasurement(report, sceneName, "adapter axial span relative to flush interface",
+                    ValidationUtility.F(adapterBounds.min.z - 1.80f) + " .. +" + ValidationUtility.F(adapterBounds.max.z - 1.80f), "m",
+                    "negative side is corridor/inboard and positive side is door/outboard after the 180-degree installation rotation; adapter world z=" +
+                    ValidationUtility.F(adapterBounds.min.z) + ".." + ValidationUtility.F(adapterBounds.max.z));
+                AddMeasurement(report, sceneName, "adapter straddles zero-thickness structural interface",
+                    adapterBounds.min.z < 1.80f && adapterBounds.max.z > 1.80f ? "yes" : "no", "",
+                    "the adapter is a clamping/transition shell across the interface, not an axial spacer");
+            }
+            if (adapterCorridorBackingRenderer != null && adapterDoorBackingRenderer != null)
+            {
+                AddMeasurement(report, sceneName, "adapter backing-ring axial spans",
+                    "corridor z " + ValidationUtility.F(adapterCorridorBackingRenderer.bounds.min.z) + ".." + ValidationUtility.F(adapterCorridorBackingRenderer.bounds.max.z) +
+                    "; door z " + ValidationUtility.F(adapterDoorBackingRenderer.bounds.min.z) + ".." + ValidationUtility.F(adapterDoorBackingRenderer.bounds.max.z), "m",
+                    "surface-mounted backing rings are deliberately separated from the zero-thickness interface by the reducer shell depth");
+            }
+            if (adapterBridgeRenderer != null && positiveThresholdRenderer != null)
+            {
+                float axialCoverage = Mathf.Min(adapterBridgeRenderer.bounds.max.z, positiveThresholdRenderer.bounds.max.z) -
+                    Mathf.Max(adapterBridgeRenderer.bounds.min.z, positiveThresholdRenderer.bounds.min.z);
+                AddMeasurement(report, sceneName, "adapter bridge/corridor-threshold axial coverage", axialCoverage, "m",
+                    "positive means the removable bridge overlaps the corridor end threshold rather than relying on a host-asset translation");
+            }
+            if (adapterBridgeRenderer != null && doorThresholdRenderer != null)
+            {
+                float axialCoverage = Mathf.Min(adapterBridgeRenderer.bounds.max.z, doorThresholdRenderer.bounds.max.z) -
+                    Mathf.Max(adapterBridgeRenderer.bounds.min.z, doorThresholdRenderer.bounds.min.z);
+                AddMeasurement(report, sceneName, "adapter bridge/door-threshold axial coverage", axialCoverage, "m",
+                    "positive means the removable bridge laps across the pressure-door threshold");
+            }
+            if (adapterBridgeRenderer != null && positiveThresholdRenderer != null && doorThresholdRenderer != null)
+            {
+                float overlapZoneMin = Mathf.Max(positiveThresholdRenderer.bounds.min.z, doorThresholdRenderer.bounds.min.z);
+                float overlapZoneMax = Mathf.Min(positiveThresholdRenderer.bounds.max.z, doorThresholdRenderer.bounds.max.z);
+                bool spansOverlapZone = adapterBridgeRenderer.bounds.min.z <= overlapZoneMin - 0.002f &&
+                    adapterBridgeRenderer.bounds.max.z >= overlapZoneMax + 0.002f;
+                AddMeasurement(report, sceneName, "adapter threshold bridge covers host overlap zone", spansOverlapZone ? "yes" : "no", "",
+                    "the bridge must cover the measured 17.5 mm axial overlap zone, not the full length of either host threshold; bridge z=" +
+                    ValidationUtility.F(adapterBridgeRenderer.bounds.min.z) + ".." + ValidationUtility.F(adapterBridgeRenderer.bounds.max.z) +
+                    "; overlap zone z=" + ValidationUtility.F(overlapZoneMin) + ".." + ValidationUtility.F(overlapZoneMax));
+
+                float corridorEndTop;
+                float doorEndTop;
+                string bridgeEndEvidence;
+                if (TryMeasureSlopedPlateEndHeights(adapterBridgeRenderer, 0.025f, out corridorEndTop, out doorEndTop, out bridgeEndEvidence))
+                {
+                    if (floorGridRenderer != null)
+                    {
+                        AddMeasurement(report, sceneName, "adapter corridor-end bridge top minus corridor grate top", corridorEndTop - floorGridRenderer.bounds.max.y, "m",
+                            "mesh-vertex end measurement; near zero means the high/corridor end lands on the corridor walking datum; " + bridgeEndEvidence);
+                    }
+                    AddMeasurement(report, sceneName, "adapter door-end bridge top minus door threshold top", doorEndTop - doorThresholdRenderer.bounds.max.y, "m",
+                        "mesh-vertex end measurement; near zero means the low/door end lands on the pressure-door threshold datum; " + bridgeEndEvidence);
+                    AddMeasurement(report, sceneName, "adapter threshold bridge corridor-to-door drop", corridorEndTop - doorEndTop, "m",
+                        "positive means the bridge falls toward the pressure door; target is the measured 6 mm host walking-surface datum difference");
+                }
+                else
+                {
+                    AddMeasurement(report, sceneName, "adapter threshold end height measurement", "incomplete", "", bridgeEndEvidence);
+                }
+            }
+            if (adapterStopLeftRenderer != null && adapterStopRightRenderer != null)
+            {
+                MeshRenderer negativeStop = adapterStopLeftRenderer.bounds.center.x < adapterStopRightRenderer.bounds.center.x
+                    ? adapterStopLeftRenderer
+                    : adapterStopRightRenderer;
+                MeshRenderer positiveStop = negativeStop == adapterStopLeftRenderer ? adapterStopRightRenderer : adapterStopLeftRenderer;
+                float sealClearWidth = positiveStop.bounds.min.x - negativeStop.bounds.max.x;
+                AddMeasurement(report, sceneName, "adapter continuous jamb-seal clear width", sealClearWidth, "m",
+                    "compressible rubber stop inner-face separation; intended to remain at or outside the 1.08 m hard pressure-door bottleneck");
+            }
+            float adapterReducerClearWidth;
+            string adapterReducerEvidence;
+            if (TryMeasureReducerDoorEndClearWidth(adapterReducerLeftRenderer, adapterReducerRightRenderer, 0.012f, out adapterReducerClearWidth, out adapterReducerEvidence))
+            {
+                AddMeasurement(report, sceneName, "adapter hard reducer door-end clear width", adapterReducerClearWidth, "m",
+                    adapterReducerEvidence);
+                AddMeasurement(report, sceneName, "adapter preserves pressure-door bottleneck", adapterReducerClearWidth >= 1.079f ? "yes" : "review", "",
+                    "hard reducer sheet clear width at the door end is compared with the measured/authored 1.08 m door-frame bottleneck; rubber seals remain compressible trim");
+            }
+            else
+            {
+                AddMeasurement(report, sceneName, "adapter hard reducer door-end clear width", "incomplete", "m", adapterReducerEvidence);
+            }
+
             float corridorClearWidth = 0f;
             float corridorClearHeight = 0f;
             string corridorApertureEvidence = "unmeasured";
@@ -779,19 +1014,25 @@ namespace DeepOrbitValidation
 
             RenderPerspectiveShot(report, sceneName, "door_corridor_context_iso", camera, screenshotRoot,
                 new Vector3(4.15f, 3.05f, -3.35f), new Vector3(0f, 1.0f, 0.95f), 45f,
-                "context view: two production corridor modules, sparse connection trim and pressure door in structural-flush nominal alignment", 0.02f, 35f);
+                "context view: two production corridor modules, sparse connection trim, bolted door/corridor adapter and pressure door in structural-flush nominal alignment", 0.02f, 35f);
             RenderPerspectiveShot(report, sceneName, "door_corridor_interior_approach", camera, screenshotRoot,
                 new Vector3(0f, 1.24f, -1.28f), new Vector3(0f, 1.16f, 1.90f), 54f,
-                "interior approach along corridor axis; door hardware faces the corridor after 180-degree installation rotation", 0.012f, 18f);
+                "interior approach along corridor axis through the adapter reducer; door hardware remains readable beyond the preserved bottleneck", 0.012f, 18f);
             RenderPerspectiveShot(report, sceneName, "door_corridor_threshold_macro", camera, screenshotRoot,
                 new Vector3(0.38f, 0.48f, 1.16f), new Vector3(0f, 0.105f, 1.80f), 42f,
-                "macro: corridor end threshold, door sill/threshold and axial overlap witness at the shared interface", 0.008f, 8f);
+                "macro: removable adapter threshold bridge/cleats lapping the corridor and door thresholds at the shared interface", 0.008f, 8f);
             RenderPerspectiveShot(report, sceneName, "door_corridor_frame_joint_macro", camera, screenshotRoot,
                 new Vector3(-0.46f, 1.38f, 0.92f), new Vector3(-0.62f, 1.18f, 1.80f), 44f,
-                "macro: corridor positive end frame against pressure-door frame/bulkhead at x-negative side", 0.010f, 9f);
+                "macro: corridor positive end frame, adapter backing ring/jamb reducer and pressure-door frame at x-negative side", 0.010f, 9f);
+            RenderPerspectiveShot(report, sceneName, "door_corridor_adapter_face_macro", camera, screenshotRoot,
+                new Vector3(-0.30f, 1.38f, 0.62f), new Vector3(-0.60f, 1.28f, 1.76f), 47f,
+                "macro: bolted adapter backing ring, fishplates, guide lamps, service hardware and compressed jamb/header seals", 0.008f, 8f);
+            RenderPerspectiveShot(report, sceneName, "door_corridor_adapter_reducer_detail", camera, screenshotRoot,
+                new Vector3(0.28f, 1.12f, 0.82f), new Vector3(0.58f, 1.18f, 1.84f), 46f,
+                "macro: inclined side-jamb reducer sheet converging from corridor aperture toward the pressure-door bottleneck", 0.006f, 7f);
             RenderPerspectiveShot(report, sceneName, "door_corridor_ceiling_axis", camera, screenshotRoot,
                 new Vector3(0.34f, 1.48f, -0.34f), new Vector3(0f, 2.02f, 1.72f), 48f,
-                "interior high-angle context: ceiling grate cadence terminates at the lower pressure-door header", 0.012f, 12f);
+                "interior high-angle context: ceiling grate cadence terminates into the adapter header reducer and lower pressure-door header", 0.012f, 12f);
             RenderPerspectiveShot(report, sceneName, "door_corridor_hardware_context", camera, screenshotRoot,
                 new Vector3(0.36f, 1.34f, 0.58f), new Vector3(0f, 1.10f, 1.82f), 44f,
                 "context+macro balance: pressure-door window, wheel, pull handle and hinge side inside corridor approach", 0.010f, 9f);

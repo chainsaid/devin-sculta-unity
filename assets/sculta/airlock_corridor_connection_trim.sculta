@@ -1,0 +1,155 @@
+# Deep Orbit — crew-airlock corridor connection trim master
+# Meters, Z-up. Corridor axis is Y. This bolted collar straddles the 1.20 m module
+# interface plane at Y=0 while preserving the corridor's 1.24 × 2.10 m clear opening.
+
+center_z = 1.15
+ivory = (0.64,0.63,0.57)
+dark_steel = (0.12,0.14,0.14)
+worn_steel = (0.30,0.32,0.31)
+bright_steel = (0.48,0.50,0.47)
+rubber_black = (0.025,0.030,0.032)
+oxidized_yellow = (0.76,0.45,0.065)
+warm_lamp = (1.0,0.66,0.24)
+red_lens = (1.0,0.055,0.025)
+copper = (0.70,0.25,0.06)
+cable_red = (0.40,0.030,0.016)
+
+# Same rounded-rectangle cross-section standard as `airlock_corridor_module`.
+def rrect(w,h,r,zc) = [( w/2-r + r*cos((0+22.5*i)*pi/180), zc + h/2-r + r*sin((0+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((90+22.5*i)*pi/180), zc + h/2-r + r*sin((90+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((180+22.5*i)*pi/180), zc - h/2+r + r*sin((180+22.5*i)*pi/180)) for i in range(5)] + [( w/2-r + r*cos((270+22.5*i)*pi/180), zc - h/2+r + r*sin((270+22.5*i)*pi/180)) for i in range(5)]
+
+# Main bolted splice collar: same outer envelope and clear opening as the production module,
+# but thicker axially so it can visibly straddle a joint instead of looking like another module end.
+connection_trim_frame = extrude2d(rrect(1.68,2.46,0.22,center_z),-0.060,0.060,holes=[rrect(1.24,2.10,0.14,center_z)])
+  | rot(90,0,0)
+  | mat("connection_trim_frame_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("corridor_trim/frame")
+
+# Raised outer bead and replaceable inner compression lip. These layered rings make the
+# collar read as connection hardware rather than a third repeated corridor hoop.
+connection_outer_bead = extrude2d(rrect(1.73,2.51,0.24,center_z),-0.026,0.026,holes=[rrect(1.61,2.37,0.19,center_z)])
+  | rot(90,0,0)
+  | move(0,-0.002,0)
+  | mat("connection_trim_bead_worn", color=(0.38,0.40,0.38), metallic=0.72, roughness=0.36)
+  | group("corridor_trim/frame")
+connection_inner_gasket = extrude2d(rrect(1.35,2.21,0.16,center_z),-0.070,0.070,holes=[rrect(1.24,2.10,0.14,center_z)])
+  | rot(90,0,0)
+  | mat("connection_trim_gasket_rubber", color=rubber_black, metallic=0.0, roughness=0.82)
+  | group("corridor_trim/frame/seals")
+
+# Bolted fishplates distributed around the flat frame runs. They are separate overlapping
+# hardware layers and intentionally vary in size/material to break corridor tiling repetition.
+_side_fishplate = box(0.17,0.026,0.25)
+  | bevel(all,0.007,segs=1)
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=(-0.050,-0.014,-0.075)))
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=( 0.050,-0.014,-0.075)))
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=(-0.050,-0.014, 0.075)))
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=( 0.050,-0.014, 0.075)))
+  | mat("connection_fishplate_steel", color=(0.27,0.29,0.28), metallic=0.76, roughness=0.34)
+side_fishplates = inst(_side_fishplate,
+  at=[(-0.735,-0.073,0.55),(-0.735,-0.073,1.15),(-0.735,-0.073,1.75),
+      ( 0.735,-0.073,0.55),( 0.735,-0.073,1.15),( 0.735,-0.073,1.75)],
+  name="connection_side_fishplate", group="corridor_trim/fishplates")
+
+_top_fishplate = box(0.24,0.026,0.15)
+  | bevel(all,0.007,segs=1)
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=(-0.070,-0.014,-0.040)))
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=( 0.070,-0.014,-0.040)))
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=(-0.070,-0.014, 0.040)))
+  | add(cyl(0.010,0.020,segs=14,axis=y,at=( 0.070,-0.014, 0.040)))
+  | mat("connection_fishplate_steel", color=(0.27,0.29,0.28), metallic=0.76, roughness=0.34)
+top_fishplates = inst(_top_fishplate,
+  at=[(-0.38,-0.073,2.325),(0,-0.073,2.345),(0.38,-0.073,2.325),
+      (-0.38,-0.073,-0.005),(0.38,-0.073,-0.005)],
+  name="connection_top_bottom_fishplate", group="corridor_trim/fishplates")
+
+# Remaining perimeter interface bolts use shared steel cylinders; they are visible on the front face.
+_trim_bolt = cyl(0.011,0.024,segs=14,axis=y)
+  | mat("connection_trim_bolt_steel", color=(0.09,0.10,0.10), metallic=0.88, roughness=0.26)
+trim_frame_bolts = inst(_trim_bolt,
+  at=[(-0.58,-0.075,2.30),(0.58,-0.075,2.30),(-0.78,-0.075,0.88),(-0.78,-0.075,1.42),
+      (0.78,-0.075,0.88),(0.78,-0.075,1.42),(-0.58,-0.075,0.00),(0.58,-0.075,0.00)],
+  name="connection_trim_frame_bolt", group="corridor_trim/fasteners")
+
+# Removable threshold bridge. It is a separate pivot-ready part with hinge barrels and raised cleats.
+threshold_bridge = box(1.00,0.27,0.038,at=(0,0,0.105))
+  | bevel(all,0.006,segs=1)
+  | mat("connection_threshold_worn", color=worn_steel, metallic=0.84, roughness=0.34)
+  | pivot((0,0.135,0.105))
+  | group("corridor_trim/threshold_bridge")
+_threshold_cleat = box(0.92,0.026,0.022)
+  | mat("connection_threshold_cleat_dark", color=dark_steel, metallic=0.82, roughness=0.34)
+threshold_cleats = inst(_threshold_cleat,
+  at=[(0,-0.095,0.128),(0,-0.048,0.128),(0,0,0.128),(0,0.048,0.128),(0,0.095,0.128)],
+  name="connection_threshold_cleat", group="corridor_trim/threshold_bridge")
+_threshold_hinge_barrel = cyl(0.018,0.18,segs=16,axis=x)
+  | mat("connection_hinge_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+threshold_hinge_barrels = inst(_threshold_hinge_barrel,
+  at=[(-0.34,0.135,0.125),(0,0.135,0.125),(0.34,0.135,0.125)],
+  name="connection_threshold_hinge", group="corridor_trim/threshold_bridge/hinge")
+
+# Overhead service-connector cassette inside the top frame. The sockets are real recessed
+# cylindrical hardware; the loose cover is a separate pivot-ready plate rather than decoration.
+service_connector_cassette = box(0.56,0.16,0.14,at=(0,0.015,2.125))
+  | bevel(all,0.008,segs=1)
+  | mat("connection_cassette_dark", color=dark_steel, metallic=0.80, roughness=0.32)
+  | group("corridor_trim/service_connector")
+_socket_shell = pipe(0.035,0.025,0.035,segs=18)
+  | rot(90,0,0)
+  | mat("connection_socket_steel", color=worn_steel, metallic=0.86, roughness=0.29)
+service_socket_shells = inst(_socket_shell,
+  at=[(-0.16,-0.083,2.125),(0,-0.083,2.125),(0.16,-0.083,2.125)],
+  name="connection_socket_shell", group="corridor_trim/service_connector")
+service_socket_black = cyl(0.020,0.022,segs=16,axis=y,at=(-0.16,-0.094,2.125))
+  | mat("connection_socket_black", color=rubber_black, metallic=0.05, roughness=0.72)
+  | group("corridor_trim/service_connector")
+service_socket_red = cyl(0.020,0.022,segs=16,axis=y,at=(0,-0.094,2.125))
+  | mat("connection_socket_red", color=cable_red, metallic=0.08, roughness=0.66)
+  | group("corridor_trim/service_connector")
+service_socket_copper = cyl(0.020,0.022,segs=16,axis=y,at=(0.16,-0.094,2.125))
+  | mat("connection_socket_copper", color=copper, metallic=0.76, roughness=0.36)
+  | group("corridor_trim/service_connector")
+
+# Short bridging cable loop above the cassette.
+service_cable_loop = tube([(-0.19,0.040,2.18),(-0.10,0.075,2.25),(0.07,0.075,2.25),(0.18,0.040,2.18)],r=0.012)
+  | mat("connection_cable_black", color=rubber_black, metallic=0.04, roughness=0.78)
+  | group("corridor_trim/service_connector")
+
+# Loose connector cover plate hanging below the cassette on two hinge knuckles.
+service_cover_plate = box(0.48,0.024,0.105,at=(0,-0.070,1.965))
+  | bevel(all,0.005,segs=1)
+  | mat("connection_cover_steel", color=worn_steel, metallic=0.84, roughness=0.31)
+  | pivot((0,-0.058,2.018))
+  | group("corridor_trim/service_connector/cover")
+_service_cover_hinge = cyl(0.015,0.14,segs=14,axis=x)
+  | mat("connection_hinge_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+service_cover_hinges = inst(_service_cover_hinge,
+  at=[(-0.16,-0.058,2.018),(0.16,-0.058,2.018)],
+  name="connection_cover_hinge", group="corridor_trim/service_connector/cover")
+
+# Asymmetric guide lamps: one warm service lens remains lit while the opposite lens is dark.
+# This restrained light-out cue helps break repeated corridor lighting cadence without
+# turning the connection collar into a full damaged module.
+guide_lamp_housing_left = box(0.13,0.045,0.075,at=(-0.52,-0.083,2.04))
+  | bevel(all,0.006,segs=1)
+  | mat("connection_lamp_housing_dark", color=dark_steel, metallic=0.78, roughness=0.32)
+  | group("corridor_trim/guide_lamps")
+guide_lamp_lens_left = box(0.095,0.016,0.045,at=(-0.52,-0.111,2.04))
+  | mat("connection_lamp_lens_warm", color=warm_lamp, metallic=0.0, roughness=0.18, emissive=(1.0,0.43,0.08), emissive_strength=1.8)
+  | group("corridor_trim/guide_lamps")
+guide_lamp_housing_right = box(0.13,0.045,0.075,at=(0.52,-0.083,2.04))
+  | bevel(all,0.006,segs=1)
+  | mat("connection_lamp_housing_dark", color=dark_steel, metallic=0.78, roughness=0.32)
+  | group("corridor_trim/guide_lamps")
+guide_lamp_lens_right_dark = box(0.095,0.016,0.045,at=(0.52,-0.111,2.04))
+  | mat("connection_lamp_lens_dead", color=(0.055,0.050,0.040), metallic=0.05, roughness=0.64)
+  | group("corridor_trim/guide_lamps")
+
+# Ochre alignment keys at the side clear opening make left/right orientation explicit.
+alignment_key_left = box(0.055,0.035,0.18,at=(-0.642,-0.086,0.90))
+  | bevel(all,0.005,segs=1)
+  | mat("connection_alignment_yellow", color=oxidized_yellow, metallic=0.20, roughness=0.48)
+  | group("corridor_trim/alignment_keys")
+alignment_key_right = box(0.055,0.035,0.18,at=(0.642,-0.086,1.42))
+  | bevel(all,0.005,segs=1)
+  | mat("connection_alignment_yellow", color=oxidized_yellow, metallic=0.20, roughness=0.48)
+  | group("corridor_trim/alignment_keys")

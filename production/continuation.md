@@ -31,9 +31,11 @@ Completed locally:
 21. Data-core rail bearing/connector contact refinement plus engaged/retracted lock-travel variant master: `production/asset-review-016.md`.
 22. Wayfinding small-text, CRYO/B-12/DANGER/EXIT variants and curved corridor-mount master: `production/asset-review-017.md`.
 23. Hull-breach doubler/cable-end refinement plus non-circular reuse variant: `production/asset-review-018.md`.
+24. Airlock-corridor bolted connection trim with threshold/service connector and restrained light-out cue: `production/asset-review-019.md`.
 
 Current Sculta masters:
 
+- `assets/sculta/airlock_corridor_connection_trim.sculta`
 - `assets/sculta/airlock_corridor_module.sculta`
 - `assets/sculta/airlock_pressure_door.sculta`
 - `assets/sculta/cryo_pod.sculta`
@@ -76,7 +78,7 @@ These can continue without any engine work:
 4. Wayfinding follow-up: Unity close-up review of segmented small text, screw/washer z-fighting and curved-sheet shading; optional continuous-stroke block-letter library or radius variants if hero placement requires them.
 5. Cryo follow-up: single-pod export/layout if needed, latch linkage, manifold gauge, valve packing and Unity close-up review.
 6. Docking-tunnel follow-up: clamp pose/clearance test, light-out/damaged variants and Unity close-up intersection review.
-7. Airlock-corridor follow-up: door-plus-modules tiling assembly, plain/no-window variant, damaged/light-out variant and Unity close-up review.
+7. Airlock-corridor follow-up: door-plus-modules tiling assembly, sparse placement validation for `airlock_corridor_connection_trim`, plain/no-window variant, full damaged/light-out module variant and Unity close-up review.
 8. Tiling follow-up: Unity import of production GLBs at the validated pitches, plus a possible tunnel-to-corridor transition adapter.
 
 ## Validation habit

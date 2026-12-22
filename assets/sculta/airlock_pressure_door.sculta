@@ -1,0 +1,183 @@
+# Deep Orbit — crew airlock pressure-door module
+# Meters, Z-up. Wall plane is X/Z, depth is Y, front face is -Y.
+
+wall_w = 3.20
+wall_h = 2.80
+wall_t = 0.16
+door_w = 1.08
+door_clear_h = 2.05
+opening_z0 = 0.10
+frame_w = 0.14
+frame_d = 0.22
+leaf_w = 1.00
+leaf_h = 1.92
+leaf_t = 0.12
+leaf_z0 = 0.12
+
+ivory = (0.68, 0.67, 0.60)
+edge_metal = (0.28, 0.30, 0.30)
+oxidized_yellow = (0.78, 0.48, 0.08)
+rubber_black = (0.025, 0.030, 0.032)
+amber = (1.00, 0.48, 0.06)
+glass_blue = (0.20, 0.48, 0.66)
+
+# Fixed wall leaves around the opening.
+side_w = (wall_w - door_w) / 2
+side_x = door_w / 2 + side_w / 2
+wall_left = box(side_w, wall_t, wall_h, at=(-side_x, 0, wall_h / 2))
+  | bevel(vertical, 0.012, segs=1)
+  | mat("painted_ivory", color=ivory, metallic=0.18, roughness=0.56)
+  | group("airlock/wall")
+wall_right = box(side_w, wall_t, wall_h, at=(side_x, 0, wall_h / 2))
+  | bevel(vertical, 0.012, segs=1)
+  | mat("painted_ivory", color=ivory, metallic=0.18, roughness=0.56)
+  | group("airlock/wall")
+
+header_h = wall_h - (opening_z0 + door_clear_h)
+wall_header = box(door_w, wall_t, header_h, z0=opening_z0 + door_clear_h)
+  | mat("painted_ivory", color=ivory, metallic=0.18, roughness=0.56)
+  | group("airlock/wall")
+wall_threshold = box(door_w, 0.30, opening_z0, z0=0)
+  | add(box(0.92, 0.018, 0.012, at=(0,-0.126,0.104)))
+  | add(box(0.92, 0.018, 0.012, at=(0,-0.084,0.104)))
+  | add(box(0.92, 0.018, 0.012, at=(0,-0.042,0.104)))
+  | add(box(0.92, 0.018, 0.012, at=(0, 0.000,0.104)))
+  | add(box(0.92, 0.018, 0.012, at=(0, 0.042,0.104)))
+  | add(box(0.92, 0.018, 0.012, at=(0, 0.084,0.104)))
+  | add(box(0.92, 0.018, 0.012, at=(0, 0.126,0.104)))
+  | mat("darkened_threshold", color=(0.19,0.20,0.19), metallic=0.65, roughness=0.38)
+  | group("airlock/wall")
+
+# Structural pressure-frame ring. These overlaps are intentional welded joints.
+frame_x = door_w / 2 + frame_w / 2
+frame_center_z = opening_z0 + door_clear_h / 2
+frame_left = box(frame_w, frame_d, door_clear_h, at=(-frame_x, 0, frame_center_z), z0=opening_z0)
+  | bevel(vertical, 0.018, segs=2)
+  | mat("frame_steel", color=edge_metal, metallic=0.72, roughness=0.34)
+  | group("airlock/frame")
+frame_right = box(frame_w, frame_d, door_clear_h, at=(frame_x, 0, frame_center_z), z0=opening_z0)
+  | bevel(vertical, 0.018, segs=2)
+  | mat("frame_steel", color=edge_metal, metallic=0.72, roughness=0.34)
+  | group("airlock/frame")
+frame_header = box(door_w + 2 * frame_w, frame_d, frame_w, z0=opening_z0 + door_clear_h)
+  | mat("frame_steel", color=edge_metal, metallic=0.72, roughness=0.34)
+  | group("airlock/frame")
+frame_sill = box(door_w + 2 * frame_w, frame_d, 0.07, z0=opening_z0 - 0.07)
+  | mat("frame_steel", color=edge_metal, metallic=0.72, roughness=0.34)
+  | group("airlock/frame")
+
+# Closed pressure-door leaf. Kept as a separate node with a hinge pivot for UE animation.
+win_w = 0.46
+win_h = 0.34
+win_z = 1.47
+door_leaf = box(leaf_w, leaf_t, leaf_h, z0=leaf_z0)
+  | cut(box(win_w, 0.30, win_h), at=(0, 0, win_z))
+  | bevel(vertical, 0.024, segs=2)
+  | add(box(0.78, 0.032, 0.052, at=(0, -0.073, 0.64)))
+  | add(box(0.78, 0.032, 0.052, at=(0, -0.073, 1.05)))
+  | add(box(0.78, 0.032, 0.052, at=(0, -0.073, 1.86)))
+  | mat("door_ivory", color=(0.61,0.61,0.56), metallic=0.24, roughness=0.52)
+  | pivot((-leaf_w / 2, 0, leaf_z0 + leaf_h / 2))
+  | group("airlock/door")
+
+# Thick translucent inspection glass. Separate material slot and replaceable node.
+window_glass = box(win_w - 0.035, 0.018, win_h - 0.035, at=(0, -0.002, win_z))
+  | mat("smoked_pressure_glass", color=glass_blue, metallic=0.0, roughness=0.12, alpha=0.38, transmission=0.62, ior=1.46)
+  | group("airlock/door")
+
+# Rubber compression seals around the leaf and window.
+seal_x = leaf_w / 2 - 0.025
+seal_z0 = leaf_z0 + 0.02
+seal_z1 = leaf_z0 + leaf_h - 0.02
+compression_seal = union([
+  box(0.026, 0.022, leaf_h - 0.04, at=(-seal_x, -0.071, leaf_z0 + leaf_h / 2)),
+  box(0.026, 0.022, leaf_h - 0.04, at=( seal_x, -0.071, leaf_z0 + leaf_h / 2)),
+  box(leaf_w, 0.022, 0.026, at=(0, -0.071, seal_z0)),
+  box(leaf_w, 0.022, 0.026, at=(0, -0.071, seal_z1))
+])
+  | mat("aged_rubber", color=rubber_black, metallic=0.0, roughness=0.82)
+  | group("airlock/door")
+
+win_sx = win_w / 2 + 0.012
+win_sz = win_h / 2 + 0.012
+window_seal = union([
+  box(0.025, 0.020, win_h + 0.05, at=(-win_sx, -0.074, win_z)),
+  box(0.025, 0.020, win_h + 0.05, at=( win_sx, -0.074, win_z)),
+  box(win_w + 0.05, 0.020, 0.025, at=(0, -0.074, win_z - win_sz)),
+  box(win_w + 0.05, 0.020, 0.025, at=(0, -0.074, win_z + win_sz))
+])
+  | mat("aged_rubber", color=rubber_black, metallic=0.0, roughness=0.82)
+  | group("airlock/door")
+
+# Paired locking wheels. The torus is rotated into the door plane; spokes and hub overlap deliberately.
+def locking_wheel_at(yy) = torus(0.155, 0.018, segs=32, rings=8)
+  | rot(90, 0, 0)
+  | move(0, yy, 1.10)
+  | add(cyl(0.012, 0.285, axis=x, at=(0, yy, 1.10)))
+  | add(cyl(0.012, 0.285, axis=z, at=(0, yy, 1.10)))
+  | add(cyl(0.040, 0.070, axis=y, at=(0, yy, 1.10)))
+
+locking_wheel_front = locking_wheel_at(-0.155)
+  | mat("wheel_metal", color=(0.16,0.17,0.17), metallic=0.86, roughness=0.28)
+  | pivot((0, -0.155, 1.10))
+  | group("airlock/door/hardware")
+locking_wheel_rear = locking_wheel_at(0.155)
+  | mat("wheel_metal", color=(0.16,0.17,0.17), metallic=0.86, roughness=0.28)
+  | pivot((0, 0.155, 1.10))
+  | group("airlock/door/hardware")
+
+# Vertical pull handle on the front face.
+door_pull = cyl(0.018, 0.48, axis=z, at=(0.39, -0.190, 1.05))
+  | add(cyl(0.014, 0.125, axis=y, at=(0.39, -0.133, 0.86)))
+  | add(cyl(0.014, 0.125, axis=y, at=(0.39, -0.133, 1.24)))
+  | mat("grab_yellow", color=oxidized_yellow, metallic=0.36, roughness=0.42)
+  | pivot((0.39, -0.19, 1.05))
+  | group("airlock/door/hardware")
+
+# Hinge barrel/strap assemblies at the left edge, instanced as two identical hinges.
+_hinge_assembly = cyl(0.036, 0.20, axis=z)
+  | add(box(0.10, 0.050, 0.075, at=(0.045, -0.040, 0)))
+  | mat("hinge_steel", color=(0.20,0.22,0.22), metallic=0.82, roughness=0.30)
+door_hinges = inst(_hinge_assembly, at=[(-0.535,-0.005,0.62), (-0.535,-0.005,1.56)], name="door_hinge", group="airlock/door/hardware")
+
+# Yellow wall grab rails, one on each side of the opening.
+def grab_rail_at(x) = cyl(0.022, 1.15, axis=z, at=(x, -0.205, 1.15))
+  | add(cyl(0.016, 0.125, axis=y, at=(x, -0.1425, 0.72)))
+  | add(cyl(0.016, 0.125, axis=y, at=(x, -0.1425, 1.58)))
+
+grab_rail_left = grab_rail_at(-0.79)
+  | mat("grab_yellow", color=oxidized_yellow, metallic=0.36, roughness=0.42)
+  | group("airlock/rails")
+grab_rail_right = grab_rail_at(0.79)
+  | mat("grab_yellow", color=oxidized_yellow, metallic=0.36, roughness=0.42)
+  | group("airlock/rails")
+
+# Small emissive status lamp above the doorway.
+status_lamp = cyl(0.060, 0.045, axis=y, segs=24, at=(0, -0.145, 2.34))
+  | mat("amber_status_lens", color=amber, metallic=0.0, roughness=0.24, emissive=(1.0,0.22,0.015), emissive_strength=2.2)
+  | group("airlock/trim")
+status_lamp_guard = union([
+  box(0.15, 0.018, 0.018, at=(0, -0.178, 2.34)),
+  box(0.018, 0.018, 0.15, at=(0, -0.178, 2.34))
+])
+  | mat("hinge_steel", color=(0.20,0.22,0.22), metallic=0.82, roughness=0.30)
+  | group("airlock/trim")
+
+# Replaceable warning/identification plates; final text and decals belong in UE.
+warning_plate = box(0.25, 0.012, 0.11, at=(0.30, -0.083, 0.38))
+  | mat("safety_yellow_paint", color=oxidized_yellow, metallic=0.08, roughness=0.58)
+  | group("airlock/trim")
+data_plate = box(0.22, 0.012, 0.08, at=(-0.30, -0.083, 0.38))
+  | mat("dark_plate", color=(0.055,0.065,0.065), metallic=0.45, roughness=0.40)
+  | group("airlock/trim")
+
+# Rivet/bolt heads on the visible front plane, instanced rather than booleaned.
+_rivet = cyl(0.012, 0.018, axis=y, segs=16)
+  | mat("rivet_steel", color=(0.12,0.13,0.13), metallic=0.86, roughness=0.28)
+wall_rivets = inst(_rivet, at=[
+  (-1.48,-0.090,0.26), (-1.48,-0.090,1.40), (-1.48,-0.090,2.54),
+  ( 1.48,-0.090,0.26), ( 1.48,-0.090,1.40), ( 1.48,-0.090,2.54),
+  (-0.61,-0.122,0.32), (-0.61,-0.122,1.05), (-0.61,-0.122,1.86),
+  ( 0.61,-0.122,0.32), ( 0.61,-0.122,1.05), ( 0.61,-0.122,1.86),
+  (-0.38,-0.122,2.19), (0.38,-0.122,2.19)
+], name="rivet", group="airlock/fasteners")

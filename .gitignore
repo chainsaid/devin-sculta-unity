@@ -1,2 +1,5 @@
 # Generated Sculta exports and preview renders
 build/
+# Python helper caches
+__pycache__/
+*.py[cod]

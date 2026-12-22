@@ -1,0 +1,298 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace DeepOrbitValidation
+{
+    public static class ValidationUtility
+    {
+        public const int ShotWidth = 1400;
+        public const int ShotHeight = 1000;
+        public const float ShotAspect = ShotWidth / (float)ShotHeight;
+
+        public static string F(float value)
+        {
+            return value.ToString("0.####", CultureInfo.InvariantCulture);
+        }
+
+        public static string Vec(Vector3 value)
+        {
+            return string.Format(
+                CultureInfo.InvariantCulture,
+                "({0:0.####},{1:0.####},{2:0.####})",
+                value.x,
+                value.y,
+                value.z);
+        }
+
+        public static string RelativePath(string root, string path)
+        {
+            if (path.StartsWith(root, StringComparison.Ordinal))
+                return path.Substring(root.Length).TrimStart('/', '\\');
+            return path;
+        }
+
+        public static bool TryComputeBounds(GameObject root, out Bounds bounds)
+        {
+            var renderers = root.GetComponentsInChildren<MeshRenderer>(true);
+            bool found = false;
+            bounds = new Bounds(root.transform.position, Vector3.zero);
+            foreach (var renderer in renderers)
+            {
+                if (!found)
+                {
+                    bounds = renderer.bounds;
+                    found = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+            }
+            return found;
+        }
+
+        public static string TransformPath(Transform transform)
+        {
+            var parts = new List<string>();
+            var current = transform;
+            while (current != null)
+            {
+                parts.Insert(0, current.name);
+                current = current.parent;
+            }
+            return string.Join("/", parts);
+        }
+
+        public static bool TryGetKeywordBounds(
+            GameObject root,
+            string[] keywords,
+            bool firstRendererOnly,
+            out Bounds bounds,
+            out int matchedRenderers)
+        {
+            bounds = new Bounds(root.transform.position, Vector3.zero);
+            matchedRenderers = 0;
+            if (keywords == null || keywords.Length == 0)
+                return false;
+
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                string path = TransformPath(renderer.transform).ToLowerInvariant();
+                bool match = false;
+                foreach (string keyword in keywords)
+                {
+                    if (!string.IsNullOrEmpty(keyword) && path.Contains(keyword.ToLowerInvariant()))
+                    {
+                        match = true;
+                        break;
+                    }
+                }
+                if (!match)
+                    continue;
+
+                if (matchedRenderers == 0)
+                    bounds = renderer.bounds;
+                else
+                    bounds.Encapsulate(renderer.bounds);
+                matchedRenderers++;
+
+                if (firstRendererOnly)
+                    break;
+            }
+            return matchedRenderers > 0;
+        }
+
+        public static Material MakeMaterial(string name, Color color, float metallic, float smoothness)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+                shader = Shader.Find("Standard");
+            var material = new Material(shader) { name = name };
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", color);
+            if (material.HasProperty("_Color"))
+                material.SetColor("_Color", color);
+            if (material.HasProperty("_Metallic"))
+                material.SetFloat("_Metallic", metallic);
+            if (material.HasProperty("_Smoothness"))
+                material.SetFloat("_Smoothness", smoothness);
+            return material;
+        }
+
+        public static void SetupEnvironment(GameObject parent, Vector3 center, float radius, bool includeFloor, float floorY = -0.025f)
+        {
+            radius = Mathf.Max(radius, 1.0f);
+
+            var skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
+            if (skybox != null)
+                RenderSettings.skybox = skybox;
+            RenderSettings.ambientMode = AmbientMode.Skybox;
+            RenderSettings.ambientIntensity = 0.85f;
+            RenderSettings.fog = false;
+
+            if (includeFloor)
+            {
+                var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                floor.name = "Validation floor";
+                floor.transform.SetParent(parent.transform, false);
+                float floorSize = Mathf.Max(4.0f, radius * 3.0f);
+                floor.transform.localScale = new Vector3(floorSize, 0.045f, floorSize);
+                floor.transform.position = new Vector3(center.x, floorY - 0.0225f, center.z);
+                floor.GetComponent<MeshRenderer>().sharedMaterial = MakeMaterial(
+                    "validation_floor_matte",
+                    new Color(0.105f, 0.115f, 0.125f, 1.0f),
+                    0.04f,
+                    0.24f);
+            }
+
+            var keyGo = new GameObject("Key directional light");
+            keyGo.transform.SetParent(parent.transform, false);
+            var key = keyGo.AddComponent<Light>();
+            key.type = LightType.Directional;
+            key.color = new Color(1.0f, 0.86f, 0.70f, 1.0f);
+            key.intensity = 1.45f;
+            key.shadows = LightShadows.Soft;
+            key.shadowStrength = 0.82f;
+            keyGo.transform.rotation = Quaternion.Euler(52f, -34f, 8f);
+            RenderSettings.sun = key;
+
+            var fillGo = new GameObject("Fill directional light");
+            fillGo.transform.SetParent(parent.transform, false);
+            var fill = fillGo.AddComponent<Light>();
+            fill.type = LightType.Directional;
+            fill.color = new Color(0.55f, 0.70f, 1.0f, 1.0f);
+            fill.intensity = 0.43f;
+            fill.shadows = LightShadows.None;
+            fillGo.transform.rotation = Quaternion.Euler(34f, 142f, 0f);
+
+            AddPointLight(parent, "Camera-side soft light", center + new Vector3(-0.65f, 0.72f, -0.72f) * radius, radius * 3.2f, 1.55f, new Color(1.0f, 0.73f, 0.49f));
+            AddPointLight(parent, "Reverse soft light", center + new Vector3(0.72f, 0.45f, 0.68f) * radius, radius * 3.0f, 1.05f, new Color(0.48f, 0.68f, 1.0f));
+        }
+
+        public static Light AddPointLight(GameObject parent, string name, Vector3 position, float range, float intensity, Color color, bool shadows = false)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent.transform, false);
+            go.transform.position = position;
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = Mathf.Max(range, 0.4f);
+            light.intensity = intensity;
+            light.color = color;
+            light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
+            return light;
+        }
+
+        public static Camera CreateCamera(GameObject parent, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent.transform, false);
+            var camera = go.AddComponent<Camera>();
+            camera.fieldOfView = 36f;
+            camera.nearClipPlane = 0.005f;
+            camera.farClipPlane = 120f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.018f, 0.024f, 0.032f, 1.0f);
+            camera.allowHDR = true;
+            return camera;
+        }
+
+        public static void FrameCamera(Camera camera, Bounds bounds, Vector3 direction, float margin, bool orthographic)
+        {
+            if (direction.sqrMagnitude < 0.0001f)
+                direction = new Vector3(1f, 0.65f, -1f);
+            direction.Normalize();
+
+            float radius = Mathf.Max(bounds.extents.magnitude, 0.015f);
+            camera.orthographic = orthographic;
+            if (orthographic)
+            {
+                float vertical = Mathf.Max(bounds.size.y * 0.5f * margin, 0.01f);
+                float horizontal = Mathf.Max(bounds.size.x * 0.5f * margin / ShotAspect, 0.01f);
+                camera.orthographicSize = Mathf.Max(vertical, horizontal, radius * 0.36f);
+            }
+
+            float fov = camera.fieldOfView * Mathf.Deg2Rad;
+            float distance = radius / Mathf.Sin(fov * 0.5f) * Mathf.Max(margin, 1.0f);
+            distance = Mathf.Max(distance, radius * 1.7f);
+            Vector3 center = bounds.center;
+            camera.transform.position = center + direction * distance;
+            camera.transform.LookAt(center);
+            camera.nearClipPlane = Mathf.Clamp(distance / 1200f, 0.0015f, 0.045f);
+            camera.farClipPlane = distance + radius * 7f + 30f;
+        }
+
+        public static void RenderCameraShot(
+            ValidationReport report,
+            string sceneName,
+            string shotName,
+            Camera camera,
+            string outputPath,
+            string note)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            var rt = new RenderTexture(ShotWidth, ShotHeight, 24, RenderTextureFormat.ARGB32)
+            {
+                antiAliasing = 4,
+                name = "validation_shot_rt"
+            };
+            rt.Create();
+
+            RenderTexture previousActive = RenderTexture.active;
+            RenderTexture previousTarget = camera.targetTexture;
+            try
+            {
+                camera.targetTexture = rt;
+                camera.Render();
+                camera.Render();
+                RenderTexture.active = rt;
+                var texture = new Texture2D(ShotWidth, ShotHeight, TextureFormat.RGB24, false, false);
+                texture.ReadPixels(new Rect(0, 0, ShotWidth, ShotHeight), 0, 0);
+                texture.Apply();
+                File.WriteAllBytes(outputPath, texture.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
+            finally
+            {
+                camera.targetTexture = previousTarget;
+                RenderTexture.active = previousActive;
+                rt.Release();
+                UnityEngine.Object.DestroyImmediate(rt);
+            }
+
+            Vector3 target = camera.transform.position + camera.transform.forward * 2f;
+            report.shots.Add(new ShotRecord
+            {
+                scene = sceneName,
+                name = shotName,
+                path = outputPath,
+                camera_position = Vec(camera.transform.position),
+                camera_target = Vec(target),
+                note = note ?? ""
+            });
+        }
+
+        public static GameObject InstantiateAsset(GameObject prefab, GameObject parent, string instanceName, Vector3 position)
+        {
+            var instance = UnityEngine.Object.Instantiate(prefab, position, Quaternion.identity, parent.transform);
+            instance.name = instanceName;
+            return instance;
+        }
+
+        public static void CenterInstanceOnStage(GameObject instance, float floorY)
+        {
+            if (!TryComputeBounds(instance, out Bounds bounds))
+                return;
+            Vector3 offset = new Vector3(
+                -bounds.center.x,
+                floorY - bounds.min.y,
+                -bounds.center.z);
+            instance.transform.position += offset;
+        }
+    }
+}

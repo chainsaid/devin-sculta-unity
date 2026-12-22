@@ -14,12 +14,14 @@ Completed locally:
 4. First strict-validated hard-surface batch: `production/asset-review-001.md`.
 5. Second hero-asset batch: `production/asset-review-002.md`.
 6. Reproducible validation script: `tools/validate_sculta_assets.sh`.
+7. Docking-mouth tunnel ring module: `production/asset-review-003.md`.
 
 Current Sculta masters:
 
 - `assets/sculta/airlock_pressure_door.sculta`
 - `assets/sculta/cryo_pod.sculta`
 - `assets/sculta/data_core_rack.sculta`
+- `assets/sculta/docking_tunnel_ring.sculta`
 - `assets/sculta/eva_service_platform.sculta`
 - `assets/sculta/recovery_drone.sculta`
 - `assets/sculta/unity_calibration_assembly.sculta`
@@ -44,13 +46,14 @@ Windows player/gameplay acceptance remains a later optional phase and cannot be 
 
 These can continue without any engine work:
 
-1. Docking tunnel ring module: repeated structural ring, rails, lights, damaged insulation attachment points.
-2. Hull breach structural fragment kit: outer skin, honeycomb core, frame pieces, cable attachment points.
+1. Hull breach structural fragment kit: outer skin, honeycomb core, frame pieces, cable attachment points.
+2. Plain repeated mid-tunnel variant of `docking_tunnel_ring` without mouth clamps.
 3. Airlock corridor continuation modules and floor/ceiling grates.
-4. Data-core refinement: rear connector, locking solenoid, richer circuit layering.
-5. Drone refinement: segmented mechanical limbs, rear foot pads, hydraulic details and claw knuckles.
-6. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
-7. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
+4. Docking-ring refinement: moving clamp jaws, hydraulic actuators, insulation attachment clips.
+5. Data-core refinement: rear connector, locking solenoid, richer circuit layering.
+6. Drone refinement: segmented mechanical limbs, rear foot pads, hydraulic details and claw knuckles.
+7. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
+8. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
 
 ## Validation habit
 
@@ -60,7 +63,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md`; revisit them during Unity close-up import review.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-003.md`; revisit them during Unity close-up import review.
 
 ## Important interaction rule
 

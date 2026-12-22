@@ -1,0 +1,190 @@
+# Deep Orbit — modular docking tunnel structural ring
+# Meters, Z-up. Tunnel axis is Y. The structural shell tiles at a 0.98 m pitch;
+# front clamp hardware protrudes beyond that interface because this is the docking-mouth module.
+# Large-diameter hard-surface shell inspired by reference 02: repeated rings, liner ribs,
+# guide track, practical lights, clamps, conduits and service hardware.
+
+module_l = 0.98
+module_h = module_l / 2
+frame_y = module_h - 0.10
+collar_y = module_h - 0.085
+bolt_y = module_h - 0.015
+shell_ro = 2.62
+shell_ri = 2.48
+liner_ro = 2.46
+liner_ri = 2.38
+rib_ri = 2.30
+
+ivory = (0.64, 0.63, 0.57)
+old_ivory = (0.52, 0.52, 0.47)
+dark_steel = (0.14, 0.16, 0.16)
+worn_steel = (0.31, 0.33, 0.32)
+oxidized_yellow = (0.76, 0.45, 0.065)
+rubber_black = (0.025, 0.030, 0.032)
+warm_white = (1.0, 0.76, 0.45)
+cold_white = (0.72, 0.88, 1.0)
+amber = (1.0, 0.42, 0.045)
+
+# Main pressure shell and separate inner liner. The slight radial overlap is an intentional
+# welded assembly relationship, not a printable single-wall solid.
+tunnel_shell_core = pipe(shell_ro, shell_ri, 0.72, segs=24)
+  | rot(90, 0, 0)
+  | mat("tunnel_shell_ivory", color=ivory, metallic=0.24, roughness=0.56)
+  | group("tunnel/shell")
+
+inner_liner = pipe(liner_ro, liner_ri, 0.66, segs=24)
+  | rot(90, 0, 0)
+  | mat("inner_liner_worn", color=old_ivory, metallic=0.36, roughness=0.48)
+  | group("tunnel/shell")
+
+# Deep front/rear pressure frames close the shell/liner annulus and provide the tile interface.
+front_pressure_frame = pipe(2.72, 2.38, 0.14, segs=24)
+  | rot(90, 0, 0)
+  | move(0, -frame_y, 0)
+  | mat("pressure_frame_steel", color=dark_steel, metallic=0.78, roughness=0.34)
+  | group("tunnel/frame")
+rear_pressure_frame = pipe(2.72, 2.38, 0.14, segs=24)
+  | rot(90, 0, 0)
+  | move(0, frame_y, 0)
+  | mat("pressure_frame_steel", color=dark_steel, metallic=0.78, roughness=0.34)
+  | group("tunnel/frame")
+
+# Ochre outer collars are the high-visibility identification bands seen on GF-731.
+front_identity_collar = pipe(2.76, 2.66, 0.17, segs=24)
+  | rot(90, 0, 0)
+  | move(0, -collar_y, 0)
+  | mat("gf731_ochre_paint", color=oxidized_yellow, metallic=0.16, roughness=0.58)
+  | group("tunnel/frame")
+rear_identity_collar = pipe(2.76, 2.66, 0.17, segs=24)
+  | rot(90, 0, 0)
+  | move(0, collar_y, 0)
+  | mat("gf731_ochre_paint", color=oxidized_yellow, metallic=0.16, roughness=0.58)
+  | group("tunnel/frame")
+
+# Three internal circumferential ribs make the repeating tunnel construction readable.
+_hoop_rib = pipe(2.39, rib_ri, 0.07, segs=24)
+  | rot(90, 0, 0)
+  | mat("inner_rib_steel", color=worn_steel, metallic=0.82, roughness=0.30)
+inner_hoop_ribs = inst(_hoop_rib, at=[(0,-0.22,0),(0,0,0),(0,0.22,0)], name="inner_hoop_rib", group="tunnel/frame")
+
+# Longitudinal structural stringers inside the liner.
+_stringer = cyl(0.045, 0.82, segs=16, axis=y)
+  | mat("stringer_steel", color=(0.20,0.22,0.22), metallic=0.84, roughness=0.30)
+longitudinal_stringers = inst(_stringer, at=[(2.33 * cos(2 * pi * i / 12), 0, 2.33 * sin(2 * pi * i / 12)) for i in range(12)], name="longitudinal_stringer", group="tunnel/frame")
+
+# Smaller service conduits offset between the structural stringers.
+_service_conduit = cyl(0.022, 0.86, segs=12, axis=y)
+  | mat("service_conduit_rubber", color=rubber_black, metallic=0.08, roughness=0.76)
+service_conduits = inst(_service_conduit, at=[(2.285 * cos(2 * pi * i / 8), 0, 2.285 * sin(2 * pi * i / 8)) for i in range(8)], name="service_conduit", group="tunnel/services")
+
+# Open grating guide track at the bottom interior. It tiles through the module without
+# closing the tunnel cross-section.
+floor_z = -2.25
+floor_slats_x = [-0.30, -0.15, 0.00, 0.15, 0.30]
+floor_slats_y = [-0.30, -0.18, -0.06, 0.06, 0.18, 0.30]
+walkway_grating = union([
+    box(0.07, 0.84, 0.10, at=(-0.42, 0, floor_z)),
+    box(0.07, 0.84, 0.10, at=( 0.42, 0, floor_z)),
+    box(0.84, 0.055, 0.10, at=(0, -0.39, floor_z)),
+    box(0.84, 0.055, 0.10, at=(0,  0.39, floor_z))
+  ] + [box(0.035, 0.78, 0.034, at=(x, 0, floor_z + 0.055)) for x in floor_slats_x]
+    + [box(0.82, 0.030, 0.030, at=(0, y, floor_z + 0.064)) for y in floor_slats_y])
+  | mat("walkway_dark_galvanized", color=(0.12,0.14,0.14), metallic=0.78, roughness=0.40)
+  | group("tunnel/guide_track")
+
+# Raised yellow guide rails used by cargo pods and crew tether carabiners.
+_cargo_guide_rail = cyl(0.026, 0.86, segs=16, axis=y)
+  | mat("guide_rail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+cargo_guide_rails = inst(_cargo_guide_rail, at=[(-0.25,0,floor_z + 0.105),(0.25,0,floor_z + 0.105)], name="cargo_guide_rail", group="tunnel/guide_track")
+
+# Side grab rails for zero-G crew movement. Their ends overlap the pressure frames as welded attachments.
+_crew_grab_rail = cyl(0.025, 0.60, segs=16, axis=y)
+  | mat("crew_grab_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+crew_grab_rails = inst(_crew_grab_rail, at=[(-1.46,0,-1.82),(1.46,0,-1.82)], name="crew_grab_rail", group="tunnel/handholds")
+
+# Repeated practical-light housings and separate emissive lenses. Lens radius is slightly
+# inward of the housing so the light face remains visible.
+_lamp_housing = pipe(0.040, 0.031, 0.13, segs=16)
+  | rot(90, 0, 0)
+  | mat("lamp_housing_dark", color=(0.08,0.09,0.09), metallic=0.74, roughness=0.32)
+_lamp_lens = cyl(0.029, 0.10, segs=16, axis=y)
+  | mat("lamp_lens_warm", color=warm_white, metallic=0.0, roughness=0.18, emissive=(1.0,0.54,0.16), emissive_strength=2.4)
+practical_light_housings = inst(_lamp_housing, at=[(2.30 * cos(2 * pi * (floor(i / 2) + 0.5) / 8), -0.11 + 0.22 * (i % 2), 2.30 * sin(2 * pi * (floor(i / 2) + 0.5) / 8)) for i in range(16)], name="practical_light_housing", group="tunnel/lighting")
+practical_light_lenses = inst(_lamp_lens, at=[(2.255 * cos(2 * pi * (floor(i / 2) + 0.5) / 8), -0.11 + 0.22 * (i % 2), 2.255 * sin(2 * pi * (floor(i / 2) + 0.5) / 8)) for i in range(16)], name="practical_light_lens", group="tunnel/lighting")
+
+# Small cold-white inspection strips flanking the cargo guide track.
+inspection_strip_left = box(0.028, 0.70, 0.018, at=(-0.47, 0, floor_z + 0.12))
+  | mat("inspection_strip_cold", color=cold_white, metallic=0.0, roughness=0.16, emissive=(0.25,0.65,1.0), emissive_strength=1.5)
+  | group("tunnel/lighting")
+inspection_strip_right = box(0.028, 0.70, 0.018, at=(0.47, 0, floor_z + 0.12))
+  | mat("inspection_strip_cold", color=cold_white, metallic=0.0, roughness=0.16, emissive=(0.25,0.65,1.0), emissive_strength=1.5)
+  | group("tunnel/lighting")
+
+# Exterior service hatch on the +X side, kept as separate panel/frame/detail nodes.
+service_hatch_panel = box(0.036, 0.42, 0.54, at=(2.665, 0.02, 0.0))
+  | bevel(vertical, 0.012, segs=1)
+  | mat("service_hatch_ivory", color=(0.56,0.56,0.51), metallic=0.34, roughness=0.50)
+  | pivot((2.665, -0.19, 0.0))
+  | group("tunnel/service_hatch")
+service_hatch_frame = union([
+  box(0.042, 0.46, 0.045, at=(2.69, 0.02,  0.285)),
+  box(0.042, 0.46, 0.045, at=(2.69, 0.02, -0.285)),
+  box(0.042, 0.045, 0.57, at=(2.69, -0.215, 0.0)),
+  box(0.042, 0.045, 0.57, at=(2.69,  0.255, 0.0))
+])
+  | mat("service_hatch_frame_steel", color=worn_steel, metallic=0.82, roughness=0.30)
+  | group("tunnel/service_hatch")
+service_hatch_handle = cyl(0.018, 0.20, segs=16, axis=z, at=(2.715, 0.02, 0.0))
+  | add(cyl(0.013, 0.055, segs=12, axis=x, at=(2.69, 0.02, -0.075)))
+  | add(cyl(0.013, 0.055, segs=12, axis=x, at=(2.69, 0.02,  0.075)))
+  | mat("hatch_handle_yellow", color=oxidized_yellow, metallic=0.36, roughness=0.42)
+  | pivot((2.715, 0.02, 0.0))
+  | group("tunnel/service_hatch")
+
+# Four chunky docking clamp clevises on the front pressure frame. The offset prototype is
+# rotated around the tunnel center so each copy lands on a cardinal radial direction.
+_clamp_proto = union([
+  box(0.24, 0.20, 0.48, at=(2.67, -0.43, 0.0)),
+  box(0.17, 0.16, 0.15, at=(2.52, -0.43,  0.18)),
+  box(0.17, 0.16, 0.15, at=(2.52, -0.43, -0.18))
+])
+  | mat("docking_clamp_steel", color=(0.18,0.19,0.19), metallic=0.86, roughness=0.27)
+docking_clamps = inst(_clamp_proto, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,-90,0),(0,-180,0),(0,-270,0)], name="docking_clamp", group="tunnel/docking_clamps")
+
+# Hinge/shear pins through the clevis teeth make the clamp construction readable.
+_clamp_pin_proto = cyl(0.034, 0.56, segs=20, axis=z, at=(2.52, -0.43, 0.0))
+  | mat("clamp_pin_bright_steel", color=(0.42,0.44,0.43), metallic=0.92, roughness=0.22)
+docking_clamp_pins = inst(_clamp_pin_proto, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,-90,0),(0,-180,0),(0,-270,0)], name="docking_clamp_pin", group="tunnel/docking_clamps")
+
+# Raised axial panel-break strips divide the large outer shell into maintainable plates.
+_outer_panel_seam = box(0.025, 0.58, 0.070)
+  | mat("outer_panel_seam_dark", color=(0.18,0.19,0.18), metallic=0.72, roughness=0.38)
+outer_panel_seams = inst(_outer_panel_seam,
+  at=[(2.626 * cos(2 * pi * i / 12), 0, 2.626 * sin(2 * pi * i / 12)) for i in range(12)],
+  rot=[(0,-360 * i / 12,0) for i in range(12)],
+  name="outer_panel_seam", group="tunnel/shell")
+
+# External cable runs clamped to the shell, offset from the exterior maintenance hatch.
+_outer_cable = cyl(0.026, 0.76, segs=12, axis=y)
+  | mat("outer_cable_rubber", color=(0.030,0.034,0.034), metallic=0.04, roughness=0.80)
+outer_cable_runs = inst(_outer_cable, at=[(2.682 * cos(2 * pi * (i + 0.5) / 6), 0, 2.682 * sin(2 * pi * (i + 0.5) / 6)) for i in range(6)], name="outer_cable_run", group="tunnel/services")
+
+# End-face flange bolts. Separate front/rear instance sets preserve the tiling interface.
+_flange_bolt = cyl(0.024, 0.038, segs=16, axis=y)
+  | mat("flange_bolt_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.26)
+front_flange_bolts = inst(_flange_bolt, at=[(2.55 * cos(2 * pi * i / 16), -bolt_y, 2.55 * sin(2 * pi * i / 16)) for i in range(16)], name="front_flange_bolt", group="tunnel/fasteners")
+rear_flange_bolts = inst(_flange_bolt, at=[(2.55 * cos(2 * pi * i / 16), bolt_y, 2.55 * sin(2 * pi * i / 16)) for i in range(16)], name="rear_flange_bolt", group="tunnel/fasteners")
+
+# Amber docking status lamps at the front mouth, separate from the white interior practicals.
+def status_lamp_at(x, z) = cyl(0.042, 0.035, segs=20, axis=y, at=(x, -(module_h + 0.005), z))
+  | mat("amber_docking_lens", color=amber, metallic=0.0, roughness=0.20, emissive=(1.0,0.16,0.01), emissive_strength=2.1)
+  | group("tunnel/lighting")
+
+docking_status_lamp_upper = status_lamp_at(0.0, 2.43)
+docking_status_lamp_left = status_lamp_at(-2.43, 0.0)
+docking_status_lamp_right = status_lamp_at(2.43, 0.0)
+
+# Module size marker: a blank replaceable plate for Unity-side stencils/decals.
+module_data_plate = box(0.34, 0.018, 0.12, at=(2.02, -(module_h + 0.006), 1.36))
+  | mat("data_plate_dark", color=(0.045,0.055,0.055), metallic=0.48, roughness=0.40)
+  | group("tunnel/trim")

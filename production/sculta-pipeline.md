@@ -43,8 +43,10 @@ Acceptance before handoff to Unity:
 Use stable snake-case asset names:
 
 - `airlock_pressure_door`
-- `eva_service_platform`
+- `cryo_pod`
 - `data_core_rack`
+- `docking_tunnel_ring`
+- `eva_service_platform`
 - `recovery_drone`
 - `unity_calibration_assembly`
 

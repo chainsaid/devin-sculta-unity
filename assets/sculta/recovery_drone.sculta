@@ -137,15 +137,21 @@ leg_rear_right = make_leg(1, 1)
 
 # Layered ivory armor sleeves over the dark structural limb tubes. They are separate
 # close-up nodes so the limbs read as segmented mechanical assemblies rather than wires.
-def make_upper_sleeve(sx, sy) = tube([
+# Faceted armor cross-section used by the powered-limb sleeves. The slight taper and
+# six-sided profile read as bolted sheet armor rather than a smooth hydraulic pipe.
+def armor_profile(w, h) = [
+  (-w,-h*0.55),(w,-h*0.55),(w*1.25,0.0),
+  (w,h*0.55),(-w,h*0.55),(-w*1.25,0.0)
+]
+def make_upper_sleeve(sx, sy) = sweep(armor_profile(0.023,0.035), [
     (sx * 0.205, sy * 0.091, 0.190),
     (sx * 0.255, sy * 0.124, 0.145)
-  ], r=0.028)
+  ], scale_end=0.86)
 
-def make_lower_sleeve(sx, sy) = tube([
+def make_lower_sleeve(sx, sy) = sweep(armor_profile(0.020,0.030), [
     (sx * 0.287, sy * 0.144, 0.116),
     (sx * 0.320, sy * 0.172, 0.064)
-  ], r=0.024)
+  ], scale_end=0.82)
 
 leg_front_left_upper_sleeve = make_upper_sleeve(-1,-1)
   | mat("limb_armor_ivory", color=ivory, metallic=0.24, roughness=0.50)
@@ -233,6 +239,86 @@ leg_rear_right_hydraulic_rod = make_limb_hydraulic_rod(1,1)
   | pivot((0.278,0.137,0.153))
   | group("drone/limbs/hydraulics")
 
+# Hex-head sleeve fasteners clamp the faceted armor shells to the dark structural limbs.
+# They sit slightly into the armor at both ends of each sleeve; remaining overlap is
+# intentional bolted-assembly contact and keeps the panels from reading as floating shells.
+_limb_armor_screw = cyl(0.006,0.008,segs=6,axis=x)
+  | mat("limb_armor_screw_steel", color=(0.16,0.18,0.18), metallic=0.88, roughness=0.26)
+limb_armor_screws = inst(_limb_armor_screw, at=[
+  (-0.242,-0.099,0.179),(0.242,-0.099,0.179),(-0.242,0.099,0.179),(0.242,0.099,0.179),
+  (-0.273,-0.116,0.156),(0.273,-0.116,0.156),(-0.273,0.116,0.156),(0.273,0.116,0.156),
+  (-0.315,-0.151,0.103),(0.315,-0.151,0.103),(-0.315,0.151,0.103),(0.315,0.151,0.103),
+  (-0.332,-0.165,0.077),(0.332,-0.165,0.077),(-0.332,0.165,0.077),(0.332,0.165,0.077)
+], name="limb_armor_screw", group="drone/limbs/armor/fasteners")
+
+# Blue bearing accent rings sit on the outward faces of the silver pivot caps.
+# They are thin physical rings, not paint decals, so the hip/knee/ankle rotation
+# axes remain legible in close-up and can be recolored as status accents in Unity.
+_joint_accent_ring = pipe(0.027,0.021,0.008,segs=18)
+  | rot(0,90,0)
+  | mat("joint_accent_blue", color=(0.025,0.24,0.72), metallic=0.35, roughness=0.30, emissive=(0.005,0.035,0.12), emissive_strength=0.55)
+limb_joint_accents = inst(_joint_accent_ring, at=[
+  (-0.199,-0.080,0.205),(0.199,-0.080,0.205),(-0.199,0.080,0.205),(0.199,0.080,0.205),
+  (-0.289,-0.135,0.130),(0.289,-0.135,0.130),(-0.289,0.135,0.130),(0.289,0.135,0.130),
+  (-0.349,-0.185,0.045),(0.349,-0.185,0.045),(-0.349,0.185,0.045),(0.349,0.185,0.045)
+], name="limb_joint_accent", group="drone/limbs/bearings")
+
+# Flexible hydraulic service hoses with visible slack. Each hose is independent;
+# rigid metal end collars are separate direction-following parts at the body and actuator ends.
+def make_limb_hose(sx, sy) = tube([
+    (sx * 0.226, sy * 0.050, 0.228),
+    (sx * 0.246, sy * 0.060, 0.224),
+    (sx * 0.270, sy * 0.104, 0.204),
+    (sx * 0.262, sy * 0.121, 0.181)
+  ], r=0.0058)
+
+def make_body_hose_fitting(sx, sy) = tube([
+    (sx * 0.174, sy * 0.041, 0.236),
+    (sx * 0.229, sy * 0.051, 0.227)
+  ], r=0.0076)
+def make_actuator_hose_fitting(sx, sy) = tube([
+    (sx * 0.247, sy * 0.104, 0.195),
+    (sx * 0.266, sy * 0.120, 0.179)
+  ], r=0.0076)
+
+leg_front_left_hydraulic_hose = make_limb_hose(-1,-1)
+  | mat("hydraulic_hose_rubber", color=(0.012,0.016,0.018), metallic=0.03, roughness=0.86)
+  | group("drone/limbs/hydraulics/hoses")
+leg_front_right_hydraulic_hose = make_limb_hose(1,-1)
+  | mat("hydraulic_hose_rubber", color=(0.012,0.016,0.018), metallic=0.03, roughness=0.86)
+  | group("drone/limbs/hydraulics/hoses")
+leg_rear_left_hydraulic_hose = make_limb_hose(-1,1)
+  | mat("hydraulic_hose_rubber", color=(0.012,0.016,0.018), metallic=0.03, roughness=0.86)
+  | group("drone/limbs/hydraulics/hoses")
+leg_rear_right_hydraulic_hose = make_limb_hose(1,1)
+  | mat("hydraulic_hose_rubber", color=(0.012,0.016,0.018), metallic=0.03, roughness=0.86)
+  | group("drone/limbs/hydraulics/hoses")
+
+hose_body_fitting_front_left = make_body_hose_fitting(-1,-1)
+  | mat("hose_end_fitting_steel", color=(0.45,0.47,0.45), metallic=0.92, roughness=0.22)
+  | group("drone/limbs/hydraulics/fittings")
+hose_body_fitting_front_right = make_body_hose_fitting(1,-1)
+  | mat("hose_end_fitting_steel", color=(0.45,0.47,0.45), metallic=0.92, roughness=0.22)
+  | group("drone/limbs/hydraulics/fittings")
+hose_body_fitting_rear_left = make_body_hose_fitting(-1,1)
+  | mat("hose_end_fitting_steel", color=(0.45,0.47,0.45), metallic=0.92, roughness=0.22)
+  | group("drone/limbs/hydraulics/fittings")
+hose_body_fitting_rear_right = make_body_hose_fitting(1,1)
+  | mat("hose_end_fitting_steel", color=(0.45,0.47,0.45), metallic=0.92, roughness=0.22)
+  | group("drone/limbs/hydraulics/fittings")
+hose_actuator_fitting_front_left = make_actuator_hose_fitting(-1,-1)
+  | mat("hose_end_fitting_steel", color=(0.45,0.47,0.45), metallic=0.92, roughness=0.22)
+  | group("drone/limbs/hydraulics/fittings")
+hose_actuator_fitting_front_right = make_actuator_hose_fitting(1,-1)
+  | mat("hose_end_fitting_steel", color=(0.45,0.47,0.45), metallic=0.92, roughness=0.22)
+  | group("drone/limbs/hydraulics/fittings")
+hose_actuator_fitting_rear_left = make_actuator_hose_fitting(-1,1)
+  | mat("hose_end_fitting_steel", color=(0.45,0.47,0.45), metallic=0.92, roughness=0.22)
+  | group("drone/limbs/hydraulics/fittings")
+hose_actuator_fitting_rear_right = make_actuator_hose_fitting(1,1)
+  | mat("hose_end_fitting_steel", color=(0.45,0.47,0.45), metallic=0.92, roughness=0.22)
+  | group("drone/limbs/hydraulics/fittings")
+
 # Rear rubber foot pads and their metal hinge pins; front legs terminate in manipulator claws instead.
 _rear_foot_pad = box(0.090,0.078,0.026)
   | bevel(all,0.008,segs=1)
@@ -246,26 +332,53 @@ rear_foot_hinges = inst(_rear_foot_hinge,
   at=[(-0.338,0.184,0.047),(0.338,0.184,0.047)],
   name="rear_foot_hinge", group="drone/limbs/feet")
 
-# Front manipulator claws, each a two-pincer assembly separate from the leg.
-def make_claw(sx) = tube([
+# Separate molded tread cleats under the rear foot pads. Four rows per foot leave
+# the pad perimeter readable and give contact directionality at close range.
+_foot_tread_cleat = box(0.068,0.010,0.008)
+  | bevel(all,0.002,segs=1)
+  | mat("foot_tread_cleat_rubber", color=(0.010,0.013,0.014), metallic=0.02, roughness=0.90)
+rear_foot_treads = inst(_foot_tread_cleat, at=[
+  (-0.342,0.166,0.007),(-0.342,0.186,0.007),(-0.342,0.206,0.007),(-0.342,0.226,0.007),
+  ( 0.342,0.166,0.007),( 0.342,0.186,0.007),( 0.342,0.206,0.007),( 0.342,0.226,0.007)
+], name="rear_foot_tread", group="drone/limbs/feet/treads")
+
+# Front manipulator claws. Upper and lower pincers are separate pivot-ready parts
+# rather than one fused decorative claw, so downstream posing can open/close them.
+def make_upper_pincer(sx) = tube([
     (sx * 0.335, -0.185, 0.045),
     (sx * 0.382, -0.225, 0.035),
     (sx * 0.405, -0.255, 0.055)
   ], r=0.009)
-  | add(tube([
+def make_lower_pincer(sx) = tube([
     (sx * 0.335, -0.185, 0.045),
     (sx * 0.382, -0.220, 0.020),
     (sx * 0.410, -0.245, 0.012)
-  ], r=0.009))
+  ], r=0.009)
 
-claw_left = make_claw(-1)
+claw_left_upper_pincer = make_upper_pincer(-1)
   | mat("claw_steel", color=(0.20,0.22,0.22), metallic=0.86, roughness=0.27)
   | pivot((-0.335, -0.185, 0.045))
-  | group("drone/manipulators")
-claw_right = make_claw(1)
+  | group("drone/manipulators/left/upper_pincer")
+claw_left_lower_pincer = make_lower_pincer(-1)
+  | mat("claw_steel", color=(0.20,0.22,0.22), metallic=0.86, roughness=0.27)
+  | pivot((-0.335, -0.185, 0.045))
+  | group("drone/manipulators/left/lower_pincer")
+claw_right_upper_pincer = make_upper_pincer(1)
   | mat("claw_steel", color=(0.20,0.22,0.22), metallic=0.86, roughness=0.27)
   | pivot((0.335, -0.185, 0.045))
-  | group("drone/manipulators")
+  | group("drone/manipulators/right/upper_pincer")
+claw_right_lower_pincer = make_lower_pincer(1)
+  | mat("claw_steel", color=(0.20,0.22,0.22), metallic=0.86, roughness=0.27)
+  | pivot((0.335, -0.185, 0.045))
+  | group("drone/manipulators/right/lower_pincer")
+
+# Compact wrist hubs tie the split pincers back to the ankle pivot without merging
+# the moving finger geometry into a single shell.
+_claw_wrist_hub = cyl(0.020,0.044,segs=16,axis=x)
+  | mat("claw_wrist_dark", color=(0.075,0.085,0.085), metallic=0.86, roughness=0.28)
+claw_wrist_hubs = inst(_claw_wrist_hub,
+  at=[(-0.335,-0.185,0.045),(0.335,-0.185,0.045)],
+  name="claw_wrist_hub", group="drone/manipulators/wrists")
 
 # Separate claw knuckle bearings make the two-pincer assemblies readable at close range.
 _claw_knuckle = sphere(0.014,segs=16)

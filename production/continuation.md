@@ -17,12 +17,14 @@ Completed locally:
 7. Docking-mouth tunnel ring module: `production/asset-review-003.md`.
 8. Hull-breach structural fragment kit: `production/asset-review-004.md`.
 9. Reusable GLB hierarchy/material inspector: `tools/inspect_sculta_glb.py`.
+10. Plain repeated docking-tunnel midsection: `production/asset-review-005.md`.
 
 Current Sculta masters:
 
 - `assets/sculta/airlock_pressure_door.sculta`
 - `assets/sculta/cryo_pod.sculta`
 - `assets/sculta/data_core_rack.sculta`
+- `assets/sculta/docking_tunnel_midsection.sculta`
 - `assets/sculta/docking_tunnel_ring.sculta`
 - `assets/sculta/eva_service_platform.sculta`
 - `assets/sculta/hull_breach_fragment_kit.sculta`
@@ -49,14 +51,14 @@ Windows player/gameplay acceptance remains a later optional phase and cannot be 
 
 These can continue without any engine work:
 
-1. Plain repeated mid-tunnel variant of `docking_tunnel_ring` without mouth clamps.
-2. Airlock corridor continuation modules and floor/ceiling grates.
-3. Docking-ring refinement: moving clamp jaws, hydraulic actuators, insulation attachment clips.
-4. Data-core refinement: rear connector, locking solenoid, richer circuit layering.
-5. Drone refinement: segmented mechanical limbs, rear foot pads, hydraulic details and claw knuckles.
-6. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
-7. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
-8. Hull-breach follow-up: loose detached fragment subset, blackened-edge material slots and Unity close-up intersection review.
+1. Airlock corridor continuation modules and floor/ceiling grates.
+2. Docking-ring refinement: moving clamp jaws, hydraulic actuators, insulation attachment clips.
+3. Data-core refinement: rear connector, locking solenoid, richer circuit layering.
+4. Drone refinement: segmented mechanical limbs, rear foot pads, hydraulic details and claw knuckles.
+5. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
+6. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
+7. Hull-breach follow-up: loose detached fragment subset, blackened-edge material slots and Unity close-up intersection review.
+8. Docking-tunnel follow-up: two/three-module tiling test, light-out/damaged variants and Unity close-up intersection review.
 
 ## Validation habit
 

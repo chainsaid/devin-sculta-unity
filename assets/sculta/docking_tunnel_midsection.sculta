@@ -1,0 +1,246 @@
+# Deep Orbit — plain repeated docking tunnel midsection
+# Meters, Z-up. Tunnel axis is Y. The module tiles exactly at a 0.98 m pitch:
+# no part protrudes beyond the front/rear interface planes at Y=±0.49 m.
+# Unlike the docking-mouth ring, this variant omits clamp jaws and uses low-profile splice frames.
+
+module_l = 0.98
+interface_y = module_l / 2
+shell_ro = 2.62
+shell_ri = 2.48
+liner_ro = 2.46
+liner_ri = 2.38
+rib_ri = 2.30
+floor_z = -2.25
+
+ivory = (0.64,0.63,0.57)
+old_ivory = (0.50,0.51,0.46)
+dark_steel = (0.13,0.15,0.15)
+worn_steel = (0.30,0.32,0.31)
+oxidized_yellow = (0.76,0.45,0.065)
+rubber_black = (0.025,0.030,0.032)
+warm_white = (1.0,0.76,0.45)
+cold_white = (0.72,0.88,1.0)
+amber = (1.0,0.42,0.045)
+
+# Main faceted pressure shell and separate liner. The shell stops short of the interfaces;
+# the splice frames close the remaining axial gap.
+tunnel_shell_core = pipe(shell_ro,shell_ri,0.76,segs=24)
+  | rot(90,0,0)
+  | mat("mid_shell_ivory", color=ivory, metallic=0.24, roughness=0.56)
+  | group("midsection/shell")
+inner_liner = pipe(liner_ro,liner_ri,0.80,segs=24)
+  | rot(90,0,0)
+  | mat("mid_inner_liner_worn", color=old_ivory, metallic=0.36, roughness=0.50)
+  | group("midsection/shell")
+
+# Low-profile half-flanges at both tiling boundaries. Two adjacent modules form the full splice.
+front_splice_frame = pipe(2.70,2.38,0.11,segs=24)
+  | rot(90,0,0)
+  | move(0,-0.435,0)
+  | mat("mid_splice_frame_steel", color=dark_steel, metallic=0.80, roughness=0.33)
+  | group("midsection/frame")
+rear_splice_frame = pipe(2.70,2.38,0.11,segs=24)
+  | rot(90,0,0)
+  | move(0,0.435,0)
+  | mat("mid_splice_frame_steel", color=dark_steel, metallic=0.80, roughness=0.33)
+  | group("midsection/frame")
+
+# Thin ochre paint collars remain within the module and identify the GF-731 tunnel system.
+front_identity_collar = pipe(2.69,2.60,0.090,segs=24)
+  | rot(90,0,0)
+  | move(0,-0.335,0)
+  | mat("mid_gf731_ochre_paint", color=oxidized_yellow, metallic=0.16, roughness=0.58)
+  | group("midsection/frame")
+rear_identity_collar = pipe(2.69,2.60,0.090,segs=24)
+  | rot(90,0,0)
+  | move(0,0.335,0)
+  | mat("mid_gf731_ochre_paint", color=oxidized_yellow, metallic=0.16, roughness=0.58)
+  | group("midsection/frame")
+
+# Rubber compression/gasket lines at the inner edge of each splice interface.
+front_compression_gasket = pipe(2.415,2.335,0.045,segs=24)
+  | rot(90,0,0)
+  | move(0,-0.460,0)
+  | mat("mid_aged_rubber", color=rubber_black, metallic=0.0, roughness=0.82)
+  | group("midsection/frame")
+rear_compression_gasket = pipe(2.415,2.335,0.045,segs=24)
+  | rot(90,0,0)
+  | move(0,0.460,0)
+  | mat("mid_aged_rubber", color=rubber_black, metallic=0.0, roughness=0.82)
+  | group("midsection/frame")
+
+# Two internal hoop ribs leave a clear central lighting/service bay inside the tile pitch.
+_hoop_rib = pipe(2.39,rib_ri,0.064,segs=24)
+  | rot(90,0,0)
+  | mat("mid_inner_rib_steel", color=worn_steel, metallic=0.82, roughness=0.30)
+inner_hoop_ribs = inst(_hoop_rib, at=[(0,-0.24,0),(0,0.24,0)], name="mid_hoop_rib", group="midsection/frame")
+
+# Longitudinal interior stringers and smaller service conduits.
+_stringer = cyl(0.043,0.86,segs=16,axis=y)
+  | mat("mid_stringer_steel", color=(0.19,0.21,0.21), metallic=0.84, roughness=0.30)
+longitudinal_stringers = inst(_stringer,
+  at=[(2.325*cos(2*pi*i/12),0,2.325*sin(2*pi*i/12)) for i in range(12)],
+  name="mid_longitudinal_stringer", group="midsection/frame")
+_service_conduit = cyl(0.020,0.90,segs=12,axis=y)
+  | mat("mid_service_conduit_rubber", color=rubber_black, metallic=0.08, roughness=0.76)
+service_conduits = inst(_service_conduit,
+  at=[(2.275*cos(2*pi*(i+0.5)/8),0,2.275*sin(2*pi*(i+0.5)/8)) for i in range(8)],
+  name="mid_service_conduit", group="midsection/services")
+
+# Open cargo/crew guide-track grating. It stops just inside the interface planes so repeated
+# modules read as separate bolted track segments rather than z-fighting coplanar meshes.
+floor_slats_x = [-0.30,-0.15,0.00,0.15,0.30]
+floor_slats_y = [-0.38,-0.26,-0.14,-0.02,0.10,0.22,0.34]
+walkway_grating_frame = union([
+  box(0.070,0.90,0.10,at=(-0.42,0,floor_z)),
+  box(0.070,0.90,0.10,at=( 0.42,0,floor_z)),
+  box(0.84,0.052,0.10,at=(0,-0.425,floor_z)),
+  box(0.84,0.052,0.10,at=(0, 0.425,floor_z))
+])
+  | mat("mid_walkway_dark_galvanized", color=(0.11,0.13,0.13), metallic=0.78, roughness=0.40)
+  | group("midsection/guide_track")
+walkway_grating_grid = union(
+  [box(0.036,0.80,0.034,at=(x,0,floor_z+0.058)) for x in floor_slats_x]
+  + [box(0.80,0.030,0.030,at=(0,y,floor_z+0.067)) for y in floor_slats_y])
+  | mat("mid_walkway_worn_grate", color=(0.16,0.17,0.16), metallic=0.82, roughness=0.38)
+  | group("midsection/guide_track")
+
+# Raised yellow cargo guide rails.
+_cargo_guide_rail = cyl(0.025,0.88,segs=16,axis=y)
+  | mat("mid_guide_rail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+cargo_guide_rails = inst(_cargo_guide_rail,
+  at=[(-0.25,0,floor_z+0.108),(0.25,0,floor_z+0.108)],
+  name="mid_cargo_guide_rail", group="midsection/guide_track")
+
+# Segment-end crossbars visibly terminate the guide track at each tiling interface.
+_track_end_bar = box(0.72,0.035,0.060)
+  | mat("mid_track_end_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+track_end_bars = inst(_track_end_bar,
+  at=[(0,-0.455,floor_z+0.08),(0,0.455,floor_z+0.08)],
+  name="mid_track_end_bar", group="midsection/guide_track")
+
+# Segmented axial practical lights: dark housings plus separate emissive strip lenses.
+# Each module carries two short strips per angular position, avoiding continuous tubes crossing ribs.
+_light_housing = box(0.034,0.180,0.082)
+  | bevel(all,0.006,segs=1)
+  | mat("mid_lamp_housing_dark", color=(0.075,0.085,0.085), metallic=0.76, roughness=0.32)
+_light_lens = box(0.016,0.145,0.060)
+  | mat("mid_lamp_lens_cold", color=cold_white, metallic=0.0, roughness=0.16, emissive=(0.35,0.72,1.0), emissive_strength=2.0)
+practical_light_housings = inst(_light_housing,
+  at=[(2.295*cos(2*pi*(floor(i/2)+0.5)/8),-0.115+0.23*(i%2),2.295*sin(2*pi*(floor(i/2)+0.5)/8)) for i in range(16)],
+  rot=[(0,-360*(floor(i/2)+0.5)/8,0) for i in range(16)],
+  name="mid_light_housing", group="midsection/lighting")
+practical_light_lenses = inst(_light_lens,
+  at=[(2.274*cos(2*pi*(floor(i/2)+0.5)/8),-0.115+0.23*(i%2),2.274*sin(2*pi*(floor(i/2)+0.5)/8)) for i in range(16)],
+  rot=[(0,-360*(floor(i/2)+0.5)/8,0) for i in range(16)],
+  name="mid_light_lens", group="midsection/lighting")
+
+# Warm low-level inspection strips flanking the guide track.
+inspection_strip_left = box(0.026,0.76,0.020,at=(-0.47,0,floor_z+0.125))
+  | mat("mid_inspection_strip_warm", color=warm_white, metallic=0.0, roughness=0.18, emissive=(1.0,0.46,0.10), emissive_strength=1.55)
+  | group("midsection/lighting")
+inspection_strip_right = box(0.026,0.76,0.020,at=(0.47,0,floor_z+0.125))
+  | mat("mid_inspection_strip_warm", color=warm_white, metallic=0.0, roughness=0.18, emissive=(1.0,0.46,0.10), emissive_strength=1.55)
+  | group("midsection/lighting")
+
+# Hard insulation attachment clips around the inner liner. They are deliberately empty anchors;
+# torn foil/cloth itself remains a Unity-side detail layer.
+_insulation_clip = box(0.034,0.045,0.092)
+  | bevel(all,0.005,segs=1)
+  | mat("mid_insulation_clip_steel", color=(0.20,0.22,0.22), metallic=0.84, roughness=0.30)
+insulation_clips = inst(_insulation_clip,
+  at=[(2.315*cos(2*pi*(floor(i/2)+0.25)/10),-0.37+0.74*(i%2),2.315*sin(2*pi*(floor(i/2)+0.25)/10)) for i in range(20)],
+  rot=[(0,-360*(floor(i/2)+0.25)/10,0) for i in range(20)],
+  name="mid_insulation_clip", group="midsection/services")
+
+# Interior crew grab rails on the lower side walls, segmented inside the module.
+_crew_grab_rail = cyl(0.022,0.68,segs=16,axis=y)
+  | mat("mid_crew_grab_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+crew_grab_rails = inst(_crew_grab_rail,
+  at=[(-1.43,0,-1.78),(1.43,0,-1.78)],
+  name="mid_crew_grab_rail", group="midsection/handholds")
+crew_grab_standoff_left_front = tube([(-1.50,-0.27,-1.87),(-1.43,-0.27,-1.78)],r=0.014)
+  | mat("mid_grab_standoff_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | group("midsection/handholds")
+crew_grab_standoff_left_rear = tube([(-1.50,0.27,-1.87),(-1.43,0.27,-1.78)],r=0.014)
+  | mat("mid_grab_standoff_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | group("midsection/handholds")
+crew_grab_standoff_right_front = tube([(1.50,-0.27,-1.87),(1.43,-0.27,-1.78)],r=0.014)
+  | mat("mid_grab_standoff_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | group("midsection/handholds")
+crew_grab_standoff_right_rear = tube([(1.50,0.27,-1.87),(1.43,0.27,-1.78)],r=0.014)
+  | mat("mid_grab_standoff_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | group("midsection/handholds")
+
+# Raised axial exterior panel-break strips and shell fasteners.
+_outer_panel_seam = box(0.025,0.58,0.070)
+  | mat("mid_outer_panel_seam_dark", color=(0.17,0.18,0.17), metallic=0.72, roughness=0.38)
+outer_panel_seams = inst(_outer_panel_seam,
+  at=[(2.626*cos(2*pi*(i+0.5)/12),0,2.626*sin(2*pi*(i+0.5)/12)) for i in range(12)],
+  rot=[(0,-360*(i+0.5)/12,0) for i in range(12)],
+  name="mid_outer_panel_seam", group="midsection/shell")
+
+# Broader raised axial stiffeners give the otherwise smooth exterior shell a maintainable
+# panelled structure while stopping clear of the splice collars.
+_outer_stiffener = box(0.038,0.56,0.095)
+  | bevel(all,0.006,segs=1)
+  | mat("mid_outer_stiffener_steel", color=(0.23,0.25,0.24), metallic=0.82, roughness=0.32)
+outer_axial_stiffeners = inst(_outer_stiffener,
+  at=[(2.645*cos(2*pi*(i+0.5)/8),0,2.645*sin(2*pi*(i+0.5)/8)) for i in range(8)],
+  rot=[(0,-360*(i+0.5)/8,0) for i in range(8)],
+  name="mid_outer_axial_stiffener", group="midsection/shell")
+
+# Four external cable runs plus end couplers. All stop inside the tiling planes.
+_outer_cable = cyl(0.024,0.70,segs=12,axis=y)
+  | mat("mid_outer_cable_rubber", color=(0.030,0.034,0.034), metallic=0.04, roughness=0.80)
+outer_cable_runs = inst(_outer_cable,
+  at=[(2.675*cos(2*pi*(i+0.5)/4),0,2.675*sin(2*pi*(i+0.5)/4)) for i in range(4)],
+  name="mid_outer_cable_run", group="midsection/services")
+_outer_cable_coupler = cyl(0.035,0.060,segs=16,axis=y)
+  | mat("mid_cable_coupler_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+outer_cable_couplers = inst(_outer_cable_coupler,
+  at=[(2.675*cos(2*pi*(floor(i/2)+0.5)/4),-0.32+0.64*(i%2),2.675*sin(2*pi*(floor(i/2)+0.5)/4)) for i in range(8)],
+  name="mid_cable_coupler", group="midsection/services")
+
+# Compact exterior junction box on the +X shell facet, with separate cover and gland nuts.
+junction_box_body = box(0.070,0.32,0.42,at=(2.655,0.02,0.0))
+  | bevel(all,0.012,segs=1)
+  | mat("mid_junction_box_dark", color=(0.12,0.14,0.14), metallic=0.78, roughness=0.34)
+  | group("midsection/service_box")
+junction_box_cover = box(0.026,0.27,0.36,at=(2.705,0.02,0.0))
+  | bevel(all,0.008,segs=1)
+  | mat("mid_junction_cover_ivory", color=(0.54,0.54,0.50), metallic=0.34, roughness=0.50)
+  | pivot((2.705,-0.115,0.0))
+  | group("midsection/service_box")
+junction_status_lens = cyl(0.022,0.018,segs=18,axis=x,at=(2.725,-0.09,0.12))
+  | mat("mid_junction_status_amber", color=amber, metallic=0.0, roughness=0.18, emissive=(1.0,0.16,0.01), emissive_strength=1.8)
+  | group("midsection/service_box")
+_junction_gland = cyl(0.027,0.045,segs=16,axis=x)
+  | mat("mid_cable_coupler_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+junction_cable_glands = inst(_junction_gland,
+  at=[(2.71,-0.09,-0.15),(2.71,0.13,-0.15)],
+  name="mid_junction_gland", group="midsection/service_box")
+
+# End-face splice bolts. They sit just inside each interface plane so adjacent modules can tile cleanly.
+_splice_bolt = cyl(0.022,0.032,segs=16,axis=y)
+  | mat("mid_splice_bolt_steel", color=(0.09,0.10,0.10), metallic=0.88, roughness=0.26)
+front_splice_bolts = inst(_splice_bolt,
+  at=[(2.54*cos(2*pi*i/16),-0.466,2.54*sin(2*pi*i/16)) for i in range(16)],
+  name="mid_front_splice_bolt", group="midsection/fasteners")
+rear_splice_bolts = inst(_splice_bolt,
+  at=[(2.54*cos(2*pi*i/16),0.466,2.54*sin(2*pi*i/16)) for i in range(16)],
+  name="mid_rear_splice_bolt", group="midsection/fasteners")
+
+# Small rectangular alignment keys on the outer splice diameter, repeated on both half-flanges.
+_alignment_key = box(0.12,0.036,0.070)
+  | bevel(all,0.006,segs=1)
+  | mat("mid_alignment_key_steel", color=(0.18,0.20,0.20), metallic=0.86, roughness=0.28)
+alignment_keys = inst(_alignment_key,
+  at=[(2.66*cos(2*pi*(floor(i/2))/4),-0.445+0.89*(i%2),2.66*sin(2*pi*(floor(i/2))/4)) for i in range(8)],
+  rot=[(0,-360*floor(i/2)/4,0) for i in range(8)],
+  name="mid_alignment_key", group="midsection/fasteners")
+
+# Replaceable blank module plate for Unity-side stencil/decal text.
+module_data_plate = box(0.30,0.016,0.105,at=(2.01,-0.365,1.39))
+  | mat("mid_data_plate_dark", color=(0.045,0.055,0.055), metallic=0.48, roughness=0.40)
+  | group("midsection/trim")

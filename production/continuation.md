@@ -19,6 +19,7 @@ Completed locally:
 9. Reusable GLB hierarchy/material inspector: `tools/inspect_sculta_glb.py`.
 10. Plain repeated docking-tunnel midsection: `production/asset-review-005.md`.
 11. Crew-airlock corridor continuation module: `production/asset-review-006.md`.
+12. Docking-ring clamp jaw/hydraulic refinement: `production/asset-review-007.md`.
 
 Current Sculta masters:
 
@@ -53,14 +54,13 @@ Windows player/gameplay acceptance remains a later optional phase and cannot be 
 
 These can continue without any engine work:
 
-1. Docking-ring refinement: moving clamp jaws, hydraulic actuators, insulation attachment clips.
-2. Data-core refinement: rear connector, locking solenoid, richer circuit layering.
-3. Drone refinement: segmented mechanical limbs, rear foot pads, hydraulic details and claw knuckles.
-4. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
-5. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
-6. Hull-breach follow-up: loose detached fragment subset, blackened-edge material slots and Unity close-up intersection review.
-7. Docking-tunnel follow-up: two/three-module tiling test, light-out/damaged variants and Unity close-up intersection review.
-8. Airlock-corridor follow-up: door-plus-modules tiling assembly, plain/no-window variant, damaged/light-out variant and Unity close-up review.
+1. Data-core refinement: rear connector, locking solenoid, richer circuit layering.
+2. Drone refinement: segmented mechanical limbs, rear foot pads, hydraulic details and claw knuckles.
+3. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
+4. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
+5. Hull-breach follow-up: loose detached fragment subset, blackened-edge material slots and Unity close-up intersection review.
+6. Docking-tunnel follow-up: two/three-module tiling test, clamp pose/clearance test, light-out/damaged variants and Unity close-up intersection review.
+7. Airlock-corridor follow-up: door-plus-modules tiling assembly, plain/no-window variant, damaged/light-out variant and Unity close-up review.
 
 ## Validation habit
 
@@ -70,7 +70,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-006.md`; revisit them during Unity close-up import review.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-007.md`; revisit them during Unity close-up import review.
 
 ## Important interaction rule
 

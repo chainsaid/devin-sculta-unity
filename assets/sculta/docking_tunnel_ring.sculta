@@ -156,6 +156,54 @@ _clamp_pin_proto = cyl(0.034, 0.56, segs=20, axis=z, at=(2.52, -0.43, 0.0))
   | mat("clamp_pin_bright_steel", color=(0.42,0.44,0.43), metallic=0.92, roughness=0.22)
 docking_clamp_pins = inst(_clamp_pin_proto, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,-90,0),(0,-180,0),(0,-270,0)], name="docking_clamp_pin", group="tunnel/docking_clamps")
 
+# Separate pivot-ready clamp jaw leaves. The hooked plate is a true extruded X/Y profile with
+# a clearance hole around the shear pin and a thicker contact pad at the inner catching nose.
+# It is modeled in a partially closed docking pose; Unity/animation can rotate it about pivot.
+_clamp_jaw_outline = [(2.60,-0.35),(2.68,-0.43),(2.60,-0.62),(2.47,-0.70),(2.30,-0.68),(2.29,-0.59),(2.40,-0.56),(2.48,-0.43)]
+_clamp_jaw_proto = extrude2d(_clamp_jaw_outline,-0.055,0.055)
+  | cut(cyl(0.045,0.14,segs=20,axis=z,at=(2.52,-0.43,0.0)))
+  | add(box(0.09,0.07,0.13,at=(2.33,-0.64,0.0)))
+  | add(cyl(0.048,0.29,segs=20,axis=z,at=(2.53,-0.53,0.145)))
+  | mat("docking_clamp_jaw_steel", color=(0.30,0.31,0.30), metallic=0.86, roughness=0.25)
+  | pivot((2.52,-0.43,0.0))
+docking_clamp_jaws = inst(_clamp_jaw_proto, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,-90,0),(0,-180,0),(0,-270,0)], name="docking_clamp_jaw", group="tunnel/docking_clamps/jaws")
+
+# External caps retain the hinge/shear pins and make the clevis ears readable at close range.
+_clamp_pin_cap_pos_proto = cyl(0.047,0.022,segs=20,axis=z,at=(2.52,-0.43, 0.292))
+  | mat("clamp_pin_cap_dark", color=(0.11,0.12,0.12), metallic=0.88, roughness=0.25)
+_clamp_pin_cap_neg_proto = cyl(0.047,0.022,segs=20,axis=z,at=(2.52,-0.43,-0.292))
+  | mat("clamp_pin_cap_dark", color=(0.11,0.12,0.12), metallic=0.88, roughness=0.25)
+docking_clamp_pin_caps_pos = inst(_clamp_pin_cap_pos_proto, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,-90,0),(0,-180,0),(0,-270,0)], name="docking_clamp_pin_cap_pos", group="tunnel/docking_clamps")
+docking_clamp_pin_caps_neg = inst(_clamp_pin_cap_neg_proto, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,-90,0),(0,-180,0),(0,-270,0)], name="docking_clamp_pin_cap_neg", group="tunnel/docking_clamps")
+
+# Hydraulic clamp actuators. Barrel and rod are separate pivot-ready nodes so the rod can
+# extend/retract while the jaw rotates. They are staged in the same partially closed pose.
+_hydraulic_body_proto = cyl(0.055,0.24,segs=20,axis=y)
+  | rot(0,0,135)
+  | move(2.74,-0.34,0.28)
+  | mat("clamp_hydraulic_barrel_dark", color=(0.16,0.18,0.18), metallic=0.82, roughness=0.27)
+  | pivot((2.825,-0.255,0.28))
+docking_hydraulic_barrels = inst(_hydraulic_body_proto, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,-90,0),(0,-180,0),(0,-270,0)], name="docking_hydraulic_barrel", group="tunnel/docking_clamps/hydraulics")
+_hydraulic_rod_proto = cyl(0.030,0.20,segs=20,axis=y)
+  | rot(0,0,135)
+  | move(2.60,-0.48,0.28)
+  | mat("clamp_hydraulic_rod_bright", color=(0.48,0.50,0.49), metallic=0.95, roughness=0.17)
+  | pivot((2.529,-0.551,0.28))
+docking_hydraulic_rods = inst(_hydraulic_rod_proto, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,-90,0),(0,-180,0),(0,-270,0)], name="docking_hydraulic_rod", group="tunnel/docking_clamps/hydraulics")
+
+# End pins for both hydraulic cylinder eyes. The forward pin also forms the jaw drive pin.
+_hydraulic_base_pin_proto = cyl(0.030,0.16,segs=18,axis=z,at=(2.825,-0.255,0.28))
+  | mat("clamp_hydraulic_pin_steel", color=(0.40,0.42,0.41), metallic=0.92, roughness=0.22)
+_hydraulic_drive_pin_proto = cyl(0.024,0.15,segs=18,axis=z,at=(2.529,-0.551,0.28))
+  | mat("clamp_hydraulic_pin_steel", color=(0.40,0.42,0.41), metallic=0.92, roughness=0.22)
+docking_hydraulic_base_pins = inst(_hydraulic_base_pin_proto, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,-90,0),(0,-180,0),(0,-270,0)], name="docking_hydraulic_base_pin", group="tunnel/docking_clamps/hydraulics")
+docking_hydraulic_drive_pins = inst(_hydraulic_drive_pin_proto, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,-90,0),(0,-180,0),(0,-270,0)], name="docking_hydraulic_drive_pin", group="tunnel/docking_clamps/hydraulics")
+
+# Short rigid hydraulic hose tails, offset tangentially from the actuator centerline.
+_hydraulic_hose_proto = tube([(2.825,-0.255,0.34),(2.88,-0.18,0.35),(2.80,-0.105,0.34)],r=0.012)
+  | mat("clamp_hydraulic_hose_rubber", color=rubber_black, metallic=0.04, roughness=0.78)
+docking_hydraulic_hoses = inst(_hydraulic_hose_proto, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,-90,0),(0,-180,0),(0,-270,0)], name="docking_hydraulic_hose", group="tunnel/docking_clamps/hydraulics")
+
 # Raised axial panel-break strips divide the large outer shell into maintainable plates.
 _outer_panel_seam = box(0.025, 0.58, 0.070)
   | mat("outer_panel_seam_dark", color=(0.18,0.19,0.18), metallic=0.72, roughness=0.38)
@@ -168,6 +216,16 @@ outer_panel_seams = inst(_outer_panel_seam,
 _outer_cable = cyl(0.026, 0.76, segs=12, axis=y)
   | mat("outer_cable_rubber", color=(0.030,0.034,0.034), metallic=0.04, roughness=0.80)
 outer_cable_runs = inst(_outer_cable, at=[(2.682 * cos(2 * pi * (i + 0.5) / 6), 0, 2.682 * sin(2 * pi * (i + 0.5) / 6)) for i in range(6)], name="outer_cable_run", group="tunnel/services")
+
+# Hard insulation attachment clips around the inner liner. They remain empty anchors;
+# torn foil/cloth strips are a Unity material/detail layer rather than Sculta hard-surface geometry.
+_insulation_clip = box(0.034,0.045,0.092)
+  | bevel(all,0.005,segs=1)
+  | mat("insulation_clip_steel", color=(0.20,0.22,0.22), metallic=0.84, roughness=0.30)
+insulation_clips = inst(_insulation_clip,
+  at=[(2.315*cos(2*pi*(floor(i/2)+0.25)/10),-0.37+0.74*(i%2),2.315*sin(2*pi*(floor(i/2)+0.25)/10)) for i in range(20)],
+  rot=[(0,-360*(floor(i/2)+0.25)/10,0) for i in range(20)],
+  name="insulation_clip", group="tunnel/services")
 
 # End-face flange bolts. Separate front/rear instance sets preserve the tiling interface.
 _flange_bolt = cyl(0.024, 0.038, segs=16, axis=y)

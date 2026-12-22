@@ -1,0 +1,178 @@
+# Deep Orbit — recovery/upgrade drone hero asset
+# Meters, Z-up. Front is -Y. Feet rest near Z=0; body center height is ~0.21 m.
+
+body_w = 0.42
+body_d = 0.30
+body_h = 0.18
+body_z0 = 0.12
+front_y = -body_d / 2
+
+ivory = (0.66,0.65,0.59)
+dark_steel = (0.12,0.14,0.14)
+rubber_black = (0.025,0.030,0.032)
+oxidized_yellow = (0.78,0.48,0.08)
+warm_lamp = (1.0,0.66,0.24)
+pcb_blue = (0.025,0.20,0.46)
+copper = (0.78,0.30,0.075)
+cyan = (0.03,0.62,0.95)
+
+# Main armored shell with a real recessed upgrade cavity cut into the top.
+drone_body = box(body_w, body_d, body_h, z0=body_z0)
+  | cut(box(0.24, 0.17, 0.055), at=(0, 0.005, 0.307))
+  | bevel(vertical, 0.026, segs=2)
+  | mat("drone_ivory_shell", color=ivory, metallic=0.24, roughness=0.50)
+  | pivot((0, 0, body_z0))
+  | group("drone/body")
+
+# Dark lower chassis / bumper mass.
+lower_chassis = box(0.34, 0.24, 0.055, at=(0, 0, 0.135))
+  | bevel(vertical, 0.018, segs=1)
+  | mat("drone_dark_chassis", color=dark_steel, metallic=0.76, roughness=0.34)
+  | group("drone/body")
+
+# Side armor plates, instanced left/right.
+_side_plate = box(0.016, 0.205, 0.095)
+  | bevel(vertical, 0.008, segs=1)
+  | mat("drone_side_armor", color=(0.54,0.54,0.50), metallic=0.32, roughness=0.48)
+side_armor = inst(_side_plate, at=[(-0.214,0,0.205),(0.214,0,0.205)], name="side_armor", group="drone/body")
+
+# Open top hatch. Rotated into a service-open pose; pivot marks the rear hinge line.
+open_hatch = box(0.27, 0.18, 0.018)
+  | rot(-75, 0, 0)
+  | move(0, 0.111, 0.370)
+  | bevel(all, 0.008, segs=1)
+  | mat("drone_hatch_ivory", color=(0.59,0.59,0.55), metallic=0.28, roughness=0.48)
+  | pivot((0, 0.120, 0.300))
+  | group("drone/hatch")
+
+# Dark inner liner following the hatch closely enough for preview silhouette.
+hatch_liner = box(0.225, 0.135, 0.008)
+  | rot(-75, 0, 0)
+  | move(0, 0.105, 0.365)
+  | mat("hatch_inner_dark", color=(0.055,0.065,0.065), metallic=0.38, roughness=0.42)
+  | pivot((0, 0.120, 0.300))
+  | group("drone/hatch")
+
+# Hinge rod and end caps across the rear edge of the service opening.
+hatch_hinge = cyl(0.012, 0.29, axis=x, at=(0, 0.120, 0.300))
+  | mat("hinge_steel", color=dark_steel, metallic=0.86, roughness=0.28)
+  | pivot((0, 0.120, 0.300))
+  | group("drone/hatch")
+
+# Circuit substrate visible in the cavity.
+bay_circuit_board = box(0.19, 0.12, 0.010, at=(0, 0.000, 0.291))
+  | mat("bay_board_dark", color=(0.015,0.055,0.060), metallic=0.18, roughness=0.34)
+  | group("drone/electronics")
+
+# Upgrade module inserted into the bay, separate for the salvage-choice interaction.
+upgrade_module = box(0.155, 0.102, 0.012, at=(0, -0.004, 0.304))
+  | mat("upgrade_module_blue", color=pcb_blue, metallic=0.12, roughness=0.30, emissive=(0.005,0.05,0.12), emissive_strength=0.55)
+  | pivot((0, 0.045, 0.292))
+  | group("drone/electronics")
+
+# Copper edge-connector teeth at the rear edge of the module.
+_connector_tooth = box(0.010, 0.018, 0.006)
+  | mat("connector_copper", color=copper, metallic=0.88, roughness=0.25)
+connector_teeth = inst(_connector_tooth, at=[
+  (-0.060,0.052,0.300), (-0.040,0.052,0.300), (-0.020,0.052,0.300),
+  (0.000,0.052,0.300), (0.020,0.052,0.300), (0.040,0.052,0.300), (0.060,0.052,0.300)
+], name="connector_tooth", group="drone/electronics")
+
+# Small cyan status traces on the upgrade module.
+_module_trace = box(0.040, 0.006, 0.004)
+  | mat("module_trace_cyan", color=cyan, metallic=0.05, roughness=0.24, emissive=(0.01,0.36,0.80), emissive_strength=1.25)
+module_traces = inst(_module_trace, at=[
+  (-0.040,-0.020,0.312), (0.030,-0.020,0.312), (-0.010,0.015,0.312)
+], name="module_trace", group="drone/electronics")
+
+# Twin front lamp housings and warm lenses.
+_lamp_housing = cyl(0.042, 0.035, axis=y, segs=28)
+  | mat("lamp_housing_dark", color=dark_steel, metallic=0.82, roughness=0.28)
+lamp_housings = inst(_lamp_housing, at=[(-0.115,-0.158,0.205),(0.115,-0.158,0.205)], name="lamp_housing", group="drone/lighting")
+_lamp_lens = cyl(0.031, 0.012, axis=y, segs=28)
+  | mat("warm_headlamp_lens", color=warm_lamp, metallic=0.0, roughness=0.16, emissive=(1.0,0.42,0.08), emissive_strength=2.5)
+headlamp_lenses = inst(_lamp_lens, at=[(-0.115,-0.181,0.205),(0.115,-0.181,0.205)], name="headlamp_lens", group="drone/lighting")
+
+# Central front grille and small amber status light.
+front_grille = box(0.095, 0.014, 0.046, at=(0, -0.157, 0.190))
+  | mat("front_grille_dark", color=(0.030,0.036,0.036), metallic=0.55, roughness=0.38)
+  | group("drone/body")
+front_status = box(0.030, 0.010, 0.016, at=(0, -0.166, 0.238))
+  | mat("amber_status_lens_drone", color=(1.0,0.48,0.06), metallic=0.0, roughness=0.20, emissive=(1.0,0.20,0.01), emissive_strength=1.9)
+  | group("drone/lighting")
+
+# Rear vent slats.
+_vent_slat = box(0.11, 0.010, 0.010)
+  | mat("vent_dark", color=(0.030,0.036,0.036), metallic=0.55, roughness=0.38)
+rear_vents = inst(_vent_slat, at=[
+  (0,0.153,0.165), (0,0.153,0.185), (0,0.153,0.205), (0,0.153,0.225)
+], name="rear_vent", group="drone/body")
+
+# Articulated pipe/frame limbs. Each limb is a separate named part for later UE articulation.
+def make_leg(sx, sy) = tube([
+    (sx * 0.185, sy * 0.080, 0.205),
+    (sx * 0.275, sy * 0.135, 0.130),
+    (sx * 0.335, sy * 0.185, 0.045)
+  ], r=0.020)
+  | add(sphere(0.030, segs=20, at=(sx * 0.185, sy * 0.080, 0.205)))
+  | add(sphere(0.027, segs=20, at=(sx * 0.275, sy * 0.135, 0.130)))
+  | add(box(0.060, 0.045, 0.035, at=(sx * 0.325, sy * 0.177, 0.058)))
+
+leg_front_left = make_leg(-1, -1)
+  | mat("limb_dark_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+  | pivot((-0.185, -0.080, 0.205))
+  | group("drone/limbs")
+leg_front_right = make_leg(1, -1)
+  | mat("limb_dark_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+  | pivot((0.185, -0.080, 0.205))
+  | group("drone/limbs")
+leg_rear_left = make_leg(-1, 1)
+  | mat("limb_dark_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+  | pivot((-0.185, 0.080, 0.205))
+  | group("drone/limbs")
+leg_rear_right = make_leg(1, 1)
+  | mat("limb_dark_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+  | pivot((0.185, 0.080, 0.205))
+  | group("drone/limbs")
+
+# Front manipulator claws, each a two-pincer assembly separate from the leg.
+def make_claw(sx) = tube([
+    (sx * 0.335, -0.185, 0.045),
+    (sx * 0.382, -0.225, 0.035),
+    (sx * 0.405, -0.255, 0.055)
+  ], r=0.009)
+  | add(tube([
+    (sx * 0.335, -0.185, 0.045),
+    (sx * 0.382, -0.220, 0.020),
+    (sx * 0.410, -0.245, 0.012)
+  ], r=0.009))
+
+claw_left = make_claw(-1)
+  | mat("claw_steel", color=(0.20,0.22,0.22), metallic=0.86, roughness=0.27)
+  | pivot((-0.335, -0.185, 0.045))
+  | group("drone/manipulators")
+claw_right = make_claw(1)
+  | mat("claw_steel", color=(0.20,0.22,0.22), metallic=0.86, roughness=0.27)
+  | pivot((0.335, -0.185, 0.045))
+  | group("drone/manipulators")
+
+# Short exposed service wires inside the open bay.
+service_wire_red = tube([(-0.085,-0.045,0.292),(-0.045,-0.065,0.302),(-0.010,-0.045,0.296)], r=0.004)
+  | mat("wire_red", color=(0.42,0.015,0.010), metallic=0.05, roughness=0.70)
+  | group("drone/electronics")
+service_wire_black = tube([(0.075,-0.040,0.292),(0.045,-0.065,0.302),(0.015,-0.040,0.296)], r=0.004)
+  | mat("wire_black", color=rubber_black, metallic=0.02, roughness=0.78)
+  | group("drone/electronics")
+
+# Blank identification plate; final stencil/decal belongs in UE.
+drone_id_plate = box(0.11, 0.010, 0.045, at=(-0.155, -0.160, 0.270))
+  | mat("safety_yellow_paint_drone", color=oxidized_yellow, metallic=0.08, roughness=0.58)
+  | group("drone/trim")
+
+# Shell fasteners.
+_drone_screw = cyl(0.0065, 0.008, axis=z, segs=12)
+  | mat("drone_screw_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.27)
+drone_screws = inst(_drone_screw, at=[
+  (-0.170,-0.095,0.303), (0.170,-0.095,0.303), (-0.170,0.095,0.303), (0.170,0.095,0.303),
+  (-0.185,-0.120,0.155), (0.185,-0.120,0.155)
+], name="drone_screw", group="drone/fasteners")

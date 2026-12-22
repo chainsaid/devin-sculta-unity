@@ -12,13 +12,16 @@ Completed locally:
 2. Eight-image reference breakdown: `production/reference-breakdown.md`.
 3. Sculta pipeline rules: `production/sculta-pipeline.md`.
 4. First strict-validated hard-surface batch: `production/asset-review-001.md`.
-5. Reproducible validation script: `tools/validate_sculta_assets.sh`.
+5. Second hero-asset batch: `production/asset-review-002.md`.
+6. Reproducible validation script: `tools/validate_sculta_assets.sh`.
 
 Current Sculta masters:
 
 - `assets/sculta/airlock_pressure_door.sculta`
-- `assets/sculta/eva_service_platform.sculta`
+- `assets/sculta/cryo_pod.sculta`
 - `assets/sculta/data_core_rack.sculta`
+- `assets/sculta/eva_service_platform.sculta`
+- `assets/sculta/recovery_drone.sculta`
 - `assets/sculta/ue_calibration_assembly.sculta`
 
 Generated GLB/PNG/log artifacts are disposable under ignored `build/sculta/`.
@@ -39,12 +42,12 @@ When UE access exists, the first tasks are:
 
 These can continue without UE:
 
-1. `recovery_drone` hero asset: separable shell, hatch, lamps, limbs, claws, upgrade bay.
-2. `cryo_pod` hero asset: hard shell, canopy frame, hinge, base machinery, frost-ready material slots.
-3. Docking tunnel ring module: repeated structural ring, rails, lights, damaged insulation attachment points.
-4. Airlock corridor continuation modules and floor/ceiling grates.
-5. Data-core refinement: rear connector, locking solenoid, richer circuit layering.
-6. Hull breach structural fragment kit: outer skin, honeycomb core, frame pieces, cable attachment points.
+1. Docking tunnel ring module: repeated structural ring, rails, lights, damaged insulation attachment points.
+2. Hull breach structural fragment kit: outer skin, honeycomb core, frame pieces, cable attachment points.
+3. Airlock corridor continuation modules and floor/ceiling grates.
+4. Data-core refinement: rear connector, locking solenoid, richer circuit layering.
+5. Drone refinement: segmented mechanical limbs, rear foot pads, hydraulic details and claw knuckles.
+6. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
 7. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
 
 ## Validation habit

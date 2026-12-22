@@ -15,6 +15,8 @@ Completed locally:
 5. Second hero-asset batch: `production/asset-review-002.md`.
 6. Reproducible validation script: `tools/validate_sculta_assets.sh`.
 7. Docking-mouth tunnel ring module: `production/asset-review-003.md`.
+8. Hull-breach structural fragment kit: `production/asset-review-004.md`.
+9. Reusable GLB hierarchy/material inspector: `tools/inspect_sculta_glb.py`.
 
 Current Sculta masters:
 
@@ -23,6 +25,7 @@ Current Sculta masters:
 - `assets/sculta/data_core_rack.sculta`
 - `assets/sculta/docking_tunnel_ring.sculta`
 - `assets/sculta/eva_service_platform.sculta`
+- `assets/sculta/hull_breach_fragment_kit.sculta`
 - `assets/sculta/recovery_drone.sculta`
 - `assets/sculta/unity_calibration_assembly.sculta`
 
@@ -46,14 +49,14 @@ Windows player/gameplay acceptance remains a later optional phase and cannot be 
 
 These can continue without any engine work:
 
-1. Hull breach structural fragment kit: outer skin, honeycomb core, frame pieces, cable attachment points.
-2. Plain repeated mid-tunnel variant of `docking_tunnel_ring` without mouth clamps.
-3. Airlock corridor continuation modules and floor/ceiling grates.
-4. Docking-ring refinement: moving clamp jaws, hydraulic actuators, insulation attachment clips.
-5. Data-core refinement: rear connector, locking solenoid, richer circuit layering.
-6. Drone refinement: segmented mechanical limbs, rear foot pads, hydraulic details and claw knuckles.
-7. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
-8. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
+1. Plain repeated mid-tunnel variant of `docking_tunnel_ring` without mouth clamps.
+2. Airlock corridor continuation modules and floor/ceiling grates.
+3. Docking-ring refinement: moving clamp jaws, hydraulic actuators, insulation attachment clips.
+4. Data-core refinement: rear connector, locking solenoid, richer circuit layering.
+5. Drone refinement: segmented mechanical limbs, rear foot pads, hydraulic details and claw knuckles.
+6. Cryo variants: closed canopy, partial-open hero pose, seals/connectors/valves.
+7. Wayfinding system plan for GF-731 labels, compartment codes, warning triangles, arrows and stencil hierarchy.
+8. Hull-breach follow-up: loose detached fragment subset, blackened-edge material slots and Unity close-up intersection review.
 
 ## Validation habit
 

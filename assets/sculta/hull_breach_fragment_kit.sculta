@@ -1,0 +1,317 @@
+# Deep Orbit — hull breach structural fragment kit
+# Meters, Z-up. The local bulkhead plane is X/Z, thickness is Y, exterior/preview front is -Y.
+# The kit is arranged as a composable partial breach assembly: independent skin petals,
+# sandwich core, frame stubs, reinforcement ribs, service anchors and deck connection hardware.
+
+breach_z = 1.42
+wall_half_w = 1.70
+wall_front_y = -0.16
+core_y = -0.015
+liner_y = 0.105
+
+ivory = (0.64,0.63,0.57)
+ivory_inner = (0.47,0.48,0.44)
+dark_steel = (0.12,0.14,0.14)
+worn_steel = (0.30,0.32,0.31)
+bright_fracture = (0.48,0.50,0.47)
+honeycomb_aluminum = (0.56,0.57,0.52)
+rubber_black = (0.025,0.030,0.032)
+cable_red = (0.43,0.035,0.018)
+cable_blue = (0.025,0.16,0.30)
+oxidized_yellow = (0.76,0.45,0.065)
+copper = (0.72,0.26,0.065)
+warm_lamp = (1.0,0.66,0.24)
+
+# Curved annular sheet macro. The inner radius is deliberately modulated so each skin petal
+# has a hard, jagged torn edge while remaining a manufacturable thickened sheet.
+def breach_sheet(a0,a1,rin,rout,yy,curl,seed,thick) = sheet([
+  [
+    (
+      (rin + (rout-rin)*i/3 + 0.055*sin(j*1.73+seed)*(1-i/3)) * cos((a0+(a1-a0)*j/6)*pi/180),
+      yy + curl*(i/3)*(i/3) + 0.012*sin(j*1.31+seed),
+      breach_z + (rin + (rout-rin)*i/3 + 0.055*sin(j*1.73+seed)*(1-i/3)) * sin((a0+(a1-a0)*j/6)*pi/180)
+    ) for j in range(7)
+  ] for i in range(4)
+], t=thick)
+
+# Bulkhead context cheeks and header. These are backing/mounting pieces, not a solid cap over the breach.
+wall_cheek_left = box(0.56,0.12,2.50, at=(-1.42,0.100,1.42))
+  | bevel(vertical,0.012,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("breach/context_bulkhead")
+wall_cheek_right = box(0.56,0.12,2.50, at=(1.42,0.100,1.42))
+  | bevel(vertical,0.012,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("breach/context_bulkhead")
+wall_header = box(2.30,0.12,0.30, at=(0,0.100,2.55))
+  | bevel(vertical,0.010,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("breach/context_bulkhead")
+wall_lower_sill = box(2.34,0.16,0.16, at=(0,0.075,0.12))
+  | mat("bulkhead_lower_steel", color=dark_steel, metallic=0.76, roughness=0.36)
+  | group("breach/context_bulkhead")
+
+# Exterior skin petals. Each petal is a separate composable fragment with a distinct tear line and curl.
+outer_skin_upper_right = breach_sheet(5,31,0.66,1.23,-0.165,-0.070,2.0,0.009)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((0.78,-0.16,breach_z+0.28))
+  | group("breach/skin_petals")
+outer_skin_top = breach_sheet(65,119,0.84,1.20,-0.160,-0.035,5.0,0.009)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((0.0,-0.16,breach_z+0.83))
+  | group("breach/skin_petals")
+outer_skin_upper_left = breach_sheet(129,177,0.70,1.22,-0.165,-0.060,8.0,0.009)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((-0.78,-0.16,breach_z+0.28))
+  | group("breach/skin_petals")
+outer_skin_lower_left = breach_sheet(187,210,0.82,1.18,-0.158,-0.025,11.0,0.009)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((-0.78,-0.16,breach_z-0.28))
+  | group("breach/skin_petals")
+outer_skin_bottom = breach_sheet(247,294,0.68,1.16,-0.162,-0.045,14.0,0.009)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((0.0,-0.16,breach_z-0.78))
+  | group("breach/skin_petals")
+outer_skin_lower_right = breach_sheet(304,355,0.75,1.24,-0.166,-0.075,17.0,0.009)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((0.78,-0.16,breach_z-0.28))
+  | group("breach/skin_petals")
+
+# Darker inner liner fragments, visible as a separate layer behind the sandwich core.
+inner_liner_upper_right = breach_sheet(14,82,0.84,1.15,liner_y,0.010,23.0,0.009)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("breach/inner_liner")
+inner_liner_upper_left = breach_sheet(98,164,0.82,1.17,liner_y,0.006,29.0,0.009)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("breach/inner_liner")
+inner_liner_lower_left = breach_sheet(194,260,0.84,1.12,liner_y,0.004,31.0,0.009)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("breach/inner_liner")
+inner_liner_lower_right = breach_sheet(282,342,0.82,1.16,liner_y,0.008,37.0,0.009)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("breach/inner_liner")
+
+# Dark backing membranes in the two places where the honeycomb core is exposed.
+core_backing_upper_right = breach_sheet(32,68,0.82,1.19,0.055,0.0,41.0,0.010)
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | group("breach/sandwich_core")
+core_backing_lower_left = breach_sheet(211,247,0.82,1.15,0.055,0.0,43.0,0.010)
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | group("breach/sandwich_core")
+
+# Exposed hexagonal honeycomb cells. Two staggered radial rows in each exposed sector;
+# individual cells share one mesh through instancing.
+_honeycomb_cell = pipe(0.056,0.047,0.105,segs=6)
+  | rot(90,0,0)
+  | mat("honeycomb_aluminum", color=honeycomb_aluminum, metallic=0.82, roughness=0.34)
+honeycomb_core_cells = inst(_honeycomb_cell,
+  at=[(0.91*cos((35+6*i)*pi/180),core_y,breach_z+0.91*sin((35+6*i)*pi/180)) for i in range(6)]
+   + [(1.04*cos((38+6*i)*pi/180),core_y,breach_z+1.04*sin((38+6*i)*pi/180)) for i in range(5)]
+   + [(0.91*cos((214+6*i)*pi/180),core_y,breach_z+0.91*sin((214+6*i)*pi/180)) for i in range(6)]
+   + [(1.04*cos((217+6*i)*pi/180),core_y,breach_z+1.04*sin((217+6*i)*pi/180)) for i in range(5)],
+  name="honeycomb_cell", group="breach/sandwich_core")
+
+# Broken radial frame stubs. They are identical manufactured parts with varied length scale,
+# seated behind the skin/core layer and projecting toward the opening.
+_frame_stub = box(0.52,0.105,0.086)
+  | bevel(all,0.010,segs=1)
+  | mat("frame_stub_steel", color=dark_steel, metallic=0.84, roughness=0.30)
+radial_frame_stubs = inst(_frame_stub,
+  at=[(0.96*cos((10+60*i)*pi/180),0.020,breach_z+0.96*sin((10+60*i)*pi/180)) for i in range(6)],
+  rot=[(0,-(10+60*i),0) for i in range(6)],
+  scale=[(1.00,1,1),(0.82,1,1),(0.94,1,1),(0.72,1,1),(1.00,1,1),(0.86,1,1)],
+  name="radial_frame_stub", group="breach/primary_frame")
+
+# Bright fractured caps near the inner ends of the frame stubs.
+_fracture_cap = box(0.095,0.115,0.096)
+  | bevel(all,0.008,segs=1)
+  | mat("fracture_bright_metal", color=bright_fracture, metallic=0.92, roughness=0.22)
+frame_fracture_caps = inst(_fracture_cap,
+  at=[(0.69*cos((10+60*i)*pi/180),0.012,breach_z+0.69*sin((10+60*i)*pi/180)) for i in range(6)],
+  rot=[(4+(i%3)*3,-(10+60*i)+(i%2)*5,7-(i%4)*3) for i in range(6)],
+  scale=[(1,1,1),(0.82,1,1),(1.10,1,1),(0.76,1,1),(1,1,1),(0.90,1,1)],
+  name="frame_fracture_cap", group="breach/primary_frame")
+
+# Faceted internal hoop reinforcement ribs. They form a broken circular structural line behind the skin.
+_hoop_rib_segment = box(0.066,0.075,0.34)
+  | bevel(all,0.007,segs=1)
+  | mat("hoop_reinforcement_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+hoop_reinforcement_ribs = inst(_hoop_rib_segment,
+  at=[(1.18*cos((5+36*i)*pi/180),0.060,breach_z+1.18*sin((5+36*i)*pi/180)) for i in range(10)],
+  rot=[(0,-(5+36*i),0) for i in range(10)],
+  scale=[(1,1,1),(1,1,0.82),(1,1,1),(1,1,0.72),(1,1,1),(1,1,0.90),(1,1,1),(1,1,0.78),(1,1,1),(1,1,0.86)],
+  name="hoop_reinforcement_rib", group="breach/reinforcement")
+
+# Deck grating at the lower boundary. This is both scene context and the connection standard
+# for railing/cargo hardware: 1.0 m repeatable transverse spacing with open slats.
+deck_xs = [-1.44,-1.26,-1.08,-0.90,-0.72,-0.54,-0.36,-0.18,0.0,0.18,0.36,0.54,0.72,0.90,1.08,1.26,1.44]
+deck_ys = [-0.64,-0.52,-0.40,-0.28,-0.16,-0.04,0.08]
+deck_grating_frame = union([
+    box(0.08,0.98,0.085,at=(-1.63,-0.24,0.070)),
+    box(0.08,0.98,0.085,at=( 1.63,-0.24,0.070)),
+    box(3.32,0.070,0.085,at=(0,-0.72,0.070)),
+    box(3.32,0.070,0.085,at=(0, 0.24,0.070))
+  ])
+  | mat("deck_dark_galvanized", color=(0.105,0.120,0.118), metallic=0.80, roughness=0.40)
+  | group("breach/deck")
+deck_grating_grid = union(
+    [box(0.038,0.88,0.034,at=(x,-0.24,0.124)) for x in deck_xs]
+    + [box(3.16,0.030,0.034,at=(0,y,0.132)) for y in deck_ys])
+  | mat("deck_grate_worn_metal", color=(0.16,0.17,0.16), metallic=0.84, roughness=0.36)
+  | group("breach/deck")
+
+# Under-deck structural beams and two raised cargo-guide rails.
+_deck_support_beam = box(3.28,0.080,0.105)
+  | mat("deck_support_steel", color=dark_steel, metallic=0.84, roughness=0.31)
+deck_support_beams = inst(_deck_support_beam,
+  at=[(0,-0.58,0.005),(0,-0.24,0.005),(0,0.10,0.005)],
+  name="deck_support_beam", group="breach/deck")
+cargo_guide_rail_left = cyl(0.020,0.72,segs=16,axis=y,at=(-0.31,-0.34,0.166))
+  | mat("guide_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | group("breach/deck/cargo_connections")
+cargo_guide_rail_right = cyl(0.020,0.72,segs=16,axis=y,at=(0.31,-0.34,0.166))
+  | mat("guide_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | group("breach/deck/cargo_connections")
+
+# Rail socket assemblies: square bolted bases with real hollow vertical sockets.
+_rail_socket = box(0.15,0.15,0.030,at=(0,0,0))
+  | add(pipe(0.050,0.036,0.115,segs=20) | move(0,0,0.060))
+  | mat("rail_socket_steel", color=(0.16,0.18,0.18), metallic=0.84, roughness=0.30)
+rail_connection_sockets = inst(_rail_socket, at=[
+  (-1.26,-0.57,0.145),(0,-0.57,0.145),(1.26,-0.57,0.145),(-1.26,-0.05,0.145),(1.26,-0.05,0.145)
+], name="rail_socket", group="breach/deck/railing_connections")
+
+# Three removable yellow rail posts and two top-rail spans demonstrate the socket standard without
+# turning the fragment kit into a complete platform asset.
+rail_post_left = cyl(0.024,0.61,segs=18,axis=z,at=(-1.26,-0.57,0.45))
+  | mat("rail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | pivot((-1.26,-0.57,0.19))
+  | group("breach/deck/railing_connections")
+rail_post_center = cyl(0.024,0.61,segs=18,axis=z,at=(0,-0.57,0.45))
+  | mat("rail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | pivot((0,-0.57,0.19))
+  | group("breach/deck/railing_connections")
+rail_post_right = cyl(0.024,0.61,segs=18,axis=z,at=(1.26,-0.57,0.45))
+  | mat("rail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | pivot((1.26,-0.57,0.19))
+  | group("breach/deck/railing_connections")
+rail_top_bar_left = cyl(0.023,1.26,segs=18,axis=x,at=(-0.63,-0.57,0.755))
+  | mat("rail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | pivot((-1.26,-0.57,0.755))
+  | group("breach/deck/railing_connections")
+rail_top_bar_right = cyl(0.023,1.26,segs=18,axis=x,at=(0.63,-0.57,0.755))
+  | mat("rail_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+  | pivot((0,-0.57,0.755))
+  | group("breach/deck/railing_connections")
+
+# Cargo tie-down points: separate base plates and horizontal hinged rings.
+_tiedown_base = box(0.17,0.12,0.022)
+  | bevel(all,0.008,segs=1)
+  | mat("tiedown_base_steel", color=(0.14,0.16,0.16), metallic=0.84, roughness=0.30)
+cargo_tiedown_bases = inst(_tiedown_base, at=[
+  (-0.84,-0.52,0.158),(0.84,-0.52,0.158),(-0.84,-0.13,0.158),(0.84,-0.13,0.158)
+], name="cargo_tiedown_base", group="breach/deck/cargo_connections")
+_tiedown_ring = torus(0.052,0.009,segs=24,rings=8)
+  | mat("tiedown_ring_yellow", color=oxidized_yellow, metallic=0.40, roughness=0.38)
+cargo_tiedown_rings = inst(_tiedown_ring, at=[
+  (-0.84,-0.52,0.178),(0.84,-0.52,0.178),(-0.84,-0.13,0.178),(0.84,-0.13,0.178)
+], name="cargo_tiedown_ring", group="breach/deck/cargo_connections")
+
+# Cable-anchor lugs around the breach rim. Each combines a bolted ear plate and a visible eye ring.
+_cable_anchor = box(0.12,0.040,0.16)
+  | add(torus(0.046,0.009,segs=24,rings=8) | rot(90,0,0) | move(0,-0.025,0.015))
+  | mat("cable_anchor_steel", color=(0.18,0.20,0.20), metallic=0.86, roughness=0.28)
+cable_anchor_lugs = inst(_cable_anchor,
+  at=[(1.15*cos((30+120*i)*pi/180),-0.185,breach_z+1.15*sin((30+120*i)*pi/180)) for i in range(3)]
+   + [(1.15*cos(330*pi/180),-0.185,breach_z+1.15*sin(330*pi/180))],
+  rot=[(0,-30,0),(0,-150,0),(0,-270,0),(0,-330,0)],
+  name="cable_anchor_lug", group="breach/service_anchors")
+
+# Pipe pass-through/anchor sockets. Hollow sleeves face through the bulkhead thickness.
+_pipe_anchor = pipe(0.050,0.035,0.090,segs=20)
+  | rot(90,0,0)
+  | add(cyl(0.061,0.024,segs=6,axis=y) | move(0,-0.046,0))
+  | mat("pipe_anchor_steel", color=worn_steel, metallic=0.86, roughness=0.29)
+pipe_anchor_sockets = inst(_pipe_anchor,
+  at=[(1.23*cos((115+35*i)*pi/180),-0.155,breach_z+1.23*sin((115+35*i)*pi/180)) for i in range(3)]
+   + [(1.23*cos(305*pi/180),-0.155,breach_z+1.23*sin(305*pi/180))],
+  name="pipe_anchor_socket", group="breach/service_anchors")
+
+# Broken service pipe/cable runs following the upper rim. They terminate at hard anchor points;
+# flexible slack, foil and cloth-like tearing remain Unity-side detail work.
+pipe_run_black = tube([(1.29*cos((160-6*i)*pi/180),-0.205,breach_z+1.29*sin((160-6*i)*pi/180)) for i in range(11)],r=0.032)
+  | mat("pipe_black_rubber", color=rubber_black, metallic=0.04, roughness=0.78)
+  | group("breach/services")
+pipe_run_red = tube([(1.34*cos((154-5*i)*pi/180),-0.220,breach_z+1.34*sin((154-5*i)*pi/180)) for i in range(11)],r=0.021)
+  | mat("pipe_red_sheathed", color=cable_red, metallic=0.08, roughness=0.68)
+  | group("breach/services")
+pipe_run_blue = tube([(1.24*cos((148-5*i)*pi/180),-0.226,breach_z+1.24*sin((148-5*i)*pi/180)) for i in range(9)],r=0.014)
+  | mat("pipe_blue_sheathed", color=cable_blue, metallic=0.08, roughness=0.66)
+  | group("breach/services")
+pipe_run_lower_right = tube([
+  (1.24*cos(300*pi/180),-0.205,breach_z+1.24*sin(300*pi/180)),
+  (1.27*cos(315*pi/180),-0.215,breach_z+1.27*sin(315*pi/180)),
+  (1.29*cos(331*pi/180),-0.205,breach_z+1.29*sin(331*pi/180)),
+  (1.31*cos(348*pi/180),-0.190,breach_z+1.31*sin(348*pi/180))
+],r=0.025)
+  | mat("pipe_copper_oxidized", color=copper, metallic=0.72, roughness=0.38)
+  | group("breach/services")
+
+# Short cable tails plugged into the anchor eyes, kept as rigid hard-surface placeholders.
+cable_tail_upper_right = tube([(0.99,-0.235,2.36),(1.08,-0.260,2.45),(1.15,-0.245,2.52)],r=0.011)
+  | mat("cable_tail_black", color=rubber_black, metallic=0.02, roughness=0.80)
+  | group("breach/services")
+cable_tail_lower_left = tube([(-1.06,-0.235,0.70),(-1.16,-0.250,0.61),(-1.25,-0.235,0.54)],r=0.012)
+  | mat("cable_tail_red", color=cable_red, metallic=0.04, roughness=0.72)
+  | group("breach/services")
+
+# Small practical lamp at the left cheek so the assembled fragment retains the ship's warm service-light language.
+service_lamp_housing = box(0.18,0.070,0.080,at=(-1.43,-0.005,2.23))
+  | bevel(all,0.010,segs=1)
+  | mat("lamp_housing_dark_breach", color=dark_steel, metallic=0.80, roughness=0.30)
+  | group("breach/lighting")
+service_lamp_lens = box(0.145,0.020,0.045,at=(-1.43,-0.050,2.23))
+  | mat("lamp_lens_warm_breach", color=warm_lamp, metallic=0.0, roughness=0.18, emissive=(1.0,0.42,0.08), emissive_strength=2.2)
+  | group("breach/lighting")
+
+# Bulkhead panel seams and fasteners.
+_panel_seam_vertical = box(0.022,0.018,0.72)
+  | mat("panel_seam_dark", color=(0.15,0.16,0.15), metallic=0.66, roughness=0.42)
+wall_panel_seams = inst(_panel_seam_vertical, at=[
+  (-1.55,0.033,0.65),(-1.55,0.033,1.42),(-1.55,0.033,2.19),
+  ( 1.55,0.033,0.65),( 1.55,0.033,1.42),( 1.55,0.033,2.19)
+], name="wall_panel_seam", group="breach/context_bulkhead")
+_wall_bolt = cyl(0.012,0.018,segs=16,axis=y)
+  | mat("rim_bolt_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.26)
+wall_fasteners = inst(_wall_bolt, at=[
+  (-1.59,0.018,0.34),(-1.59,0.018,1.35),(-1.59,0.018,2.36),
+  (-1.25,0.018,0.34),(-1.25,0.018,1.35),(-1.25,0.018,2.36),
+  ( 1.25,0.018,0.34),( 1.25,0.018,1.35),( 1.25,0.018,2.36),
+  ( 1.59,0.018,0.34),( 1.59,0.018,1.35),( 1.59,0.018,2.36),
+  (-0.86,0.018,2.55),(0.86,0.018,2.55)
+], name="wall_fastener", group="breach/fasteners")
+
+# Rim bolts surviving on the sound outer construction line. They are hardware, not decorative noise.
+_rim_bolt = cyl(0.011,0.020,segs=14,axis=y)
+  | mat("rim_bolt_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.26)
+rim_bolts = inst(_rim_bolt,
+  at=[(1.23*cos((8+15*i)*pi/180),-0.182,breach_z+1.23*sin((8+15*i)*pi/180)) for i in range(24)],
+  name="rim_bolt", group="breach/fasteners")
+
+# Blank replaceable hazard/data plate on the right cheek; final GF-731 stencil belongs in Unity.
+breach_data_plate = box(0.30,0.015,0.12,at=(1.42,-0.002,2.10))
+  | mat("data_plate_dark_breach", color=(0.045,0.055,0.055), metallic=0.48, roughness=0.40)
+  | group("breach/trim")
+breach_hazard_plate = box(0.24,0.015,0.12,at=(1.42,-0.002,1.91))
+  | mat("safety_yellow_paint_breach", color=oxidized_yellow, metallic=0.08, roughness=0.58)
+  | group("breach/trim")

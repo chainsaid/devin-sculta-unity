@@ -176,6 +176,21 @@ rear_connector_pins = inst(_rear_pin,
   at=[(-0.1125+0.045*(i%6),0.005,core_z-0.022+0.044*floor(i/6)) for i in range(12)],
   name="rear_connector_pin", group="core/cartridge/connector")
 
+# Asymmetric polarizing keys and one larger guide pin make the blind-mate connector
+# impossible to insert backwards. They protrude into the extraction gap but remain clear
+# of the rack socket in this partially withdrawn service pose.
+rear_key_upper = box(0.100,0.045,0.012,at=(-0.060,0.0025,core_z+0.046))
+  | bevel(all,0.002,segs=1)
+  | mat("connector_key_gold", color=(0.78,0.46,0.10), metallic=0.88, roughness=0.24)
+  | group("core/cartridge/connector")
+rear_key_lower = box(0.052,0.045,0.012,at=(0.105,0.0025,core_z-0.046))
+  | bevel(all,0.002,segs=1)
+  | mat("connector_key_gold", color=(0.78,0.46,0.10), metallic=0.88, roughness=0.24)
+  | group("core/cartridge/connector")
+rear_guide_pin = cyl(0.009,0.046,segs=16,axis=y,at=(0.155,0.003,core_z+0.043))
+  | mat("connector_guide_pin_steel", color=(0.52,0.54,0.52), metallic=0.94, roughness=0.18)
+  | group("core/cartridge/connector")
+
 # Rack-side socket nest/backplane. Real holes are cut through the socket body; the visible
 # gap between pin tips and socket face communicates the partially extracted state.
 rack_connector_backplane = box(0.56,0.035,0.32,at=(0,0.180,core_z))
@@ -185,36 +200,51 @@ _socket_positions = [(-0.1125+0.045*(i%6),0.105,core_z-0.022+0.044*floor(i/6)) f
 rack_connector_socket = box(0.38,0.100,0.140,at=(0,0.105,core_z))
   | bevel(all,0.006,segs=1)
   | cut(cyl(0.010,0.130,segs=12,axis=y),at=_socket_positions)
+  | cut(box(0.110,0.130,0.018,at=(-0.060,0.105,core_z+0.046)))
+  | cut(box(0.062,0.130,0.018,at=(0.105,0.105,core_z-0.046)))
+  | cut(cyl(0.012,0.130,segs=16,axis=y,at=(0.155,0.105,core_z+0.043)))
   | mat("rack_connector_socket_dark", color=(0.045,0.055,0.055), metallic=0.55, roughness=0.34)
   | group("rack/connector")
 socket_cable_tail = tube([(0.15,0.155,core_z+0.03),(0.24,0.19,core_z+0.12),(0.24,0.17,core_z+0.27)],r=0.014)
   | mat("socket_cable_rubber", color=rubber_black, metallic=0.04, roughness=0.78)
   | group("rack/connector")
 
-# Retracted locking solenoid on the right bay wall. The plunger is deliberately held clear
-# of the extracted cartridge; it can be advanced in Unity when the cartridge is fully seated.
+# Engaged service-lock solenoid on the right bay wall. The mechanism is staged slightly
+# forward so the plunger, compressed return spring and holed cartridge lock plate remain
+# readable in front of the telescoping rails; the bracket extends back to the rack wall.
 solenoid_mount = union([
-  box(0.065,0.10,0.12,at=(0.525,-0.18,0.98)),
-  box(0.14,0.045,0.045,at=(0.455,-0.18,1.035))
+  box(0.065,0.16,0.12,at=(0.525,-0.19,0.98)),
+  box(0.13,0.10,0.045,at=(0.460,-0.22,1.035))
 ])
   | mat("solenoid_mount_steel", color=dark_steel, metallic=0.82, roughness=0.30)
   | group("rack/lock")
-solenoid_coil_body = cyl(0.045,0.140,segs=20,axis=x,at=(0.480,-0.18,0.98))
+solenoid_coil_body = cyl(0.045,0.140,segs=20,axis=x,at=(0.480,-0.24,0.98))
   | mat("solenoid_coil_copper", color=(0.55,0.18,0.045), metallic=0.78, roughness=0.30)
   | group("rack/lock")
 _solenoid_end_cap = cyl(0.052,0.022,segs=20,axis=x)
   | mat("solenoid_cap_steel", color=dark_steel, metallic=0.84, roughness=0.28)
 solenoid_end_caps = inst(_solenoid_end_cap,
-  at=[(0.401,-0.18,0.98),(0.559,-0.18,0.98)],
+  at=[(0.401,-0.24,0.98),(0.559,-0.24,0.98)],
   name="solenoid_end_cap", group="rack/lock")
-solenoid_plunger = cyl(0.014,0.100,segs=16,axis=x,at=(0.405,-0.18,0.98))
-  | mat("solenoid_plunger_bright", color=(0.48,0.50,0.49), metallic=0.95, roughness=0.18)
-  | pivot((0.455,-0.18,0.98))
+solenoid_plunger = cyl(0.014,0.100,segs=16,axis=x,at=(0.365,-0.24,0.98))
+  | mat("solenoid_plunger_bright", color=(0.66,0.68,0.65), metallic=0.95, roughness=0.16)
+  | pivot((0.415,-0.24,0.98))
   | group("rack/lock")
-cartridge_lock_plate = box(0.025,0.105,0.060,at=(0.315,-0.18,0.98))
+cartridge_lock_plate = box(0.025,0.105,0.045,at=(0.315,-0.24,0.98))
+  | cut(cyl(0.016,0.045,segs=16,axis=x,at=(0.315,-0.24,0.98)))
   | mat("cartridge_lock_plate_steel", color=rail_steel, metallic=0.86, roughness=0.27)
   | group("core/cartridge/hardware")
-solenoid_wire_tail = tube([(0.52,-0.15,1.01),(0.53,-0.08,1.12),(0.47,0.02,1.28)],r=0.009)
+solenoid_return_spring = thread(0.016,0.022,0.007,7)
+  | rot(0,90,0)
+  | move(0.346,-0.24,0.98)
+  | mat("solenoid_spring_steel", color=(0.62,0.64,0.61), metallic=0.94, roughness=0.18)
+  | group("rack/lock")
+solenoid_spring_retainer = pipe(0.024,0.015,0.012,segs=20)
+  | rot(0,90,0)
+  | move(0.335,-0.24,0.98)
+  | mat("solenoid_cap_steel", color=dark_steel, metallic=0.84, roughness=0.28)
+  | group("rack/lock")
+solenoid_wire_tail = tube([(0.52,-0.21,1.01),(0.53,-0.10,1.12),(0.47,0.02,1.28)],r=0.009)
   | mat("solenoid_wire_red", color=(0.36,0.018,0.010), metallic=0.06, roughness=0.72)
   | group("rack/lock")
 
@@ -261,6 +291,23 @@ _chip_small = box(0.038,0.028,0.005)
 circuit_chips_small = inst(_chip_small,
   at=[(0.105,core_y-0.120,core_z+0.176),(-0.190,core_y+0.050,core_z+0.176),(0.085,core_y+0.115,core_z+0.176)],
   name="circuit_chip_small", group="core/cartridge/electronics")
+
+# Fine solder-leg rows along the chip packages. They are tiny but real shared geometry,
+# important at the intended close interaction distance.
+def large_chip_legs(cx,cy,z) = [(cx+0.010*(j-3),cy-0.0285,z) for j in range(7)] + [(cx+0.010*(j-3),cy+0.0285,z) for j in range(7)]
+def small_chip_legs(cx,cy,z) = [(cx+0.009*(j-1.5),cy-0.020,z) for j in range(4)] + [(cx+0.009*(j-1.5),cy+0.020,z) for j in range(4)]
+_chip_leg = box(0.005,0.012,0.0018)
+  | mat("chip_leg_tin", color=(0.58,0.60,0.58), metallic=0.92, roughness=0.22)
+circuit_chip_legs_large = inst(_chip_leg,
+  at=large_chip_legs(-0.145,core_y-0.095,core_z+0.177)
+   + large_chip_legs(0.045,core_y-0.055,core_z+0.177)
+   + large_chip_legs(-0.075,core_y+0.090,core_z+0.177),
+  name="circuit_chip_leg_large", group="core/cartridge/electronics")
+circuit_chip_legs_small = inst(_chip_leg,
+  at=small_chip_legs(0.105,core_y-0.120,core_z+0.176)
+   + small_chip_legs(-0.190,core_y+0.050,core_z+0.176)
+   + small_chip_legs(0.085,core_y+0.115,core_z+0.176),
+  name="circuit_chip_leg_small", group="core/cartridge/electronics")
 
 # Smoked blue transparent top cover, kept separate for material and replacement.
 top_cover = box(0.49, 0.36, 0.025, at=(-0.035, core_y - 0.005, core_z + core_h / 2 + 0.035))

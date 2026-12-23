@@ -182,6 +182,50 @@ outer_service_door_screws = inst(_outer_door_screw,
   at=[(-0.735,-0.055,0.485),(-0.735,0.205,0.485),(-0.735,-0.055,0.645),(-0.735,0.205,0.645),(0.735,-0.055,0.485),(0.735,0.205,0.485),(0.735,-0.055,0.645),(0.735,0.205,0.645)],
   name="outer_service_door_screw",group="cockpit/structure/tub/service_doors/fasteners")
 
+# Inner removable service panels break up the broad otherwise-featureless tub walls
+# seen from the pilot camera. They are deliberately shallow sheet-metal plates with
+# raised dark perimeter seams; positions are slightly staggered left/right so the
+# foreground does not read as two mirrored decals.
+def make_inner_service_panel(sx,y,z,w,h) = box(0.010,w,h,at=(sx*0.646,y,z))
+  | bevel(all,0.004,segs=1)
+  | mat("cockpit_inner_service_panel_worn",color=(0.34,0.335,0.295),metallic=0.36,roughness=0.58)
+
+def make_inner_panel_frame(sx,y,z,w,h) = union([
+    box(0.012,w,0.012,at=(sx*0.639,y,z+h/2)),
+    box(0.012,w,0.012,at=(sx*0.639,y,z-h/2)),
+    box(0.012,0.012,h,at=(sx*0.639,y-w/2,z)),
+    box(0.012,0.012,h,at=(sx*0.639,y+w/2,z))
+  ])
+  | mat("sidewall_seam_dark",color=console_mid,metallic=0.74,roughness=0.38)
+
+left_inner_service_panel_forward = make_inner_service_panel(-1,-0.380,0.760,0.240,0.160)
+  | group("cockpit/structure/tub/inner_service_panels")
+left_inner_service_panel_aft = make_inner_service_panel(-1,0.100,0.760,0.220,0.160)
+  | group("cockpit/structure/tub/inner_service_panels")
+right_inner_service_panel_forward = make_inner_service_panel(1,-0.340,0.790,0.220,0.150)
+  | group("cockpit/structure/tub/inner_service_panels")
+right_inner_service_panel_aft = make_inner_service_panel(1,0.150,0.720,0.200,0.150)
+  | group("cockpit/structure/tub/inner_service_panels")
+left_inner_service_frame_forward = make_inner_panel_frame(-1,-0.380,0.760,0.240,0.160)
+  | group("cockpit/structure/tub/inner_service_panels")
+left_inner_service_frame_aft = make_inner_panel_frame(-1,0.100,0.760,0.220,0.160)
+  | group("cockpit/structure/tub/inner_service_panels")
+right_inner_service_frame_forward = make_inner_panel_frame(1,-0.340,0.790,0.220,0.150)
+  | group("cockpit/structure/tub/inner_service_panels")
+right_inner_service_frame_aft = make_inner_panel_frame(1,0.150,0.720,0.200,0.150)
+  | group("cockpit/structure/tub/inner_service_panels")
+
+_inner_service_screw = cyl(0.0042,0.007,segs=14,axis=x)
+  | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+inner_service_panel_screws = inst(_inner_service_screw,
+  at=[
+    (-0.633,-0.475,0.700),(-0.633,-0.285,0.700),(-0.633,-0.475,0.820),(-0.633,-0.285,0.820),
+    (-0.633,0.015,0.700),(-0.633,0.185,0.700),(-0.633,0.015,0.820),(-0.633,0.185,0.820),
+    (0.633,-0.430,0.735),(0.633,-0.250,0.735),(0.633,-0.430,0.845),(0.633,-0.250,0.845),
+    (0.633,0.075,0.665),(0.633,0.225,0.665),(0.633,0.075,0.775),(0.633,0.225,0.775)
+  ],
+  name="inner_service_panel_screw",group="cockpit/structure/tub/inner_service_panels/fasteners")
+
 # Lower sloped console shelf. This is solid structural sheet geometry, not a thin
 # textured plane; it connects the main panel into the center tunnel.
 def lower_console_z(y) = 0.725 - 0.255*(y+0.620)/0.900

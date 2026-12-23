@@ -1,0 +1,284 @@
+units("m")
+
+ring_ri = 5.20
+ring_ro = 6.20
+ring_rm = 5.70
+ring_depth = 0.92
+front_y = -ring_depth / 2
+rear_y = ring_depth / 2
+sector_end = 32.0
+
+ivory = (0.64,0.63,0.57)
+ivory_dark = (0.45,0.46,0.42)
+dark_steel = (0.105,0.120,0.118)
+worn_steel = (0.34,0.36,0.35)
+bright_steel = (0.52,0.54,0.52)
+oxidized_yellow = (0.76,0.45,0.065)
+copper = (0.72,0.26,0.065)
+cable_red = (0.43,0.035,0.018)
+rubber_black = (0.025,0.030,0.032)
+warm_window = (1.0,0.58,0.16)
+interior_green = (0.08,0.34,0.22)
+cyan = (0.03,0.62,0.95)
+
+def ring_panel(r0,r1,a0,a1,y,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos((a0+(a1-a0)*j/4)*pi/180), y, (r0+(r1-r0)*i/2)*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
+def rim_panel(radius,a0,a1,y0,y1,t) = sheet([
+  [
+    (radius*cos((a0+(a1-a0)*j/4)*pi/180), y0+(y1-y0)*i/2, radius*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
+def end_cap(angle,r0,r1,y0,y1,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos(angle*pi/180), y0+(y1-y0)*j/2, (r0+(r1-r0)*i/2)*sin(angle*pi/180)) for j in range(3)
+  ] for i in range(3)
+],t=t)
+
+def radial_beam(r0,r1,a,y,depth,width) = box(r1-r0,depth,width,at=((r0+r1)/2,0,0))
+  | rot(0,-a,0)
+  | move(0,y,0)
+
+def arc_pipe(radius,y,a0,a1,r) = tube([
+  (radius*cos((a0+(a1-a0)*i/24)*pi/180), y, radius*sin((a0+(a1-a0)*i/24)*pi/180)) for i in range(25)
+],r=r)
+
+def bay_frame_proto() = box(0.620,0.060,0.660,at=(ring_rm,front_y-0.055,0))
+  | bevel(all,0.010,segs=1)
+  | cut(box(0.500,0.200,0.560,at=(ring_rm,front_y-0.055,0)))
+
+def interior_grate_proto() = union([
+  box(0.42,0.105,0.026,at=(ring_rm,front_y+0.170,-0.200)),
+  box(0.42,0.105,0.026,at=(ring_rm,front_y+0.170,0.000)),
+  box(0.42,0.105,0.026,at=(ring_rm,front_y+0.170,0.200)),
+  box(0.030,0.105,0.460,at=(ring_rm-0.150,front_y+0.170,0)),
+  box(0.030,0.105,0.460,at=(ring_rm+0.150,front_y+0.170,0))
+])
+
+_front_solid_panel_proto = ring_panel(ring_ri+0.055,ring_ro-0.065,-3.6,3.6,front_y,0.070)
+  | mat("ring_outer_skin_ivory",color=ivory,metallic=0.26,roughness=0.52)
+  | mat("ring_panel_edge_dark",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
+front_solid_skin_panels = inst(_front_solid_panel_proto,
+  at=[(0,0,0) for i in range(3)],
+  rot=[(0,28,0),(0,-4,0),(0,-28,0)],
+  name="front_solid_skin_panel",group="ghost_ring/ring_segment/front_skin")
+_front_solid_panel_alt_proto = ring_panel(ring_ri+0.055,ring_ro-0.065,-3.6,3.6,front_y,0.070)
+  | mat("ring_outer_skin_worn_ivory",color=(0.53,0.53,0.48),metallic=0.30,roughness=0.56)
+  | mat("ring_panel_edge_dark",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
+front_solid_skin_panels_alt = inst(_front_solid_panel_alt_proto,
+  at=[(0,0,0) for i in range(2)],
+  rot=[(0,12,0),(0,-20,0)],
+  name="front_solid_skin_panel_alt",group="ghost_ring/ring_segment/front_skin")
+
+_front_bay_panel_proto = ring_panel(ring_ri+0.055,ring_ro-0.065,-3.6,3.6,front_y,0.070)
+  | cut(box(0.50,0.20,0.56,at=(ring_rm,front_y,0)))
+  | mat("ring_outer_skin_ivory",color=ivory,metallic=0.26,roughness=0.52)
+  | mat("ring_cut_edge_bright",color=bright_steel,metallic=0.90,roughness=0.25,faces=rim)
+front_bay_skin_panels = inst(_front_bay_panel_proto,
+  at=[(0,0,0) for i in range(3)],
+  rot=[(0,20,0),(0,4,0),(0,-12,0)],
+  name="front_bay_skin_panel",group="ghost_ring/ring_segment/front_skin")
+
+_rear_panel_proto = ring_panel(ring_ri+0.055,ring_ro-0.065,-3.6,3.6,rear_y,0.065)
+  | mat("ring_rear_skin_worn",color=ivory_dark,metallic=0.32,roughness=0.55)
+  | mat("ring_panel_edge_dark",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
+rear_skin_panels = inst(_rear_panel_proto,
+  at=[(0,0,0) for i in range(8)],
+  rot=[(0,28,0),(0,20,0),(0,12,0),(0,4,0),(0,-4,0),(0,-12,0),(0,-20,0),(0,-28,0)],
+  name="rear_skin_panel",group="ghost_ring/ring_segment/rear_skin")
+
+_outer_rim_proto = rim_panel(ring_ro,-3.6,3.6,front_y,rear_y,0.070)
+  | mat("ring_outer_rim_ivory",color=(0.58,0.58,0.53),metallic=0.32,roughness=0.50)
+  | mat("ring_rim_edge_dark",color=ivory_dark,metallic=0.50,roughness=0.42,faces=rim)
+outer_rim_panels = inst(_outer_rim_proto,
+  at=[(0,0,0) for i in range(8)],
+  rot=[(0,28,0),(0,20,0),(0,12,0),(0,4,0),(0,-4,0),(0,-12,0),(0,-20,0),(0,-28,0)],
+  name="outer_rim_panel",group="ghost_ring/ring_segment/outer_rim")
+_inner_rim_proto = rim_panel(ring_ri,-3.6,3.6,front_y,rear_y,0.060)
+  | mat("ring_inner_rim_dark",color=dark_steel,metallic=0.78,roughness=0.36)
+inner_rim_panels = inst(_inner_rim_proto,
+  at=[(0,0,0) for i in range(8)],
+  rot=[(0,28,0),(0,20,0),(0,12,0),(0,4,0),(0,-4,0),(0,-12,0),(0,-20,0),(0,-28,0)],
+  name="inner_rim_panel",group="ghost_ring/ring_segment/inner_rim")
+
+end_cap_negative = end_cap(-sector_end,ring_ri,ring_ro,front_y,rear_y,0.060)
+  | mat("ring_end_cap_dark",color=dark_steel,metallic=0.80,roughness=0.34)
+  | group("ghost_ring/ring_segment/end_caps")
+end_cap_positive = end_cap(sector_end,ring_ri,ring_ro,front_y,rear_y,0.060)
+  | mat("ring_end_cap_dark",color=dark_steel,metallic=0.80,roughness=0.34)
+  | group("ghost_ring/ring_segment/end_caps")
+
+_bay_frame = bay_frame_proto()
+  | mat("bay_frame_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+bay_frames = inst(_bay_frame,
+  at=[(0,0,0) for i in range(3)],
+  rot=[(0,20,0),(0,4,0),(0,-12,0)],
+  name="bay_frame",group="ghost_ring/interior_bays/frames")
+_bay_backing = ring_panel(ring_ri+0.10,ring_ro-0.10,-3.4,3.4,front_y+0.310,0.050)
+  | mat("bay_backing_dark",color=(0.055,0.065,0.065),metallic=0.52,roughness=0.46)
+bay_backing_panels = inst(_bay_backing,
+  at=[(0,0,0) for i in range(3)],
+  rot=[(0,20,0),(0,4,0),(0,-12,0)],
+  name="bay_backing_panel",group="ghost_ring/interior_bays/backing")
+_interior_grate = interior_grate_proto()
+  | mat("bay_interior_grate_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+interior_deck_grates = inst(_interior_grate,
+  at=[(0,0,0) for i in range(3)],
+  rot=[(0,20,0),(0,4,0),(0,-12,0)],
+  name="interior_deck_grate",group="ghost_ring/interior_bays/deck_hints")
+_bay_light = box(0.040,0.020,0.190,at=(ring_rm+0.195,front_y+0.095,0.175))
+  | mat("bay_service_light_green",color=interior_green,metallic=0.0,roughness=0.24,emissive=(0.02,0.40,0.12),emissive_strength=1.5)
+bay_service_lights = inst(_bay_light,
+  at=[(0,0,0) for i in range(3)],
+  rot=[(0,20,0),(0,4,0),(0,-12,0)],
+  name="bay_service_light",group="ghost_ring/interior_bays/lights")
+
+_bay_warm_window = box(0.035,0.018,0.180,at=(ring_rm-0.155,front_y+0.255,-0.145))
+  | mat("bay_window_warm",color=warm_window,metallic=0.0,roughness=0.22,emissive=(1.0,0.30,0.035),emissive_strength=1.35)
+bay_warm_windows = inst(_bay_warm_window,
+  at=[(0,0,0) for i in range(3)],
+  rot=[(0,20,0),(0,4,0),(0,-12,0)],
+  name="bay_warm_window",group="ghost_ring/interior_bays/lights")
+
+spine_core = cyl(0.340,1.300,segs=48,axis=y,at=(0,0,0))
+  | mat("spine_core_ivory",color=(0.54,0.54,0.50),metallic=0.34,roughness=0.48)
+  | group("ghost_ring/spine_interface/core")
+_spine_flange = pipe(0.480,0.345,0.075,segs=48)
+  | rot(90,0,0)
+  | mat("spine_flange_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+spine_flanges = inst(_spine_flange,
+  at=[(0,-0.470,0),(0,0.470,0)],
+  name="spine_flange",group="ghost_ring/spine_interface/flanges")
+spine_center_collar = box(0.860,0.220,0.860,at=(0,0,0))
+  | bevel(all,0.045,segs=2)
+  | mat("spine_collar_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("ghost_ring/spine_interface/collar")
+_spine_flange_bolt = cyl(0.025,0.040,segs=16,axis=y)
+  | mat("spine_bolt_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+spine_flange_bolts = inst(_spine_flange_bolt,
+  at=[(0.405*cos(i*45*pi/180),-0.515,0.405*sin(i*45*pi/180)) for i in range(8)]
+   + [(0.405*cos(i*45*pi/180),0.515,0.405*sin(i*45*pi/180)) for i in range(8)],
+  name="spine_flange_bolt",group="ghost_ring/spine_interface/fasteners")
+
+spoke_front_negative = radial_beam(0.58,5.25,-20,-0.250,0.150,0.205)
+  | bevel(all,0.018,segs=1)
+  | mat("ring_spoke_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring/spokes")
+spoke_front_center = radial_beam(0.58,5.25,0,-0.250,0.150,0.205)
+  | bevel(all,0.018,segs=1)
+  | mat("ring_spoke_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring/spokes")
+spoke_front_positive = radial_beam(0.58,5.25,20,-0.250,0.150,0.205)
+  | bevel(all,0.018,segs=1)
+  | mat("ring_spoke_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring/spokes")
+spoke_rear_negative = radial_beam(0.58,5.25,-20,0.250,0.150,0.205)
+  | bevel(all,0.018,segs=1)
+  | mat("ring_spoke_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring/spokes")
+spoke_rear_center = radial_beam(0.58,5.25,0,0.250,0.150,0.205)
+  | bevel(all,0.018,segs=1)
+  | mat("ring_spoke_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring/spokes")
+spoke_rear_positive = radial_beam(0.58,5.25,20,0.250,0.150,0.205)
+  | bevel(all,0.018,segs=1)
+  | mat("ring_spoke_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring/spokes")
+
+front_truss_zigzag = tube([
+  (1.15*cos(-20*pi/180),-0.252,1.15*sin(-20*pi/180)),
+  (1.85,0.0,-0.252),
+  (2.65*cos(20*pi/180),-0.252,2.65*sin(20*pi/180)),
+  (3.45,0.0,-0.252),
+  (4.35*cos(-20*pi/180),-0.252,4.35*sin(-20*pi/180)),
+  (5.05,0.0,-0.252)
+],r=0.034)
+  | mat("spoke_truss_steel",color=worn_steel,metallic=0.88,roughness=0.28)
+  | group("ghost_ring/spokes/truss")
+rear_truss_zigzag = tube([
+  (1.15*cos(-20*pi/180),0.252,1.15*sin(-20*pi/180)),
+  (1.85,0.0,0.252),
+  (2.65*cos(20*pi/180),0.252,2.65*sin(20*pi/180)),
+  (3.45,0.0,0.252),
+  (4.35*cos(-20*pi/180),0.252,4.35*sin(-20*pi/180)),
+  (5.05,0.0,0.252)
+],r=0.034)
+  | mat("spoke_truss_steel",color=worn_steel,metallic=0.88,roughness=0.28)
+  | group("ghost_ring/spokes/truss")
+
+_inner_attachment = box(0.360,0.310,0.280,at=(5.080,0,0))
+  | bevel(all,0.025,segs=1)
+  | mat("spoke_attachment_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+spoke_inner_attachments = inst(_inner_attachment,
+  at=[(0,0,0) for i in range(3)],
+  rot=[(0,20,0),(0,0,0),(0,-20,0)],
+  name="spoke_inner_attachment",group="ghost_ring/spokes/attachments")
+
+_access_hatch = union([
+  box(0.240,0.026,0.360,at=(5.520,front_y-0.050,0)),
+  box(0.050,0.034,0.100,at=(5.445,front_y-0.064,0.115)),
+  box(0.050,0.034,0.100,at=(5.445,front_y-0.064,-0.115)),
+  box(0.105,0.034,0.035,at=(5.595,front_y-0.064,0))
+])
+  | bevel(all,0.008,segs=1)
+  | mat("ring_access_hatch_worn",color=(0.40,0.41,0.38),metallic=0.46,roughness=0.48)
+front_access_hatches = inst(_access_hatch,
+  at=[(0,0,0) for i in range(3)],
+  rot=[(0,27,0),(0,13,0),(0,-21,0)],
+  name="front_access_hatch",group="ghost_ring/ring_segment/access_hatches")
+
+outer_red_pipe = arc_pipe(6.130,front_y-0.074,-30,30,0.034)
+  | mat("ring_pipe_red",color=cable_red,metallic=0.08,roughness=0.66)
+  | group("ghost_ring/exterior_services/pipes")
+outer_copper_pipe = arc_pipe(6.060,front_y-0.086,-30,30,0.034)
+  | mat("ring_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring/exterior_services/pipes")
+inner_black_pipe = arc_pipe(5.335,front_y-0.078,-30,30,0.031)
+  | mat("ring_pipe_black",color=rubber_black,metallic=0.04,roughness=0.78)
+  | group("ghost_ring/exterior_services/pipes")
+_pipe_clamp = box(0.055,0.035,0.105,at=(6.130,front_y-0.056,0))
+  | bevel(all,0.005,segs=1)
+  | mat("pipe_clamp_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+outer_pipe_clamps = inst(_pipe_clamp,
+  at=[(0,0,0) for i in range(7)],
+  rot=[(0,27,0),(0,18,0),(0,9,0),(0,0,0),(0,-9,0),(0,-18,0),(0,-27,0)],
+  name="outer_pipe_clamp",group="ghost_ring/exterior_services/clamps")
+
+_lit_window = box(0.050,0.018,0.220,at=(5.720,front_y-0.052,0))
+  | bevel(all,0.006,segs=1)
+  | mat("lit_window_warm",color=warm_window,metallic=0.0,roughness=0.20,emissive=(1.0,0.32,0.045),emissive_strength=1.8)
+lit_windows_inner_row = inst(_lit_window,
+  at=[(0,0,0) for i in range(4)],
+  rot=[(0,27,0),(0,13,0),(0,-5,0),(0,-19,0)],
+  scale=[(1,1,1),(0.82,1,0.78),(1,1,0.88),(0.75,1,0.72)],
+  name="lit_window_inner",group="ghost_ring/windows/lit")
+_lit_window_outer = box(0.050,0.018,0.170,at=(5.980,front_y-0.052,0))
+  | bevel(all,0.005,segs=1)
+  | mat("lit_window_warm",color=warm_window,metallic=0.0,roughness=0.20,emissive=(1.0,0.32,0.045),emissive_strength=1.8)
+lit_windows_outer_row = inst(_lit_window_outer,
+  at=[(0,0,0) for i in range(4)],
+  rot=[(0,29,0),(0,11,0),(0,-3,0),(0,-21,0)],
+  scale=[(0.85,1,1),(1,1,0.78),(0.90,1,0.86),(0.72,1,0.70)],
+  name="lit_window_outer",group="ghost_ring/windows/lit")
+_dark_window = box(0.046,0.016,0.180,at=(5.720,front_y-0.050,0))
+  | bevel(all,0.005,segs=1)
+  | mat("dark_window_glass",color=(0.025,0.045,0.050),metallic=0.16,roughness=0.24)
+dark_windows = inst(_dark_window,
+  at=[(0,0,0) for i in range(3)],
+  rot=[(0,30,0),(0,9,0),(0,-1,0)],
+  name="dark_window",group="ghost_ring/windows/unlit")
+
+_panel_fastener = cyl(0.014,0.012,segs=14,axis=y)
+  | mat("ring_panel_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+front_panel_fasteners = inst(_panel_fastener,
+  at=[(5.38*cos(a*pi/180),front_y-0.045,5.38*sin(a*pi/180)) for a in [-30.8,-25.2,-22.8,-17.2,-14.8,-9.2,-6.8,-1.2,1.2,6.8,9.2,14.8,17.2,22.8,25.2,30.8]]
+   + [(6.02*cos(a*pi/180),front_y-0.045,6.02*sin(a*pi/180)) for a in [-30.8,-25.2,-14.8,-9.2,1.2,6.8,17.2,22.8,25.2,30.8]],
+  rot=[(0,0,0) for i in range(26)],
+  name="front_panel_fastener",group="ghost_ring/ring_segment/fasteners")
+
+section(spine_core,0)
+clearance(spoke_front_center,inner_black_pipe)

@@ -1,0 +1,863 @@
+# Deep Orbit — reference-02 seated cockpit console and canopy static master
+# Meters, Z-up. Forward/nose is -Y; the pilot sits at +Y and looks toward -Y.
+# The module is a hard-surface static hero asset: physical console controls,
+# control columns, HUD combiner hardware, angular canopy frame, separate glazing
+# and rubber sealing logic. It intentionally excludes hands, HUD graphics,
+# animation constraints, gameplay collision and cloth/flexible hose simulation.
+
+units("m")
+
+# Primary seated-cockpit dimensions. A gloved palm is 0.11-0.13 m wide; grips,
+# buttons and labels are sized against that hand scale rather than as miniatures.
+cockpit_half_w = 0.72
+front_y = -0.84
+rear_y = 0.34
+floor_z = 0.08
+pilot_eye_z = 1.28
+panel_angle = 18.0
+
+# Preview/identification materials only. Final wear, dust, glass coatings and
+# lighting belong to the downstream Unity material pass.
+ivory = (0.64,0.63,0.57)
+ivory_dim = (0.43,0.44,0.40)
+console_dark = (0.055,0.066,0.066)
+console_mid = (0.115,0.130,0.126)
+dark_steel = (0.105,0.120,0.118)
+worn_steel = (0.34,0.36,0.35)
+bright_steel = (0.52,0.54,0.52)
+rubber_black = (0.020,0.026,0.028)
+oxidized_yellow = (0.76,0.45,0.065)
+safety_red = (0.56,0.028,0.014)
+amber = (1.0,0.46,0.06)
+green = (0.04,0.55,0.12)
+cyan = (0.03,0.62,0.95)
+screen_green = (0.012,0.115,0.070)
+canopy_blue = (0.28,0.47,0.58)
+hud_glass_green = (0.20,0.62,0.52)
+copper = (0.72,0.26,0.065)
+cable_red = (0.43,0.035,0.018)
+label_ivory = (0.72,0.71,0.65)
+
+# General bilinear quad/sheet helpers. The sheets are real thickened solids, so
+# glass edges and rubber-seal seating remain inspectable without relying on decals.
+def bil(a00,a10,a01,a11,u,v) = a00*(1-u)*(1-v)+a10*u*(1-v)+a01*(1-u)*v+a11*u*v
+def quad_sheet(x00,y00,z00,x10,y10,z10,x01,y01,z01,x11,y11,z11,t) = sheet([
+  [(bil(x00,x10,x01,x11,i/3,j/2),bil(y00,y10,y01,y11,i/3,j/2),bil(z00,z10,z01,z11,i/3,j/2)) for i in range(4)]
+  for j in range(3)
+],t=t)
+
+# Rectangular sharp-edged structural beam along an arbitrary two-point path.
+# Bevels are applied per part after construction so corner joint overlap remains visible.
+def beam_rect(path,w,h) = sweep([(-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2)],path,closed=false)
+
+# Main instrument-panel surface law. It tilts away from the pilot as it rises and
+# wraps slightly at the sides. All visible control positions derive from this law.
+def panel_y(x,z) = -0.020 - 0.325*(z-0.640) + 0.095*abs(x)
+def panel_py(x,z,o) = panel_y(x,z)+o
+def panel_point(x,z,o) = (x,panel_py(x,z,o),z)
+def panel_patch_offset(x0,x1,z0,z1,o,t) = sheet([
+  [(x0+(x1-x0)*i/2,panel_y(x0+(x1-x0)*i/2,z0+(z1-z0)*j/3)+o,z0+(z1-z0)*j/3) for i in range(3)]
+  for j in range(4)
+],t=t)
+def panel_patch(x0,x1,z0,z1,t) = panel_patch_offset(x0,x1,z0,z1,0.025,t)
+
+# -----------------------------------------------------------------------------
+# Cockpit floor tub, center tunnel and structural underside.
+
+cockpit_floor_pan = box(1.42,1.56,0.055,at=(0,-0.170,0.105))
+  | bevel(all,0.018,segs=2)
+  | mat("cockpit_floor_dark_worn",color=console_mid,metallic=0.72,roughness=0.42)
+  | group("cockpit/structure/floor")
+center_floor_tunnel = box(0.42,1.20,0.145,at=(0,-0.180,0.178))
+  | bevel(all,0.020,segs=2)
+  | mat("cockpit_tunnel_dark",color=console_dark,metallic=0.72,roughness=0.38)
+  | group("cockpit/structure/floor")
+left_floor_side_rail = beam_rect([(-0.665,-0.820,0.150),(-0.665,0.500,0.150)],0.060,0.080)
+  | bevel(all,0.006,segs=1)
+  | mat("cockpit_frame_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/structure/floor/rails")
+right_floor_side_rail = beam_rect([(0.665,-0.820,0.150),(0.665,0.500,0.150)],0.060,0.080)
+  | bevel(all,0.006,segs=1)
+  | mat("cockpit_frame_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/structure/floor/rails")
+rear_seat_mount_crossmember = beam_rect([(-0.620,0.430,0.170),(0.620,0.430,0.170)],0.070,0.090)
+  | bevel(all,0.006,segs=1)
+  | mat("cockpit_frame_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/structure/floor/rails")
+
+_floor_fastener = cyl(0.010,0.009,segs=16,axis=z)
+  | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+floor_fasteners = inst(_floor_fastener,
+  at=[(-0.610,-0.720,0.137),(0.610,-0.720,0.137),(-0.610,0.390,0.137),(0.610,0.390,0.137),(-0.170,-0.650,0.254),(0.170,-0.650,0.254),(-0.170,0.240,0.254),(0.170,0.240,0.254)],
+  name="floor_fastener",group="cockpit/structure/floor/fasteners")
+
+# Cockpit tub sidewalls and front coaming. These panels structurally connect the
+# floor/tunnel to the canopy sill, removing any floating-canopy reading while leaving
+# the transparent side glazing above the sill unobstructed.
+left_cockpit_sidewall = quad_sheet(
+  -0.695,-0.780,0.160, -0.695,0.430,0.160,
+  -0.695,-0.780,0.930, -0.695,0.360,0.955,
+  0.045)
+  | mat("cockpit_sidewall_ivory_worn",color=ivory_dim,metallic=0.42,roughness=0.50)
+  | mat("cockpit_sidewall_edge_dark",color=dark_steel,metallic=0.80,roughness=0.34,faces=rim)
+  | group("cockpit/structure/tub/left")
+right_cockpit_sidewall = quad_sheet(
+  0.695,-0.780,0.160, 0.695,0.430,0.160,
+  0.695,-0.780,0.930, 0.695,0.360,0.955,
+  0.045)
+  | mat("cockpit_sidewall_ivory_worn",color=ivory_dim,metallic=0.42,roughness=0.50)
+  | mat("cockpit_sidewall_edge_dark",color=dark_steel,metallic=0.80,roughness=0.34,faces=rim)
+  | group("cockpit/structure/tub/right")
+front_nose_coaming = box(1.335,0.060,0.435,at=(0,-0.800,0.720))
+  | bevel(all,0.015,segs=2)
+  | mat("cockpit_coaming_dark",color=console_mid,metallic=0.72,roughness=0.40)
+  | group("cockpit/structure/tub/front_coaming")
+front_coaming_upper_cap = box(1.360,0.075,0.045,at=(0,-0.805,0.955))
+  | bevel(all,0.007,segs=1)
+  | mat("cockpit_frame_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/structure/tub/front_coaming")
+
+# Sidewall vertical stiffeners and lower stringers make the load path into the
+# canopy rails explicit and break the tub into manufactured panels.
+_sidewall_stiffener_proto = beam_rect([(0,0,0),(0,0,0.730)],0.040,0.052)
+  | bevel(all,0.004,segs=1)
+  | mat("cockpit_tub_stiffener_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+sidewall_stiffeners = inst(_sidewall_stiffener_proto,
+  at=[(-0.675,-0.610,0.190),(-0.675,-0.140,0.190),(-0.675,0.285,0.190),(0.675,-0.610,0.190),(0.675,-0.140,0.190),(0.675,0.285,0.190)],
+  name="sidewall_stiffener",group="cockpit/structure/tub/stiffeners")
+left_sidewall_lower_stringer = beam_rect([(-0.674,-0.735,0.310),(-0.674,0.385,0.310)],0.045,0.050)
+  | bevel(all,0.004,segs=1)
+  | mat("cockpit_tub_stiffener_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/structure/tub/stringers")
+right_sidewall_lower_stringer = beam_rect([(0.674,-0.735,0.310),(0.674,0.385,0.310)],0.045,0.050)
+  | bevel(all,0.004,segs=1)
+  | mat("cockpit_tub_stiffener_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/structure/tub/stringers")
+
+# Coaming and sidewall fasteners; side bolts face inward along X.
+_coaming_bolt = cyl(0.0065,0.009,segs=16,axis=y)
+  | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+front_coaming_bolts = inst(_coaming_bolt,
+  at=[(-0.590,-0.765,0.860),(-0.295,-0.765,0.860),(0.0,-0.765,0.860),(0.295,-0.765,0.860),(0.590,-0.765,0.860)],
+  name="front_coaming_bolt",group="cockpit/structure/tub/fasteners")
+_sidewall_bolt = cyl(0.0055,0.009,segs=14,axis=x)
+  | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+sidewall_bolts = inst(_sidewall_bolt,
+  at=[(-0.650,-0.610,0.300),(-0.650,-0.610,0.760),(-0.650,-0.140,0.300),(-0.650,-0.140,0.780),(-0.650,0.285,0.300),(-0.650,0.285,0.790),(0.650,-0.610,0.300),(0.650,-0.610,0.760),(0.650,-0.140,0.300),(0.650,-0.140,0.780),(0.650,0.285,0.300),(0.650,0.285,0.790)],
+  name="sidewall_panel_bolt",group="cockpit/structure/tub/fasteners")
+
+# Exterior manufactured panel breaks: shallow seam rails, service doors and fasteners.
+# These are physical raised construction details rather than texture-only lines.
+_outer_upper_seam_proto = beam_rect([(0,0,0),(0,0.330,0)],0.018,0.018)
+  | bevel(all,0.002,segs=1)
+  | mat("sidewall_seam_dark",color=console_mid,metallic=0.74,roughness=0.38)
+outer_upper_seams = inst(_outer_upper_seam_proto,
+  at=[(-0.724,-0.705,0.692),(-0.724,-0.365,0.700),(-0.724,-0.025,0.708),(0.724,-0.705,0.692),(0.724,-0.365,0.700),(0.724,-0.025,0.708)],
+  name="outer_upper_sidewall_seam",group="cockpit/structure/tub/exterior_seams")
+_outer_lower_seam_proto = beam_rect([(0,0,0),(0,0.350,0)],0.016,0.016)
+  | bevel(all,0.002,segs=1)
+  | mat("sidewall_seam_dark",color=console_mid,metallic=0.74,roughness=0.38)
+outer_lower_seams = inst(_outer_lower_seam_proto,
+  at=[(-0.724,-0.710,0.405),(-0.724,-0.350,0.405),(-0.724,0.010,0.405),(0.724,-0.710,0.405),(0.724,-0.350,0.405),(0.724,0.010,0.405)],
+  name="outer_lower_sidewall_seam",group="cockpit/structure/tub/exterior_seams")
+left_outer_vertical_seam = beam_rect([(-0.724,-0.245,0.230),(-0.724,-0.245,0.865)],0.015,0.015)
+  | bevel(all,0.002,segs=1)
+  | mat("sidewall_seam_dark",color=console_mid,metallic=0.74,roughness=0.38)
+  | group("cockpit/structure/tub/exterior_seams")
+right_outer_vertical_seam = beam_rect([(0.724,-0.245,0.230),(0.724,-0.245,0.865)],0.015,0.015)
+  | bevel(all,0.002,segs=1)
+  | mat("sidewall_seam_dark",color=console_mid,metallic=0.74,roughness=0.38)
+  | group("cockpit/structure/tub/exterior_seams")
+left_outer_service_door = box(0.014,0.310,0.205,at=(-0.724,0.075,0.565))
+  | bevel(all,0.006,segs=1)
+  | mat("outer_service_door_worn",color=worn_steel,metallic=0.76,roughness=0.42)
+  | group("cockpit/structure/tub/service_doors")
+right_outer_service_door = box(0.014,0.310,0.205,at=(0.724,0.075,0.565))
+  | bevel(all,0.006,segs=1)
+  | mat("outer_service_door_worn",color=worn_steel,metallic=0.76,roughness=0.42)
+  | group("cockpit/structure/tub/service_doors")
+_outer_door_screw = cyl(0.0045,0.007,segs=14,axis=x)
+  | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+outer_service_door_screws = inst(_outer_door_screw,
+  at=[(-0.735,-0.055,0.485),(-0.735,0.205,0.485),(-0.735,-0.055,0.645),(-0.735,0.205,0.645),(0.735,-0.055,0.485),(0.735,0.205,0.485),(0.735,-0.055,0.645),(0.735,0.205,0.645)],
+  name="outer_service_door_screw",group="cockpit/structure/tub/service_doors/fasteners")
+
+# Lower sloped console shelf. This is solid structural sheet geometry, not a thin
+# textured plane; it connects the main panel into the center tunnel.
+def lower_console_z(y) = 0.725 - 0.255*(y+0.620)/0.900
+def lower_console_halfw(y) = 0.640 - 0.090*(y+0.620)/0.900
+console_lower_shell = sheet([
+  [(-lower_console_halfw(y)+2*lower_console_halfw(y)*i/4,y,lower_console_z(y)) for i in range(5)]
+  for y in [-0.620,-0.395,-0.170,0.055,0.280]
+],t=0.046)
+  | mat("cockpit_console_shell",color=console_dark,metallic=0.68,roughness=0.39)
+  | mat("cockpit_console_shell_edge",color=worn_steel,metallic=0.82,roughness=0.32,faces=rim)
+  | group("cockpit/console/lower_shell")
+center_pedestal_skin = sheet([
+  [(-0.225+0.450*i/4,y,lower_console_z(y)+0.022) for i in range(5)]
+  for y in [-0.590,-0.365,-0.140,0.085,0.265]
+],t=0.020)
+  | mat("cockpit_pedestal_skin",color=console_mid,metallic=0.72,roughness=0.38)
+  | group("cockpit/console/pedestal")
+
+# Underside/access panels and their fasteners. They give the lower console a
+# serviceable construction layer rather than a smooth monolithic underside.
+underside_access_panel = box(0.255,0.016,0.145)
+  | rot(8,0,0)
+  | move(0,0.275,0.430)
+  | bevel(all,0.006,segs=1)
+  | mat("cockpit_access_panel_worn",color=worn_steel,metallic=0.78,roughness=0.34)
+  | pivot((0,0.267,0.470))
+  | group("cockpit/console/service_access")
+_access_screw = cyl(0.0055,0.007,segs=14,axis=y)
+  | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+underside_access_screws = inst(_access_screw,
+  at=[(-0.105,0.270,0.400),(0.105,0.270,0.400),(-0.105,0.263,0.460),(0.105,0.263,0.460)],
+  name="underside_access_screw",group="cockpit/console/service_access/fasteners")
+left_console_access_panel = box(0.018,0.245,0.125,at=(-0.595,-0.090,0.385))
+  | bevel(all,0.005,segs=1)
+  | mat("cockpit_access_panel_worn",color=worn_steel,metallic=0.78,roughness=0.34)
+  | pivot((-0.586,-0.090,0.425))
+  | group("cockpit/console/service_access")
+right_console_access_panel = box(0.018,0.245,0.125,at=(0.595,-0.090,0.385))
+  | bevel(all,0.005,segs=1)
+  | mat("cockpit_access_panel_worn",color=worn_steel,metallic=0.78,roughness=0.34)
+  | pivot((0.586,-0.090,0.425))
+  | group("cockpit/console/service_access")
+
+# -----------------------------------------------------------------------------
+# Side console decks. These horizontal/auxiliary panels carry additional physically
+# modeled switches and status hardware at the pilot's hand positions.
+left_side_console_deck = box(0.220,0.720,0.055,at=(-0.535,-0.035,0.565))
+  | bevel(all,0.012,segs=2)
+  | mat("side_console_dark",color=console_dark,metallic=0.70,roughness=0.40)
+  | group("cockpit/console/side_decks")
+right_side_console_deck = box(0.220,0.720,0.055,at=(0.535,-0.035,0.565))
+  | bevel(all,0.012,segs=2)
+  | mat("side_console_dark",color=console_dark,metallic=0.70,roughness=0.40)
+  | group("cockpit/console/side_decks")
+left_side_console_edge = box(0.018,0.690,0.018,at=(-0.432,-0.035,0.596))
+  | bevel(all,0.003,segs=1)
+  | mat("console_edge_yellow",color=oxidized_yellow,metallic=0.28,roughness=0.46)
+  | group("cockpit/console/side_decks")
+right_side_console_edge = box(0.018,0.690,0.018,at=(0.432,-0.035,0.596))
+  | bevel(all,0.003,segs=1)
+  | mat("console_edge_yellow",color=oxidized_yellow,metallic=0.28,roughness=0.46)
+  | group("cockpit/console/side_decks")
+_side_button_dark_proto = cyl(0.011,0.009,segs=18,axis=z)
+  | mat("side_button_dark",color=(0.025,0.030,0.030),metallic=0.16,roughness=0.62)
+side_dark_buttons = inst(_side_button_dark_proto,
+  at=[(-0.565,-0.270+0.095*i,0.600) for i in range(6)]
+   + [(0.565,-0.270+0.095*i,0.600) for i in range(6)],
+  name="side_console_dark_button",group="cockpit/console/side_controls/buttons")
+_side_button_amber_proto = cyl(0.009,0.009,segs=18,axis=z)
+  | mat("console_button_amber_lit",color=amber,metallic=0.0,roughness=0.22,emissive=(1.0,0.22,0.01),emissive_strength=1.7)
+side_amber_buttons = inst(_side_button_amber_proto,
+  at=[(-0.510,-0.270+0.190*i,0.600) for i in range(3)]
+   + [(0.510,-0.270+0.190*i,0.600) for i in range(3)],
+  name="side_console_amber_button",group="cockpit/console/side_controls/buttons")
+_side_toggle_base_proto = cyl(0.010,0.008,segs=18,axis=z)
+  | mat("toggle_base_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+side_toggle_bases = inst(_side_toggle_base_proto,
+  at=[(-0.510,0.140,0.600),(-0.510,0.235,0.600),(0.510,0.140,0.600),(0.510,0.235,0.600)],
+  name="side_toggle_base",group="cockpit/console/side_controls/toggles")
+_side_toggle_lever_proto = tube([(0,0,0),(0.022,0.006,0.030)],r=0.0038)
+  | add(sphere(0.0055,segs=14,at=(0.022,0.006,0.030)))
+  | mat("toggle_lever_bright",color=bright_steel,metallic=0.92,roughness=0.22)
+side_toggle_levers = inst(_side_toggle_lever_proto,
+  at=[(-0.510,0.140,0.604),(-0.510,0.235,0.604),(0.510,0.140,0.604),(0.510,0.235,0.604)],
+  name="side_toggle_lever",group="cockpit/console/side_controls/toggles")
+_side_deck_screw = cyl(0.0045,0.006,segs=14,axis=z)
+  | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+side_deck_screws = inst(_side_deck_screw,
+  at=[(-0.625,-0.335,0.598),(-0.445,-0.335,0.598),(-0.625,0.265,0.598),(-0.445,0.265,0.598),(0.445,-0.335,0.598),(0.625,-0.335,0.598),(0.445,0.265,0.598),(0.625,0.265,0.598)],
+  name="side_deck_screw",group="cockpit/console/side_decks/fasteners")
+
+# -----------------------------------------------------------------------------
+# Main wrapped instrument panel shell and layered panel plates.
+
+console_main_shell = sheet([
+  [(x,panel_y(x,z),z) for x in [-0.660,-0.440,-0.220,0.0,0.220,0.440,0.660]]
+  for z in [0.640,0.740,0.840,0.940,1.040]
+],t=0.048)
+  | mat("cockpit_console_shell",color=console_dark,metallic=0.68,roughness=0.39)
+  | mat("cockpit_console_shell_edge",color=worn_steel,metallic=0.82,roughness=0.32,faces=rim)
+  | group("cockpit/console/main_shell")
+
+center_panel_plate = panel_patch(-0.255,0.255,0.705,1.005,0.010)
+  | mat("console_panel_plate",color=console_mid,metallic=0.74,roughness=0.36)
+  | group("cockpit/console/panels/center")
+left_panel_plate = panel_patch(-0.620,-0.290,0.705,1.005,0.010)
+  | mat("console_panel_plate_worn",color=(0.145,0.155,0.148),metallic=0.70,roughness=0.40)
+  | group("cockpit/console/panels/left")
+right_panel_plate = panel_patch(0.290,0.620,0.705,1.005,0.010)
+  | mat("console_panel_plate_worn",color=(0.145,0.155,0.148),metallic=0.70,roughness=0.40)
+  | group("cockpit/console/panels/right")
+
+# Physical panel screws: slotted heads, seated into the layered panel stack.
+_panel_screw_proto = cyl(0.0046,0.006,segs=16,axis=y)
+  | cut(box(0.008,0.006,0.0018,at=(0,-0.003,0)))
+  | rot(panel_angle,0,0)
+  | mat("cockpit_screw_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+panel_screws = inst(_panel_screw_proto,
+  at=[
+    panel_point(-0.245,0.720,0.041),panel_point(-0.245,0.990,0.041),panel_point(0.245,0.720,0.041),panel_point(0.245,0.990,0.041),
+    panel_point(-0.610,0.720,0.041),panel_point(-0.610,0.990,0.041),panel_point(-0.300,0.720,0.041),panel_point(-0.300,0.990,0.041),
+    panel_point(0.300,0.720,0.041),panel_point(0.300,0.990,0.041),panel_point(0.610,0.720,0.041),panel_point(0.610,0.990,0.041)
+  ],
+  name="console_panel_screw",group="cockpit/console/panels/fasteners")
+
+# Central display: physical bezel, dark glass and small corner fasteners. No HUD or
+# screen graphics are baked in; the screen is a blank powered-down green-black plate.
+display_bezel = panel_patch_offset(-0.235,0.235,0.745,0.985,0.034,0.012)
+  | mat("display_bezel_dark",color=(0.025,0.030,0.030),metallic=0.66,roughness=0.34)
+  | group("cockpit/console/display")
+display_glass = panel_patch_offset(-0.188,0.188,0.785,0.945,0.043,0.006)
+  | mat("display_blank_green_glass",color=screen_green,metallic=0.05,roughness=0.20,alpha=0.84,emissive=(0.005,0.055,0.025),emissive_strength=0.28)
+  | mat("display_glass_edge",color=(0.02,0.08,0.07),metallic=0.10,roughness=0.28,faces=rim)
+  | group("cockpit/console/display")
+_display_screw_proto = cyl(0.0038,0.005,segs=14,axis=y)
+  | rot(panel_angle,0,0)
+  | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+display_screws = inst(_display_screw_proto,
+  at=[panel_point(-0.215,0.765,0.052),panel_point(0.215,0.765,0.052),panel_point(-0.215,0.965,0.052),panel_point(0.215,0.965,0.052)],
+  name="display_bezel_screw",group="cockpit/console/display/fasteners")
+
+# Glareshield and dust lip. The lip is a separate replaceable strip with visible
+# fasteners and a shallow overhang above the display/control surfaces.
+glareshield_slab = sheet([
+  [(-0.680+1.360*i/4,y,1.055 - 0.045*(y+0.355)/0.280) for i in range(5)]
+  for y in [-0.355,-0.260,-0.165,-0.075]
+],t=0.038)
+  | mat("glareshield_dark_shell",color=(0.035,0.042,0.042),metallic=0.38,roughness=0.62)
+  | group("cockpit/console/glareshield")
+glareshield_dust_lip = box(1.295,0.035,0.034,at=(0,-0.365,1.055))
+  | bevel(all,0.006,segs=1)
+  | mat("glareshield_lip_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cockpit/console/glareshield")
+_glareshield_fastener = cyl(0.0045,0.006,segs=14,axis=z)
+  | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+glareshield_fasteners = inst(_glareshield_fastener,
+  at=[(-0.560,-0.340,1.075),(-0.280,-0.340,1.075),(0.0,-0.340,1.075),(0.280,-0.340,1.075),(0.560,-0.340,1.075)],
+  name="glareshield_fastener",group="cockpit/console/glareshield/fasteners")
+
+# -----------------------------------------------------------------------------
+# Dense physical controls. All controls are geometric, separately colored and seated
+# into/through the panel layers. The most important rotary controls are separate
+# pivot-ready parts rather than anonymous merged clutter.
+
+_square_button_dark_proto = box(0.040,0.014,0.025)
+  | rot(panel_angle,0,0)
+  | bevel(all,0.003,segs=1)
+  | mat("console_button_dark",color=(0.028,0.034,0.034),metallic=0.30,roughness=0.55)
+left_dark_buttons = inst(_square_button_dark_proto,
+  at=[panel_point(-0.570+0.070*i,0.952,0.056) for i in range(4)],
+  name="left_dark_button",group="cockpit/console/controls/left/buttons")
+right_dark_buttons = inst(_square_button_dark_proto,
+  at=[panel_point(0.330+0.070*i,0.952,0.056) for i in range(4)],
+  name="right_dark_button",group="cockpit/console/controls/right/buttons")
+
+_square_button_amber_proto = box(0.040,0.014,0.025)
+  | rot(panel_angle,0,0)
+  | bevel(all,0.003,segs=1)
+  | mat("console_button_amber_lit",color=amber,metallic=0.0,roughness=0.22,emissive=(1.0,0.22,0.01),emissive_strength=1.7)
+amber_buttons = inst(_square_button_amber_proto,
+  at=[panel_point(-0.570+0.070*i,0.902,0.056) for i in range(4)]
+   + [panel_point(0.330+0.070*i,0.902,0.056) for i in range(2)],
+  name="amber_console_button",group="cockpit/console/controls/amber_buttons")
+_square_button_green_proto = box(0.040,0.014,0.025)
+  | rot(panel_angle,0,0)
+  | bevel(all,0.003,segs=1)
+  | mat("console_button_green_lit",color=green,metallic=0.0,roughness=0.20,emissive=(0.01,0.48,0.03),emissive_strength=1.5)
+green_buttons = inst(_square_button_green_proto,
+  at=[panel_point(0.470+0.070*i,0.902,0.056) for i in range(2)]
+   + [panel_point(-0.180+0.072*i,0.705,0.056) for i in range(5)],
+  name="green_console_button",group="cockpit/console/controls/green_buttons")
+
+# Toggle switch bases and bat levers. The levers share a prototype but remain separate
+# instanced nodes in the GLB; the two red-guarded switches are visually distinct.
+_toggle_base_proto = cyl(0.012,0.008,segs=20,axis=y)
+  | rot(panel_angle,0,0)
+  | mat("toggle_base_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+toggle_bases = inst(_toggle_base_proto,
+  at=[panel_point(-0.550+0.085*i,0.835,0.055) for i in range(4)]
+   + [panel_point(0.355+0.085*i,0.835,0.055) for i in range(4)],
+  name="toggle_switch_base",group="cockpit/console/controls/toggles")
+_toggle_lever_proto = tube([(0,0,0),(0,0.030,0.027)],r=0.0042)
+  | add(sphere(0.0062,segs=14,at=(0,0.030,0.027)))
+  | mat("toggle_lever_bright",color=bright_steel,metallic=0.92,roughness=0.22)
+toggle_levers = inst(_toggle_lever_proto,
+  at=[panel_point(-0.550+0.085*i,0.835,0.060) for i in range(4)]
+   + [panel_point(0.355+0.085*i,0.835,0.060) for i in range(4)],
+  name="toggle_switch_lever",group="cockpit/console/controls/toggles")
+
+# Red safety guards are open U-shaped hard covers around the two outer critical toggles.
+_guard_proto = union([
+  box(0.006,0.010,0.055,at=(-0.024,0,0)),
+  box(0.006,0.010,0.055,at=(0.024,0,0)),
+  box(0.054,0.010,0.006,at=(0,0,0.027))
+])
+  | rot(panel_angle,0,0)
+  | mat("toggle_guard_red",color=safety_red,metallic=0.35,roughness=0.42)
+toggle_guards = inst(_guard_proto,
+  at=[panel_point(-0.550,0.835,0.067),panel_point(0.610,0.835,0.067)],
+  name="toggle_safety_guard",group="cockpit/console/controls/toggle_guards")
+
+# Small indicator lamp bezels and colored lenses.
+_lamp_bezel_proto = cyl(0.009,0.007,segs=18,axis=y)
+  | rot(panel_angle,0,0)
+  | mat("indicator_bezel_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+indicator_bezels = inst(_lamp_bezel_proto,
+  at=[panel_point(-0.585+0.070*i,0.770,0.055) for i in range(5)]
+   + [panel_point(0.305+0.070*i,0.770,0.055) for i in range(5)],
+  name="indicator_lamp_bezel",group="cockpit/console/controls/indicators")
+_indicator_green_proto = cyl(0.0058,0.005,segs=16,axis=y)
+  | rot(panel_angle,0,0)
+  | mat("indicator_green",color=green,metallic=0.0,roughness=0.18,emissive=(0.01,0.55,0.03),emissive_strength=1.7)
+indicator_green_lenses = inst(_indicator_green_proto,
+  at=[panel_point(-0.585+0.140*i,0.770,0.060) for i in range(3)]
+   + [panel_point(0.375+0.140*i,0.770,0.060) for i in range(2)],
+  name="indicator_green_lens",group="cockpit/console/controls/indicators")
+_indicator_amber_proto = cyl(0.0058,0.005,segs=16,axis=y)
+  | rot(panel_angle,0,0)
+  | mat("indicator_amber",color=amber,metallic=0.0,roughness=0.18,emissive=(1.0,0.20,0.01),emissive_strength=1.6)
+indicator_amber_lenses = inst(_indicator_amber_proto,
+  at=[panel_point(-0.515+0.140*i,0.770,0.060) for i in range(2)]
+   + [panel_point(0.305+0.140*i,0.770,0.060) for i in range(3)],
+  name="indicator_amber_lens",group="cockpit/console/controls/indicators")
+
+# Rotary knob prototype: coaxial cap and ribs overlap deliberately as one molded knob.
+_rotary_knob_proto = cyl(0.020,0.020,segs=24,axis=y)
+  | add(cyl(0.022,0.004,segs=24,axis=y,at=(0,0.008,0)))
+  | add(cyl(0.022,0.004,segs=24,axis=y,at=(0,-0.002,0)))
+  | rot(panel_angle,0,0)
+  | mat("rotary_knob_rubber",color=(0.030,0.036,0.036),metallic=0.06,roughness=0.76)
+rotary_nav_knob = _rotary_knob_proto
+  | move(0.505,panel_py(0.505,0.715,0.064),0.715)
+  | pivot(panel_point(0.505,0.715,0.052))
+  | group("cockpit/console/controls/right/rotary_nav")
+rotary_trim_knob = _rotary_knob_proto
+  | move(0.575,panel_py(0.575,0.715,0.064),0.715)
+  | pivot(panel_point(0.575,0.715,0.052))
+  | group("cockpit/console/controls/right/rotary_trim")
+rotary_mode_knob = _rotary_knob_proto
+  | move(-0.520,panel_py(-0.520,0.715,0.064),0.715)
+  | pivot(panel_point(-0.520,0.715,0.052))
+  | group("cockpit/console/controls/left/rotary_mode")
+
+# Small blank physical label/decal plates and two raised text plates. Blank plates
+# are intentional downstream decal carriers, not missing detail.
+_label_plate_proto = box(0.052,0.006,0.014)
+  | rot(panel_angle,0,0)
+  | mat("cockpit_blank_label_plate",color=label_ivory,metallic=0.10,roughness=0.58)
+blank_label_plates = inst(_label_plate_proto,
+  at=[panel_point(-0.570+0.070*i,0.748,0.050) for i in range(4)]
+   + [panel_point(0.330+0.070*i,0.748,0.050) for i in range(4)]
+   + [panel_point(-0.144+0.072*i,0.675,0.050) for i in range(5)],
+  name="blank_console_label",group="cockpit/console/labels")
+
+dock_label_plate = panel_patch_offset(-0.080,0.080,0.990,1.025,0.038,0.005)
+  | mat("cockpit_label_plate_ivory",color=label_ivory,metallic=0.08,roughness=0.58)
+  | group("cockpit/console/labels/dock")
+dock_label_text = text3d("DOCK",height=0.022,depth=0.0016)
+  | rot(0,0,180)
+  | rot(72,0,0)
+  | move(-0.034,panel_py(0,1.005,0.044),1.005)
+  | mat("cockpit_label_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
+  | group("cockpit/console/labels/dock")
+fleet_label_text = text3d("GF-731",height=0.017,depth=0.0015)
+  | rot(0,0,180)
+  | rot(72,0,0)
+  | move(0.410,panel_py(0.445,0.675,0.050),0.675)
+  | mat("cockpit_label_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
+  | group("cockpit/console/labels")
+
+# -----------------------------------------------------------------------------
+# Dual pivot-ready control columns. Palm-width-scale rubber grips, separate boots,
+# shafts, trigger/hat buttons and base fasteners are independent inspectable parts.
+# The pivot points are static hierarchy affordances only; no control law or limits.
+
+left_column_base = cyl(0.055,0.028,segs=28,axis=z,at=(-0.365,0.120,0.310))
+  | mat("control_column_base_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | pivot((-0.365,0.120,0.310))
+  | group("cockpit/controls/left_column/base")
+left_column_boot = cone(0.052,0.026,0.070,segs=28)
+  | move(-0.365,0.120,0.358)
+  | mat("control_boot_rubber",color=rubber_black,metallic=0.02,roughness=0.84)
+  | pivot((-0.365,0.120,0.310))
+  | group("cockpit/controls/left_column/boot")
+left_column_shaft = tube([(-0.365,0.120,0.365),(-0.360,0.155,0.500),(-0.350,0.190,0.605)],r=0.020)
+  | mat("control_column_shaft_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+  | pivot((-0.365,0.120,0.310))
+  | group("cockpit/controls/left_column/shaft")
+left_column_grip = cyl(0.027,0.118,segs=24,axis=z)
+  | rot(12,0,0)
+  | move(-0.348,0.207,0.655)
+  | mat("control_grip_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | pivot((-0.365,0.120,0.310))
+  | group("cockpit/controls/left_column/grip")
+left_grip_top_trigger = box(0.040,0.024,0.018,at=(-0.348,0.200,0.718))
+  | bevel(all,0.003,segs=1)
+  | mat("control_trigger_amber",color=amber,metallic=0.0,roughness=0.28,emissive=(1.0,0.20,0.01),emissive_strength=0.9)
+  | pivot((-0.365,0.120,0.310))
+  | group("cockpit/controls/left_column/grip")
+left_grip_hat_switch = cyl(0.010,0.010,segs=18,axis=x,at=(-0.323,0.215,0.668))
+  | mat("control_hat_dark",color=console_dark,metallic=0.20,roughness=0.58)
+  | pivot((-0.365,0.120,0.310))
+  | group("cockpit/controls/left_column/grip")
+
+right_column_base = cyl(0.055,0.028,segs=28,axis=z,at=(0.365,0.120,0.310))
+  | mat("control_column_base_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | pivot((0.365,0.120,0.310))
+  | group("cockpit/controls/right_column/base")
+right_column_boot = cone(0.052,0.026,0.070,segs=28)
+  | move(0.365,0.120,0.358)
+  | mat("control_boot_rubber",color=rubber_black,metallic=0.02,roughness=0.84)
+  | pivot((0.365,0.120,0.310))
+  | group("cockpit/controls/right_column/boot")
+right_column_shaft = tube([(0.365,0.120,0.365),(0.360,0.155,0.500),(0.350,0.190,0.605)],r=0.020)
+  | mat("control_column_shaft_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+  | pivot((0.365,0.120,0.310))
+  | group("cockpit/controls/right_column/shaft")
+right_column_grip = cyl(0.027,0.118,segs=24,axis=z)
+  | rot(12,0,0)
+  | move(0.348,0.207,0.655)
+  | mat("control_grip_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | pivot((0.365,0.120,0.310))
+  | group("cockpit/controls/right_column/grip")
+right_grip_top_trigger = box(0.040,0.024,0.018,at=(0.348,0.200,0.718))
+  | bevel(all,0.003,segs=1)
+  | mat("control_trigger_amber",color=amber,metallic=0.0,roughness=0.28,emissive=(1.0,0.20,0.01),emissive_strength=0.9)
+  | pivot((0.365,0.120,0.310))
+  | group("cockpit/controls/right_column/grip")
+right_grip_hat_switch = cyl(0.010,0.010,segs=18,axis=x,at=(0.323,0.215,0.668))
+  | mat("control_hat_dark",color=console_dark,metallic=0.20,roughness=0.58)
+  | pivot((0.365,0.120,0.310))
+  | group("cockpit/controls/right_column/grip")
+
+# Molded rubber grip ribs are separate shallow rings seated around the handgrips.
+_grip_rib_proto = torus(0.0285,0.0021,segs=22,rings=6)
+  | rot(12,0,0)
+  | mat("grip_rib_rubber",color=(0.050,0.053,0.050),metallic=0.0,roughness=0.88)
+control_grip_ribs = inst(_grip_rib_proto,
+  at=[(-0.348,0.2128,0.6276),(-0.348,0.207,0.655),(-0.348,0.2012,0.6824),(0.348,0.2128,0.6276),(0.348,0.207,0.655),(0.348,0.2012,0.6824)],
+  name="control_grip_rib",group="cockpit/controls/column_grip_ribs")
+
+_column_bolt = cyl(0.0055,0.008,segs=14,axis=z)
+  | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+control_column_bolts = inst(_column_bolt,
+  at=[(-0.405,0.090,0.327),(-0.325,0.090,0.327),(-0.405,0.150,0.327),(-0.325,0.150,0.327),(0.325,0.090,0.327),(0.405,0.090,0.327),(0.325,0.150,0.327),(0.405,0.150,0.327)],
+  name="control_column_base_bolt",group="cockpit/controls/column_fasteners")
+
+# -----------------------------------------------------------------------------
+# HUD combiner glass and projector hardware. The transparent combiner is a physical
+# pivot-ready plate; there are no projected HUD symbols, crosshair texture or cheat decal.
+
+hud_combiner_glass = quad_sheet(
+  -0.170,-0.055,1.075, 0.170,-0.055,1.075,
+  -0.155,-0.130,1.315, 0.155,-0.130,1.315,
+  0.007)
+  | mat("hud_combiner_glass",color=hud_glass_green,metallic=0.0,roughness=0.16,alpha=0.30,transmission=0.62,ior=1.46)
+  | mat("hud_combiner_edge",color=(0.08,0.34,0.30),metallic=0.04,roughness=0.28,alpha=0.52,transmission=0.25,faces=rim)
+  | pivot((0,-0.054,1.075))
+  | group("cockpit/hud/combiner")
+hud_combiner_lower_frame = beam_rect([(-0.185,-0.056,1.066),(0.185,-0.056,1.066)],0.025,0.020)
+  | bevel(all,0.003,segs=1)
+  | mat("hud_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | pivot((0,-0.054,1.075))
+  | group("cockpit/hud/combiner/frame")
+hud_combiner_left_rail = beam_rect([(-0.181,-0.058,1.070),(-0.166,-0.132,1.318)],0.018,0.014)
+  | bevel(all,0.0025,segs=1)
+  | mat("hud_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | pivot((0,-0.054,1.075))
+  | group("cockpit/hud/combiner/frame")
+hud_combiner_right_rail = beam_rect([(0.181,-0.058,1.070),(0.166,-0.132,1.318)],0.018,0.014)
+  | bevel(all,0.0025,segs=1)
+  | mat("hud_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | pivot((0,-0.054,1.075))
+  | group("cockpit/hud/combiner/frame")
+hud_hinge_shaft = cyl(0.010,0.410,segs=20,axis=x,at=(0,-0.055,1.067))
+  | mat("hud_hinge_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+  | pivot((0,-0.055,1.067))
+  | group("cockpit/hud/combiner/hinge")
+hud_combiner_left_support = beam_rect([(-0.145,-0.060,1.065),(-0.135,-0.205,1.090)],0.018,0.014)
+  | bevel(all,0.0025,segs=1)
+  | mat("hud_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | pivot((0,-0.055,1.067))
+  | group("cockpit/hud/combiner/supports")
+hud_combiner_right_support = beam_rect([(0.145,-0.060,1.065),(0.135,-0.205,1.090)],0.018,0.014)
+  | bevel(all,0.0025,segs=1)
+  | mat("hud_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | pivot((0,-0.055,1.067))
+  | group("cockpit/hud/combiner/supports")
+hud_projector_housing = box(0.205,0.110,0.070,at=(0,-0.230,1.095))
+  | bevel(all,0.010,segs=2)
+  | mat("hud_projector_dark",color=console_dark,metallic=0.70,roughness=0.36)
+  | group("cockpit/hud/projector")
+hud_projector_lens = cyl(0.025,0.016,segs=28,axis=y,at=(0,-0.290,1.094))
+  | mat("hud_projector_lens_cyan",color=cyan,metallic=0.0,roughness=0.16,alpha=0.72,emissive=(0.01,0.20,0.24),emissive_strength=0.7)
+  | group("cockpit/hud/projector")
+hud_projector_shroud = pipe(0.034,0.027,0.025,segs=28)
+  | rot(90,0,0)
+  | move(0,-0.286,1.094)
+  | mat("hud_projector_shroud_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/hud/projector")
+
+# -----------------------------------------------------------------------------
+# Angular canopy frame. Centerline key points produce a hexagonal front hoop,
+# split side glazing and a narrow overhead spine. The beams are separate manufactured
+# segments with overlapping cast corner joint blocks and visible fasteners.
+
+# Front hoop crossbeams.
+canopy_front_lower_crossbeam = beam_rect([(-0.700,-0.840,0.960),(0.700,-0.840,0.960)],0.075,0.060)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/front")
+canopy_front_mid_crossbeam = beam_rect([(-0.520,-0.680,1.480),(0.520,-0.680,1.480)],0.046,0.038)
+  | bevel(all,0.004,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/front")
+canopy_front_upper_crossbeam = beam_rect([(-0.430,-0.570,1.780),(0.430,-0.570,1.780)],0.070,0.058)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/front")
+
+# Faceted A-pillars: two angular segments per side, meeting at visible mid joints.
+canopy_a_pillar_left_lower = beam_rect([(-0.700,-0.840,0.960),(-0.520,-0.680,1.480)],0.078,0.064)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/a_pillars")
+canopy_a_pillar_left_upper = beam_rect([(-0.520,-0.680,1.480),(-0.430,-0.570,1.780)],0.078,0.064)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/a_pillars")
+canopy_a_pillar_right_lower = beam_rect([(0.700,-0.840,0.960),(0.520,-0.680,1.480)],0.078,0.064)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/a_pillars")
+canopy_a_pillar_right_upper = beam_rect([(0.520,-0.680,1.480),(0.430,-0.570,1.780)],0.078,0.064)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/a_pillars")
+
+# Side and rear canopy hoop members.
+canopy_side_lower_rail_left = beam_rect([(-0.700,-0.820,0.960),(-0.700,0.330,0.985)],0.070,0.060)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/side_rails")
+canopy_side_lower_rail_right = beam_rect([(0.700,-0.820,0.960),(0.700,0.330,0.985)],0.070,0.060)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/side_rails")
+canopy_side_upper_rail_left = beam_rect([(-0.430,-0.570,1.780),(-0.520,0.250,1.640)],0.066,0.054)
+  | bevel(all,0.004,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/side_rails")
+canopy_side_upper_rail_right = beam_rect([(0.430,-0.570,1.780),(0.520,0.250,1.640)],0.066,0.054)
+  | bevel(all,0.004,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/side_rails")
+canopy_rear_pillar_left = beam_rect([(-0.700,0.320,0.985),(-0.520,0.250,1.640)],0.074,0.060)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/rear")
+canopy_rear_pillar_right = beam_rect([(0.700,0.320,0.985),(0.520,0.250,1.640)],0.074,0.060)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/rear")
+canopy_rear_upper_crossbeam = beam_rect([(-0.520,0.250,1.640),(0.520,0.250,1.640)],0.070,0.056)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/rear")
+canopy_roof_center_spine = beam_rect([(0,-0.570,1.795),(0,0.250,1.655)],0.090,0.064)
+  | bevel(all,0.005,segs=1)
+  | mat("canopy_spine_dark",color=(0.070,0.078,0.076),metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/roof")
+canopy_rear_lower_crossbeam = beam_rect([(-0.700,0.330,0.985),(0.700,0.330,0.985)],0.064,0.052)
+  | bevel(all,0.004,segs=1)
+  | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/canopy/frame/rear")
+
+# Cast corner joint blocks overlap the beam ends intentionally, like bolted joints.
+_corner_joint_proto = box(0.112,0.096,0.096)
+  | bevel(all,0.012,segs=2)
+  | mat("canopy_corner_joint_cast",color=(0.075,0.083,0.081),metallic=0.86,roughness=0.28)
+canopy_corner_joints = inst(_corner_joint_proto,
+  at=[(-0.700,-0.840,0.960),(0.700,-0.840,0.960),(-0.520,-0.680,1.480),(0.520,-0.680,1.480),(-0.430,-0.570,1.780),(0.430,-0.570,1.780),(-0.700,0.330,0.985),(0.700,0.330,0.985),(-0.520,0.250,1.640),(0.520,0.250,1.640)],
+  name="canopy_corner_joint",group="cockpit/canopy/frame/corner_joints")
+
+# Front-facing joint fasteners, kept as separate visible hardware.
+_canopy_bolt_proto = cyl(0.007,0.009,segs=16,axis=y)
+  | mat("canopy_fastener_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+canopy_front_bolts = inst(_canopy_bolt_proto,
+  at=[(-0.700,-0.788,0.960),(0.700,-0.788,0.960),(-0.520,-0.640,1.480),(0.520,-0.640,1.480),(-0.430,-0.528,1.780),(0.430,-0.528,1.780),(-0.225,-0.528,1.780),(0.225,-0.528,1.780)],
+  name="canopy_frame_bolt",group="cockpit/canopy/frame/fasteners")
+_canopy_side_bolt_proto = cyl(0.0065,0.010,segs=16,axis=x)
+  | mat("canopy_fastener_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+canopy_side_bolts = inst(_canopy_side_bolt_proto,
+  at=[(-0.657,-0.520,0.970),(-0.657,-0.150,0.980),(-0.657,0.180,0.990),(0.657,-0.520,0.970),(0.657,-0.150,0.980),(0.657,0.180,0.990),(-0.500,-0.340,1.700),(0.500,-0.340,1.700),(-0.505,0.050,1.665),(0.505,0.050,1.665)],
+  name="canopy_side_frame_bolt",group="cockpit/canopy/frame/fasteners")
+_canopy_roof_bolt_proto = cyl(0.006,0.010,segs=16,axis=z)
+  | mat("canopy_fastener_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+canopy_roof_spine_bolts = inst(_canopy_roof_bolt_proto,
+  at=[(0,-0.420,1.790),(0,-0.180,1.755),(0,0.060,1.720),(0,0.220,1.675)],
+  name="canopy_roof_spine_bolt",group="cockpit/canopy/frame/fasteners")
+
+# Canopy glazing: front lower/upper panes, side panes and split roof panes. All are
+# thick transparent sheets with separate rim material. They are slightly inset from
+# frame centerlines so rubber seals and frame thickness remain legible.
+canopy_front_lower_glass = quad_sheet(
+  -0.635,-0.822,1.005, 0.635,-0.822,1.005,
+  -0.455,-0.665,1.445, 0.455,-0.665,1.445,
+  0.010)
+  | mat("canopy_glass_blue",color=canopy_blue,metallic=0.0,roughness=0.18,alpha=0.24,transmission=0.58,ior=1.46)
+  | mat("canopy_glass_edge",color=(0.12,0.24,0.28),metallic=0.02,roughness=0.30,alpha=0.42,transmission=0.25,faces=rim)
+  | group("cockpit/canopy/glazing/front_lower")
+canopy_front_upper_glass = quad_sheet(
+  -0.455,-0.665,1.515, 0.455,-0.665,1.515,
+  -0.365,-0.590,1.735, 0.365,-0.590,1.735,
+  0.010)
+  | mat("canopy_glass_blue",color=canopy_blue,metallic=0.0,roughness=0.18,alpha=0.24,transmission=0.58,ior=1.46)
+  | mat("canopy_glass_edge",color=(0.12,0.24,0.28),metallic=0.02,roughness=0.30,alpha=0.42,transmission=0.25,faces=rim)
+  | group("cockpit/canopy/glazing/front_upper")
+canopy_side_glass_left = quad_sheet(
+  -0.650,-0.755,1.015, -0.650,0.250,1.035,
+  -0.405,-0.535,1.715, -0.475,0.200,1.580,
+  0.010)
+  | mat("canopy_glass_blue",color=canopy_blue,metallic=0.0,roughness=0.18,alpha=0.24,transmission=0.58,ior=1.46)
+  | mat("canopy_glass_edge",color=(0.12,0.24,0.28),metallic=0.02,roughness=0.30,alpha=0.42,transmission=0.25,faces=rim)
+  | group("cockpit/canopy/glazing/side_left")
+canopy_side_glass_right = quad_sheet(
+  0.650,-0.755,1.015, 0.650,0.250,1.035,
+  0.405,-0.535,1.715, 0.475,0.200,1.580,
+  0.010)
+  | mat("canopy_glass_blue",color=canopy_blue,metallic=0.0,roughness=0.18,alpha=0.24,transmission=0.58,ior=1.46)
+  | mat("canopy_glass_edge",color=(0.12,0.24,0.28),metallic=0.02,roughness=0.30,alpha=0.42,transmission=0.25,faces=rim)
+  | group("cockpit/canopy/glazing/side_right")
+canopy_roof_glass_left = quad_sheet(
+  -0.365,-0.555,1.745, -0.055,-0.555,1.755,
+  -0.455,0.205,1.590, -0.055,0.205,1.620,
+  0.009)
+  | mat("canopy_roof_glass_blue",color=(0.24,0.40,0.48),metallic=0.0,roughness=0.20,alpha=0.22,transmission=0.52,ior=1.46)
+  | mat("canopy_glass_edge",color=(0.12,0.24,0.28),metallic=0.02,roughness=0.30,alpha=0.42,transmission=0.25,faces=rim)
+  | group("cockpit/canopy/glazing/roof_left")
+canopy_roof_glass_right = quad_sheet(
+  0.055,-0.555,1.755, 0.365,-0.555,1.745,
+  0.055,0.205,1.620, 0.455,0.205,1.590,
+  0.009)
+  | mat("canopy_roof_glass_blue",color=(0.24,0.40,0.48),metallic=0.0,roughness=0.20,alpha=0.22,transmission=0.52,ior=1.46)
+  | mat("canopy_glass_edge",color=(0.12,0.24,0.28),metallic=0.02,roughness=0.30,alpha=0.42,transmission=0.25,faces=rim)
+  | group("cockpit/canopy/glazing/roof_right")
+
+# Rubber seal loops. They follow the physical glass boundaries and deliberately
+# compress into frame/glass edges; this is sealing contact, not accidental duplication.
+canopy_front_lower_seal = tube([
+  (-0.650,-0.825,0.995),(0.650,-0.825,0.995),
+  (0.470,-0.668,1.455),(-0.470,-0.668,1.455),
+  (-0.650,-0.825,0.995)
+],r=0.0105)
+  | mat("canopy_rubber_seal",color=rubber_black,metallic=0.0,roughness=0.86)
+  | group("cockpit/canopy/seals")
+canopy_front_upper_seal = tube([
+  (-0.470,-0.668,1.505),(0.470,-0.668,1.505),
+  (0.380,-0.592,1.745),(-0.380,-0.592,1.745),
+  (-0.470,-0.668,1.505)
+],r=0.0105)
+  | mat("canopy_rubber_seal",color=rubber_black,metallic=0.0,roughness=0.86)
+  | group("cockpit/canopy/seals")
+canopy_side_seal_left = tube([
+  (-0.665,-0.770,1.005),(-0.665,0.270,1.025),
+  (-0.490,0.215,1.590),(-0.420,-0.548,1.725),
+  (-0.665,-0.770,1.005)
+],r=0.0105)
+  | mat("canopy_rubber_seal",color=rubber_black,metallic=0.0,roughness=0.86)
+  | group("cockpit/canopy/seals")
+canopy_side_seal_right = tube([
+  (0.665,-0.770,1.005),(0.665,0.270,1.025),
+  (0.490,0.215,1.590),(0.420,-0.548,1.725),
+  (0.665,-0.770,1.005)
+],r=0.0105)
+  | mat("canopy_rubber_seal",color=rubber_black,metallic=0.0,roughness=0.86)
+  | group("cockpit/canopy/seals")
+canopy_roof_seal_left = tube([
+  (-0.375,-0.558,1.738),(-0.050,-0.558,1.748),
+  (-0.050,0.210,1.615),(-0.465,0.210,1.585),
+  (-0.375,-0.558,1.738)
+],r=0.009)
+  | mat("canopy_rubber_seal",color=rubber_black,metallic=0.0,roughness=0.86)
+  | group("cockpit/canopy/seals")
+canopy_roof_seal_right = tube([
+  (0.050,-0.558,1.748),(0.375,-0.558,1.738),
+  (0.465,0.210,1.585),(0.050,0.210,1.615),
+  (0.050,-0.558,1.748)
+],r=0.009)
+  | mat("canopy_rubber_seal",color=rubber_black,metallic=0.0,roughness=0.86)
+  | group("cockpit/canopy/seals")
+
+# Small amber canopy practicals mounted in the overhead spine/rear hoop. They are
+# physical lenses/housings, not baked light blobs.
+_roof_lamp_housing_proto = box(0.070,0.040,0.026)
+  | bevel(all,0.005,segs=1)
+  | mat("roof_lamp_housing_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+canopy_roof_lamp_housings = inst(_roof_lamp_housing_proto,
+  at=[(-0.155,-0.330,1.735),(0.155,-0.330,1.735),(-0.155,0.060,1.690),(0.155,0.060,1.690)],
+  name="canopy_roof_lamp_housing",group="cockpit/canopy/lighting")
+_roof_lamp_lens_proto = box(0.052,0.030,0.008)
+  | bevel(all,0.003,segs=1)
+  | mat("roof_lamp_amber",color=amber,metallic=0.0,roughness=0.18,emissive=(1.0,0.24,0.02),emissive_strength=1.7)
+canopy_roof_lamp_lenses = inst(_roof_lamp_lens_proto,
+  at=[(-0.155,-0.330,1.716),(0.155,-0.330,1.716),(-0.155,0.060,1.671),(0.155,0.060,1.671)],
+  name="canopy_roof_lamp_lens",group="cockpit/canopy/lighting")
+
+# -----------------------------------------------------------------------------
+# Rigid service routing and clamps under the console. These are hard display/
+# construction segments only; flexible hose slack and cloth behavior remain downstream.
+
+service_cable_black = tube([
+  (-0.505,-0.500,0.570),(-0.520,-0.280,0.480),(-0.500,-0.020,0.390),(-0.455,0.210,0.335)
+],r=0.007)
+  | mat("service_cable_black",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cockpit/services/cables")
+service_cable_red = tube([
+  (-0.465,-0.505,0.560),(-0.480,-0.270,0.470),(-0.455,-0.010,0.382),(-0.410,0.205,0.330)
+],r=0.0055)
+  | mat("service_cable_red",color=cable_red,metallic=0.04,roughness=0.72)
+  | group("cockpit/services/cables")
+service_pipe_copper = tube([
+  (0.500,-0.520,0.565),(0.515,-0.250,0.470),(0.485,0.020,0.382),(0.430,0.220,0.325)
+],r=0.0065)
+  | mat("service_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("cockpit/services/cables")
+_service_clamp_proto = box(0.038,0.022,0.026)
+  | bevel(all,0.004,segs=1)
+  | mat("service_clamp_steel",color=bright_steel,metallic=0.92,roughness=0.24)
+service_cable_clamps = inst(_service_clamp_proto,
+  at=[(-0.505,-0.285,0.478),(-0.468,-0.020,0.392),(-0.438,0.180,0.344),(0.500,-0.255,0.468),(0.462,0.015,0.382),(0.430,0.185,0.335)],
+  name="service_cable_clamp",group="cockpit/services/clamps")
+
+# Rear/under-console connector block with two colored insert caps.
+service_connector_block = box(0.150,0.070,0.070,at=(0.255,0.245,0.330))
+  | bevel(all,0.007,segs=1)
+  | mat("service_connector_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cockpit/services/connectors")
+service_connector_red_insert = cyl(0.013,0.010,segs=18,axis=y,at=(0.220,0.208,0.335))
+  | mat("service_insert_red",color=cable_red,metallic=0.05,roughness=0.58)
+  | group("cockpit/services/connectors")
+service_connector_black_insert = cyl(0.013,0.010,segs=18,axis=y,at=(0.290,0.208,0.335))
+  | mat("service_insert_black",color=rubber_black,metallic=0.05,roughness=0.72)
+  | group("cockpit/services/connectors")
+
+# Small warning/blank canopy service placard on the inside left pillar. It is a
+# physical plate with raised border and blank downstream decal area.
+canopy_service_placard = box(0.075,0.008,0.115,at=(-0.485,-0.763,0.872))
+  | bevel(all,0.003,segs=1)
+  | mat("canopy_placard_ivory",color=label_ivory,metallic=0.10,roughness=0.58)
+  | group("cockpit/canopy/placards")
+canopy_placard_warning_key = box(0.012,0.004,0.090,at=(-0.515,-0.768,0.872))
+  | mat("canopy_placard_red_key",color=safety_red,metallic=0.10,roughness=0.52)
+  | group("cockpit/canopy/placards")
+
+# Deterministic inspection queries for scale and explicit clearance/contact logic.
+section(cockpit_floor_pan,0.105)
+clearance(left_column_shaft,center_pedestal_skin)
+clearance(hud_combiner_glass,display_bezel)

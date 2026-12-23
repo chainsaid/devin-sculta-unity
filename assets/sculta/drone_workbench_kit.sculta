@@ -1,0 +1,424 @@
+units("m")
+
+bench_w = 1.25
+bench_d = 0.68
+top_z0 = 0.740
+top_t = 0.045
+top_z = top_z0 + top_t
+mat_x = 0.050
+mat_y = -0.040
+mat_w = 0.680
+mat_d = 0.420
+mat_z = 0.788
+
+ivory = (0.64,0.63,0.57)
+dark_steel = (0.105,0.120,0.118)
+worn_steel = (0.34,0.36,0.35)
+bright_steel = (0.52,0.54,0.52)
+rubber_black = (0.025,0.030,0.032)
+oxidized_yellow = (0.76,0.45,0.065)
+mat_green = (0.055,0.245,0.145)
+mat_grid = (0.35,0.66,0.43)
+pcb_blue = (0.025,0.20,0.46)
+copper = (0.78,0.30,0.075)
+cyan = (0.03,0.62,0.95)
+red = (0.56,0.028,0.014)
+amber = (1.0,0.46,0.06)
+green = (0.04,0.55,0.12)
+ceramic_ivory = (0.72,0.71,0.65)
+
+workbench_top = box(bench_w,bench_d,top_t,at=(0,0,top_z0+top_t/2))
+  | bevel(all,0.012,segs=2)
+  | mat("bench_top_dark_worn",color=(0.18,0.19,0.18),metallic=0.62,roughness=0.46)
+  | group("workbench/frame/top")
+_workbench_front_edge_segment = box(0.390,0.026,0.040)
+  | bevel(all,0.004,segs=1)
+  | mat("bench_edge_yellow",color=oxidized_yellow,metallic=0.30,roughness=0.48)
+workbench_front_edge = inst(_workbench_front_edge_segment,
+  at=[(-0.400,-bench_d/2-0.004,top_z0+0.020),(0.000,-bench_d/2-0.004,top_z0+0.020),(0.400,-bench_d/2-0.004,top_z0+0.020)],
+  name="workbench_front_edge_segment",group="workbench/frame/top")
+rear_lip = box(bench_w-0.05,0.025,0.100,at=(0,bench_d/2-0.012,top_z+0.050))
+  | bevel(all,0.005,segs=1)
+  | mat("bench_rear_lip_steel",color=dark_steel,metallic=0.78,roughness=0.36)
+  | group("workbench/frame/rear_lip")
+
+_workbench_leg = box(0.045,0.045,0.720)
+  | bevel(all,0.004,segs=1)
+  | mat("bench_frame_steel",color=dark_steel,metallic=0.82,roughness=0.34)
+workbench_legs = inst(_workbench_leg,
+  at=[(-0.555,-0.270,0.360),(0.555,-0.270,0.360),(-0.555,0.270,0.360),(0.555,0.270,0.360)],
+  name="workbench_leg",group="workbench/frame/legs")
+workbench_lower_shelf = box(1.08,0.53,0.025,at=(0,0,0.205))
+  | bevel(all,0.006,segs=1)
+  | mat("bench_lower_shelf_steel",color=(0.13,0.145,0.14),metallic=0.78,roughness=0.40)
+  | group("workbench/frame/lower_shelf")
+workbench_cross_braces = union([
+  box(1.12,0.026,0.035,at=(0,-0.270,0.520)),
+  box(1.12,0.026,0.035,at=(0,0.270,0.520)),
+  box(0.026,0.53,0.035,at=(-0.555,0,0.520)),
+  box(0.026,0.53,0.035,at=(0.555,0,0.520))
+])
+  | mat("bench_frame_steel",color=dark_steel,metallic=0.82,roughness=0.34)
+  | group("workbench/frame/braces")
+
+_top_bolt = cyl(0.006,0.006,segs=16,axis=z)
+  | mat("bench_bolt_steel",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+workbench_top_bolts = inst(_top_bolt,
+  at=[(-0.575,-0.295,top_z+0.003),(0.575,-0.295,top_z+0.003),(-0.575,0.295,top_z+0.003),(0.575,0.295,top_z+0.003)],
+  name="workbench_top_bolt",group="workbench/frame/fasteners")
+
+cutting_mat = box(mat_w,mat_d,0.006,at=(mat_x,mat_y,mat_z))
+  | bevel(all,0.004,segs=1)
+  | cut(box(0.0018,mat_d-0.024,0.003),at=[(mat_x-0.240+0.080*i,mat_y,mat_z+0.003) for i in range(7)])
+  | cut(box(mat_w-0.024,0.0018,0.003),at=[(mat_x,mat_y-0.150+0.075*i,mat_z+0.003) for i in range(5)])
+  | mat("cutting_mat_green",color=mat_green,metallic=0.0,roughness=0.72)
+  | group("workbench/cutting_mat")
+
+cradle_rail_left = box(0.030,0.310,0.012,at=(mat_x-0.145,mat_y+0.005,0.797))
+  | bevel(all,0.003,segs=1)
+  | mat("drone_cradle_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("workbench/drone_cradle")
+cradle_rail_right = box(0.030,0.310,0.012,at=(mat_x+0.145,mat_y+0.005,0.797))
+  | bevel(all,0.003,segs=1)
+  | mat("drone_cradle_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("workbench/drone_cradle")
+_cradle_pad = box(0.040,0.052,0.006)
+  | bevel(all,0.002,segs=1)
+  | mat("drone_cradle_pad_rubber",color=rubber_black,metallic=0.02,roughness=0.84)
+cradle_rubber_pads = inst(_cradle_pad,
+  at=[(mat_x-0.145,mat_y-0.100,0.806),(mat_x-0.145,mat_y+0.110,0.806),(mat_x+0.145,mat_y-0.100,0.806),(mat_x+0.145,mat_y+0.110,0.806)],
+  name="cradle_rubber_pad",group="workbench/drone_cradle/pads")
+cradle_rear_end_stop = box(0.330,0.022,0.034,at=(mat_x,mat_y+0.174,0.809))
+  | bevel(all,0.003,segs=1)
+  | mat("drone_cradle_stop_yellow",color=oxidized_yellow,metallic=0.32,roughness=0.46)
+  | group("workbench/drone_cradle")
+cradle_front_end_stop = box(0.330,0.022,0.024,at=(mat_x,mat_y-0.164,0.804))
+  | bevel(all,0.003,segs=1)
+  | mat("drone_cradle_stop_yellow",color=oxidized_yellow,metallic=0.32,roughness=0.46)
+  | group("workbench/drone_cradle")
+
+parts_tray_base = box(0.320,0.210,0.012,at=(-0.430,-0.170,0.791))
+  | bevel(all,0.006,segs=1)
+  | mat("parts_tray_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+  | group("workbench/parts_tray")
+parts_tray_frame = union([
+  box(0.320,0.012,0.026,at=(-0.430,-0.269,0.809)),
+  box(0.320,0.012,0.026,at=(-0.430,-0.071,0.809)),
+  box(0.012,0.198,0.026,at=(-0.584,-0.170,0.809)),
+  box(0.012,0.198,0.026,at=(-0.276,-0.170,0.809)),
+  box(0.010,0.186,0.020,at=(-0.480,-0.170,0.806)),
+  box(0.010,0.186,0.020,at=(-0.375,-0.170,0.806)),
+  box(0.296,0.010,0.020,at=(-0.430,-0.205,0.806))
+])
+  | bevel(all,0.0025,segs=1)
+  | mat("parts_tray_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+  | group("workbench/parts_tray/compartments")
+
+_tray_screw = cyl(0.0018,0.012,segs=12,axis=x)
+  | add(cyl(0.0040,0.003,segs=16,axis=x,at=(-0.007,0,0)))
+  | mat("loose_screw_steel",color=bright_steel,metallic=0.92,roughness=0.24)
+tray_screws = inst(_tray_screw,
+  at=[(-0.545,-0.245,0.802),(-0.525,-0.244,0.802),(-0.552,-0.229,0.802),(-0.530,-0.228,0.802),(-0.510,-0.244,0.802),(-0.506,-0.228,0.802)],
+  rot=[(0,0,8),(0,0,-14),(0,0,26),(0,0,-4),(0,0,18),(0,0,-22)],
+  name="tray_loose_screw",group="workbench/parts_tray/contents/screws")
+_tray_washer = torus(0.0048,0.0013,segs=18,rings=6)
+  | mat("loose_washer_dark",color=dark_steel,metallic=0.88,roughness=0.27)
+tray_washers = inst(_tray_washer,
+  at=[(-0.420,-0.245,0.801),(-0.405,-0.244,0.801),(-0.390,-0.245,0.801),(-0.420,-0.229,0.801),(-0.405,-0.228,0.801)],
+  name="tray_washer",group="workbench/parts_tray/contents/washers")
+_tray_bearing = sphere(0.0046,segs=16,rings=8)
+  | mat("loose_bearing_steel",color=bright_steel,metallic=0.96,roughness=0.16)
+tray_bearings = inst(_tray_bearing,
+  at=[(-0.545,-0.160,0.802),(-0.532,-0.158,0.802),(-0.519,-0.160,0.802),(-0.538,-0.147,0.802),(-0.525,-0.145,0.802),(-0.512,-0.147,0.802)],
+  name="tray_bearing_ball",group="workbench/parts_tray/contents/bearings")
+_spring_proto = tube([
+  (0.008*cos(2*pi*i/12),0.008*sin(2*pi*i/12),0.024*i/48) for i in range(49)
+],r=0.0016)
+  | mat("spring_copper",color=copper,metallic=0.86,roughness=0.28)
+tray_springs = inst(_spring_proto,
+  at=[(-0.420,-0.168,0.797),(-0.392,-0.168,0.797)],
+  name="tray_copper_spring",group="workbench/parts_tray/contents/springs")
+_tray_oring = torus(0.0055,0.0015,segs=18,rings=6)
+  | mat("loose_oring_red",color=red,metallic=0.02,roughness=0.76)
+tray_orings = inst(_tray_oring,
+  at=[(-0.335,-0.244,0.801),(-0.320,-0.243,0.801),(-0.328,-0.229,0.801)],
+  name="tray_red_oring",group="workbench/parts_tray/contents/orings")
+heat_sink_base = box(0.048,0.030,0.004,at=(-0.325,-0.165,0.800))
+  | mat("heat_sink_dark",color=dark_steel,metallic=0.86,roughness=0.29)
+  | group("workbench/parts_tray/contents/heat_sink")
+_heat_sink_fin = box(0.044,0.0022,0.010)
+  | mat("heat_sink_dark",color=dark_steel,metallic=0.86,roughness=0.29)
+heat_sink_fins = inst(_heat_sink_fin,
+  at=[(-0.325,-0.176+0.004*i,0.806) for i in range(7)],
+  name="heat_sink_fin",group="workbench/parts_tray/contents/heat_sink")
+
+multimeter_boot = box(0.158,0.102,0.030,at=(-0.430,0.180,0.800))
+  | bevel(all,0.010,segs=2)
+  | mat("multimeter_boot_yellow",color=oxidized_yellow,metallic=0.06,roughness=0.68)
+  | group("workbench/multimeter")
+multimeter_face = box(0.134,0.080,0.008,at=(-0.430,0.180,0.818))
+  | bevel(all,0.004,segs=1)
+  | mat("multimeter_face_dark",color=(0.035,0.042,0.042),metallic=0.42,roughness=0.42)
+  | group("workbench/multimeter")
+multimeter_screen = box(0.086,0.034,0.003,at=(-0.430,0.197,0.823))
+  | mat("multimeter_screen_cyan",color=(0.025,0.18,0.16),metallic=0.05,roughness=0.26,emissive=(0.01,0.16,0.12),emissive_strength=0.8)
+  | group("workbench/multimeter")
+multimeter_dial = cyl(0.024,0.008,segs=28,axis=z,at=(-0.430,0.160,0.825))
+  | mat("multimeter_dial_dark",color=rubber_black,metallic=0.12,roughness=0.70)
+  | pivot((-0.430,0.160,0.825))
+  | group("workbench/multimeter")
+multimeter_dial_pointer = box(0.004,0.018,0.003,at=(0,-0.007,0))
+  | rot(0,0,-28)
+  | move(-0.430,0.160,0.830)
+  | mat("multimeter_dial_mark_ivory",color=ivory,metallic=0.02,roughness=0.58)
+  | pivot((-0.430,0.160,0.825))
+  | group("workbench/multimeter")
+_multimeter_button = cyl(0.005,0.004,segs=16,axis=z)
+  | mat("multimeter_button_dark",color=rubber_black,metallic=0.12,roughness=0.70)
+multimeter_buttons = inst(_multimeter_button,
+  at=[(-0.475,0.160,0.825),(-0.385,0.160,0.825)],
+  name="multimeter_button",group="workbench/multimeter")
+multimeter_red_input = cyl(0.0045,0.005,segs=16,axis=z,at=(-0.468,0.143,0.826))
+  | mat("test_probe_red",color=red,metallic=0.05,roughness=0.62)
+  | group("workbench/multimeter")
+multimeter_black_input = cyl(0.0045,0.005,segs=16,axis=z,at=(-0.392,0.143,0.826))
+  | mat("test_probe_black",color=rubber_black,metallic=0.05,roughness=0.72)
+  | group("workbench/multimeter")
+probe_red_handle = cyl(0.005,0.060,segs=16,axis=x)
+  | rot(0,0,-12)
+  | move(-0.335,0.105,0.799)
+  | mat("test_probe_red",color=red,metallic=0.05,roughness=0.62)
+  | group("workbench/multimeter/probes")
+probe_black_handle = cyl(0.005,0.060,segs=16,axis=x)
+  | rot(0,0,-8)
+  | move(-0.335,0.085,0.799)
+  | mat("test_probe_black",color=rubber_black,metallic=0.05,roughness=0.72)
+  | group("workbench/multimeter/probes")
+_probe_tip = cyl(0.0016,0.036,segs=12,axis=x)
+  | mat("probe_tip_bright",color=bright_steel,metallic=0.94,roughness=0.20)
+probe_tips = inst(_probe_tip,
+  at=[(-0.292,0.112,0.799),(-0.292,0.090,0.799)],
+  name="probe_tip",group="workbench/multimeter/probes")
+test_lead_red = tube([(-0.365,0.104,0.798),(-0.386,0.123,0.796),(-0.405,0.143,0.798)],r=0.0018)
+  | mat("test_lead_red",color=red,metallic=0.02,roughness=0.76)
+  | group("workbench/multimeter/probes")
+test_lead_black = tube([(-0.365,0.084,0.798),(-0.390,0.096,0.796),(-0.414,0.132,0.798)],r=0.0018)
+  | mat("test_lead_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("workbench/multimeter/probes")
+
+mug_body = cyl(0.034,0.072,segs=32,axis=z,at=(-0.085,0.235,0.821))
+  | shell(0.004,open_top=true)
+  | mat("mug_ceramic_ivory",color=ceramic_ivory,metallic=0.0,roughness=0.62)
+  | group("workbench/mug")
+mug_handle = arc_tube(center=(-0.048,0.235,0.821),rx=0.024,rz=0.027,start=-85,end=85,r=0.005)
+  | mat("mug_ceramic_ivory",color=ceramic_ivory,metallic=0.0,roughness=0.62)
+  | group("workbench/mug")
+mug_coffee_surface = cyl(0.029,0.002,segs=28,axis=z,at=(-0.085,0.235,0.852))
+  | mat("coffee_dark",color=(0.055,0.025,0.012),metallic=0.0,roughness=0.42)
+  | group("workbench/mug")
+mug_blue_mark = pipe(0.0345,0.0325,0.004,segs=32)
+  | move(-0.085,0.235,0.824)
+  | mat("mug_mark_blue",color=(0.025,0.24,0.50),metallic=0.02,roughness=0.52)
+  | group("workbench/mug")
+
+screwdriver_handle = cyl(0.010,0.070,segs=20,axis=x,at=(0.170,-0.245,0.803))
+  | mat("screwdriver_handle_yellow",color=oxidized_yellow,metallic=0.04,roughness=0.66)
+  | pivot((0.170,-0.245,0.803))
+  | group("workbench/hand_tools/screwdriver")
+screwdriver_shaft = cyl(0.0026,0.090,segs=14,axis=x,at=(0.245,-0.245,0.803))
+  | mat("screwdriver_shaft_bright",color=bright_steel,metallic=0.94,roughness=0.20)
+  | group("workbench/hand_tools/screwdriver")
+screwdriver_tip = box(0.014,0.006,0.003,at=(0.296,-0.245,0.803))
+  | mat("screwdriver_tip_dark",color=dark_steel,metallic=0.90,roughness=0.24)
+  | group("workbench/hand_tools/screwdriver")
+_screwdriver_grip_rib = torus(0.0105,0.0012,segs=18,rings=6)
+  | rot(0,90,0)
+  | mat("screwdriver_rib_dark",color=rubber_black,metallic=0.04,roughness=0.76)
+screwdriver_grip_ribs = inst(_screwdriver_grip_rib,
+  at=[(0.150,-0.245,0.803),(0.165,-0.245,0.803),(0.180,-0.245,0.803),(0.195,-0.245,0.803)],
+  name="screwdriver_grip_rib",group="workbench/hand_tools/screwdriver")
+
+wrench = pipe(0.021,0.012,0.005,segs=24)
+  | cut(box(0.030,0.026,0.012,at=(0.025,0,0)))
+  | add(box(0.120,0.016,0.005,at=(-0.070,0,0)))
+  | add(box(0.030,0.024,0.005,at=(-0.132,0,0)))
+  | rot(0,0,-12)
+  | move(0.420,-0.220,0.801)
+  | mat("wrench_bright_steel",color=bright_steel,metallic=0.94,roughness=0.20)
+  | group("workbench/hand_tools/wrench")
+wrench_size_mark = box(0.018,0.002,0.0015)
+  | rot(0,0,-12)
+  | move(0.355,-0.208,0.805)
+  | mat("wrench_mark_dark",color=dark_steel,metallic=0.60,roughness=0.36)
+  | group("workbench/hand_tools/wrench")
+
+pliers_pivot = cyl(0.007,0.010,segs=18,axis=z,at=(0.435,-0.095,0.805))
+  | mat("pliers_pivot_bright",color=bright_steel,metallic=0.94,roughness=0.20)
+  | pivot((0.435,-0.095,0.805))
+  | group("workbench/hand_tools/pliers")
+pliers_handle_left = box(0.016,0.078,0.009)
+  | move(0,0.040,0)
+  | rot(0,0,18)
+  | move(0.435,-0.095,0.802)
+  | bevel(all,0.004,segs=1)
+  | mat("pliers_handle_yellow",color=oxidized_yellow,metallic=0.04,roughness=0.66)
+  | pivot((0.435,-0.095,0.805))
+  | group("workbench/hand_tools/pliers")
+pliers_handle_right = box(0.016,0.078,0.009)
+  | move(0,0.040,0)
+  | rot(0,0,-18)
+  | move(0.435,-0.095,0.802)
+  | bevel(all,0.004,segs=1)
+  | mat("pliers_handle_yellow",color=oxidized_yellow,metallic=0.04,roughness=0.66)
+  | pivot((0.435,-0.095,0.805))
+  | group("workbench/hand_tools/pliers")
+pliers_jaw_left = box(0.014,0.060,0.008)
+  | move(0,-0.030,0)
+  | rot(0,0,-15)
+  | move(0.435,-0.095,0.804)
+  | bevel(all,0.003,segs=1)
+  | mat("pliers_jaw_steel",color=bright_steel,metallic=0.94,roughness=0.20)
+  | pivot((0.435,-0.095,0.805))
+  | group("workbench/hand_tools/pliers")
+pliers_jaw_right = box(0.014,0.060,0.008)
+  | move(0,-0.030,0)
+  | rot(0,0,15)
+  | move(0.435,-0.095,0.804)
+  | bevel(all,0.003,segs=1)
+  | mat("pliers_jaw_steel",color=bright_steel,metallic=0.94,roughness=0.20)
+  | pivot((0.435,-0.095,0.805))
+  | group("workbench/hand_tools/pliers")
+
+pliers_jaw_tip_left = box(0.010,0.028,0.007)
+  | move(0,-0.067,0)
+  | rot(0,0,-31)
+  | move(0.435,-0.095,0.805)
+  | bevel(all,0.0025,segs=1)
+  | mat("pliers_jaw_steel",color=bright_steel,metallic=0.94,roughness=0.20)
+  | pivot((0.435,-0.095,0.805))
+  | group("workbench/hand_tools/pliers")
+pliers_jaw_tip_right = box(0.010,0.028,0.007)
+  | move(0,-0.067,0)
+  | rot(0,0,31)
+  | move(0.435,-0.095,0.805)
+  | bevel(all,0.0025,segs=1)
+  | mat("pliers_jaw_steel",color=bright_steel,metallic=0.94,roughness=0.20)
+  | pivot((0.435,-0.095,0.805))
+  | group("workbench/hand_tools/pliers")
+
+upgrade_foam_pad = box(0.190,0.125,0.006,at=(0.050,-0.015,0.794))
+  | bevel(all,0.003,segs=1)
+  | mat("upgrade_foam_dark",color=(0.035,0.045,0.045),metallic=0.05,roughness=0.82)
+  | group("workbench/upgrade_module")
+upgrade_board = box(0.160,0.100,0.008,at=(0.050,-0.015,0.800))
+  | bevel(all,0.003,segs=1)
+  | mat("upgrade_board_blue",color=pcb_blue,metallic=0.10,roughness=0.34,emissive=(0.004,0.025,0.070),emissive_strength=0.45)
+  | pivot((0.050,0.035,0.796))
+  | group("workbench/upgrade_module")
+_connector_tooth = box(0.009,0.018,0.004)
+  | mat("upgrade_connector_copper",color=copper,metallic=0.88,roughness=0.25)
+upgrade_connector_teeth = inst(_connector_tooth,
+  at=[(-0.010+0.014*i,-0.071,0.798) for i in range(9)],
+  name="upgrade_connector_tooth",group="workbench/upgrade_module/connector")
+upgrade_main_chip = box(0.046,0.032,0.006,at=(0.025,-0.005,0.807))
+  | mat("chip_black",color=(0.012,0.016,0.016),metallic=0.32,roughness=0.38)
+  | group("workbench/upgrade_module/components")
+upgrade_secondary_chip = box(0.032,0.022,0.005,at=(0.083,0.006,0.806))
+  | mat("chip_black",color=(0.012,0.016,0.016),metallic=0.32,roughness=0.38)
+  | group("workbench/upgrade_module/components")
+_upgrade_capacitor = cyl(0.0045,0.009,segs=18,axis=z)
+  | mat("capacitor_dark_blue",color=(0.018,0.045,0.070),metallic=0.28,roughness=0.42)
+upgrade_capacitors = inst(_upgrade_capacitor,
+  at=[(0.108,-0.026,0.808),(0.108,-0.008,0.808),(0.108,0.010,0.808)],
+  name="upgrade_capacitor",group="workbench/upgrade_module/components")
+_upgrade_trace = box(0.040,0.0025,0.0018)
+  | mat("upgrade_trace_cyan",color=cyan,metallic=0.04,roughness=0.28,emissive=(0.01,0.30,0.62),emissive_strength=1.0)
+upgrade_traces = inst(_upgrade_trace,
+  at=[(0.018,-0.038,0.805),(0.060,-0.028,0.805),(0.030,0.024,0.805),(0.074,0.026,0.805)],
+  rot=[(0,0,0),(0,0,18),(0,0,-12),(0,0,0)],
+  name="upgrade_trace",group="workbench/upgrade_module/marks")
+upgrade_label = text3d("UPG",height=0.018,depth=0.0015)
+  | move(0.083,-0.043,0.805)
+  | mat("upgrade_label_ivory",color=ivory,metallic=0.02,roughness=0.58)
+  | group("workbench/upgrade_module/marks")
+
+_loose_mat_screw = cyl(0.0017,0.012,segs=12,axis=x)
+  | add(cyl(0.0038,0.0028,segs=14,axis=x,at=(-0.0065,0,0)))
+  | mat("loose_screw_steel",color=bright_steel,metallic=0.92,roughness=0.24)
+mat_loose_screws = inst(_loose_mat_screw,
+  at=[(0.230,-0.095,0.796),(0.248,-0.083,0.796),(0.215,-0.075,0.796),(0.260,-0.105,0.796)],
+  rot=[(0,0,18),(0,0,-28),(0,0,48),(0,0,-8)],
+  name="mat_loose_screw",group="workbench/loose_hardware/screws")
+mat_loose_spring = inst(_spring_proto,
+  at=[(0.245,-0.020,0.792)],
+  scale=[(0.75,0.75,0.75)],
+  name="mat_loose_spring",group="workbench/loose_hardware/springs")
+mat_loose_washer = inst(_tray_washer,
+  at=[(0.270,-0.060,0.796),(0.282,-0.052,0.796)],
+  name="mat_loose_washer",group="workbench/loose_hardware/washers")
+
+_binding_post_hex = cyl(0.008,0.008,segs=6,axis=y)
+  | mat("binding_post_hex_dark",color=dark_steel,metallic=0.86,roughness=0.28)
+binding_post_hexes = inst(_binding_post_hex,
+  at=[(0.200,0.312,0.850),(0.248,0.312,0.850),(0.344,0.312,0.850),(0.392,0.312,0.850)],
+  name="binding_post_hex",group="workbench/rear_services/binding_posts")
+_binding_post_metal = cyl(0.0035,0.020,segs=14,axis=y)
+  | mat("binding_post_metal",color=bright_steel,metallic=0.94,roughness=0.20)
+binding_post_shafts = inst(_binding_post_metal,
+  at=[(0.200,0.298,0.850),(0.248,0.298,0.850),(0.344,0.298,0.850),(0.392,0.298,0.850)],
+  name="binding_post_shaft",group="workbench/rear_services/binding_posts")
+_binding_post_red = cyl(0.006,0.008,segs=18,axis=y)
+  | mat("binding_post_red",color=red,metallic=0.05,roughness=0.58)
+binding_post_red_caps = inst(_binding_post_red,
+  at=[(0.200,0.288,0.850),(0.344,0.288,0.850)],
+  name="binding_post_red_cap",group="workbench/rear_services/binding_posts")
+_binding_post_black = cyl(0.006,0.008,segs=18,axis=y)
+  | mat("binding_post_black",color=rubber_black,metallic=0.05,roughness=0.70)
+binding_post_black_caps = inst(_binding_post_black,
+  at=[(0.248,0.288,0.850),(0.392,0.288,0.850)],
+  name="binding_post_black_cap",group="workbench/rear_services/binding_posts")
+_rear_service_cable_segment = cyl(0.0038,0.150,segs=14,axis=x)
+  | mat("rear_service_cable_black",color=rubber_black,metallic=0.02,roughness=0.82)
+rear_service_cable = inst(_rear_service_cable_segment,
+  at=[(0.180,0.309,0.878),(0.310,0.309,0.878),(0.440,0.309,0.878)],
+  name="rear_service_cable_segment",group="workbench/rear_services/cable_clips")
+def cable_clip(cx) = tube([
+  (cx-0.012,0.309,0.872),(cx-0.012,0.309,0.884),(cx+0.012,0.309,0.884),(cx+0.012,0.309,0.872)
+],r=0.0024)
+cable_clip_left = cable_clip(0.190)
+  | mat("cable_clip_steel",color=bright_steel,metallic=0.92,roughness=0.24)
+  | group("workbench/rear_services/cable_clips")
+cable_clip_mid = cable_clip(0.310)
+  | mat("cable_clip_steel",color=bright_steel,metallic=0.92,roughness=0.24)
+  | group("workbench/rear_services/cable_clips")
+cable_clip_right = cable_clip(0.430)
+  | mat("cable_clip_steel",color=bright_steel,metallic=0.92,roughness=0.24)
+  | group("workbench/rear_services/cable_clips")
+
+lamp_clamp = box(0.070,0.052,0.035,at=(0.535,0.286,0.805))
+  | bevel(all,0.005,segs=1)
+  | mat("lamp_clamp_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("workbench/inspection_lamp")
+lamp_vertical_post = cyl(0.010,0.310,segs=20,axis=z,at=(0.535,0.286,0.960))
+  | mat("lamp_arm_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+  | pivot((0.535,0.286,0.805))
+  | group("workbench/inspection_lamp/arm")
+lamp_forward_arm = cyl(0.009,0.285,segs=20,axis=y,at=(0.535,0.155,1.105))
+  | mat("lamp_arm_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+  | pivot((0.535,0.286,1.105))
+  | group("workbench/inspection_lamp/arm")
+lamp_elbow_joint = sphere(0.016,segs=20,at=(0.535,0.286,1.105))
+  | mat("lamp_joint_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | pivot((0.535,0.286,1.105))
+  | group("workbench/inspection_lamp/arm")
+lamp_head_shade = cone(0.047,0.026,0.060,segs=28)
+  | move(0.535,-0.005,1.070)
+  | mat("lamp_shade_dark",color=dark_steel,metallic=0.82,roughness=0.30)
+  | pivot((0.535,-0.005,1.100))
+  | group("workbench/inspection_lamp/head")
+lamp_lens = cyl(0.036,0.006,segs=28,axis=z,at=(0.535,-0.005,1.037))
+  | mat("lamp_lens_warm",color=amber,metallic=0.0,roughness=0.18,emissive=(1.0,0.42,0.08),emissive_strength=2.2)
+  | group("workbench/inspection_lamp/head")
+
+section(workbench_top,0.760)
+clearance(upgrade_board,upgrade_foam_pad)

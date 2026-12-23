@@ -109,31 +109,43 @@ namespace DeepOrbitValidation
                 SetLayerRecursively(tunnelMidsection, 10);
             }
 
-            // Sparse construction/service dressing tiles overlay selected plain midsections.
-            // They use the same 0.98 m pitch but are deliberately not present in every module:
-            // the tunnel should read as a partially fitted pressure tube, not a decorative repeat.
-            int[] dressedModules = { 1, 4, 8, 12 };
-            foreach (int moduleIndex in dressedModules)
+            // Construction/service dressing tiles overlay every midsection as a modular kit.
+            // Validation-only visibility masks put pipes, trays, ducts, walkway sections and
+            // patch panels in deliberately staggered runs so their continuous service lines
+            // interrupt the otherwise exact concentric hoop cadence.
+            for (int moduleIndex = 0; moduleIndex < 15; moduleIndex++)
             {
                 var serviceDressing = ValidationUtility.InstantiateAsset(
                     serviceDressingPrefab,
                     root,
-                    "sparse tunnel service dressing " + moduleIndex,
+                    "modular tunnel service dressing " + moduleIndex,
                     new Vector3(0f, 1.30f, 6.88f + moduleIndex * 0.98f));
                 SetLayerRecursively(serviceDressing, 10);
+                ApplyTunnelDressingVariant(serviceDressing, moduleIndex);
             }
 
             // Practical lights inside the tunnel: alternating warm/cool small sources create the
             // receding ring cadence that the static emissive lenses only identify geometrically.
             for (int i = 0; i < 8; i++)
             {
-                float z = 6.55f + i * 1.72f;
+                float z = 6.55f + i * 1.72f + Mathf.Lerp(-0.14f, 0.14f, StableHash01("tunnel practical z " + i));
                 bool cool = i % 3 == 2;
                 Color color = cool ? new Color(0.36f, 0.56f, 1.0f) : new Color(1.0f, 0.54f, 0.22f);
-                float leftIntensity = cool ? 0.50f : 0.34f;
-                float rightIntensity = cool ? 0.40f : 0.27f;
-                ValidationUtility.AddPointLight(root, "tunnel practical left " + i, new Vector3(-1.45f, 2.42f, z), 3.2f, leftIntensity, color, i % 3 == 0);
-                ValidationUtility.AddPointLight(root, "tunnel practical right " + i, new Vector3(1.45f, 2.42f, z + 0.48f), 3.2f, rightIntensity, color);
+                float leftJitter = Mathf.Lerp(0.72f, 1.32f, StableHash01("tunnel practical left intensity " + i));
+                float rightJitter = Mathf.Lerp(0.70f, 1.28f, StableHash01("tunnel practical right intensity " + i));
+                if (i == 4)
+                    leftJitter *= 0.48f;
+                if (i == 6)
+                    rightJitter *= 0.58f;
+                float leftIntensity = (cool ? 0.50f : 0.34f) * leftJitter;
+                float rightIntensity = (cool ? 0.40f : 0.27f) * rightJitter;
+                float leftRadius = Mathf.Lerp(2.85f, 3.55f, StableHash01("tunnel practical left radius " + i));
+                float rightRadius = Mathf.Lerp(2.75f, 3.45f, StableHash01("tunnel practical right radius " + i));
+                float leftX = -1.45f + Mathf.Lerp(-0.09f, 0.07f, StableHash01("tunnel practical left x " + i));
+                float rightX = 1.45f + Mathf.Lerp(-0.07f, 0.09f, StableHash01("tunnel practical right x " + i));
+                float lightY = 2.42f + Mathf.Lerp(-0.08f, 0.08f, StableHash01("tunnel practical y " + i));
+                ValidationUtility.AddPointLight(root, "tunnel practical left " + i, new Vector3(leftX, lightY, z), leftRadius, leftIntensity, color, i % 3 == 0);
+                ValidationUtility.AddPointLight(root, "tunnel practical right " + i, new Vector3(rightX, lightY, z + 0.48f), rightRadius, rightIntensity, color);
             }
             ValidationUtility.AddPointLight(root, "far tunnel amber glow", new Vector3(0f, 0.75f, 19.6f), 5.8f, 1.35f, new Color(1.0f, 0.48f, 0.20f));
             for (int deckLightIndex = 0; deckLightIndex < 5; deckLightIndex++)
@@ -144,7 +156,7 @@ namespace DeepOrbitValidation
                     "transfer deck warm practical " + deckLightIndex,
                     new Vector3(deckLightIndex % 2 == 0 ? -0.42f : 0.42f, 0.73f, deckZ),
                     2.35f,
-                    0.24f,
+                    0.24f * Mathf.Lerp(0.72f, 1.34f, StableHash01("transfer deck practical intensity " + deckLightIndex)),
                     new Color(1.0f, 0.43f, 0.16f));
             }
 
@@ -384,6 +396,7 @@ namespace DeepOrbitValidation
             ValidationUtility.AddPointLight(root, "canopy overhead warm practical", new Vector3(0f, 1.68f, 0.10f), 0.82f, 0.07f, new Color(1.0f, 0.56f, 0.24f));
 
             TuneValidationPreviewMaterials(root);
+            ApplyTunnelLampLensVariation(root);
 
             // Measure the actual projected foreground relationship before rendering variants.
             // These diagnostics are validation-only and prevent guesses about whether the gloves
@@ -416,6 +429,108 @@ namespace DeepOrbitValidation
         {
             foreach (var transform in root.GetComponentsInChildren<Transform>(true))
                 transform.gameObject.layer = layer;
+        }
+
+        private static void ApplyTunnelDressingVariant(GameObject dressing, int moduleIndex)
+        {
+            int[] pipeModules = { 0, 1, 2, 4, 5, 6, 8, 9, 11, 12, 13 };
+            int[] cableTrayModules = { 1, 2, 3, 5, 6, 8, 9, 10, 12, 13 };
+            int[] ductModules = { 0, 1, 3, 4, 5, 7, 8, 10, 11, 13, 14 };
+            int[] walkwayModules = { 2, 3, 4, 7, 8, 11, 12 };
+            int[] patchModules = { 0, 3, 5, 8, 10, 13 };
+            int[] floorModules = { 0, 2, 4, 6, 8, 10, 12, 14 };
+            int[] workLightModules = { 0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14 };
+            int[] diagnosticDropModules = { 1, 6, 10 };
+            int[] airLineDropModules = { 3, 8, 12 };
+            int[] looseLoopModules = { 5, 11 };
+            foreach (var renderer in dressing.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                string path = ValidationUtility.TransformPath(renderer.transform).ToLowerInvariant();
+                bool visible = true;
+                if (path.Contains("/dressing/cable_tray/diagnostic_drop"))
+                    visible = ModuleIn(diagnosticDropModules, moduleIndex);
+                else if (path.Contains("/dressing/cable_tray/loose_loop"))
+                    visible = ModuleIn(looseLoopModules, moduleIndex);
+                else if (path.Contains("/dressing/cable_tray/"))
+                    visible = ModuleIn(cableTrayModules, moduleIndex);
+                else if (path.Contains("/dressing/service_duct/temporary_drop"))
+                    visible = ModuleIn(airLineDropModules, moduleIndex);
+                else if (path.Contains("/dressing/service_duct/"))
+                    visible = ModuleIn(ductModules, moduleIndex);
+                else if (path.Contains("/dressing/pipes/"))
+                    visible = ModuleIn(pipeModules, moduleIndex);
+                else if (path.Contains("/dressing/walkway/"))
+                    visible = ModuleIn(walkwayModules, moduleIndex);
+                else if (path.Contains("/dressing/patch_panels/"))
+                    visible = ModuleIn(patchModules, moduleIndex);
+                else if (path.Contains("/dressing/floor/"))
+                    visible = ModuleIn(floorModules, moduleIndex);
+                else if (path.Contains("/dressing/work_lights/"))
+                    visible = ModuleIn(workLightModules, moduleIndex);
+                renderer.enabled = visible;
+            }
+        }
+
+        private static bool ModuleIn(int[] modules, int moduleIndex)
+        {
+            return Array.IndexOf(modules, moduleIndex) >= 0;
+        }
+
+        private static float TunnelModuleValueScale(string path)
+        {
+            const string marker = "receding tunnel midsection ";
+            int start = path.IndexOf(marker, StringComparison.Ordinal);
+            if (start < 0)
+                return 1.0f;
+            start += marker.Length;
+            int end = path.IndexOf('/', start);
+            string token = end > start ? path.Substring(start, end - start) : path.Substring(start);
+            if (!int.TryParse(token, out int moduleIndex))
+                return 1.0f;
+            return Mathf.Lerp(0.90f, 1.08f, StableHash01("tunnel module tint " + moduleIndex));
+        }
+
+        private static void ApplyTunnelLampLensVariation(GameObject root)
+        {
+            int variedLenses = 0;
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                string path = ValidationUtility.TransformPath(renderer.transform).ToLowerInvariant();
+                if (!path.Contains("receding tunnel midsection") && !path.Contains("modular tunnel service dressing"))
+                    continue;
+                Material[] sourceMaterials = renderer.sharedMaterials;
+                if (sourceMaterials == null || sourceMaterials.Length == 0)
+                    continue;
+                Material[] variedMaterials = new Material[sourceMaterials.Length];
+                bool changed = false;
+                for (int i = 0; i < sourceMaterials.Length; i++)
+                {
+                    Material source = sourceMaterials[i];
+                    variedMaterials[i] = source;
+                    if (source == null)
+                        continue;
+                    string materialName = source.name.ToLowerInvariant();
+                    bool variableLens =
+                        materialName.Contains("mid_lamp_lens") ||
+                        materialName.Contains("mid_inspection_strip") ||
+                        materialName.Contains("mid_floor_work_lens") ||
+                        materialName.Contains("mid_transfer_edge_lens") ||
+                        materialName.Contains("dressing_work_lens");
+                    if (!variableLens)
+                        continue;
+                    var copy = new Material(source);
+                    float scale = Mathf.Lerp(0.58f, 1.28f, StableHash01(path + "/lens" + i));
+                    if (StableHash01(path + "/lensdrop" + i) < 0.075f)
+                        scale *= 0.22f;
+                    ScaleValidationEmissive(copy, scale);
+                    variedMaterials[i] = copy;
+                    changed = true;
+                    variedLenses++;
+                }
+                if (changed)
+                    renderer.sharedMaterials = variedMaterials;
+            }
+            Debug.Log("Reference02 validation tunnel lamp lens variations " + variedLenses);
         }
 
         private static void HideCompositionGlass(Transform cockpitRoot)
@@ -610,9 +725,9 @@ namespace DeepOrbitValidation
             int variantCount = 0;
             proceduralAgingMeshes = 0;
             var agedUvMeshes = new Dictionary<Mesh, Mesh>();
-            Texture2D heavyGrime = CreateValidationGrimeTexture("validation heavy hull grime", 2311, 0.30f);
-            Texture2D mediumGrime = CreateValidationGrimeTexture("validation medium industrial grime", 7331, 0.21f);
-            Texture2D subtleGrime = CreateValidationGrimeTexture("validation subtle cockpit grime", 9173, 0.14f);
+            Texture2D heavyGrime = CreateValidationGrimeTexture("validation heavy hull grime", 2311, 0.28f);
+            Texture2D mediumGrime = CreateValidationGrimeTexture("validation medium industrial grime", 7331, 0.19f);
+            Texture2D subtleGrime = CreateValidationGrimeTexture("validation subtle cockpit grime", 9173, 0.12f);
             foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 string path = ValidationUtility.TransformPath(renderer.transform).ToLowerInvariant();
@@ -675,6 +790,7 @@ namespace DeepOrbitValidation
                     float valueVariation = pressureFabric
                         ? Mathf.Lerp(0.95f, 1.045f, hash)
                         : Mathf.Lerp(0.82f, 1.10f, hash);
+                    valueVariation *= TunnelModuleValueScale(path);
                     float saturationVariation = pressureFabric
                         ? Mathf.Lerp(0.96f, 1.02f, StableHash01(path + "/sat" + i))
                         : Mathf.Lerp(0.84f, 1.04f, StableHash01(path + "/sat" + i));
@@ -693,7 +809,8 @@ namespace DeepOrbitValidation
                         {
                             float ox = StableHash01(path + "/ageox" + i);
                             float oy = StableHash01(path + "/ageoy" + i);
-                            copy.SetVector("baseColorTexture_ST", new Vector4(1f, 1f, ox, oy));
+                            float tileScale = Mathf.Lerp(0.88f, 1.14f, StableHash01(path + "/agetile" + i));
+                            copy.SetVector("baseColorTexture_ST", new Vector4(tileScale, tileScale, ox, oy));
                         }
                     }
                     variedMaterials[i] = copy;
@@ -797,17 +914,24 @@ namespace DeepOrbitValidation
                 for (int x = 0; x < size; x++)
                 {
                     float u = x / (float)size;
-                    float large = ValidationFbm01(u, v, seed);
-                    float fine = ValidationTileableNoise(u * 32f, v * 32f, 32, 32, seed + 17);
-                    float verticalStreak = ValidationTileableNoise(u * 5f, v * 28f, 5, 28, seed + 31);
-                    float crossStreak = ValidationTileableNoise(u * 27f, v * 6f, 27, 6, seed + 47);
-                    float streak = Mathf.Max(verticalStreak, crossStreak * 0.72f);
-                    float blotch = Mathf.Pow(large, 1.70f);
-                    float streakMask = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streak - 0.42f) / 0.38f));
-                    float dirt = blotch * 0.55f + streakMask * 0.42f + fine * 0.06f;
-                    float scratch = fine > 0.965f ? 0.045f : 0.0f;
-                    float value = Mathf.Clamp01(1.0f - amplitude * (dirt * 1.08f + scratch));
-                    float warm = 1.0f + (large - 0.5f) * 0.035f;
+                    float warpU = (ValidationFbm01(u, v, seed + 101) - 0.5f) * 0.16f;
+                    float warpV = (ValidationFbm01(u, v, seed + 149) - 0.5f) * 0.16f;
+                    float warpedU = u + warpU;
+                    float warpedV = v + warpV;
+                    float large = ValidationFbm01(warpedU, warpedV, seed);
+                    float medium = ValidationFbm01(warpedU * 2f, warpedV * 2f, seed + 67);
+                    float fine = ValidationTileableNoise(warpedU * 32f, warpedV * 32f, 32, 32, seed + 17);
+                    float streakX = ValidationTileableNoise(warpedU * 5f, warpedV * 13f, 5, 13, seed + 31);
+                    float streakY = ValidationTileableNoise(warpedU * 13f, warpedV * 5f, 13, 5, seed + 47);
+                    float streakMaskX = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.64f) / 0.24f));
+                    float streakMaskY = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.64f) / 0.24f));
+                    float multidirectionalStain = (streakMaskX + streakMaskY) * 0.5f;
+                    float blotch = Mathf.Pow(large, 1.35f);
+                    float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.58f) / 0.25f));
+                    float dirt = blotch * 0.58f + patch * 0.25f + multidirectionalStain * 0.12f + fine * 0.05f;
+                    float scratch = fine > 0.978f ? 0.025f : 0.0f;
+                    float value = Mathf.Clamp01(1.0f - amplitude * (dirt * 0.90f + scratch));
+                    float warm = 1.0f + (large - 0.5f) * 0.025f;
                     byte r = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * warm), 0, 255);
                     byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value), 0, 255);
                     byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * (2.0f - warm)), 0, 255);

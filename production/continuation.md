@@ -39,11 +39,15 @@ Completed locally:
 29. Production circular docking-tunnel/rectangular-corridor transition adapter with measured Unity closure: `production/asset-review-021.md`.
 30. Drone claw-chain and docking-clamp shear-pin/hydraulic pivot hierarchy refinement: `production/asset-review-022.md`.
 31. Third rendered Unity production interface and articulation closure pass: `production/unity-validation-003.md`.
+32. Static corridor breadth variants, hull-breach tear presets and cryo service-detail pass: `production/asset-review-023.md`.
+33. Fourth rendered Unity static-breadth/service-detail validation pass: `production/unity-validation-004.md`.
 
 Current Sculta masters:
 
 - `assets/sculta/airlock_corridor_connection_trim.sculta`
 - `assets/sculta/airlock_corridor_module.sculta`
+- `assets/sculta/airlock_corridor_plain_variant.sculta`
+- `assets/sculta/airlock_corridor_damaged_variant.sculta`
 - `assets/sculta/airlock_door_corridor_adapter.sculta`
 - `assets/sculta/tunnel_corridor_transition_adapter.sculta`
 - `assets/sculta/airlock_pressure_door.sculta`
@@ -57,6 +61,7 @@ Current Sculta masters:
 - `assets/sculta/gf731_curved_wayfinding_variant.sculta`
 - `assets/sculta/hull_breach_fragment_kit.sculta`
 - `assets/sculta/hull_breach_noncircular_variant.sculta`
+- `assets/sculta/hull_breach_tear_presets.sculta`
 - `assets/sculta/recovery_drone.sculta`
 - `assets/sculta/tiling_validation_assembly.sculta`
 - `assets/sculta/unity_calibration_assembly.sculta`
@@ -73,20 +78,22 @@ The second rendered validation pass is documented in `production/unity-validatio
 
 The third rendered validation pass is documented in `production/unity-validation-003.md`. It closes both measured interface problems and re-tests the first refined articulation hierarchies. For the pressure-door/corridor adapter, the structural frame gap remains `0 m`, the real 17.5 mm host-threshold overlap is covered by a removable bridge, bridge end heights are within approximately `2 mm` of both host walking datums, the corridor-to-door drop is `5.8 mm` versus the measured `6 mm`, and the hard reducer preserves the pressure-door bottleneck at a measured `1.0885 m` clear width. For the new tunnel/corridor transition adapter, rectangular and circular structural joints are flush, both bolt systems straddle their interfaces, the measured `1.24 × 2.10 m` and `4.60 m` clear apertures are preserved, the `6.3821` clear-area ratio is retained, the circular center offset is the required `1.134 m`, and both walkway ends close within approximately `2 mm`. Drone claw chains now carry shell+knuckle+tip together, and docking jaw chains carry jaw+drive-pin together under encoded shear-pin pivots; hydraulic telescoping, cryo struts and data-core spring motion remain later rig work.
 
+The fourth rendered validation pass is documented in `production/unity-validation-004.md`. It integrates the plain/damaged corridor variants, hull-breach tear presets and cryo static service-detail pass. Key results: all 21 current GLBs copy/import successfully, 30 scenes and 118 final screenshots complete, 57 measurements and 15 articulation records are written, mixed normal/plain/damaged corridor modules retain exact `1.20 m` pitch and `1.24 × 2.10 m` clear openings, and exact vertex-bound import checks leave zero axis warnings. The pass also corrects detail-shot composition so the plain service hardware, damaged bay/window/lighting/grate evidence, three hull preset scales and cryo gauge/valve/connector/latch details are all separately readable.
+
 Windows player/gameplay acceptance remains a later optional phase and cannot be claimed from macOS editor work alone. Unity visual/import validation likewise does not replace later collision, articulation, lighting or interactive grazing-angle checks.
 
 ## Immediate next independent work
 
 These can continue without blocking on further engine setup:
 
-1. Articulation follow-up: encode production telescoping constraints for drone leg hydraulics and docking clamp barrel/rod/hose behavior; then prepare cryo lift-strut constraints and data-core spring/connector motion.
+1. Articulation follow-up: encode production telescoping constraints for drone leg hydraulics and docking clamp barrel/rod/hose behavior; then prepare cryo lift-strut/latch constraints and data-core spring/connector motion.
 2. Data-core follow-up: optional true sloped keyway lead-ins and connector latch shell if the rear connector becomes a hero close-up; collision validation remains separate.
-3. Hull-breach follow-up: optional generalized small/medium/large non-circular tear presets; interactive/video grazing-angle inspection only if doubler or honeycomb seams become hero shots.
-4. Wayfinding follow-up: optional continuous-stroke block-letter library or radius variants if hero placement requires them; current segmented text is validated as readable and correctly oriented.
-5. Cryo follow-up: single-pod export/layout if needed, latch linkage, manifold gauge and valve packing; investigate the small rotated-instance bounds delta only if precise rotated-part bounds matter.
-6. Docking/airlock follow-up: plain/no-window corridor variant, full damaged/light-out module variant and selective damage/collision pass.
-7. Perform collision/traversability validation separately; Unity validation 003 was visual/import/interface/pivot validation, not gameplay collision validation.
-8. Optional interactive/video grazing-angle pass for the two new adapter interfaces if either becomes a hero camera route.
+3. Hull-breach follow-up: optional integration of the small/medium/large tear presets into specific hull/corridor wall layouts, or additional sector-specific tear shapes; interactive/video grazing-angle inspection only if doubler or honeycomb seams become hero shots.
+4. Wayfinding follow-up: optional continuous-stroke block-letter library or radius variants if hero placement requires them; current segmented text is validated as readable and correctly oriented. This is now the next aesthetic-breadth candidate because the higher-priority corridor variants, hull presets and cryo static detail are closed.
+5. Cryo follow-up: single-pod export/layout if needed plus production canopy lift-strut/latch kinematics; static gauge/valve/connector/latch detail is already present.
+6. Docking/airlock follow-up: optional damage states for other modules or additional selective damage/collision treatment; plain/no-window and damaged/light-out corridor variants are already closed.
+7. Perform collision/traversability validation separately; Unity validation 004 was visual/import/interface/pivot validation, not gameplay collision validation.
+8. Optional interactive/video grazing-angle pass for adapter interfaces, damaged corridors or hull tear presets if any become hero camera routes.
 
 ## Validation habit
 
@@ -96,7 +103,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-022.md`; the Unity close-up, interface, articulation, grazing-angle and adapter-closure interpretations are in `production/unity-validation-001.md` through `production/unity-validation-003.md`.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-023.md`; the Unity close-up, interface, articulation, grazing-angle, adapter-closure and static-variant interpretations are in `production/unity-validation-001.md` through `production/unity-validation-004.md`.
 
 ## Important interaction rule
 

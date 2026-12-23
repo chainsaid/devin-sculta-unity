@@ -48,6 +48,7 @@ namespace DeepOrbitValidation
             TryBuildScene(report, "Calibration", () => BuildCalibration(assets, report, screenshotRoot));
             TryBuildScene(report, "Tiling validation assembly", () => BuildTilingAssembly(assets, report, screenshotRoot));
             TryBuildScene(report, "Production corridor and tunnel tiling", () => BuildProductionTiling(assets, report, screenshotRoot));
+            TryBuildScene(report, "Corridor plain and damaged variant tiling", () => BuildCorridorVariantTiling(assets, report, screenshotRoot));
             TryBuildScene(report, "Door plus corridor assembly", () => BuildDoorPlusCorridor(assets, report, screenshotRoot));
             TryBuildScene(report, "Tunnel to corridor transition", () => BuildTunnelToCorridorTransition(assets, report, screenshotRoot));
             BuildHeroAssets(assets, report, screenshotRoot);
@@ -132,7 +133,7 @@ namespace DeepOrbitValidation
                 var light = detailFill.AddComponent<Light>();
                 light.type = LightType.Directional;
                 light.color = new Color(0.78f, 0.86f, 1.0f, 1.0f);
-                light.intensity = 0.25f;
+                light.intensity = 0.55f;
                 light.shadows = LightShadows.None;
             }
             string output = Path.Combine(screenshotRoot, shotName + ".png");
@@ -749,6 +750,125 @@ namespace DeepOrbitValidation
             camera.transform.position = new Vector3(tunnelX + 1.55f, -0.68f, -1.65f);
             camera.transform.LookAt(new Vector3(tunnelX, -1.42f, -0.98f));
             ValidationUtility.RenderCameraShot(report, sceneName, "production_docking_splice_closeup", camera, Path.Combine(screenshotRoot, "production_docking_splice_closeup.png"), "docking midsection seam closeup; splice/gasket overlap and tiling z-fighting inspection", new Vector3(tunnelX, -1.42f, -0.98f));
+
+            return SaveScene(scene, sceneName);
+        }
+
+
+        private static string BuildCorridorVariantTiling(Dictionary<string, LoadedAsset> assets, ValidationReport report, string screenshotRoot)
+        {
+            var root = StartScene(out var scene);
+            const string sceneName = "CorridorVariantTiling";
+            var camera = ValidationUtility.CreateCamera(root, "Validation camera");
+            ValidationUtility.SetupEnvironment(root, new Vector3(0f, -0.75f, 0f), 6.5f, false);
+
+            const float corridorX = 0f;
+            const float corridorY = -2.25f;
+            string[] moduleAssets =
+            {
+                "airlock_corridor_module",
+                "airlock_corridor_plain_variant",
+                "airlock_corridor_module",
+                "airlock_corridor_damaged_variant",
+                "airlock_corridor_plain_variant"
+            };
+            GameObject plainModule = null;
+            GameObject damagedModule = null;
+            for (int i = 0; i < moduleAssets.Length; i++)
+            {
+                float z = (i - 2) * 1.20f;
+                var module = ValidationUtility.InstantiateAsset(
+                    assets[moduleAssets[i]].prefab,
+                    root,
+                    "variant_sequence_" + i + "_" + moduleAssets[i],
+                    new Vector3(corridorX, corridorY, z));
+                if (i == 1)
+                    plainModule = module;
+                if (i == 3)
+                    damagedModule = module;
+            }
+
+            // Sparse collars straddle the plain/normal and damaged/plain interfaces rather than every joint.
+            ValidationUtility.InstantiateAsset(assets["airlock_corridor_connection_trim"].prefab, root, "variant_trim_plain_normal_joint", new Vector3(corridorX, corridorY, -0.60f));
+            ValidationUtility.InstantiateAsset(assets["airlock_corridor_connection_trim"].prefab, root, "variant_trim_damaged_plain_joint", new Vector3(corridorX, corridorY, 1.80f));
+
+            // Practical lights are deliberately omitted inside the damaged module. Neighboring
+            // normal/plain modules retain warm working light; the damaged bay receives only a dim
+            // cool inspection spill so its light-out state remains readable in the axis shot.
+            float[] litModuleZ = { -2.4f, -1.2f, 0f, 2.4f };
+            for (int i = 0; i < litModuleZ.Length; i++)
+                ValidationUtility.AddPointLight(root, "variant corridor practical " + i, new Vector3(corridorX, corridorY + 1.82f, litModuleZ[i]), 2.3f, 1.35f, new Color(1.0f, 0.66f, 0.38f));
+            ValidationUtility.AddPointLight(root, "damaged module dim inspection spill", new Vector3(corridorX + 0.30f, corridorY + 1.25f, 1.20f), 2.0f, 0.20f, new Color(0.45f, 0.62f, 1.0f));
+
+            ValidationUtility.CreateColoredBox(root, "variant corridor neutral ground", new Vector3(0f, -2.76f, 0.25f), new Vector3(6.5f, 0.045f, 9.3f), new Color(0.145f, 0.155f, 0.160f, 1f), 0.02f, 0.30f);
+            var positiveEndWall = ValidationUtility.CreateBackdropWall(root, "variant positive end neutral backdrop", new Vector3(0f, -0.45f, 4.65f), new Vector2(7f, 6.5f), true);
+            var negativeEndWall = ValidationUtility.CreateBackdropWall(root, "variant negative end neutral backdrop", new Vector3(0f, -0.45f, -4.65f), new Vector2(7f, 6.5f), true);
+            ValidationUtility.AddPointLight(root, "variant positive backdrop soft light", new Vector3(0f, -0.1f, 3.55f), 6.0f, 1.0f, new Color(0.65f, 0.75f, 1.0f));
+            ValidationUtility.AddPointLight(root, "variant negative backdrop soft light", new Vector3(0f, -0.1f, -3.55f), 6.0f, 0.8f, new Color(0.65f, 0.75f, 1.0f));
+
+            positiveEndWall.SetActive(false);
+            negativeEndWall.SetActive(false);
+            RenderPerspectiveShot(report, sceneName, "corridor_variant_exterior_iso", camera, screenshotRoot,
+                new Vector3(4.2f, 2.8f, -6.3f), new Vector3(0f, -1.10f, 0f), 45f,
+                "five-module corridor sequence normal/plain/normal/damaged/plain at exact 1.20 m pitch; end walls hidden only for exterior view", 0.025f, 35f);
+            positiveEndWall.SetActive(true);
+            negativeEndWall.SetActive(true);
+
+            camera.orthographic = false;
+            camera.fieldOfView = 54f;
+            camera.nearClipPlane = 0.012f;
+            camera.farClipPlane = 32f;
+            camera.transform.position = new Vector3(corridorX, corridorY + 1.18f, -3.62f);
+            camera.transform.LookAt(new Vector3(corridorX, corridorY + 1.18f, 3.15f));
+            ValidationUtility.RenderCameraShot(report, sceneName, "corridor_variant_axis_tiling", camera, Path.Combine(screenshotRoot, "corridor_variant_axis_tiling.png"), "inside mixed corridor at eye height; plain modules break repetition while damaged module remains dark but tiled", new Vector3(corridorX, corridorY + 1.18f, 3.15f));
+
+            camera.fieldOfView = 38f;
+            camera.transform.position = new Vector3(corridorX - 0.34f, corridorY + 1.32f, 0.28f);
+            camera.transform.LookAt(new Vector3(corridorX, corridorY + 1.15f, 1.82f));
+            ValidationUtility.RenderCameraShot(report, sceneName, "corridor_variant_damaged_plain_trim_joint", camera, Path.Combine(screenshotRoot, "corridor_variant_damaged_plain_trim_joint.png"), "sparse collar straddling damaged/plain module interface; verifies damage remains inside the 1.20 m module envelopes", new Vector3(corridorX, corridorY + 1.15f, 1.82f));
+
+            RenderFramed(report, sceneName, "corridor_variant_plain_service_in_tiling", plainModule, camera, screenshotRoot,
+                new Vector3(1f, 0.30f, -0.55f), new[] { "plain_service_access_panel", "plain_service_panel_inset", "plain_service_pull_handle" }, false, 1.42f, false,
+                "plain module service plate in the tiled sequence; checks replacement value rather than a simple deleted window");
+            camera.fieldOfView = 42f;
+            camera.transform.position = new Vector3(corridorX - 0.30f, corridorY + 1.20f, 0.58f);
+            camera.transform.LookAt(new Vector3(corridorX + 0.53f, corridorY + 0.98f, 1.18f));
+            ValidationUtility.RenderCameraShot(report, sceneName, "corridor_variant_damaged_bay_in_tiling", camera, Path.Combine(screenshotRoot, "corridor_variant_damaged_bay_in_tiling.png"), "interior view across the damaged module exposed service bay while neighboring modules remain tiled; hanging cover stays inside the envelope", new Vector3(corridorX + 0.53f, corridorY + 0.98f, 1.18f));
+            RenderFramed(report, sceneName, "corridor_variant_broken_window_in_tiling", damagedModule, camera, screenshotRoot,
+                new Vector3(1f, 0.30f, -0.55f), new[] { "window_glass_shard", "window_retainer", "window_scorch" }, false, 1.45f, false,
+                "damaged module fractured window and loose retainer evidence within an otherwise continuous corridor");
+
+            AddMeasurement(report, sceneName, "variant sequence authored center pitch", 1.20f, "m",
+                "module centers are explicitly placed at -2.40,-1.20,0,1.20,2.40 m in the mixed sequence");
+            if (ValidationUtility.TryComputeBounds(damagedModule, out Bounds damagedBounds))
+            {
+                AddMeasurement(report, sceneName, "damaged corridor measured Unity axial size", damagedBounds.size.z, "m",
+                    "renderer-bounds axial envelope of the damaged module; should remain 1.20 m so damage does not intrude into neighboring modules");
+            }
+            if (ValidationUtility.TryComputeBounds(plainModule, out Bounds plainBounds))
+            {
+                AddMeasurement(report, sceneName, "plain corridor measured Unity axial size", plainBounds.size.z, "m",
+                    "renderer-bounds axial envelope of the plain module; should remain 1.20 m for direct replacement tiling");
+            }
+
+            Transform damagedFrame = FindExactTransform(damagedModule, "corridor_end_frame_0");
+            var damagedFrameRenderer = damagedFrame == null ? null : damagedFrame.GetComponent<MeshRenderer>();
+            if (damagedFrameRenderer != null && TryMeasureRingAperture(damagedFrameRenderer, out float damagedWidth, out float damagedHeight, out string damagedEvidence))
+            {
+                AddMeasurement(report, sceneName, "damaged corridor measured clear opening width", damagedWidth, "m",
+                    "mesh-plane intersection measurement of damaged corridor end frame; " + damagedEvidence);
+                AddMeasurement(report, sceneName, "damaged corridor measured clear opening height", damagedHeight, "m",
+                    "mesh-plane intersection measurement of damaged corridor end frame; " + damagedEvidence);
+            }
+            Transform plainFrame = FindExactTransform(plainModule, "corridor_end_frame_0");
+            var plainFrameRenderer = plainFrame == null ? null : plainFrame.GetComponent<MeshRenderer>();
+            if (plainFrameRenderer != null && TryMeasureRingAperture(plainFrameRenderer, out float plainWidth, out float plainHeight, out string plainEvidence))
+            {
+                AddMeasurement(report, sceneName, "plain corridor measured clear opening width", plainWidth, "m",
+                    "mesh-plane intersection measurement of plain corridor end frame; " + plainEvidence);
+                AddMeasurement(report, sceneName, "plain corridor measured clear opening height", plainHeight, "m",
+                    "mesh-plane intersection measurement of plain corridor end frame; " + plainEvidence);
+            }
 
             return SaveScene(scene, sceneName);
         }
@@ -1753,6 +1873,19 @@ namespace DeepOrbitValidation
                 {
                     new DetailSpec("window_detail", new[] { "corridor/window", "window_" }, new Vector3(1f, 0.35f, -0.70f), 1.45f, false, false, "window frame/glass material slots and wall contact")
                 },
+                ["airlock_corridor_plain_variant"] = new[]
+                {
+                    new DetailSpec("service_access_closeup", new[] { "plain_service_access_panel", "plain_service_panel_inset", "plain_service_pull_handle" }, new Vector3(1f, 0.28f, -0.55f), 1.42f, false, false, "plain-variant bolted service access plate, inset and pull handle replacing the window bay"),
+                    new DetailSpec("junction_conduit_closeup", new[] { "plain_wall_junction_box", "plain_wall_junction_cover", "plain_vertical_drop_conduit" }, new Vector3(0.45f, 0.20f, 0.65f), 1.55f, false, false, "plain-variant conduit run, clamps, junction cover and vertical service drop")
+                },
+                ["airlock_corridor_damaged_variant"] = new[]
+                {
+                    new DetailSpec("broken_window_closeup", new[] { "window_glass_shard", "window_retainer", "window_scorch" }, new Vector3(1f, 0.30f, -0.55f), 1.48f, false, false, "fractured window shards, displaced retainer sections and scorched frame caps"),
+                    new DetailSpec("exposed_service_bay_closeup", new[] { "exposed_service_bay", "missing_panel_bright_tear", "damaged_service_cover" }, new Vector3(-1f, 0.26f, -0.48f), 1.45f, false, false, "missing wall panel, exposed conduits, bright torn edges and hanging service cover"),
+                    new DetailSpec("dead_lighting_closeup", new[] { "dead_lamp_reflector", "dead_lamp_socket_backing", "dead_lamp_contact" }, new Vector3(-0.30f, -1f, -0.20f), 1.70f, false, false, "dead light socket, reflector, contacts and fractured lens viewed from below inside the corridor"),
+                    new DetailSpec("severed_ceiling_services_closeup", new[] { "ceiling_pipe_red_end_collar" }, new Vector3(-0.24f, -1f, 0.20f), 1.60f, false, false, "severed red ceiling pipe stubs and end collars with continuous black/copper services in context"),
+                    new DetailSpec("displaced_grate_closeup", new[] { "displaced_grate" }, new Vector3(0.35f, 1f, -0.35f), 1.40f, false, false, "shifted floor grate segment and scored exposed floor-pan edge")
+                },
                 ["airlock_corridor_connection_trim"] = new[]
                 {
                     new DetailSpec("service_connector_closeup", new[] { "service_connector", "service_socket" }, new Vector3(0.75f, 0.38f, 1f), 1.55f, false, false, "socket shells, inserts, cover hinge and cable contact"),
@@ -1790,6 +1923,12 @@ namespace DeepOrbitValidation
                     new DetailSpec("nc_honeycomb_doubler_closeup", new[] { "nc_honeycomb_cell_0" }, new Vector3(0.45f, 0.24f, 1f), 1.55f, false, true, "non-circular honeycomb/doubler seating"),
                     new DetailSpec("nc_copper_closeup", new[] { "nc_cable_end_wires", "nc_cable_end_crimp", "nc_cable_end_collar" }, new Vector3(0.45f, 0.24f, 1f), 1.60f, false, false, "non-circular cable crimp/copper readability")
                 },
+                ["hull_breach_tear_presets"] = new[]
+                {
+                    new DetailSpec("small_puncture_preset", new[] { "tear_presets_small" }, new Vector3(0.28f, 0.20f, 1f), 1.28f, false, false, "small service-panel puncture preset coupon with exposed-core windows and loose cover"),
+                    new DetailSpec("medium_core_preset", new[] { "medium_honeycomb_cell", "medium_doubler_plate", "medium_reinforcement_rib" }, new Vector3(0.34f, 0.22f, 1f), 1.42f, false, false, "medium vertical tear honeycomb, doubler and rib density"),
+                    new DetailSpec("large_services_preset", new[] { "large_pipe_end", "large_cable_end", "large_broken_pipe_run" }, new Vector3(-0.22f, 0.22f, 1f), 1.48f, false, false, "large horizontal structural rip with severed rigid pipe, hex collar and cable end")
+                },
                 ["gf731_wayfinding_kit"] = new[]
                 {
                     new DetailSpec("airlock_small_text", new[] { "direction_airlock" }, new Vector3(0f, 0.055f, 1f), 1.38f, true, false, "orthographic small AIRLOCK text and screw/washer z-fighting check"),
@@ -1802,7 +1941,11 @@ namespace DeepOrbitValidation
                 ["cryo_pod"] = new[]
                 {
                     new DetailSpec("canopy_hinge_closeup", new[] { "ca734_partial_open/canopy/hinge" }, new Vector3(0.85f, 0.30f, 0.75f), 1.55f, false, false, "hero canopy hinge hardware and contact shadows"),
-                    new DetailSpec("tray_seal_closeup", new[] { "cryo_tray_seal_0" }, new Vector3(0.65f, 0.75f, 0.55f), 1.48f, false, false, "tray seal seating and translucent canopy/material layering")
+                    new DetailSpec("tray_seal_closeup", new[] { "cryo_tray_seal_0" }, new Vector3(0.65f, 0.75f, 0.55f), 1.48f, false, false, "tray seal seating and translucent canopy/material layering"),
+                    new DetailSpec("manifold_gauge_closeup", new[] { "gauge_stem_closed", "manifold_gauge_body_0", "manifold_gauge_bezel_0", "manifold_gauge_face_0", "manifold_gauge_needle_0", "manifold_gauge_hub_0" }, new Vector3(0.18f, 0.14f, -1f), 2.65f, false, false, "foot-end manifold pressure gauge stem, bezel, face, needle and hub"),
+                    new DetailSpec("valve_packing_closeup", new[] { "valve_packing_nut_1", "valve_packing_washer_1", "cryo_valve_stem_1", "valve_locknut_1", "cryo_valve_wheel_1" }, new Vector3(-0.75f, 0.35f, -0.35f), 2.25f, false, false, "right-side valve stem, graphite packing washer, hex nut, locknut and handwheel seating"),
+                    new DetailSpec("service_connector_closeup", new[] { "service_qd_hex_collar_0", "service_qd_lockring_0", "service_qd_red_insert_0", "service_qd_retaining_tang_0" }, new Vector3(0.85f, 0.30f, -0.32f), 2.05f, false, false, "quick-disconnect hex collar, lockring, colored insert and retaining tang"),
+                    new DetailSpec("latch_linkage_closeup", new[] { "latch_linkage_cross_shaft_0", "latch_linkage_bellcrank_0", "latch_link_arm_left_closed", "latch_link_arm_right_closed", "latch_link_end_clevis_0" }, new Vector3(0.65f, 0.55f, 0.70f), 1.48f, false, false, "engaged foot latch cross-shaft, bellcrank, linkage arms and end clevises")
                 },
                 ["data_core_rack"] = new[]
                 {

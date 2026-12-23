@@ -350,7 +350,7 @@ namespace DeepOrbitValidation
                 .Select(t => t.name + " local=" + ValidationUtility.Vec(t.localPosition))
                 .ToList();
 
-            if (ValidationUtility.TryComputeBounds(instance, out Bounds bounds))
+            if (ValidationUtility.TryComputeExactMeshBounds(instance, out Bounds bounds))
             {
                 result.measured_size_x = bounds.size.x;
                 result.measured_size_y = bounds.size.y;
@@ -363,8 +363,8 @@ namespace DeepOrbitValidation
                             Mathf.Abs(result.size_delta_y) <= tolerance &&
                             Mathf.Abs(result.size_delta_z) <= tolerance;
                 result.axis_size_check = pass
-                    ? "pass: Unity bounds match glTF X/Y/Z dimensions within 6 mm"
-                    : "warning: Unity bounds differ from glTF dimensions beyond 6 mm";
+                    ? "pass: Unity exact vertex bounds match glTF X/Y/Z dimensions within 6 mm"
+                    : "warning: Unity exact vertex bounds differ from glTF dimensions beyond 6 mm";
                 result.bounds_contributors = DescribeBoundsContributors(instance);
             }
 

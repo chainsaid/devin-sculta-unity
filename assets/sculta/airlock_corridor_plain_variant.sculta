@@ -139,7 +139,7 @@ _plain_vent_slat = box(0.012,0.155,0.018)
   | bevel(all,0.003,segs=1)
   | mat("plain_vent_dark_steel", color=(0.065,0.072,0.070), metallic=0.68, roughness=0.42)
 plain_vent_slats = inst(_plain_vent_slat,
-  at=[(0.586,-0.365,1.565),(0.586,-0.365,1.615),(0.586,-0.365,1.665),(0.586,-0.365,1.715)],
+  at=[(0.586,-0.365,1.200),(0.586,-0.365,1.250),(0.586,-0.365,1.300),(0.586,-0.365,1.350)],
   name="plain_vent_slat", group="plain_corridor/service_access/ventilation")
 
 # Surface conduit and junction box make the no-window bay a purposeful service wall.

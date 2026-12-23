@@ -56,6 +56,34 @@ namespace DeepOrbitValidation
             return found;
         }
 
+        public static bool TryComputeExactMeshBounds(GameObject root, out Bounds bounds)
+        {
+            var filters = root.GetComponentsInChildren<MeshFilter>(true);
+            bool found = false;
+            bounds = new Bounds(root.transform.position, Vector3.zero);
+            foreach (var filter in filters)
+            {
+                Mesh mesh = filter.sharedMesh;
+                if (mesh == null)
+                    continue;
+                Vector3[] vertices = mesh.vertices;
+                foreach (Vector3 local in vertices)
+                {
+                    Vector3 world = filter.transform.TransformPoint(local);
+                    if (!found)
+                    {
+                        bounds = new Bounds(world, Vector3.zero);
+                        found = true;
+                    }
+                    else
+                    {
+                        bounds.Encapsulate(world);
+                    }
+                }
+            }
+            return found;
+        }
+
         public static string TransformPath(Transform transform)
         {
             var parts = new List<string>();

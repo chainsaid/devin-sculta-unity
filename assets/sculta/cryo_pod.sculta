@@ -420,7 +420,7 @@ pipe_connector_collars = inst(_connector_collar_proto,
 _valve_body_proto = cyl(0.035,0.070,segs=20,axis=x)
   | mat("valve_body_copper", color=copper, metallic=0.76, roughness=0.34)
 valve_bodies = inst(_valve_body_proto,
-  at=[(closed_x+0.425,0.48,0.225),(hero_x+0.425,0.48,0.225)],
+  at=[(closed_x+0.412,0.48,0.225),(hero_x+0.412,0.48,0.225)],
   name="cryo_valve_body", group="cryo/plumbing/valves")
 _valve_wheel_proto = torus(0.048,0.008,segs=28,rings=8)
   | rot(0,90,0)
@@ -429,7 +429,7 @@ _valve_wheel_proto = torus(0.048,0.008,segs=28,rings=8)
   | add(box(0.012,0.012,0.096))
   | mat("valve_wheel_yellow", color=oxidized_yellow, metallic=0.42, roughness=0.40)
 valve_wheels = inst(_valve_wheel_proto,
-  at=[(closed_x+0.468,0.48,0.225),(hero_x+0.468,0.48,0.225)],
+  at=[(closed_x+0.500,0.48,0.225),(hero_x+0.500,0.48,0.225)],
   rot=[(0,0,0),(0,0,22)],
   name="cryo_valve_wheel", group="cryo/plumbing/valves")
 
@@ -599,22 +599,22 @@ gauge_hubs = inst(_gauge_hub_proto,
 _valve_stem_proto = cyl(0.010,0.066,segs=16,axis=x)
   | mat("valve_stem_copper", color=copper, metallic=0.76, roughness=0.34)
 valve_stems = inst(_valve_stem_proto,
-  at=[(closed_x+0.445,0.48,0.225),(hero_x+0.445,0.48,0.225)],
+  at=[(closed_x+0.455,0.48,0.225),(hero_x+0.455,0.48,0.225)],
   name="cryo_valve_stem", group="cryo/plumbing/valves/packing")
 _valve_packing_washer_proto = cyl(0.030,0.010,segs=20,axis=x)
   | mat("valve_packing_graphite", color=(0.025,0.028,0.027), metallic=0.12, roughness=0.76)
 valve_packing_washers = inst(_valve_packing_washer_proto,
-  at=[(closed_x+0.440,0.48,0.225),(hero_x+0.440,0.48,0.225)],
+  at=[(closed_x+0.449,0.48,0.225),(hero_x+0.449,0.48,0.225)],
   name="valve_packing_washer", group="cryo/plumbing/valves/packing")
 _valve_packing_nut_proto = cyl(0.027,0.026,segs=6,axis=x)
   | mat("pipe_connector_hex_steel", color=bright_steel, metallic=0.88, roughness=0.26)
 valve_packing_nuts = inst(_valve_packing_nut_proto,
-  at=[(closed_x+0.455,0.48,0.225),(hero_x+0.455,0.48,0.225)],
+  at=[(closed_x+0.463,0.48,0.225),(hero_x+0.463,0.48,0.225)],
   name="valve_packing_nut", group="cryo/plumbing/valves/packing")
 _valve_locknut_proto = cyl(0.023,0.016,segs=6,axis=x)
   | mat("latch_bellcrank_dark_steel", color=dark_steel, metallic=0.84, roughness=0.28)
 valve_locknuts = inst(_valve_locknut_proto,
-  at=[(closed_x+0.473,0.48,0.225),(hero_x+0.473,0.48,0.225)],
+  at=[(closed_x+0.484,0.48,0.225),(hero_x+0.484,0.48,0.225)],
   name="valve_locknut", group="cryo/plumbing/valves/packing")
 
 # Quick-disconnect service connectors at the lower ends of both rigid side pipe runs.

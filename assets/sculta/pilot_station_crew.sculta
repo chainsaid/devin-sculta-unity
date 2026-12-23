@@ -391,6 +391,19 @@ dorsal_panel_seams = inst(_dorsal_seam,
   rot=[(0,14,18),(0,14,-9),(0,14,12),(0,14,-16),(0,-14,-18),(0,-14,9),(0,-14,-12),(0,-14,16)],
   name="glove_dorsal_seam",group="pilot/gloves/seams")
 
+# Transverse dorsal fabric wrinkles. They are intentionally shallow, irregular
+# hard-surface tubes: enough to break the large flat palm silhouette without
+# pretending to be organic cloth simulation.
+_dorsal_wrinkle = tube([(-0.014,0,-0.0006),(-0.007,0.001,0.0004),(0,0.0014,0.0008),(0.007,0.001,0.0004),(0.014,0,-0.0006)],r=0.00052)
+  | mat("glove_wrinkle_shadow",color=(0.27,0.27,0.245),metallic=0.0,roughness=0.94)
+dorsal_fabric_wrinkles = inst(_dorsal_wrinkle,
+  at=[
+    (-0.349,0.337,0.778),(-0.348,0.338,0.796),(-0.347,0.338,0.815),(-0.346,0.337,0.834),
+    (0.349,0.337,0.778),(0.348,0.338,0.796),(0.347,0.338,0.815),(0.346,0.337,0.834)
+  ],
+  rot=[(4,14,-5),(4,14,3),(4,14,-3),(4,14,5),(4,-14,5),(4,-14,-3),(4,-14,3),(4,-14,-5)],
+  name="glove_dorsal_fabric_wrinkle",group="pilot/gloves/seams")
+
 # Tapered finger macro. Each finger is one continuous padded sweep rather than a
 # constant-radius tube. curl controls how far the fingertip wraps around the
 # front of the grip; tipscale makes the distal end visibly narrower than the base.
@@ -402,35 +415,35 @@ def make_finger(sx,zl,r,curl,tipscale,droop) = sweep(soft_profile(r), [
     (sx*(0.348-(zl-0.800)*0.20-(0.016+0.027*curl)),0.224,zl-0.018-droop)
   ],scale_end=tipscale)
 
-left_index_finger = make_finger(-1,0.854,0.0074,0.90,0.56,0.010)
+left_index_finger = make_finger(-1,0.854,0.0081,0.90,0.56,0.010)
   | smooth(28)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/index")
-left_middle_finger = make_finger(-1,0.817,0.0077,1.00,0.54,0.012)
+left_middle_finger = make_finger(-1,0.817,0.0085,1.00,0.54,0.012)
   | smooth(28)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/middle")
-left_ring_finger = make_finger(-1,0.781,0.0072,0.93,0.55,0.010)
+left_ring_finger = make_finger(-1,0.781,0.0079,0.93,0.55,0.010)
   | smooth(28)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/ring")
-left_little_finger = make_finger(-1,0.748,0.0064,0.78,0.52,0.007)
+left_little_finger = make_finger(-1,0.748,0.0069,0.78,0.52,0.007)
   | smooth(28)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/little")
-right_index_finger = make_finger(1,0.854,0.0074,0.90,0.56,0.010)
+right_index_finger = make_finger(1,0.854,0.0081,0.90,0.56,0.010)
   | smooth(28)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/index")
-right_middle_finger = make_finger(1,0.817,0.0077,1.00,0.54,0.012)
+right_middle_finger = make_finger(1,0.817,0.0085,1.00,0.54,0.012)
   | smooth(28)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/middle")
-right_ring_finger = make_finger(1,0.781,0.0072,0.93,0.55,0.010)
+right_ring_finger = make_finger(1,0.781,0.0079,0.93,0.55,0.010)
   | smooth(28)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/ring")
-right_little_finger = make_finger(1,0.748,0.0064,0.78,0.52,0.007)
+right_little_finger = make_finger(1,0.748,0.0069,0.78,0.52,0.007)
   | smooth(28)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/little")
@@ -482,13 +495,13 @@ finger_armor_scales = inst(_finger_scale,
 # Diagonal padded thumb. It emerges from the inner/lower palm, crosses the inner
 # side of the grip and rises toward the index finger instead of forming a second
 # horizontal cylinder at the bottom of the hand.
-def make_thumb(sx) = sweep(soft_profile(0.0102), [
-    (sx*0.362,0.322,0.756),
-    (sx*0.350,0.312,0.768),
-    (sx*0.333,0.303,0.787),
-    (sx*0.315,0.292,0.808),
-    (sx*0.300,0.288,0.824)
-  ],scale_end=0.74)
+def make_thumb(sx) = sweep(soft_profile(0.0112), [
+    (sx*0.365,0.308,0.786),
+    (sx*0.350,0.335,0.790),
+    (sx*0.330,0.343,0.797),
+    (sx*0.307,0.345,0.805),
+    (sx*0.288,0.342,0.812)
+  ],scale_end=0.58)
 
 left_thumb = make_thumb(-1)
   | smooth(30)
@@ -498,25 +511,6 @@ right_thumb = make_thumb(1)
   | smooth(30)
   | mat("glove_thumb_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/thumb")
-_thumb_joint = sphere(0.0078,segs=14,rings=8)
-  | scale(0.85,0.70,0.90)
-  | mat("glove_finger_joint_dark",color=(0.15,0.15,0.13),metallic=0.0,roughness=0.92)
-thumb_joint_shells = inst(_thumb_joint,
-  at=[(-0.350,0.312,0.768),(-0.333,0.303,0.787),(0.350,0.312,0.768),(0.333,0.303,0.787)],
-  name="glove_thumb_joint",group="pilot/gloves/thumb_joints")
-_thumb_tip = sphere(0.0075,segs=14,rings=8)
-  | scale(0.82,0.72,0.95)
-  | mat("glove_fingertip_rubber",color=(0.095,0.095,0.082),metallic=0.0,roughness=0.94)
-thumb_tip_pads = inst(_thumb_tip,
-  at=[(-0.300,0.288,0.824),(0.300,0.288,0.824)],
-  name="glove_thumb_tip_pad",group="pilot/gloves/fingertips")
-_thumb_scale = box(0.022,0.010,0.014)
-  | bevel(all,0.004,segs=2)
-  | mat("glove_reinforced_fabric",color=(0.53,0.52,0.45),metallic=0.0,roughness=0.88)
-thumb_armor_scales = inst(_thumb_scale,
-  at=[(-0.344,0.306,0.778),(-0.318,0.292,0.804),(0.344,0.306,0.778),(0.318,0.292,0.804)],
-  rot=[(0,18,-14),(0,30,-10),(0,-18,14),(0,-30,10)],
-  name="glove_thumb_armor_scale",group="pilot/gloves/thumb_armor")
 
 # Tapered fabric gauntlet sleeve replacing the hard conical robot cuff. It bridges
 # the forearm into the palm heel and leaves the subtler blue pressure ring visible.

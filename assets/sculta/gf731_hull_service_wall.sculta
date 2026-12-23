@@ -99,16 +99,16 @@ wall_bottom_longitudinal_rib = box(7.20,0.24,0.16,at=(0,-0.020,-2.20))
 # Dark recessed seam backing strips. They are shallow physical geometry, not texture lines.
 horizontal_seam_zs = [-1.57,-0.57,0.69,1.50]
 vertical_seam_xs = [-2.36,-1.20,0.00,1.20,2.40]
-_horizontal_seam_proto = box(1.0,0.025,0.036)
+_horizontal_seam_proto = box(1.0,0.025,0.030)
   | mat("hull_seam_recess_dark",color=(0.025,0.030,0.030),metallic=0.46,roughness=0.54)
 horizontal_panel_seams = inst(_horizontal_seam_proto,
-  at=[(0,-0.126,z) for z in horizontal_seam_zs],
+  at=[(0,-0.0925,z) for z in horizontal_seam_zs],
   scale=[(7.02,1,1) for z in horizontal_seam_zs],
   name="horizontal_panel_seam",group="gf731_wall/seams")
-_vertical_seam_proto = box(0.036,0.025,1.0)
+_vertical_seam_proto = box(0.030,0.025,1.0)
   | mat("hull_seam_recess_dark",color=(0.025,0.030,0.030),metallic=0.46,roughness=0.54)
 vertical_panel_seams = inst(_vertical_seam_proto,
-  at=[(x,-0.126,0) for x in vertical_seam_xs],
+  at=[(x,-0.0925,0) for x in vertical_seam_xs],
   scale=[(1,1,4.02) for x in vertical_seam_xs],
   name="vertical_panel_seam",group="gf731_wall/seams")
 

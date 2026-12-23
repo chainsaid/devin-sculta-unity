@@ -194,14 +194,14 @@ service_duct_fasteners = inst(_duct_fastener,
   at=[(1.39,-0.29,1.45),(1.57,-0.29,1.65),(1.39,0.0,1.45),(1.57,0.0,1.65),(1.39,0.29,1.45),(1.57,0.29,1.65)],
   name="service_duct_fastener",group="dressing/service_duct/fasteners")
 
-temporary_air_line_drop = tube([(1.40,-0.43,1.49),(1.23,-0.31,1.18),(1.02,-0.12,0.82),(0.88,0.08,0.68),(1.05,0.25,1.05),(1.28,0.36,1.43)],r=0.010)
+temporary_air_line_drop = tube([(1.40,-0.43,1.49),(1.23,-0.31,1.18),(1.02,-0.12,0.82),(0.88,0.08,0.68),(1.05,0.25,1.05),(1.28,0.36,1.43)],r=0.014)
   | mat("dressing_temp_air_line_yellow",color=oxide_yellow,metallic=0.04,roughness=0.68)
   | group("dressing/service_duct/temporary_drop")
 temporary_air_line_end_coupler = cyl(0.016,0.042,segs=14,axis=z,at=(1.28,0.36,1.40))
   | mat("dressing_connector_dark",color=dark_steel,metallic=0.82,roughness=0.30)
   | group("dressing/service_duct/temporary_drop")
 
-loose_tray_cable_loop = tube([(-1.43,-0.42,1.50),(-1.25,-0.27,1.10),(-1.03,-0.05,0.82),(-1.12,0.16,1.06),(-1.36,0.36,1.49)],r=0.0075)
+loose_tray_cable_loop = tube([(-1.43,-0.42,1.50),(-1.25,-0.27,1.10),(-1.03,-0.05,0.82),(-1.12,0.16,1.06),(-1.36,0.36,1.49)],r=0.010)
   | mat("dressing_loose_cable_red",color=pipe_red,metallic=0.03,roughness=0.74)
   | group("dressing/cable_tray/loose_loop")
 loose_tray_cable_end_coupler = cyl(0.013,0.034,segs=14,axis=z,at=(-1.36,0.36,1.47))

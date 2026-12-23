@@ -1906,7 +1906,8 @@ namespace DeepOrbitValidation
                 },
                 ["docking_tunnel_midsection"] = new[]
                 {
-                    new DetailSpec("liner_hoop_detail", new[] { "mid_light_housing_0", "mid_light_lens_0", "mid_outer_panel_seam_0" }, new Vector3(0.8f, 0.30f, -1f), 1.45f, false, false, "local liner/seam/light layering near the hoop; contact-shadow and material-index check")
+                    new DetailSpec("liner_hoop_detail", new[] { "mid_light_housing_0", "mid_light_lens_0", "mid_outer_panel_seam_0" }, new Vector3(0.8f, 0.30f, -1f), 1.45f, false, false, "local liner/seam/light layering near the hoop; contact-shadow and material-index check"),
+                    new DetailSpec("transfer_deck_closeup", new[] { "mid_transfer_deck_guide_rail", "mid_transfer_deck_cross_grate", "mid_transfer_deck_long_grate", "mid_transfer_edge_lamp", "mid_transfer_deck_support" }, new Vector3(0.22f, 0.30f, -0.92f), 1.34f, false, false, "elevated transfer-deck guide path: bolted plates, dense grating, ochre guide rails, edge lights and support framing")
                 },
                 ["docking_tunnel_ring"] = new[]
                 {
@@ -2030,7 +2031,7 @@ namespace DeepOrbitValidation
                 },
                 ["pilot_station_crew"] = new[]
                 {
-                    new DetailSpec("glove_contact_closeup", new[] { "left_index_finger", "left_middle_finger", "left_ring_finger", "left_little_finger", "left_palm_shell", "blue_wrist_pressure_ring_0", "left_thumb", "glove_dorsal_fabric_wrinkle" }, new Vector3(0.28f, 0.22f, -0.92f), 1.36f, false, false, "rear/dorsal-side soft-glove construction: separate tapered curled fingers, fabric creases, thumb silhouette, palm shell and blue wrist pressure ring"),
+                    new DetailSpec("glove_contact_closeup", new[] { "left_index_finger", "left_middle_finger", "left_ring_finger", "left_little_finger", "left_palm_shell", "blue_wrist_pressure_ring_0", "left_thumb", "glove_dorsal_fabric_wrinkle_0" }, new Vector3(0.28f, 0.22f, 0.92f), 1.18f, false, false, "front/dorsal-side soft-glove construction: separate tapered curled fingers, fabric creases, thumb silhouette, palm shell and blue wrist pressure ring"),
                     new DetailSpec("forearm_armor_closeup", new[] { "left_forearm_armor_front", "left_forearm_armor_rear", "left_forearm_suit", "orange_pressure_suit_band_0", "orange_pressure_suit_band_1", "forearm_fabric_fold_0", "forearm_fabric_fold_1", "forearm_fabric_fold_2", "suit_elbow_pad_0" }, new Vector3(0.30f, 0.22f, 0.93f), 1.34f, false, false, "front-side faceted suit sleeve, overlapping armor shells, fabric-fold geometry, elbow pad and orange pressure-suit bands"),
                     new DetailSpec("seat_harness_closeup", new[] { "center_harness_buckle", "harness_shoulder_adjuster_0", "harness_shoulder_adjuster_1", "left_shoulder_strap", "right_shoulder_strap", "seat_back_cushion", "headrest_pad" }, new Vector3(0.20f, 0.18f, 0.96f), 1.34f, false, false, "front-side seat cushion, four-point harness webbing, adjusters, buckle and headrest construction")
                 },

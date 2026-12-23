@@ -608,7 +608,7 @@ left_column_boot = cone(0.052,0.026,0.070,segs=28)
   | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/boot")
 left_column_shaft = tube([(-0.365,0.220,0.365),(-0.360,0.245,0.715),(-0.350,0.255,0.940)],r=0.020)
-  | mat("control_column_shaft_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+  | mat("control_column_shaft_darkened",color=(0.070,0.080,0.078),metallic=0.68,roughness=0.42)
   | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/shaft")
 left_column_grip = cyl(0.027,0.118,segs=24,axis=z)
@@ -637,7 +637,7 @@ right_column_boot = cone(0.052,0.026,0.070,segs=28)
   | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/boot")
 right_column_shaft = tube([(0.365,0.220,0.365),(0.360,0.245,0.715),(0.350,0.255,0.940)],r=0.020)
-  | mat("control_column_shaft_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+  | mat("control_column_shaft_darkened",color=(0.070,0.080,0.078),metallic=0.68,roughness=0.42)
   | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/shaft")
 right_column_grip = cyl(0.027,0.118,segs=24,axis=z)
@@ -655,6 +655,17 @@ right_grip_hat_switch = cyl(0.010,0.010,segs=18,axis=x,at=(0.323,0.268,1.013))
   | mat("control_hat_dark",color=console_dark,metallic=0.20,roughness=0.58)
   | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/grip")
+
+# Accordion ribs continue the rubber boot language up the lower exposed shafts.
+# They intentionally intersect the shafts as seated molded rings rather than floating trim.
+_column_boot_rib_proto = torus(0.0225,0.0026,segs=22,rings=6)
+  | mat("control_boot_rib_rubber",color=(0.035,0.040,0.038),metallic=0.02,roughness=0.88)
+control_column_boot_ribs = inst(_column_boot_rib_proto,
+  at=[
+    (-0.3641,0.2246,0.430),(-0.3631,0.2297,0.500),(-0.3621,0.2346,0.570),(-0.3611,0.2396,0.640),(-0.3602,0.2439,0.700),
+    (0.3641,0.2246,0.430),(0.3631,0.2297,0.500),(0.3621,0.2346,0.570),(0.3611,0.2396,0.640),(0.3602,0.2439,0.700)
+  ],
+  name="control_column_boot_rib",group="cockpit/controls/column_boot_ribs")
 
 # Molded rubber grip ribs are separate shallow rings seated around the handgrips.
 _grip_rib_proto = torus(0.0285,0.0021,segs=22,rings=6)

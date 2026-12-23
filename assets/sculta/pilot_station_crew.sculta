@@ -1,6 +1,6 @@
 # Deep Orbit — reference-02 pilot station crew/contact master
 # Meters, Z-up. Shares the cockpit_console_canopy coordinate frame: forward is -Y,
-# the pilot/camera sits at +Y, and the raised control grips are near z=0.80.
+# the pilot/camera sits at +Y, and the raised control grips are centered near z=1.00.
 # This is a static hard-surface/polyhedral embodiment layer: seat, harness, suit
 # sleeves, armored gloves and control-contact geometry. It is not a rigged body,
 # cloth simulation, skin mesh or final cinematic costume.
@@ -9,18 +9,18 @@ units("m")
 
 # Preview/identification materials only. Final fabric weave, dirt, abrasion and
 # cinematic lighting remain downstream validation-material work.
-suit_ivory = (0.69,0.68,0.61)
-suit_shadow = (0.42,0.43,0.39)
-suit_fabric = (0.55,0.56,0.51)
-glove_ivory = (0.74,0.73,0.66)
+suit_ivory = (0.59,0.58,0.51)
+suit_shadow = (0.43,0.43,0.38)
+suit_fabric = (0.51,0.50,0.44)
+glove_ivory = (0.62,0.60,0.52)
 glove_joint = (0.075,0.085,0.084)
 rubber_black = (0.018,0.024,0.026)
 seat_shell = (0.095,0.110,0.108)
 seat_cushion = (0.055,0.070,0.070)
 harness_webbing = (0.055,0.065,0.064)
 harness_edge = (0.72,0.42,0.055)
-oxide_orange = (0.82,0.31,0.035)
-wrist_blue = (0.025,0.22,0.62)
+oxide_orange = (0.55,0.18,0.025)
+wrist_blue = (0.018,0.11,0.30)
 cyan_lit = (0.03,0.72,0.95)
 amber = (1.0,0.45,0.05)
 dark_steel = (0.105,0.120,0.118)
@@ -35,6 +35,14 @@ def beam_rect(path,w,h) = sweep([(-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2)],pa
 def oct_profile(r) = [
   (r,0),(0.707*r,0.707*r),(0,r),(-0.707*r,0.707*r),
   (-r,0),(-0.707*r,-0.707*r),(0,-r),(0.707*r,-0.707*r)
+]
+
+# Twelve-sided padded-finger profile. It is still faceted/watertight, but the
+# finer section avoids the large flat cylindrical faces that made the first-pass
+# gloves read like robot links in the seated view.
+def soft_profile(r) = [
+  (r,0),(0.866*r,0.5*r),(0.5*r,0.866*r),(0,r),(-0.5*r,0.866*r),(-0.866*r,0.5*r),
+  (-r,0),(-0.866*r,-0.5*r),(-0.5*r,-0.866*r),(0,-r),(0.5*r,-0.866*r),(0.866*r,-0.5*r)
 ]
 
 # -----------------------------------------------------------------------------
@@ -195,20 +203,25 @@ def make_upper_suit_arm(sx) = sweep(oct_profile(0.054), [
 
 def make_forearm_suit_arm(sx) = sweep(oct_profile(0.050), [
     (sx*0.470,0.475,0.355),
-    (sx*0.420,0.350,0.505),
-    (sx*0.360,0.270,0.695)
-  ],scale_end=0.88)
+    (sx*0.425,0.365,0.490),
+    (sx*0.395,0.335,0.590),
+    (sx*0.362,0.325,0.700)
+  ],scale_end=0.84)
 
 left_upper_suit_arm = make_upper_suit_arm(-1)
+  | smooth(30)
   | mat("suit_fabric_ivory",color=suit_fabric,metallic=0.0,roughness=0.84)
   | group("pilot/suit/left/upper_arm")
 right_upper_suit_arm = make_upper_suit_arm(1)
+  | smooth(30)
   | mat("suit_fabric_ivory",color=suit_fabric,metallic=0.0,roughness=0.84)
   | group("pilot/suit/right/upper_arm")
 left_forearm_suit = make_forearm_suit_arm(-1)
+  | smooth(30)
   | mat("suit_fabric_shadow",color=suit_shadow,metallic=0.0,roughness=0.86)
   | group("pilot/suit/left/forearm")
 right_forearm_suit = make_forearm_suit_arm(1)
+  | smooth(30)
   | mat("suit_fabric_shadow",color=suit_shadow,metallic=0.0,roughness=0.86)
   | group("pilot/suit/right/forearm")
 
@@ -220,62 +233,71 @@ _elbow_pad = sphere(0.058,segs=16,rings=10)
 elbow_pads = inst(_elbow_pad,
   at=[(-0.470,0.475,0.355),(0.470,0.475,0.355)],
   name="suit_elbow_pad",group="pilot/suit/elbows")
-_fabric_fold_ring = torus(0.050,0.0060,segs=20,rings=8)
-  | rot(90,0,0)
-  | mat("suit_fabric_fold_shadow",color=(0.31,0.32,0.29),metallic=0.0,roughness=0.90)
-forearm_fabric_folds = inst(_fabric_fold_ring,
-  at=[(-0.445,0.425,0.420),(-0.425,0.365,0.495),(-0.397,0.320,0.585),(0.445,0.425,0.420),(0.425,0.365,0.495),(0.397,0.320,0.585)],
+_fabric_fold_wrinkle = tube([(-0.030,0,-0.004),(-0.014,0.003,0.001),(0,0.004,0.004),(0.016,0.002,0.001),(0.030,0,-0.003)],r=0.0018)
+  | mat("suit_fabric_fold_shadow",color=(0.25,0.26,0.23),metallic=0.0,roughness=0.94)
+forearm_fabric_folds = inst(_fabric_fold_wrinkle,
+  at=[(-0.452,0.477,0.415),(-0.430,0.424,0.478),(-0.410,0.392,0.545),(-0.385,0.375,0.615),(-0.367,0.367,0.675),(0.452,0.477,0.415),(0.430,0.424,0.478),(0.410,0.392,0.545),(0.385,0.375,0.615),(0.367,0.367,0.675)],
+  rot=[(31,0,-5),(31,0,3),(31,0,-2),(31,0,4),(31,0,-3),(31,0,5),(31,0,-3),(31,0,2),(31,0,-4),(31,0,3)],
   name="forearm_fabric_fold",group="pilot/suit/fabric_folds")
-upperarm_fabric_folds = inst(_fabric_fold_ring,
-  at=[(-0.520,0.630,0.245),(-0.493,0.545,0.300),(0.520,0.630,0.245),(0.493,0.545,0.300)],
+upperarm_fabric_folds = inst(_fabric_fold_wrinkle,
+  at=[(-0.520,0.675,0.245),(-0.493,0.590,0.300),(0.520,0.675,0.245),(0.493,0.590,0.300)],
+  rot=[(52,0,-4),(52,0,3),(52,0,4),(52,0,-3)],
   name="upperarm_fabric_fold",group="pilot/suit/fabric_folds")
 
-# Hard armored forearm shells. Three overlapping faceted sleeves per arm create
-# readable plate segmentation while the soft suit remains visible in the joints.
-def make_forearm_plate_front(sx) = sweep(oct_profile(0.056), [
-    (sx*0.420,0.355,0.500),
-    (sx*0.394,0.315,0.585),
-    (sx*0.372,0.286,0.655)
-  ],scale_end=0.90)
-def make_forearm_plate_rear(sx) = sweep(oct_profile(0.058), [
-    (sx*0.466,0.470,0.365),
-    (sx*0.445,0.420,0.435),
-    (sx*0.425,0.372,0.505)
-  ],scale_end=0.88)
-
-left_forearm_armor_rear = make_forearm_plate_rear(-1)
-  | mat("suit_armor_ivory",color=suit_ivory,metallic=0.18,roughness=0.58)
-  | group("pilot/suit/left/armor")
-right_forearm_armor_rear = make_forearm_plate_rear(1)
-  | mat("suit_armor_ivory",color=suit_ivory,metallic=0.18,roughness=0.58)
-  | group("pilot/suit/right/armor")
-left_forearm_armor_front = make_forearm_plate_front(-1)
-  | mat("suit_armor_ivory",color=suit_ivory,metallic=0.18,roughness=0.58)
-  | group("pilot/suit/left/armor")
-right_forearm_armor_front = make_forearm_plate_front(1)
-  | mat("suit_armor_ivory",color=suit_ivory,metallic=0.18,roughness=0.58)
-  | group("pilot/suit/right/armor")
+# Padded forearm reinforcement patches. The former continuous cylindrical armor
+# sleeves made the arms read as machined robot links; these smaller overlapping
+# plates sit on the visible dorsal face while the folded pressure-suit fabric
+# remains continuous underneath.
+_forearm_armor_patch = box(0.046,0.006,0.058)
+  | bevel(all,0.010,segs=2)
+  | mat("suit_armor_ivory",color=(0.46,0.45,0.40),metallic=0.0,roughness=0.92)
+forearm_armor_patches = inst(_forearm_armor_patch,
+  at=[
+    (-0.438,0.435,0.450),(-0.407,0.385,0.550),(-0.379,0.367,0.645),
+    (0.438,0.435,0.450),(0.407,0.385,0.550),(0.379,0.367,0.645)
+  ],
+  rot=[(31,0,-6),(31,0,-4),(31,0,-3),(31,0,6),(31,0,4),(31,0,3)],
+  name="forearm_padded_armor_patch",group="pilot/suit/armor_patches")
+_patch_fastener = cyl(0.0018,0.003,segs=12,axis=y)
+  | mat("suit_patch_fastener_muted",color=(0.19,0.19,0.17),metallic=0.0,roughness=0.90)
+forearm_patch_fasteners = inst(_patch_fastener,
+  at=[
+    (-0.458,0.447,0.450),(-0.418,0.447,0.450),(-0.427,0.397,0.550),(-0.387,0.397,0.550),(-0.397,0.379,0.645),(-0.361,0.379,0.645),
+    (0.418,0.447,0.450),(0.458,0.447,0.450),(0.387,0.397,0.550),(0.427,0.397,0.550),(0.361,0.379,0.645),(0.397,0.379,0.645)
+  ],
+  name="forearm_patch_fastener",group="pilot/suit/fasteners")
 
 # Orange pressure-suit identity bands and blue wrist cuff rings.
-_orange_suit_band = torus(0.057,0.0065,segs=22,rings=8)
-  | rot(90,0,0)
-  | mat("suit_identity_orange",color=oxide_orange,metallic=0.04,roughness=0.62)
+_orange_suit_band = tube([(-0.038,0,0),(-0.018,0.002,0.002),(0,0.003,0),(0.018,0.002,-0.002),(0.038,0,0)],r=0.0028)
+  | mat("suit_identity_orange",color=oxide_orange,metallic=0.0,roughness=0.76)
 orange_arm_bands = inst(_orange_suit_band,
-  at=[(-0.452,0.438,0.405),(-0.438,0.405,0.455),(0.452,0.438,0.405),(0.438,0.405,0.455)],
+  at=[(-0.410,0.392,0.545),(-0.404,0.383,0.568),(0.410,0.392,0.545),(0.404,0.383,0.568)],
+  rot=[(31,0,-3),(31,0,2),(31,0,3),(31,0,-2)],
   name="orange_pressure_suit_band",group="pilot/suit/identity_bands")
-_blue_wrist_ring = torus(0.051,0.0080,segs=24,rings=8)
-  | rot(90,0,0)
-  | mat("wrist_pressure_ring_blue",color=wrist_blue,metallic=0.30,roughness=0.38)
+_blue_wrist_ring = box(0.060,0.007,0.010)
+  | bevel(all,0.003,segs=2)
+  | mat("wrist_pressure_ring_blue",color=wrist_blue,metallic=0.0,roughness=0.72)
 blue_wrist_rings = inst(_blue_wrist_ring,
-  at=[(-0.360,0.270,0.695),(-0.355,0.252,0.730),(0.360,0.270,0.695),(0.355,0.252,0.730)],
+  at=[(-0.360,0.386,0.712),(-0.356,0.378,0.728),(0.360,0.386,0.712),(0.356,0.378,0.728)],
+  rot=[(31,0,-3),(31,0,2),(31,0,3),(31,0,-2)],
   name="blue_wrist_pressure_ring",group="pilot/suit/wrist_rings")
 
+# Muted blue dorsal clasp blocks make the pressure cuff read as a fitted strap
+# from the seated camera instead of two floating circular bracelets.
+_blue_wrist_clasp = box(0.046,0.012,0.022)
+  | bevel(all,0.004,segs=1)
+  | mat("wrist_pressure_ring_blue",color=wrist_blue,metallic=0.08,roughness=0.58)
+blue_wrist_clasps = inst(_blue_wrist_clasp,
+  at=[(-0.358,0.389,0.718),(0.358,0.389,0.718)],
+  rot=[(0,0,-7),(0,0,7)],
+  name="blue_wrist_pressure_clasp",group="pilot/suit/wrist_rings")
+
 # Wrist articulation blocks and a small validation-only suit status light.
-_wrist_joint = sphere(0.040,segs=16,rings=10)
-  | scale(0.92,0.82,1.05)
-  | mat("wrist_joint_dark",color=glove_joint,metallic=0.20,roughness=0.62)
+_wrist_joint = sphere(0.022,segs=16,rings=10)
+  | scale(0.92,0.78,1.00)
+  | mat("wrist_joint_dark",color=(0.17,0.17,0.15),metallic=0.0,roughness=0.90)
 wrist_joints = inst(_wrist_joint,
-  at=[(-0.352,0.248,0.745),(0.352,0.248,0.745)],
+  at=[(-0.352,0.318,0.748),(0.352,0.318,0.748)],
   name="wrist_articulation_joint",group="pilot/gloves/wrists")
 left_wrist_status_body = box(0.050,0.018,0.032)
   | rot(0,0,-10)
@@ -289,173 +311,233 @@ left_wrist_status_lens = box(0.030,0.006,0.015)
   | mat("wrist_status_cyan_validation",color=cyan_lit,metallic=0.0,roughness=0.18,emissive=(0.01,0.40,0.70),emissive_strength=1.6)
   | group("pilot/suit/left/wrist_status")
 
-# -----------------------------------------------------------------------------
-# Armored gloves. Palm width is approximately 85-90 mm across the hard shell and
-# finger centerlines wrap the cockpit's 54 mm diameter raised control grips.
-# The construction is intentionally segmented: fabric palm core, hard back plates,
-# separate finger tubes, dark flexible joints, armor scales and rubber fingertips.
+# Rounded-rectangle padded hand section used by the lofted palm shell.
+def hand_profile(w,d) = [
+  (w*0.50,0),(w*0.46,d*0.28),(w*0.30,d*0.48),(0,d*0.50),(-w*0.30,d*0.48),(-w*0.46,d*0.28),(-w*0.50,0),
+  (-w*0.46,-d*0.28),(-w*0.30,-d*0.48),(0,-d*0.50),(w*0.30,-d*0.48),(w*0.46,-d*0.28)
+]
 
-def make_palm_shell(sx) = box(0.092,0.050,0.096)
-  | bevel(all,0.012,segs=2)
-  | rot(5,0,sx*5)
-  | move(sx*0.348,0.247,0.805)
+# -----------------------------------------------------------------------------
+# Soft padded gloves. The second-pass hard cylinders are replaced by continuous
+# tapered finger sweeps with flexible crease rings, padded reinforcement, an
+# ellipsoidal palm/back-of-hand mass and a diagonal thumb. The shapes remain
+# faceted hard-surface geometry, but their silhouette is intentionally closer to
+# a fabric pressure glove wrapped around the cockpit's 54 mm diameter controls.
+
+# The back of the hand sits on the pilot/rear side of the grip (positive Y),
+# while the fingers curl forward around the barrel. Two overlapping ellipsoidal
+# shells create palm heel and dorsal volume without a rectangular robot mitt.
+def make_palm_shell(sx) = loft([
+    (0.000,hand_profile(0.056,0.038)),
+    (0.018,hand_profile(0.070,0.048)),
+    (0.042,hand_profile(0.082,0.054)),
+    (0.070,hand_profile(0.086,0.054)),
+    (0.092,hand_profile(0.078,0.048)),
+    (0.108,hand_profile(0.066,0.040))
+  ])
+  | rot(0,-sx*14,0)
+  | move(sx*0.348,0.300,0.750)
 
 left_palm_shell = make_palm_shell(-1)
-  | mat("glove_palm_fabric",color=(0.48,0.49,0.45),metallic=0.0,roughness=0.84)
+  | smooth(30)
+  | mat("glove_palm_fabric",color=(0.53,0.52,0.46),metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/palm")
 right_palm_shell = make_palm_shell(1)
-  | mat("glove_palm_fabric",color=(0.48,0.49,0.45),metallic=0.0,roughness=0.84)
+  | smooth(30)
+  | mat("glove_palm_fabric",color=(0.53,0.52,0.46),metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/palm")
 
-_palm_inner_pad = box(0.060,0.018,0.090)
-  | bevel(all,0.008,segs=2)
-  | mat("glove_palm_grip_rubber",color=rubber_black,metallic=0.0,roughness=0.90)
+def make_palm_heel(sx) = sphere(0.040,segs=18,rings=10)
+  | scale(0.76,0.54,0.76)
+  | rot(4,0,sx*4)
+  | move(sx*0.349,0.306,0.761)
+
+left_palm_heel = make_palm_heel(-1)
+  | smooth(30)
+  | mat("glove_palm_fabric",color=(0.53,0.52,0.46),metallic=0.0,roughness=0.90)
+  | group("pilot/gloves/left/palm")
+right_palm_heel = make_palm_heel(1)
+  | smooth(30)
+  | mat("glove_palm_fabric",color=(0.53,0.52,0.46),metallic=0.0,roughness=0.90)
+  | group("pilot/gloves/right/palm")
+
+# Dense rubber grip contact strip on the forward side of the palm. It is mostly
+# occluded by the control barrel in the final composition rather than forming a
+# large black rectangle on the back of the hand.
+_palm_inner_pad = box(0.054,0.010,0.078)
+  | bevel(all,0.006,segs=2)
+  | mat("glove_palm_grip_rubber",color=(0.055,0.060,0.055),metallic=0.0,roughness=0.94)
 palm_inner_pads = inst(_palm_inner_pad,
-  at=[(-0.348,0.218,0.805),(0.348,0.218,0.805)],
+  at=[(-0.348,0.286,0.805),(0.348,0.286,0.805)],
   name="glove_inner_palm_pad",group="pilot/gloves/palm_pads")
 
-# Segmented dorsal armor plates and their small bright rivets.
-_dorsal_plate = box(0.068,0.016,0.024)
-  | bevel(all,0.005,segs=1)
-  | mat("glove_armor_ivory",color=glove_ivory,metallic=0.16,roughness=0.58)
+# Soft dorsal reinforcement pads. They reuse the armor-plate instance names for
+# validation continuity, but their material and proportions are padded fabric,
+# not bright metal armor.
+_dorsal_plate = box(0.015,0.003,0.028)
+  | bevel(all,0.005,segs=2)
+  | mat("glove_reinforced_fabric",color=(0.53,0.52,0.46),metallic=0.0,roughness=0.92)
 dorsal_armor_plates = inst(_dorsal_plate,
-  at=[(-0.348,0.282,0.846),(-0.348,0.284,0.812),(-0.348,0.280,0.778),(0.348,0.282,0.846),(0.348,0.284,0.812),(0.348,0.280,0.778)],
-  rot=[(0,0,-4),(0,0,-2),(0,0,3),(0,0,4),(0,0,2),(0,0,-3)],
+  at=[(-0.329,0.318,0.812),(-0.348,0.319,0.819),(-0.367,0.318,0.810),(0.329,0.318,0.812),(0.348,0.319,0.819),(0.367,0.318,0.810)],
+  rot=[(0,14,-2),(0,14,0),(0,14,2),(0,-14,2),(0,-14,0),(0,-14,-2)],
   name="glove_dorsal_armor_plate",group="pilot/gloves/dorsal_armor")
-_dorsal_rivet = cyl(0.0032,0.004,segs=12,axis=y)
-  | mat("glove_rivet_bright",color=bright_steel,metallic=0.90,roughness=0.24)
-dorsal_plate_rivets = inst(_dorsal_rivet,
-  at=[
-    (-0.373,0.293,0.846),(-0.323,0.293,0.846),(-0.373,0.295,0.812),(-0.323,0.295,0.812),(-0.373,0.291,0.778),(-0.323,0.291,0.778),
-    (0.323,0.293,0.846),(0.373,0.293,0.846),(0.323,0.295,0.812),(0.373,0.295,0.812),(0.323,0.291,0.778),(0.373,0.291,0.778)
-  ],
-  name="glove_dorsal_rivet",group="pilot/gloves/fasteners")
+_dorsal_seam = box(0.0025,0.0035,0.027)
+  | mat("glove_seam_shadow",color=(0.16,0.16,0.14),metallic=0.0,roughness=0.94)
+dorsal_panel_seams = inst(_dorsal_seam,
+  at=[(-0.338,0.334,0.815),(-0.358,0.333,0.813),(0.338,0.334,0.815),(0.358,0.333,0.813)],
+  rot=[(0,14,0),(0,14,0),(0,-14,0),(0,-14,0)],
+  name="glove_dorsal_seam",group="pilot/gloves/seams")
 
-# Finger tube macro. The path begins on the rear/dorsal side, curls around the
-# outside of the vertical grip, crosses its front face and terminates toward the
-# palm center. curl shortens the little finger without changing the construction.
-def make_finger(sx,zl,curl) = tube([
-    (sx*0.318,0.286,zl+0.002),
-    (sx*0.348,0.288,zl+0.003),
-    (sx*(0.348+0.028*curl),0.272,zl),
-    (sx*(0.348+0.030*curl),0.245,zl-0.006),
-    (sx*(0.348+0.012*curl),0.228,zl-0.011),
-    (sx*(0.348-0.018*curl),0.232,zl-0.013)
-  ],r=0.0105)
+# Tapered finger macro. Each finger is one continuous padded sweep rather than a
+# constant-radius tube. curl controls how far the fingertip wraps around the
+# front of the grip; tipscale makes the distal end visibly narrower than the base.
+def make_finger(sx,zl,r,curl,tipscale,droop) = sweep(soft_profile(r), [
+    (sx*(0.348-(zl-0.800)*0.20+0.024),0.303,zl+0.006),
+    (sx*(0.348-(zl-0.800)*0.20+0.004),0.299,zl+0.003),
+    (sx*(0.348-(zl-0.800)*0.20-0.026*curl),0.272,zl-0.003),
+    (sx*(0.348-(zl-0.800)*0.20-0.034*curl),0.242,zl-0.010-0.40*droop),
+    (sx*(0.348-(zl-0.800)*0.20-(0.014+0.022*curl)),0.224,zl-0.018-droop)
+  ],scale_end=tipscale)
 
-left_index_finger = make_finger(-1,0.850,0.98)
-  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+left_index_finger = make_finger(-1,0.854,0.0085,0.90,0.72,0.010)
+  | smooth(28)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/index")
-left_middle_finger = make_finger(-1,0.815,1.00)
-  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+left_middle_finger = make_finger(-1,0.817,0.0088,1.00,0.70,0.012)
+  | smooth(28)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/middle")
-left_ring_finger = make_finger(-1,0.780,0.95)
-  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+left_ring_finger = make_finger(-1,0.781,0.0083,0.93,0.71,0.010)
+  | smooth(28)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/ring")
-left_little_finger = make_finger(-1,0.748,0.84)
-  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+left_little_finger = make_finger(-1,0.748,0.0074,0.78,0.68,0.007)
+  | smooth(28)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/little")
-right_index_finger = make_finger(1,0.850,0.98)
-  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+right_index_finger = make_finger(1,0.854,0.0085,0.90,0.72,0.010)
+  | smooth(28)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/index")
-right_middle_finger = make_finger(1,0.815,1.00)
-  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+right_middle_finger = make_finger(1,0.817,0.0088,1.00,0.70,0.012)
+  | smooth(28)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/middle")
-right_ring_finger = make_finger(1,0.780,0.95)
-  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+right_ring_finger = make_finger(1,0.781,0.0083,0.93,0.71,0.010)
+  | smooth(28)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/ring")
-right_little_finger = make_finger(1,0.748,0.84)
-  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+right_little_finger = make_finger(1,0.748,0.0074,0.78,0.68,0.007)
+  | smooth(28)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/little")
 
-# Flexible dark joints at knuckles and finger tips. They are separate spherical
-# shells rather than painted rings so the articulation remains readable close-up.
-_finger_joint = sphere(0.0112,segs=14,rings=8)
-  | mat("glove_finger_joint_dark",color=glove_joint,metallic=0.04,roughness=0.78)
-finger_joint_shells = inst(_finger_joint,
+# Thin flexible crease rings at the main finger bends. Their orientation is an
+# intentional approximation of accordion glove joints; at seated-camera distance
+# they read as fabric wrinkles instead of large spherical robot bearings.
+_finger_crease = torus(0.0092,0.00135,segs=18,rings=6)
+  | rot(90,0,0)
+  | mat("glove_finger_joint_dark",color=(0.15,0.15,0.13),metallic=0.0,roughness=0.92)
+finger_joint_shells = inst(_finger_crease,
   at=[
-    (-0.348,0.286,0.850),(-0.375,0.272,0.850),(-0.377,0.245,0.844),
-    (-0.348,0.286,0.815),(-0.376,0.272,0.815),(-0.378,0.245,0.809),
-    (-0.348,0.286,0.780),(-0.375,0.272,0.780),(-0.377,0.245,0.774),
-    (-0.348,0.286,0.748),(-0.372,0.272,0.748),(-0.373,0.245,0.742),
-    (0.348,0.286,0.850),(0.375,0.272,0.850),(0.377,0.245,0.844),
-    (0.348,0.286,0.815),(0.376,0.272,0.815),(0.378,0.245,0.809),
-    (0.348,0.286,0.780),(0.375,0.272,0.780),(0.377,0.245,0.774),
-    (0.348,0.286,0.748),(0.372,0.272,0.748),(0.373,0.245,0.742)
+    (-0.341,0.287,0.856),(-0.314,0.267,0.851),
+    (-0.349,0.287,0.819),(-0.319,0.267,0.814),
+    (-0.356,0.287,0.783),(-0.328,0.267,0.778),
+    (-0.362,0.287,0.750),(-0.338,0.267,0.745),
+    (0.341,0.287,0.856),(0.314,0.267,0.851),
+    (0.349,0.287,0.819),(0.319,0.267,0.814),
+    (0.356,0.287,0.783),(0.328,0.267,0.778),
+    (0.362,0.287,0.750),(0.338,0.267,0.745)
   ],
   name="glove_finger_joint",group="pilot/gloves/finger_joints")
-_fingertip_cap = sphere(0.0115,segs=14,rings=8)
-  | scale(1.0,0.88,0.92)
-  | mat("glove_fingertip_rubber",color=rubber_black,metallic=0.0,roughness=0.90)
+
+# Small reinforced fingertip caps, matched to the tapered distal endpoints. They
+# are muted rubber/fabric rather than large black spherical beads.
+_fingertip_cap = sphere(0.0082,segs=14,rings=8)
+  | scale(0.82,0.72,0.95)
+  | mat("glove_fingertip_rubber",color=(0.095,0.095,0.082),metallic=0.0,roughness=0.94)
 fingertip_caps = inst(_fingertip_cap,
   at=[
-    (-0.330,0.232,0.838),(-0.330,0.232,0.803),(-0.331,0.232,0.768),(-0.333,0.232,0.736),
-    (0.330,0.232,0.838),(0.330,0.232,0.803),(0.331,0.232,0.768),(0.333,0.232,0.736)
+    (-0.303,0.224,0.826),(-0.309,0.224,0.787),(-0.317,0.224,0.753),(-0.327,0.224,0.723),
+    (0.303,0.224,0.826),(0.309,0.224,0.787),(0.317,0.224,0.753),(0.327,0.224,0.723)
   ],
   name="glove_fingertip_cap",group="pilot/gloves/fingertips")
 
-# Small ivory armor scales over the first two finger segments.
-_finger_scale = box(0.030,0.014,0.018)
-  | bevel(all,0.003,segs=1)
-  | mat("glove_finger_scale_ivory",color=glove_ivory,metallic=0.14,roughness=0.60)
+# Low padded reinforcement on the rear finger segments. The pads are smaller and
+# softer than the former bright rectangular armor scales.
+_finger_scale = box(0.021,0.010,0.013)
+  | bevel(all,0.004,segs=2)
+  | mat("glove_reinforced_fabric",color=(0.53,0.52,0.45),metallic=0.0,roughness=0.88)
 finger_armor_scales = inst(_finger_scale,
   at=[
-    (-0.374,0.284,0.850),(-0.393,0.248,0.846),(-0.375,0.284,0.815),(-0.394,0.248,0.811),(-0.373,0.284,0.780),(-0.392,0.248,0.776),(-0.370,0.284,0.748),(-0.386,0.248,0.744),
-    (0.374,0.284,0.850),(0.393,0.248,0.846),(0.375,0.284,0.815),(0.394,0.248,0.811),(0.373,0.284,0.780),(0.392,0.248,0.776),(0.370,0.284,0.748),(0.386,0.248,0.744)
+    (-0.341,0.307,0.856),(-0.314,0.279,0.851),(-0.349,0.307,0.819),(-0.319,0.279,0.814),(-0.356,0.307,0.783),(-0.328,0.279,0.778),(-0.362,0.307,0.750),(-0.338,0.280,0.745),
+    (0.341,0.307,0.856),(0.314,0.279,0.851),(0.349,0.307,0.819),(0.319,0.279,0.814),(0.356,0.307,0.783),(0.328,0.279,0.778),(0.362,0.307,0.750),(0.338,0.280,0.745)
   ],
-  rot=[(0,-18,-8),(0,-32,-8),(0,-18,-8),(0,-32,-8),(0,-18,-8),(0,-32,-8),(0,-18,-8),(0,-32,-8),(0,18,8),(0,32,8),(0,18,8),(0,32,8),(0,18,8),(0,32,8),(0,18,8),(0,32,8)],
+  rot=[(0,-12,-5),(0,-24,-5),(0,-12,-5),(0,-24,-5),(0,-12,-5),(0,-24,-5),(0,-12,-5),(0,-24,-5),(0,12,5),(0,24,5),(0,12,5),(0,24,5),(0,12,5),(0,24,5),(0,12,5),(0,24,5)],
   name="glove_finger_armor_scale",group="pilot/gloves/finger_armor")
 
-# Thumb assemblies wrap the inner/upper side of each grip and terminate in dark pads.
-def make_thumb(sx) = tube([
-    (sx*0.322,0.262,0.776),
-    (sx*0.297,0.252,0.754),
-    (sx*0.299,0.232,0.738),
-    (sx*0.326,0.228,0.742),
-    (sx*0.348,0.234,0.756)
-  ],r=0.0125)
+# Diagonal padded thumb. It emerges from the inner/lower palm, crosses the inner
+# side of the grip and rises toward the index finger instead of forming a second
+# horizontal cylinder at the bottom of the hand.
+def make_thumb(sx) = sweep(soft_profile(0.0096), [
+    (sx*0.372,0.312,0.756),
+    (sx*0.358,0.296,0.768),
+    (sx*0.340,0.283,0.787),
+    (sx*0.323,0.273,0.808),
+    (sx*0.313,0.270,0.824)
+  ],scale_end=0.74)
 
 left_thumb = make_thumb(-1)
-  | mat("glove_thumb_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | smooth(30)
+  | mat("glove_thumb_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/thumb")
 right_thumb = make_thumb(1)
-  | mat("glove_thumb_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | smooth(30)
+  | mat("glove_thumb_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/thumb")
-_thumb_joint = sphere(0.0135,segs=14,rings=8)
-  | mat("glove_finger_joint_dark",color=glove_joint,metallic=0.04,roughness=0.78)
+_thumb_joint = sphere(0.0078,segs=14,rings=8)
+  | scale(0.85,0.70,0.90)
+  | mat("glove_finger_joint_dark",color=(0.15,0.15,0.13),metallic=0.0,roughness=0.92)
 thumb_joint_shells = inst(_thumb_joint,
-  at=[(-0.322,0.262,0.776),(-0.297,0.252,0.754),(-0.299,0.232,0.738),(0.322,0.262,0.776),(0.297,0.252,0.754),(0.299,0.232,0.738)],
+  at=[(-0.358,0.296,0.768),(-0.340,0.283,0.787),(0.358,0.296,0.768),(0.340,0.283,0.787)],
   name="glove_thumb_joint",group="pilot/gloves/thumb_joints")
-_thumb_tip = sphere(0.0130,segs=14,rings=8)
-  | mat("glove_fingertip_rubber",color=rubber_black,metallic=0.0,roughness=0.90)
+_thumb_tip = sphere(0.0085,segs=14,rings=8)
+  | scale(0.82,0.72,0.95)
+  | mat("glove_fingertip_rubber",color=(0.095,0.095,0.082),metallic=0.0,roughness=0.94)
 thumb_tip_pads = inst(_thumb_tip,
-  at=[(-0.348,0.234,0.756),(0.348,0.234,0.756)],
+  at=[(-0.313,0.270,0.824),(0.313,0.270,0.824)],
   name="glove_thumb_tip_pad",group="pilot/gloves/fingertips")
-_thumb_scale = box(0.030,0.012,0.018)
-  | bevel(all,0.003,segs=1)
-  | mat("glove_finger_scale_ivory",color=glove_ivory,metallic=0.14,roughness=0.60)
+_thumb_scale = box(0.022,0.010,0.014)
+  | bevel(all,0.004,segs=2)
+  | mat("glove_reinforced_fabric",color=(0.53,0.52,0.45),metallic=0.0,roughness=0.88)
 thumb_armor_scales = inst(_thumb_scale,
-  at=[(-0.307,0.257,0.765),(-0.300,0.236,0.744),(0.307,0.257,0.765),(0.300,0.236,0.744)],
+  at=[(-0.350,0.292,0.778),(-0.326,0.276,0.804),(0.350,0.292,0.778),(0.326,0.276,0.804)],
   rot=[(0,18,-14),(0,30,-10),(0,-18,14),(0,-30,10)],
   name="glove_thumb_armor_scale",group="pilot/gloves/thumb_armor")
 
-# Faceted hard gauntlet cuffs bridge the blue pressure rings into the palm shells.
-def make_gauntlet_cuff(sx) = cone(0.052,0.044,0.068,segs=8)
-  | rot(90,0,0)
-  | move(sx*0.352,0.245,0.755)
+# Tapered fabric gauntlet sleeve replacing the hard conical robot cuff. It bridges
+# the forearm into the palm heel and leaves the subtler blue pressure ring visible.
+def make_gauntlet_cuff(sx) = sweep(oct_profile(0.043), [
+    (sx*0.362,0.342,0.700),
+    (sx*0.357,0.333,0.730),
+    (sx*0.350,0.321,0.765)
+  ],scale_end=0.84)
 
 left_gauntlet_cuff = make_gauntlet_cuff(-1)
-  | mat("glove_armor_ivory",color=glove_ivory,metallic=0.16,roughness=0.58)
+  | smooth(30)
+  | mat("glove_cuff_fabric",color=(0.50,0.50,0.44),metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/cuff")
 right_gauntlet_cuff = make_gauntlet_cuff(1)
-  | mat("glove_armor_ivory",color=glove_ivory,metallic=0.16,roughness=0.58)
+  | smooth(30)
+  | mat("glove_cuff_fabric",color=(0.50,0.50,0.44),metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/cuff")
 
-# Small cuff fasteners complete the pressure-ring construction.
-_cuff_fastener = cyl(0.0035,0.005,segs=12,axis=y)
-  | mat("glove_rivet_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+# Small cuff fasteners complete the pressure-ring construction without making the
+# cuff read as a metal gauntlet.
+_cuff_fastener = cyl(0.0028,0.004,segs=12,axis=y)
+  | mat("glove_fastener_muted",color=(0.22,0.23,0.22),metallic=0.55,roughness=0.45)
 wrist_cuff_fasteners = inst(_cuff_fastener,
-  at=[(-0.390,0.268,0.700),(-0.330,0.268,0.700),(0.330,0.268,0.700),(0.390,0.268,0.700)],
+  at=[(-0.386,0.337,0.704),(-0.334,0.337,0.704),(0.334,0.337,0.704),(0.386,0.337,0.704)],
   name="wrist_cuff_fastener",group="pilot/gloves/fasteners")
 
 # Deterministic checks: palm scale, finger/glove clearances and seat volume.

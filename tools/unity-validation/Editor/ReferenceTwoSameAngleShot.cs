@@ -60,7 +60,7 @@ namespace DeepOrbitValidation
             // physically present behind the camera even where the same-angle framing crops it.
             var pilotCrew = UnityEngine.Object.Instantiate(pilotCrewPrefab, Vector3.zero, Quaternion.identity, root.transform);
             pilotCrew.name = "foreground pilot_station_crew";
-            pilotCrew.transform.position = new Vector3(0f, 0.155f, -0.060f);
+            pilotCrew.transform.position = new Vector3(0f, 0.190f, -0.060f);
 
             // The source cockpit uses -Y as nose-forward. After glTF conversion that forward
             // direction is Unity +Z, so the pilot camera sits slightly behind the control columns

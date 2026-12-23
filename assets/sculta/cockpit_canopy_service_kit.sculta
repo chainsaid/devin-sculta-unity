@@ -1,0 +1,310 @@
+# cockpit_canopy_service_kit.sculta
+# Compact hard-case service kit for the GF-731 cockpit canopy: coiled spare rubber
+# seal, organized frame fasteners, warning placard, latch/hinge hardware and a hard
+# seal-seat scraper/squeegee tool. Static maintenance prop only; no cloth simulation,
+# no consumable cloth geometry and no working latch/hinge constraints.
+
+units("m")
+
+# Palette aligned with the cockpit master but locally named for independent export.
+dark_steel = (0.075,0.083,0.081)
+bright_steel = (0.58,0.62,0.60)
+worn_steel = (0.31,0.33,0.31)
+case_polymer = (0.055,0.065,0.063)
+foam_black = (0.018,0.022,0.021)
+rubber_black = (0.016,0.018,0.017)
+oxidized_yellow = (0.72,0.45,0.08)
+safety_red = (0.55,0.055,0.032)
+label_ivory = (0.72,0.71,0.63)
+amber = (1.0,0.34,0.025)
+
+# Case tray floor and four wall strips. The overlapping corners are deliberate
+# molded-case corner joints; ribs and latches carry the visual construction.
+case_floor = box(0.520,0.360,0.030,at=(0,0,0.015))
+  | bevel(all,0.010,segs=2)
+  | mat("case_shell_polymer",color=case_polymer,metallic=0.12,roughness=0.58)
+  | group("service_kit/case/tray")
+case_front_wall = box(0.520,0.020,0.074,at=(0,-0.170,0.052))
+  | bevel(all,0.006,segs=1)
+  | mat("case_shell_polymer",color=case_polymer,metallic=0.12,roughness=0.58)
+  | group("service_kit/case/tray")
+case_rear_wall = box(0.520,0.020,0.074,at=(0,0.170,0.052))
+  | bevel(all,0.006,segs=1)
+  | mat("case_shell_polymer",color=case_polymer,metallic=0.12,roughness=0.58)
+  | group("service_kit/case/tray")
+case_left_wall = box(0.020,0.320,0.074,at=(-0.250,0,0.052))
+  | bevel(all,0.006,segs=1)
+  | mat("case_shell_polymer",color=case_polymer,metallic=0.12,roughness=0.58)
+  | group("service_kit/case/tray")
+case_right_wall = box(0.020,0.320,0.074,at=(0.250,0,0.052))
+  | bevel(all,0.006,segs=1)
+  | mat("case_shell_polymer",color=case_polymer,metallic=0.12,roughness=0.58)
+  | group("service_kit/case/tray")
+
+# Molded corner bumpers and feet.
+_corner_bumper_proto = box(0.050,0.050,0.070)
+  | bevel(all,0.010,segs=2)
+  | mat("case_corner_bumper",color=(0.025,0.030,0.029),metallic=0.08,roughness=0.70)
+case_corner_bumpers = inst(_corner_bumper_proto,
+  at=[(-0.245,-0.165,0.045),(0.245,-0.165,0.045),(-0.245,0.165,0.045),(0.245,0.165,0.045)],
+  name="case_corner_bumper",group="service_kit/case/corners")
+_case_foot_proto = cyl(0.018,0.010,segs=20,axis=z)
+  | mat("case_foot_rubber",color=rubber_black,metallic=0.0,roughness=0.86)
+case_feet = inst(_case_foot_proto,
+  at=[(-0.205,-0.125,0.005),(0.205,-0.125,0.005),(-0.205,0.125,0.005),(0.205,0.125,0.005)],
+  name="case_rubber_foot",group="service_kit/case/feet")
+
+# Open lid: vertical static pose, physically tied to the rear hinge line. The lid is
+# pivot-ready but no articulation constraint is baked in.
+case_lid_outer = box(0.520,0.020,0.205,at=(0,0.184,0.148))
+  | bevel(all,0.009,segs=2)
+  | mat("case_shell_polymer",color=case_polymer,metallic=0.12,roughness=0.58)
+  | pivot((0,0.174,0.047))
+  | group("service_kit/case/lid")
+case_lid_inner_panel = box(0.470,0.008,0.160,at=(0,0.170,0.152))
+  | bevel(all,0.003,segs=1)
+  | mat("case_lid_inner_worn",color=(0.075,0.082,0.078),metallic=0.10,roughness=0.64)
+  | pivot((0,0.174,0.047))
+  | group("service_kit/case/lid")
+lid_rib_horizontal_lower = box(0.455,0.012,0.018,at=(0,0.164,0.090))
+  | bevel(all,0.002,segs=1)
+  | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
+  | pivot((0,0.174,0.047))
+  | group("service_kit/case/lid/ribs")
+lid_rib_horizontal_upper = box(0.455,0.012,0.018,at=(0,0.164,0.215))
+  | bevel(all,0.002,segs=1)
+  | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
+  | pivot((0,0.174,0.047))
+  | group("service_kit/case/lid/ribs")
+lid_rib_vertical_left = box(0.018,0.010,0.145,at=(-0.170,0.164,0.152))
+  | bevel(all,0.002,segs=1)
+  | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
+  | pivot((0,0.174,0.047))
+  | group("service_kit/case/lid/ribs")
+lid_rib_vertical_right = box(0.018,0.010,0.145,at=(0.170,0.164,0.152))
+  | bevel(all,0.002,segs=1)
+  | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
+  | pivot((0,0.174,0.047))
+  | group("service_kit/case/lid/ribs")
+
+# Hinge barrels, pin caps and lid fasteners.
+_hinge_barrel_proto = cyl(0.012,0.060,segs=20,axis=x)
+  | mat("case_hinge_darkmetal",color=dark_steel,metallic=0.84,roughness=0.30)
+case_hinge_barrels = inst(_hinge_barrel_proto,
+  at=[(-0.180,0.174,0.047),(0,0.174,0.047),(0.180,0.174,0.047)],
+  name="case_hinge_barrel",group="service_kit/case/hinges")
+_hinge_pin_segment_proto = cyl(0.0055,0.120,segs=18,axis=x)
+  | mat("case_hinge_pin_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+case_hinge_pin_segments = inst(_hinge_pin_segment_proto,
+  at=[(-0.180,0.174,0.047),(-0.060,0.174,0.047),(0.060,0.174,0.047),(0.180,0.174,0.047)],
+  name="case_hinge_pin_segment",group="service_kit/case/hinges")
+_hinge_cap_proto = cyl(0.009,0.007,segs=18,axis=x)
+  | mat("case_hinge_pin_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+case_hinge_caps = inst(_hinge_cap_proto,
+  at=[(-0.255,0.174,0.047),(0.255,0.174,0.047)],
+  name="case_hinge_pin_cap",group="service_kit/case/hinges")
+
+# Front latches and their keepers; individual pieces overlap intentionally as
+# clamped hardware, but each is a separate inspectable node.
+_latch_body_proto = box(0.052,0.018,0.046)
+  | bevel(all,0.005,segs=1)
+  | mat("case_latch_darkmetal",color=dark_steel,metallic=0.84,roughness=0.30)
+case_latches = inst(_latch_body_proto,
+  at=[(-0.155,-0.184,0.060),(0.155,-0.184,0.060)],
+  name="case_latch_body",group="service_kit/case/latches")
+_latch_tab_proto = box(0.034,0.010,0.028,at=(0,0,0.012))
+  | bevel(all,0.003,segs=1)
+  | mat("case_latch_tab_bright",color=bright_steel,metallic=0.92,roughness=0.24)
+case_latch_tabs = inst(_latch_tab_proto,
+  at=[(-0.155,-0.197,0.064),(0.155,-0.197,0.064)],
+  name="case_latch_pull_tab",group="service_kit/case/latches")
+_latch_pin_proto = cyl(0.0045,0.058,segs=16,axis=x)
+  | mat("case_hinge_pin_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+case_latch_pins = inst(_latch_pin_proto,
+  at=[(-0.155,-0.196,0.080),(0.155,-0.196,0.080)],
+  name="case_latch_pin",group="service_kit/case/latches")
+
+# Front carry handle: hard U-shaped grip and two mounting feet.
+case_handle_left_mount = box(0.040,0.020,0.034,at=(-0.105,-0.188,0.041))
+  | bevel(all,0.004,segs=1)
+  | mat("case_latch_darkmetal",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("service_kit/case/handle")
+case_handle_right_mount = box(0.040,0.020,0.034,at=(0.105,-0.188,0.041))
+  | bevel(all,0.004,segs=1)
+  | mat("case_latch_darkmetal",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("service_kit/case/handle")
+case_handle_grip = tube([
+  (-0.105,-0.198,0.046),(-0.110,-0.218,0.072),(-0.055,-0.228,0.086),
+  (0,-0.232,0.090),(0.055,-0.228,0.086),(0.110,-0.218,0.072),(0.105,-0.198,0.046)
+],r=0.0075)
+  | mat("case_handle_rubber",color=rubber_black,metallic=0.0,roughness=0.86)
+  | group("service_kit/case/handle")
+
+# Foam insert and molded organizer rails. Rails sit on top of the foam, making the
+# storage layout physically readable without requiring fragile boolean cavities.
+foam_insert = box(0.458,0.292,0.024,at=(0,-0.002,0.069))
+  | bevel(all,0.010,segs=2)
+  | mat("case_foam_insert",color=foam_black,metallic=0.0,roughness=0.92)
+  | group("service_kit/insert/foam")
+foam_left_retainer_front = box(0.220,0.014,0.018,at=(-0.105,-0.108,0.086))
+  | bevel(all,0.003,segs=1)
+  | mat("case_foam_edge",color=(0.035,0.042,0.040),metallic=0.0,roughness=0.88)
+  | group("service_kit/insert/retainers")
+foam_left_retainer_rear = box(0.220,0.014,0.018,at=(-0.105,0.073,0.086))
+  | bevel(all,0.003,segs=1)
+  | mat("case_foam_edge",color=(0.035,0.042,0.040),metallic=0.0,roughness=0.88)
+  | group("service_kit/insert/retainers")
+foam_left_retainer_outer = box(0.014,0.170,0.018,at=(-0.207,-0.018,0.086))
+  | bevel(all,0.003,segs=1)
+  | mat("case_foam_edge",color=(0.035,0.042,0.040),metallic=0.0,roughness=0.88)
+  | group("service_kit/insert/retainers")
+foam_divider_center = box(0.014,0.250,0.018,at=(0.035,-0.005,0.086))
+  | bevel(all,0.003,segs=1)
+  | mat("case_foam_edge",color=(0.035,0.042,0.040),metallic=0.0,roughness=0.88)
+  | group("service_kit/insert/retainers")
+
+# Coiled spare canopy seal. The flat spiral is a continuous rubber tube with a small
+# radial gap between turns; it lies half-sunk into the foam retainer zone.
+seal_center_x = -0.112
+seal_center_y = -0.018
+seal_z = 0.095
+spare_seal_coil = tube([
+  (
+    seal_center_x + (0.060-0.018*i/24)*cos((22.5*i)*pi/180),
+    seal_center_y + (0.060-0.018*i/24)*sin((22.5*i)*pi/180),
+    seal_z
+  ) for i in range(25)
+],r=0.0052)
+  | mat("spare_canopy_seal_rubber",color=(0.055,0.066,0.061),metallic=0.0,roughness=0.84)
+  | group("service_kit/contents/spare_seal")
+spare_seal_end_caps = inst(
+  cyl(0.006,0.004,segs=16,axis=z) | mat("seal_end_cap_yellow",color=oxidized_yellow,metallic=0.20,roughness=0.48),
+  at=[(-0.052,-0.018,0.095),(-0.154,-0.018,0.095)],
+  name="spare_seal_end_cap",group="service_kit/contents/spare_seal")
+
+# Fastener organizer tray: raised base, two divider directions, spare canopy bolts,
+# washers and two small cast corner-joint blocks.
+fastener_tray_base = box(0.150,0.220,0.018,at=(0.145,-0.005,0.083))
+  | bevel(all,0.005,segs=1)
+  | mat("fastener_tray_polymer",color=(0.032,0.038,0.036),metallic=0.12,roughness=0.66)
+  | group("service_kit/contents/fastener_tray")
+fastener_tray_front_rail = box(0.150,0.010,0.020,at=(0.145,-0.112,0.095))
+  | bevel(all,0.002,segs=1)
+  | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
+  | group("service_kit/contents/fastener_tray")
+fastener_tray_rear_rail = box(0.150,0.010,0.020,at=(0.145,0.102,0.095))
+  | bevel(all,0.002,segs=1)
+  | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
+  | group("service_kit/contents/fastener_tray")
+fastener_tray_center_divider = box(0.010,0.200,0.018,at=(0.145,-0.005,0.095))
+  | bevel(all,0.002,segs=1)
+  | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
+  | group("service_kit/contents/fastener_tray")
+fastener_tray_cross_divider = box(0.135,0.010,0.018,at=(0.145,-0.005,0.095))
+  | bevel(all,0.002,segs=1)
+  | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
+  | group("service_kit/contents/fastener_tray")
+
+_spare_bolt_proto = cyl(0.0058,0.018,segs=16,axis=z)
+  | mat("spare_fastener_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+spare_canopy_bolts = inst(_spare_bolt_proto,
+  at=[(0.105,-0.070,0.105),(0.105,-0.030,0.105),(0.105,0.025,0.105),(0.105,0.065,0.105),(0.185,-0.070,0.105),(0.185,-0.030,0.105),(0.185,0.025,0.105),(0.185,0.065,0.105)],
+  name="spare_canopy_bolt",group="service_kit/contents/fasteners")
+_spare_washer_proto = torus(0.009,0.0018,segs=18,rings=6)
+  | mat("spare_fastener_bright",color=bright_steel,metallic=0.92,roughness=0.23)
+spare_canopy_washers = inst(_spare_washer_proto,
+  at=[(0.105,-0.070,0.096),(0.105,-0.030,0.096),(0.105,0.025,0.096),(0.105,0.065,0.096),(0.185,-0.070,0.096),(0.185,-0.030,0.096),(0.185,0.025,0.096),(0.185,0.065,0.096)],
+  name="spare_canopy_washer",group="service_kit/contents/fasteners")
+_spare_joint_proto = box(0.028,0.024,0.022)
+  | bevel(all,0.004,segs=1)
+  | mat("spare_corner_joint_cast",color=(0.075,0.083,0.081),metallic=0.86,roughness=0.28)
+spare_corner_joints = inst(_spare_joint_proto,
+  at=[(0.105,0.090,0.108),(0.185,0.090,0.108)],
+  name="spare_canopy_corner_joint",group="service_kit/contents/fasteners")
+
+# Hard seal-seat scraper/squeegee tool lying diagonally across the forward foam area.
+# It replaces any soft cloth with a clean rigid maintenance tool.
+seal_scraper_handle = box(0.105,0.028,0.016)
+  | rot(0,0,-18)
+  | move(-0.090,-0.105,0.108)
+  | bevel(all,0.006,segs=2)
+  | mat("scraper_handle_yellow",color=oxidized_yellow,metallic=0.18,roughness=0.48)
+  | group("service_kit/contents/scraper_tool")
+seal_scraper_grip_rib_0 = box(0.006,0.032,0.018)
+  | rot(0,0,-18)
+  | move(-0.116,-0.096,0.111)
+  | mat("scraper_grip_dark",color=(0.035,0.039,0.037),metallic=0.08,roughness=0.72)
+  | group("service_kit/contents/scraper_tool")
+seal_scraper_grip_rib_1 = box(0.006,0.032,0.018)
+  | rot(0,0,-18)
+  | move(-0.096,-0.103,0.111)
+  | mat("scraper_grip_dark",color=(0.035,0.039,0.037),metallic=0.08,roughness=0.72)
+  | group("service_kit/contents/scraper_tool")
+seal_scraper_blade = box(0.050,0.034,0.005)
+  | rot(0,0,-18)
+  | move(-0.020,-0.126,0.106)
+  | bevel(all,0.002,segs=1)
+  | mat("scraper_blade_bright",color=bright_steel,metallic=0.92,roughness=0.24)
+  | group("service_kit/contents/scraper_tool")
+seal_scraper_blade_edge = box(0.052,0.006,0.004)
+  | rot(0,0,-18)
+  | move(-0.004,-0.133,0.106)
+  | mat("scraper_blade_edge_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("service_kit/contents/scraper_tool")
+
+# Lid warning placard: physical plate, red key stripe and raised geometric text.
+# The plate faces the open case interior/front (-Y), matching the case service pose.
+canopy_warning_placard = box(0.235,0.006,0.072,at=(0,0.158,0.162))
+  | bevel(all,0.0025,segs=1)
+  | mat("warning_placard_ivory",color=label_ivory,metallic=0.08,roughness=0.58)
+  | pivot((0,0.174,0.047))
+  | group("service_kit/contents/warning_placard")
+warning_placard_red_key = box(0.018,0.003,0.060,at=(-0.101,0.154,0.162))
+  | mat("warning_key_red",color=safety_red,metallic=0.10,roughness=0.52)
+  | pivot((0,0.174,0.047))
+  | group("service_kit/contents/warning_placard")
+warning_placard_text = text3d("CANOPY",height=0.026,depth=0.0016)
+  | rot(90,0,0)
+  | move(0.015,0.151,0.162)
+  | mat("warning_text_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
+  | pivot((0,0.174,0.047))
+  | group("service_kit/contents/warning_placard")
+warning_placard_subtext = text3d("SEAL KIT",height=0.014,depth=0.0013)
+  | rot(90,0,0)
+  | move(0.015,0.151,0.139)
+  | mat("warning_text_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
+  | pivot((0,0.174,0.047))
+  | group("service_kit/contents/warning_placard")
+
+# Small exterior identity label on the front wall.
+case_identity_plate = box(0.120,0.006,0.034,at=(0,-0.183,0.101))
+  | bevel(all,0.0025,segs=1)
+  | mat("case_identity_plate_ivory",color=label_ivory,metallic=0.08,roughness=0.58)
+  | group("service_kit/case/labels")
+case_identity_text = text3d("GF-731",height=0.016,depth=0.0013)
+  | rot(90,0,0)
+  | move(-0.043,-0.187,0.101)
+  | mat("warning_text_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
+  | group("service_kit/case/labels")
+
+# Tray screws and lid-inner rivets.
+_case_screw_proto = cyl(0.0038,0.005,segs=14,axis=z)
+  | mat("case_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+case_floor_screws = inst(_case_screw_proto,
+  at=[(-0.215,-0.130,0.083),(0.215,-0.130,0.083),(-0.215,0.125,0.083),(0.215,0.125,0.083)],
+  name="case_floor_screw",group="service_kit/case/fasteners")
+_lid_rivet_proto = cyl(0.0035,0.005,segs=14,axis=y)
+  | mat("case_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+case_lid_rivets = inst(_lid_rivet_proto,
+  at=[(-0.205,0.160,0.085),(0.205,0.160,0.085),(-0.205,0.160,0.220),(0.205,0.160,0.220)],
+  name="case_lid_rivet",group="service_kit/case/fasteners")
+
+# Numeric validation aids: footprint and clearances for the contents in the open case.
+section(case_floor,0.030)
+clearance(spare_seal_coil,fastener_tray_base)
+clearance(seal_scraper_blade,spare_seal_coil)
+
+# Lint note: expected intersections are latch/tab-pin clamping, hinge pin/barrels,
+# washer/bolt seating, seal/tool contact with foam, placard/text mounting contact and
+# the molded tray wall/corner overlaps. The coil itself must remain continuous and
+# must not self-intersect; adjacent storage families are checked with the queries above.

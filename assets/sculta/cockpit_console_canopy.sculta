@@ -373,19 +373,19 @@ screen_scale_bars = inst(_screen_scale_bar_proto,
 
 # Tiny raised alphanumeric readouts. They are deliberately sparse and geometric so
 # they remain inspectable in the GLB rather than becoming a texture shortcut.
-screen_range_text = text3d("RNG 241",height=0.012,depth=0.0012)
+screen_range_text = text3d("RNG 241.7",height=0.010,depth=0.0012)
   | rot(0,180,0)
   | rot(72,0,0)
   | move(0.080,panel_py(0.120,0.929,0.058),0.929)
   | mat("screen_hud_text_green_validation",color=(0.04,0.72,0.20),metallic=0.0,roughness=0.20,emissive=(0.01,0.62,0.08),emissive_strength=1.8)
   | group("cockpit/console/display/validation_symbology/text")
-screen_rate_text = text3d("V -0.18",height=0.010,depth=0.0012)
+screen_rate_text = text3d("REL -0.18",height=0.009,depth=0.0012)
   | rot(0,180,0)
   | rot(72,0,0)
   | move(0.080,panel_py(0.120,0.806,0.058),0.806)
   | mat("screen_hud_text_green_validation",color=(0.04,0.72,0.20),metallic=0.0,roughness=0.20,emissive=(0.01,0.62,0.08),emissive_strength=1.8)
   | group("cockpit/console/display/validation_symbology/text")
-screen_align_text = text3d("ALIGN",height=0.010,depth=0.0012)
+screen_align_text = text3d("DOCK",height=0.010,depth=0.0012)
   | rot(0,180,0)
   | rot(72,0,0)
   | move(-0.145,panel_py(-0.115,0.929,0.058),0.929)

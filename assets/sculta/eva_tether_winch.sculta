@@ -1,0 +1,279 @@
+units("m")
+
+plate_l = 0.42
+plate_w = 0.28
+plate_t = 0.024
+spool_z = 0.160
+spool_y = 0.010
+
+ivory = (0.64,0.63,0.57)
+oxidized_yellow = (0.76,0.45,0.065)
+dark_steel = (0.105,0.120,0.118)
+worn_steel = (0.34,0.36,0.35)
+bright_steel = (0.52,0.54,0.52)
+rubber_black = (0.025,0.030,0.032)
+cable_ivory = (0.68,0.66,0.58)
+cable_orange = (0.82,0.22,0.045)
+brake_red = (0.56,0.028,0.014)
+amber = (1.0,0.46,0.06)
+green = (0.04,0.55,0.12)
+
+mounting_plate = box(plate_l,plate_w,plate_t,at=(0,0,plate_t/2))
+  | cut(cyl(0.012,0.050,segs=20,axis=z),at=[(-0.170,-0.100,plate_t/2),(0.170,-0.100,plate_t/2),(-0.170,0.100,plate_t/2),(0.170,0.100,plate_t/2)])
+  | bevel(all,0.007,segs=1)
+  | mat("winch_mount_plate_steel",color=worn_steel,metallic=0.82,roughness=0.32)
+  | group("winch/mounting")
+
+_mount_foot = box(0.070,0.048,0.014)
+  | mat("winch_mount_feet_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+mounting_feet = inst(_mount_foot,
+  at=[(-0.170,-0.100,-0.004),(0.170,-0.100,-0.004),(-0.170,0.100,-0.004),(0.170,0.100,-0.004)],
+  name="mounting_foot",group="winch/mounting")
+
+_mount_bolt = cyl(0.0095,0.016,segs=16,axis=z)
+  | add(cyl(0.0145,0.005,segs=16,axis=z,at=(0,0,0.010)))
+  | mat("winch_bolt_steel",color=(0.12,0.13,0.13),metallic=0.88,roughness=0.26)
+mounting_bolts = inst(_mount_bolt,
+  at=[(-0.170,-0.100,0.016),(0.170,-0.100,0.016),(-0.170,0.100,0.016),(0.170,0.100,0.016)],
+  name="mounting_bolt",group="winch/mounting/fasteners")
+
+left_cheek_plate = box(0.018,0.170,0.185,at=(-0.145,0.005,0.118))
+  | cut(cyl(0.022,0.050,segs=24,axis=x),at=[(-0.145,-0.045,0.078),(-0.145,0.048,0.078)])
+  | bevel(all,0.006,segs=1)
+  | mat("winch_frame_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.46)
+  | group("winch/frame")
+right_cheek_plate = box(0.018,0.170,0.185,at=(0.145,0.005,0.118))
+  | cut(cyl(0.022,0.050,segs=24,axis=x),at=[(0.145,-0.045,0.078),(0.145,0.048,0.078)])
+  | bevel(all,0.006,segs=1)
+  | mat("winch_frame_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.46)
+  | group("winch/frame")
+
+_spool_bearing_housing = cyl(0.027,0.018,segs=28,axis=x)
+  | mat("spool_bearing_housing_dark",color=dark_steel,metallic=0.86,roughness=0.28)
+spool_bearing_housings = inst(_spool_bearing_housing,
+  at=[(-0.158,spool_y,spool_z),(0.158,spool_y,spool_z)],
+  name="spool_bearing_housing",group="winch/spool/bearings")
+_spool_bearing_cap = cyl(0.015,0.006,segs=20,axis=x)
+  | mat("spool_bearing_cap_bright",color=bright_steel,metallic=0.94,roughness=0.21)
+spool_bearing_caps = inst(_spool_bearing_cap,
+  at=[(-0.169,spool_y,spool_z),(0.169,spool_y,spool_z)],
+  name="spool_bearing_cap",group="winch/spool/bearings")
+_bearing_bolt = cyl(0.0038,0.006,segs=12,axis=x)
+  | mat("winch_bolt_steel",color=(0.12,0.13,0.13),metallic=0.88,roughness=0.26)
+spool_bearing_bolts = inst(_bearing_bolt,
+  at=[(-0.169,spool_y+0.034*cos((45+90*i)*pi/180),spool_z+0.034*sin((45+90*i)*pi/180)) for i in range(4)]
+   + [(0.169,spool_y+0.034*cos((45+90*i)*pi/180),spool_z+0.034*sin((45+90*i)*pi/180)) for i in range(4)],
+  name="spool_bearing_bolt",group="winch/spool/bearings/fasteners")
+
+frame_cross_tie_rear = cyl(0.012,0.270,segs=20,axis=x,at=(0,0.070,0.060))
+  | mat("winch_frame_tie_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("winch/frame")
+frame_cross_tie_front = cyl(0.012,0.270,segs=20,axis=x,at=(0,-0.060,0.075))
+  | mat("winch_frame_tie_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("winch/frame")
+frame_lower_tie = box(0.270,0.022,0.030,at=(0,0.075,0.043))
+  | mat("winch_frame_tie_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("winch/frame")
+
+spool_core = cyl(0.052,0.190,segs=40,axis=x,at=(0,spool_y,spool_z))
+  | mat("winch_spool_core_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+  | pivot((0,spool_y,spool_z))
+  | group("winch/spool")
+_spool_flange = cyl(0.090,0.014,segs=40,axis=x)
+  | mat("winch_spool_flange_yellow",color=oxidized_yellow,metallic=0.40,roughness=0.42)
+spool_flanges = inst(_spool_flange,
+  at=[(-0.102,spool_y,spool_z),(0.102,spool_y,spool_z)],
+  name="spool_flange",group="winch/spool")
+spool_axle = cyl(0.016,0.330,segs=24,axis=x,at=(0,spool_y,spool_z))
+  | mat("winch_axle_bright_steel",color=bright_steel,metallic=0.94,roughness=0.20)
+  | pivot((0,spool_y,spool_z))
+  | group("winch/spool")
+
+tether_cable_winding = tube([
+  (
+    -0.085 + 0.170*i/180,
+    spool_y + 0.0595*cos(20*pi*i/180),
+    spool_z + 0.0595*sin(20*pi*i/180)
+  ) for i in range(181)
+],r=0.0052)
+  | mat("tether_cable_ivory",color=cable_ivory,metallic=0.02,roughness=0.72)
+  | pivot((0,spool_y,spool_z))
+  | group("winch/spool/cable")
+
+winding_end_marker = tube([
+  (
+    0.070 + 0.018*i/24,
+    spool_y + 0.0605*cos(20*pi*(156+i)/180),
+    spool_z + 0.0605*sin(20*pi*(156+i)/180)
+  ) for i in range(25)
+],r=0.0055)
+  | mat("tether_marker_orange",color=cable_orange,metallic=0.04,roughness=0.64)
+  | pivot((0,spool_y,spool_z))
+  | group("winch/spool/cable")
+
+outgoing_tether_segment = tube([
+  (0.050,-0.066,0.166),
+  (0.044,-0.112,0.153),
+  (0.036,-0.170,0.139),
+  (0.026,-0.245,0.122),
+  (0.015,-0.330,0.108)
+],r=0.0054)
+  | mat("tether_cable_ivory",color=cable_ivory,metallic=0.02,roughness=0.72)
+  | group("winch/tether_line")
+outgoing_tether_marker = tube([
+  (0.031,-0.214,0.130),
+  (0.027,-0.238,0.123),
+  (0.023,-0.260,0.118)
+],r=0.0058)
+  | mat("tether_marker_orange",color=cable_orange,metallic=0.04,roughness=0.64)
+  | group("winch/tether_line")
+
+guide_side_plates = union([
+  box(0.014,0.070,0.092,at=(-0.070,-0.116,0.142)),
+  box(0.014,0.070,0.092,at=(0.070,-0.116,0.142)),
+  box(0.150,0.016,0.020,at=(0,-0.142,0.100))
+])
+  | bevel(all,0.004,segs=1)
+  | mat("winch_guide_frame_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("winch/cable_guide")
+_guide_roller = cyl(0.017,0.118,segs=24,axis=x)
+  | mat("guide_roller_rubber",color=rubber_black,metallic=0.04,roughness=0.78)
+guide_rollers = inst(_guide_roller,
+  at=[(0,-0.128,0.162),(0,-0.128,0.126)],
+  name="guide_roller",group="winch/cable_guide/rollers")
+_guide_roller_hub = cyl(0.0065,0.132,segs=16,axis=x)
+  | mat("guide_roller_hub_bright",color=bright_steel,metallic=0.94,roughness=0.20)
+guide_roller_hubs = inst(_guide_roller_hub,
+  at=[(0,-0.128,0.162),(0,-0.128,0.126)],
+  name="guide_roller_hub",group="winch/cable_guide/rollers")
+
+ratchet_wheel = gear(18,module=0.0055,h=0.012,pressure_angle=20,bore=0.018)
+  | rot(0,90,0)
+  | move(-0.160,spool_y,spool_z)
+  | mat("ratchet_wheel_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+  | pivot((-0.160,spool_y,spool_z))
+  | group("winch/ratchet")
+ratchet_pawl = box(0.016,0.034,0.074)
+  | rot(-32,0,0)
+  | move(-0.172,-0.047,0.213)
+  | bevel(all,0.003,segs=1)
+  | mat("ratchet_pawl_dark",color=dark_steel,metallic=0.86,roughness=0.28)
+  | pivot((-0.172,-0.058,0.238))
+  | group("winch/ratchet")
+ratchet_pawl_pin = cyl(0.008,0.034,segs=18,axis=x,at=(-0.172,-0.058,0.238))
+  | mat("ratchet_pin_bright",color=bright_steel,metallic=0.94,roughness=0.20)
+  | group("winch/ratchet")
+
+brake_band = tube([
+  (-0.020 + 0.002*sin(i*pi/24), spool_y + 0.073*cos((35+110*i/24)*pi/180), spool_z + 0.073*sin((35+110*i/24)*pi/180)) for i in range(25)
+],r=0.0042)
+  | mat("brake_band_dark_steel",color=dark_steel,metallic=0.86,roughness=0.28)
+  | group("winch/brake")
+brake_lever = box(0.034,0.116,0.014)
+  | rot(-8,0,0)
+  | move(-0.150,0.095,0.229)
+  | bevel(all,0.004,segs=1)
+  | mat("brake_lever_red",color=brake_red,metallic=0.35,roughness=0.43)
+  | pivot((-0.150,0.040,0.220))
+  | group("winch/brake")
+brake_lever_grip = cyl(0.010,0.054,segs=18,axis=y,at=(-0.150,0.153,0.221))
+  | mat("brake_grip_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | pivot((-0.150,0.040,0.220))
+  | group("winch/brake")
+brake_pivot_pin = cyl(0.009,0.050,segs=18,axis=x,at=(-0.150,0.040,0.220))
+  | mat("brake_pin_bright",color=bright_steel,metallic=0.94,roughness=0.20)
+  | group("winch/brake")
+
+crank_hub = cyl(0.022,0.040,segs=24,axis=x,at=(0.170,spool_y,spool_z))
+  | mat("crank_hub_steel",color=bright_steel,metallic=0.92,roughness=0.22)
+  | pivot((0.170,spool_y,spool_z))
+  | group("winch/crank")
+crank_arm = tube([
+  (0.181,0.010,0.160),
+  (0.190,-0.006,0.116),
+  (0.193,-0.017,0.077)
+],r=0.009)
+  | add(sphere(0.012,segs=18,at=(0.181,0.010,0.160)))
+  | mat("crank_arm_forged_steel",color=dark_steel,metallic=0.88,roughness=0.27)
+  | pivot((0.170,spool_y,spool_z))
+  | group("winch/crank")
+crank_knob_shaft = cyl(0.0065,0.072,segs=16,axis=x,at=(0.214,-0.017,0.077))
+  | mat("crank_knob_shaft_bright",color=bright_steel,metallic=0.94,roughness=0.20)
+  | pivot((0.193,-0.017,0.077))
+  | group("winch/crank/knob")
+crank_knob_grip = cyl(0.0165,0.054,segs=24,axis=x,at=(0.225,-0.017,0.077))
+  | mat("crank_knob_rubber",color=rubber_black,metallic=0.03,roughness=0.80)
+  | pivot((0.193,-0.017,0.077))
+  | group("winch/crank/knob")
+_crank_knob_rib = cyl(0.0180,0.0028,segs=24,axis=x)
+  | mat("crank_knob_rib_dark",color=(0.045,0.052,0.052),metallic=0.10,roughness=0.76)
+crank_knob_ribs = inst(_crank_knob_rib,
+  at=[(0.207,-0.017,0.077),(0.219,-0.017,0.077),(0.231,-0.017,0.077),(0.243,-0.017,0.077)],
+  name="crank_knob_rib",group="winch/crank/knob")
+
+carry_handle_frame = union([
+  cyl(0.013,0.240,segs=20,axis=z,at=(-0.185,0.064,0.155)),
+  cyl(0.013,0.240,segs=20,axis=z,at=(0.185,0.064,0.155)),
+  cyl(0.013,0.370,segs=20,axis=x,at=(0,0.064,0.275))
+])
+  | mat("winch_handle_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.46)
+  | group("winch/carry_handle")
+carry_handle_grip = cyl(0.017,0.130,segs=24,axis=x,at=(0,0.064,0.275))
+  | mat("carry_grip_rubber",color=rubber_black,metallic=0.03,roughness=0.82)
+  | group("winch/carry_handle")
+
+_cheek_bolt = cyl(0.007,0.010,segs=16,axis=x)
+  | mat("winch_bolt_steel",color=(0.12,0.13,0.13),metallic=0.88,roughness=0.26)
+cheek_bolts = inst(_cheek_bolt,
+  at=[(-0.154,-0.055,0.070),(-0.154,0.060,0.072),(-0.154,-0.038,0.198),(0.154,-0.055,0.070),(0.154,0.060,0.072),(0.154,-0.038,0.198)],
+  name="cheek_bolt",group="winch/frame/fasteners")
+
+control_block = box(0.082,0.052,0.034,at=(-0.075,-0.092,0.047))
+  | bevel(all,0.005,segs=1)
+  | mat("winch_control_block_dark",color=dark_steel,metallic=0.70,roughness=0.36)
+  | group("winch/control")
+control_green_lens = cyl(0.006,0.006,segs=16,axis=z,at=(-0.093,-0.097,0.067))
+  | mat("winch_green_status",color=green,metallic=0.0,roughness=0.20,emissive=(0.01,0.55,0.04),emissive_strength=1.5)
+  | group("winch/control")
+control_amber_lens = cyl(0.006,0.006,segs=16,axis=z,at=(-0.076,-0.097,0.067))
+  | mat("winch_amber_status",color=amber,metallic=0.0,roughness=0.20,emissive=(1.0,0.20,0.01),emissive_strength=1.4)
+  | group("winch/control")
+control_reset_button = cyl(0.005,0.006,segs=16,axis=z,at=(-0.058,-0.097,0.067))
+  | mat("winch_reset_red",color=brake_red,metallic=0.10,roughness=0.48)
+  | group("winch/control")
+
+serial_plate = box(0.088,0.040,0.004,at=(0.040,-0.105,0.027))
+  | mat("winch_serial_plate_dark",color=(0.035,0.042,0.042),metallic=0.50,roughness=0.40)
+  | group("winch/marks")
+serial_text = text3d("TW-07",height=0.025,depth=0.0018)
+  | move(0.040,-0.105,0.029)
+  | mat("winch_serial_ivory",color=ivory,metallic=0.08,roughness=0.58)
+  | group("winch/marks")
+
+tether_end_swivel = cyl(0.010,0.036,segs=20,axis=y,at=(0.013,-0.350,0.106))
+  | mat("tether_swivel_steel",color=bright_steel,metallic=0.94,roughness=0.21)
+  | pivot((0.013,-0.350,0.106))
+  | group("winch/carabiner")
+carabiner_body = torus(0.034,0.0056,segs=28,rings=8)
+  | scale(0.78,1.16,1.0)
+  | rot(0,90,0)
+  | move(0.013,-0.394,0.105)
+  | mat("carabiner_steel",color=bright_steel,metallic=0.94,roughness=0.20)
+  | pivot((0.013,-0.394,0.105))
+  | group("winch/carabiner")
+carabiner_gate = tube([
+  (0.013,-0.379,0.128),
+  (0.013,-0.407,0.083)
+],r=0.0032)
+  | mat("carabiner_gate_dark",color=dark_steel,metallic=0.90,roughness=0.23)
+  | pivot((0.013,-0.379,0.128))
+  | group("winch/carabiner")
+carabiner_locking_sleeve = cyl(0.0065,0.020,segs=16,axis=z)
+  | rot(18,0,0)
+  | move(0.013,-0.386,0.117)
+  | mat("carabiner_lock_yellow",color=oxidized_yellow,metallic=0.35,roughness=0.44)
+  | pivot((0.013,-0.379,0.128))
+  | group("winch/carabiner")
+
+clearance(spool_core,tether_cable_winding)
+section(mounting_plate,0.012)

@@ -335,12 +335,12 @@ def hand_profile_offset(w,d,xo,yo) = [
 # narrower in X and deeper in Y than the third-phase shell so the full-frame
 # silhouette reads as a soft fist rather than a flat mechanical paddle.
 def make_palm_shell(sx) = loft([
-    (0.000,hand_profile_offset(0.044,0.034,sx*0.002,-0.001)),
-    (0.016,hand_profile_offset(0.060,0.046,sx*0.002,0.000)),
-    (0.040,hand_profile_offset(0.074,0.060,sx*0.001,0.001)),
-    (0.066,hand_profile_offset(0.078,0.064,-sx*0.001,0.001)),
-    (0.086,hand_profile_offset(0.070,0.056,-sx*0.002,0.000)),
-    (0.102,hand_profile_offset(0.054,0.042,-sx*0.002,-0.001))
+    (0.000,hand_profile_offset(0.036,0.030,sx*0.002,-0.001)),
+    (0.016,hand_profile_offset(0.054,0.042,sx*0.002,0.000)),
+    (0.040,hand_profile_offset(0.070,0.056,sx*0.001,0.001)),
+    (0.066,hand_profile_offset(0.076,0.062,-sx*0.001,0.001)),
+    (0.086,hand_profile_offset(0.066,0.052,-sx*0.002,0.000)),
+    (0.102,hand_profile_offset(0.044,0.038,-sx*0.002,-0.001))
   ])
   | rot(0,-sx*10,0)
   | move(sx*0.350,0.300,0.756)
@@ -404,43 +404,43 @@ dorsal_fabric_wrinkles = inst(_dorsal_wrinkle,
 # their vertical spacing is close enough that the full-frame silhouette reads as
 # one soft gripping mass rather than four independent rods. reach subtly varies
 # the distal wrap length; zl is the source-height before the scene's crew offset.
-def make_finger(sx,zl,r,reach) = sweep(soft_profile(r), [
-    (sx*(0.348+0.024),0.303,zl+0.002),
-    (sx*(0.348+0.039),0.287,zl+0.001),
+def make_finger(sx,zl,r,reach,side) = sweep(soft_profile(r), [
+    (sx*(0.348+0.024+side),0.303,zl+0.002),
+    (sx*(0.348+0.039+side*0.55),0.287,zl+0.001),
     (sx*(0.348+0.034),0.245,zl-0.001),
     (sx*(0.348+0.008),0.222,zl-0.003),
     (sx*(0.348-(0.012+reach)),0.228,zl-0.005)
-  ],scale_end=0.82)
+  ],scale_end=0.84)
 
-left_index_finger = make_finger(-1,0.855,0.0102,0.006)
+left_index_finger = make_finger(-1,0.856,0.0108,0.006,0.002)
   | smooth(34)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/index")
-left_middle_finger = make_finger(-1,0.834,0.0110,0.008)
+left_middle_finger = make_finger(-1,0.835,0.0116,0.008,0.000)
   | smooth(34)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/middle")
-left_ring_finger = make_finger(-1,0.813,0.0104,0.004)
+left_ring_finger = make_finger(-1,0.815,0.0110,0.004,-0.001)
   | smooth(34)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/ring")
-left_little_finger = make_finger(-1,0.792,0.0093,0.000)
+left_little_finger = make_finger(-1,0.796,0.0098,0.000,-0.002)
   | smooth(34)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/left/fingers/little")
-right_index_finger = make_finger(1,0.855,0.0102,0.006)
+right_index_finger = make_finger(1,0.856,0.0108,0.006,0.002)
   | smooth(34)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/index")
-right_middle_finger = make_finger(1,0.834,0.0110,0.008)
+right_middle_finger = make_finger(1,0.835,0.0116,0.008,0.000)
   | smooth(34)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/middle")
-right_ring_finger = make_finger(1,0.813,0.0104,0.004)
+right_ring_finger = make_finger(1,0.815,0.0110,0.004,-0.001)
   | smooth(34)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/ring")
-right_little_finger = make_finger(1,0.792,0.0093,0.000)
+right_little_finger = make_finger(1,0.796,0.0098,0.000,-0.002)
   | smooth(34)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.90)
   | group("pilot/gloves/right/fingers/little")
@@ -452,26 +452,26 @@ def make_finger_seam(sx,z) = tube([
     (sx*(0.348+0.040),0.286,z),
     (sx*(0.348+0.037),0.264,z-0.001),
     (sx*(0.348+0.027),0.244,z-0.001)
-  ],r=0.00055)
-  | mat("glove_finger_seam_shadow",color=(0.30,0.29,0.26),metallic=0.0,roughness=0.94)
+  ],r=0.00042)
+  | mat("glove_finger_seam_shadow",color=(0.34,0.33,0.30),metallic=0.0,roughness=0.94)
 
-left_finger_seam_0 = make_finger_seam(-1,0.844) | group("pilot/gloves/left/finger_seams")
-left_finger_seam_1 = make_finger_seam(-1,0.823) | group("pilot/gloves/left/finger_seams")
-left_finger_seam_2 = make_finger_seam(-1,0.802) | group("pilot/gloves/left/finger_seams")
-right_finger_seam_0 = make_finger_seam(1,0.844) | group("pilot/gloves/right/finger_seams")
-right_finger_seam_1 = make_finger_seam(1,0.823) | group("pilot/gloves/right/finger_seams")
-right_finger_seam_2 = make_finger_seam(1,0.802) | group("pilot/gloves/right/finger_seams")
+left_finger_seam_0 = make_finger_seam(-1,0.845) | group("pilot/gloves/left/finger_seams")
+left_finger_seam_1 = make_finger_seam(-1,0.825) | group("pilot/gloves/left/finger_seams")
+left_finger_seam_2 = make_finger_seam(-1,0.805) | group("pilot/gloves/left/finger_seams")
+right_finger_seam_0 = make_finger_seam(1,0.845) | group("pilot/gloves/right/finger_seams")
+right_finger_seam_1 = make_finger_seam(1,0.825) | group("pilot/gloves/right/finger_seams")
+right_finger_seam_2 = make_finger_seam(1,0.805) | group("pilot/gloves/right/finger_seams")
 
 # Embedded padded thumb. Its base disappears into the palm heel, then the thickened
 # sweep climbs along the outer side of the grip instead of floating as a separate
 # diagonal cylinder. The smaller tip tucks toward the index/middle finger mass.
-def make_thumb(sx) = sweep(soft_profile(0.0128), [
+def make_thumb(sx) = sweep(soft_profile(0.0124), [
     (sx*0.366,0.306,0.758),
-    (sx*0.384,0.300,0.785),
-    (sx*0.386,0.282,0.815),
-    (sx*0.368,0.262,0.842),
-    (sx*0.343,0.252,0.858)
-  ],scale_end=0.76)
+    (sx*0.376,0.301,0.785),
+    (sx*0.362,0.287,0.815),
+    (sx*0.340,0.269,0.842),
+    (sx*0.326,0.256,0.858)
+  ],scale_end=0.78)
 
 left_thumb = make_thumb(-1)
   | smooth(34)

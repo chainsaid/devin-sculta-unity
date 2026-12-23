@@ -97,6 +97,8 @@ namespace DeepOrbitValidation
                 new Vector3(0f, 1.30f, 5.55f));
             mouthCollar.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             SetLayerRecursively(mouthCollar, 12);
+            LogProjectedBounds(camera, mouthCollar, "mouth hanging cables", new[] { "damage_hanging_black_cable", "damage_hanging_red_cable" });
+            LogProjectedBounds(camera, mouthCollar, "mouth hanging insulation", new[] { "damage_hanging_insulation_tongue" });
             for (int i = 0; i < 15; i++)
             {
                 var tunnelMidsection = ValidationUtility.InstantiateAsset(
@@ -187,7 +189,7 @@ namespace DeepOrbitValidation
             earth.layer = 8;
             earth.GetComponent<MeshRenderer>().sharedMaterial = ValidationUtility.MakeMaterial(
                 "earth blue composition material",
-                new Color(0.014f, 0.105f, 0.260f, 1f),
+                new Color(0.012f, 0.085f, 0.220f, 1f),
                 0.0f,
                 0.05f);
             Vector3 earthCenter = earth.transform.position;
@@ -319,7 +321,7 @@ namespace DeepOrbitValidation
             var hullFill = hullFillGo.AddComponent<Light>();
             hullFill.type = LightType.Directional;
             hullFill.color = new Color(1.0f, 0.88f, 0.72f, 1.0f);
-            hullFill.intensity = 1.15f;
+            hullFill.intensity = 2.30f;
             hullFill.shadows = LightShadows.Soft;
             hullFill.shadowStrength = 0.35f;
             hullFillGo.transform.rotation = Quaternion.Euler(14f, 72f, 0f);
@@ -333,7 +335,7 @@ namespace DeepOrbitValidation
             var mouthKey = mouthKeyGo.AddComponent<Light>();
             mouthKey.type = LightType.Directional;
             mouthKey.color = new Color(1.0f, 0.82f, 0.58f, 1.0f);
-            mouthKey.intensity = 1.25f;
+            mouthKey.intensity = 2.00f;
             mouthKey.shadows = LightShadows.Soft;
             mouthKey.shadowStrength = 0.68f;
             mouthKeyGo.transform.rotation = Quaternion.Euler(31f, -44f, 7f);
@@ -366,11 +368,11 @@ namespace DeepOrbitValidation
             var earthSun = earthSunGo.AddComponent<Light>();
             earthSun.type = LightType.Directional;
             earthSun.color = new Color(0.24f, 0.44f, 1.0f, 1.0f);
-            earthSun.intensity = 1.80f;
+            earthSun.intensity = 1.40f;
             earthSun.shadows = LightShadows.None;
             earthSunGo.transform.rotation = Quaternion.LookRotation(-earthViewNormal);
             earthSun.cullingMask = 1 << 8;
-            var earthKey = ValidationUtility.AddPointLight(root, "earth limb cool validation key", new Vector3(-2.2f, -3.1f, 2.5f), 30f, 1.70f, new Color(0.10f, 0.34f, 1.0f));
+            var earthKey = ValidationUtility.AddPointLight(root, "earth limb cool validation key", new Vector3(-2.2f, -3.1f, 2.5f), 30f, 1.45f, new Color(0.10f, 0.34f, 1.0f));
             earthKey.cullingMask = 1 << 8;
 
             ValidationUtility.AddPointLight(root, "left console amber practical", new Vector3(-0.50f, 0.95f, 0.08f), 0.58f, 0.13f, new Color(1.0f, 0.50f, 0.20f));
@@ -442,7 +444,8 @@ namespace DeepOrbitValidation
             foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 string path = ValidationUtility.TransformPath(renderer.transform).ToLowerInvariant();
-                bool tunnelPart = path.Contains("tunnel") || path.Contains("downstream service bay") || path.Contains("service dressing");
+                bool mouthPart = path.Contains("docking mouth");
+                bool tunnelPart = mouthPart || path.Contains("tunnel") || path.Contains("downstream service bay") || path.Contains("service dressing");
                 bool cockpitPart = path.Contains("foreground cockpit");
                 bool pilotPart = path.Contains("foreground pilot");
                 bool hullPart = path.Contains("hull service wall");
@@ -495,6 +498,13 @@ namespace DeepOrbitValidation
                         metallicCap = 0.025f;
                         smoothnessCap = 0.085f;
                     }
+                    else if (mouthPart)
+                    {
+                        saturationScale = 0.76f;
+                        valueScale = 0.72f;
+                        metallicCap = 0.10f;
+                        smoothnessCap = 0.20f;
+                    }
                     else if (tunnelPart)
                     {
                         saturationScale = 0.68f;
@@ -528,6 +538,17 @@ namespace DeepOrbitValidation
                     SetValidationMetallic(material, Mathf.Min(GetValidationMetallic(material), metallicCap));
                     float hash = StableHash01(material.name);
                     float variedCap = smoothnessCap * Mathf.Lerp(0.55f, 1.15f, hash);
+                    bool reflectiveTunnelMetal =
+                        tunnelPart &&
+                        (materialName.Contains("steel") ||
+                         materialName.Contains("copper") ||
+                         materialName.Contains("hoop") ||
+                         materialName.Contains("rib") ||
+                         materialName.Contains("liner") ||
+                         materialName.Contains("rail") ||
+                         materialName.Contains("pipe"));
+                    if (reflectiveTunnelMetal)
+                        variedCap = Mathf.Max(variedCap, mouthPart ? 0.28f : 0.22f);
                     SetValidationSmoothness(material, Mathf.Min(GetValidationSmoothness(material), variedCap));
                     if (TryGetValidationBaseColor(material, out Color color))
                     {
@@ -607,7 +628,7 @@ namespace DeepOrbitValidation
                 bool tunnelAging = !hullAging && !mouthAging && (path.Contains("tunnel") || path.Contains("service dressing") || path.Contains("downstream service bay"));
                 bool cockpitAging = !hullAging && !mouthAging && !tunnelAging && path.Contains("foreground cockpit");
                 bool canUseProceduralAging = (hullAging || mouthAging || tunnelAging || cockpitAging) && !path.Contains("foreground pilot");
-                float agingUvScale = hullAging ? 0.72f : mouthAging ? 0.95f : tunnelAging ? 1.15f : 2.35f;
+                float agingUvScale = hullAging ? 0.38f : mouthAging ? 0.55f : tunnelAging ? 0.78f : 1.80f;
                 Texture2D agingTexture = hullAging || mouthAging ? heavyGrime : tunnelAging ? mediumGrime : subtleGrime;
                 bool rendererNeedsAgingMesh = false;
 
@@ -739,9 +760,11 @@ namespace DeepOrbitValidation
                     float verticalStreak = ValidationTileableNoise(u * 5f, v * 28f, 5, 28, seed + 31);
                     float crossStreak = ValidationTileableNoise(u * 27f, v * 6f, 27, 6, seed + 47);
                     float streak = Mathf.Max(verticalStreak, crossStreak * 0.72f);
-                    float dirt = large * 0.52f + streak * 0.33f + fine * 0.15f;
-                    float scratch = fine > 0.935f ? 0.10f : 0.0f;
-                    float value = Mathf.Clamp01(1.0f - amplitude * (dirt * 0.82f + scratch));
+                    float blotch = Mathf.Pow(large, 1.70f);
+                    float streakMask = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streak - 0.42f) / 0.38f));
+                    float dirt = blotch * 0.55f + streakMask * 0.42f + fine * 0.06f;
+                    float scratch = fine > 0.965f ? 0.045f : 0.0f;
+                    float value = Mathf.Clamp01(1.0f - amplitude * (dirt * 1.08f + scratch));
                     float warm = 1.0f + (large - 0.5f) * 0.035f;
                     byte r = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * warm), 0, 255);
                     byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value), 0, 255);
@@ -1142,8 +1165,8 @@ namespace DeepOrbitValidation
             colorAdjustments.saturation.value = -5f;
 
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.value = 0.76f;
-            bloom.intensity.value = 0.52f;
+            bloom.threshold.value = 0.72f;
+            bloom.intensity.value = 0.62f;
             bloom.scatter.value = 0.62f;
             bloom.highQualityFiltering.value = true;
 

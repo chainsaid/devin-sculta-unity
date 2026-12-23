@@ -212,6 +212,47 @@ namespace DeepOrbitValidation
                         "earth atmosphere band validation material " + bandIndex,
                         new Color(0.20f, 0.56f, 1.0f, atmosphereAlpha[bandIndex])));
             }
+            // Layered irregular cloud-strip meshes. They are deliberately simple validation
+            // geometry, not bitmap decals: paired transparent shells approximate soft-edged
+            // cirrus while conforming to the curved front of the planet sphere.
+            var cloudOuterMaterial = MakeTransparentUnlitValidationMaterial(
+                "earth cirrus outer validation material",
+                new Color(0.56f, 0.72f, 0.86f, 0.042f));
+            var cloudInnerMaterial = MakeTransparentUnlitValidationMaterial(
+                "earth cirrus inner validation material",
+                new Color(0.76f, 0.86f, 0.94f, 0.105f));
+            float[] cloudCenterX = { -13.0f, -11.8f, -10.8f, -9.7f };
+            float[] cloudCenterY = { 0.18f, 0.52f, -0.02f, 0.36f };
+            float[] cloudLength = { 2.7f, 2.4f, 2.8f, 2.0f };
+            float[] cloudWidth = { 0.20f, 0.16f, 0.22f, 0.15f };
+            for (int cloudIndex = 0; cloudIndex < cloudCenterX.Length; cloudIndex++)
+            {
+                float phase = 0.83f + cloudIndex * 1.37f;
+                CreateGeometricCloudPatch(
+                    root.transform,
+                    "earth cirrus outer geometric strip " + cloudIndex,
+                    earthCenter,
+                    earthRadius,
+                    cloudCenterX[cloudIndex],
+                    cloudCenterY[cloudIndex],
+                    cloudLength[cloudIndex],
+                    cloudWidth[cloudIndex],
+                    phase,
+                    1.34f,
+                    cloudOuterMaterial);
+                CreateGeometricCloudPatch(
+                    root.transform,
+                    "earth cirrus inner geometric strip " + cloudIndex,
+                    earthCenter,
+                    earthRadius,
+                    cloudCenterX[cloudIndex],
+                    cloudCenterY[cloudIndex],
+                    cloudLength[cloudIndex],
+                    cloudWidth[cloudIndex],
+                    phase + 0.21f,
+                    0.88f,
+                    cloudInnerMaterial);
+            }
             // Production far-end transfer gate. Its front face uses the same source-axis
             // conversion as the mouth collar, so it is yawed 180 degrees toward the camera.
             // The rectangular throat stays open and replaces the earlier primitive black cap.
@@ -707,6 +748,71 @@ namespace DeepOrbitValidation
             return new Vector3(x, y, center.z - Mathf.Sqrt(Mathf.Max(0.0f, remaining)));
         }
 
+        private static GameObject CreateGeometricCloudPatch(
+            Transform parent,
+            string name,
+            Vector3 sphereCenter,
+            float sphereRadius,
+            float centerX,
+            float centerY,
+            float length,
+            float width,
+            float phase,
+            float sizeScale,
+            Material material)
+        {
+            const int segments = 18;
+            var cloud = new GameObject(name);
+            cloud.transform.SetParent(parent, false);
+            var filter = cloud.AddComponent<MeshFilter>();
+            var renderer = cloud.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+
+            var vertices = new Vector3[(segments + 1) * 2];
+            var triangles = new List<int>();
+            for (int i = 0; i <= segments; i++)
+            {
+                float u = i / (float)segments;
+                float t = u * 2f - 1f;
+                float taper = Mathf.Pow(Mathf.Max(Mathf.Sin(u * Mathf.PI), 0.0001f), 0.62f);
+                float centerline = centerY +
+                    Mathf.Sin(t * 2.1f + phase) * width * 0.22f +
+                    t * width * 0.12f;
+                float widthVariation = 0.82f +
+                    Mathf.Sin(t * 5.3f + phase * 1.7f) * 0.16f +
+                    Mathf.Sin(t * 9.1f + phase * 0.8f) * 0.07f;
+                float halfWidth = Mathf.Max(0.012f, width * sizeScale * taper * widthVariation);
+                float x = centerX + t * length * 0.5f + Mathf.Sin(t * 3.0f + phase) * width * 0.055f;
+                float yUpper = centerline + halfWidth;
+                float yLower = centerline - halfWidth * 0.72f;
+                Vector3 upper = FrontSpherePoint(sphereCenter, sphereRadius, x, yUpper);
+                Vector3 lower = FrontSpherePoint(sphereCenter, sphereRadius, x, yLower);
+                upper += (upper - sphereCenter).normalized * 0.085f;
+                lower += (lower - sphereCenter).normalized * 0.085f;
+                vertices[i * 2] = upper;
+                vertices[i * 2 + 1] = lower;
+                if (i < segments)
+                {
+                    int a = i * 2;
+                    int b = a + 1;
+                    int c = a + 2;
+                    int d = a + 3;
+                    triangles.Add(a); triangles.Add(c); triangles.Add(b);
+                    triangles.Add(b); triangles.Add(c); triangles.Add(d);
+                    triangles.Add(a); triangles.Add(b); triangles.Add(c);
+                    triangles.Add(b); triangles.Add(d); triangles.Add(c);
+                }
+            }
+            var mesh = new Mesh { name = name + " mesh" };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles.ToArray();
+            mesh.RecalculateBounds();
+            filter.sharedMesh = mesh;
+            return cloud;
+        }
+
         private static GameObject CreateAtmosphereBand(
             Transform parent,
             string name,
@@ -793,8 +899,13 @@ namespace DeepOrbitValidation
                 material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             if (material.HasProperty("_DstBlend"))
                 material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            if (material.HasProperty("_SrcBlendAlpha"))
+                material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            if (material.HasProperty("_DstBlendAlpha"))
+                material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
             if (material.HasProperty("_ZWrite"))
                 material.SetFloat("_ZWrite", 0.0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             material.renderQueue = (int)RenderQueue.Transparent;
             return material;
         }

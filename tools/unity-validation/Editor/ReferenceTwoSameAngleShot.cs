@@ -61,6 +61,7 @@ namespace DeepOrbitValidation
             var pilotCrew = UnityEngine.Object.Instantiate(pilotCrewPrefab, Vector3.zero, Quaternion.identity, root.transform);
             pilotCrew.name = "foreground pilot_station_crew";
             pilotCrew.transform.position = new Vector3(0f, 0.190f, -0.060f);
+            SetLayerRecursively(pilotCrew, 9);
 
             // The source cockpit uses -Y as nose-forward. After glTF conversion that forward
             // direction is Unity +Z, so the pilot camera sits slightly behind the control columns
@@ -76,6 +77,7 @@ namespace DeepOrbitValidation
             // Docking mouth and receding modular tunnel. The tunnel centerline is deliberately
             // close to pilot eye height, as in the reference composition.
             var dockingRing = ValidationUtility.InstantiateAsset(tunnelRingPrefab, root, "docking mouth ring", new Vector3(0f, 1.30f, 5.90f));
+            SetLayerRecursively(dockingRing, 10);
 
             // Production docking-mouth armor collar. Source -Y is the exposed mouth face;
             // after the established glTF conversion that face is local Unity +Z, so the asset
@@ -88,13 +90,15 @@ namespace DeepOrbitValidation
                 "production docking mouth armor collar",
                 new Vector3(0f, 1.30f, 5.55f));
             mouthCollar.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            SetLayerRecursively(mouthCollar, 10);
             for (int i = 0; i < 15; i++)
             {
-                ValidationUtility.InstantiateAsset(
+                var tunnelMidsection = ValidationUtility.InstantiateAsset(
                     tunnelMidPrefab,
                     root,
                     "receding tunnel midsection " + i,
                     new Vector3(0f, 1.30f, 6.88f + i * 0.98f));
+                SetLayerRecursively(tunnelMidsection, 10);
             }
 
             // Sparse construction/service dressing tiles overlay selected plain midsections.
@@ -103,11 +107,12 @@ namespace DeepOrbitValidation
             int[] dressedModules = { 1, 4, 8, 12 };
             foreach (int moduleIndex in dressedModules)
             {
-                ValidationUtility.InstantiateAsset(
+                var serviceDressing = ValidationUtility.InstantiateAsset(
                     serviceDressingPrefab,
                     root,
                     "sparse tunnel service dressing " + moduleIndex,
                     new Vector3(0f, 1.30f, 6.88f + moduleIndex * 0.98f));
+                SetLayerRecursively(serviceDressing, 10);
             }
 
             // Practical lights inside the tunnel: alternating warm/cool small sources create the
@@ -171,6 +176,7 @@ namespace DeepOrbitValidation
             earth.transform.position = new Vector3(-16f, -30f, 24f);
             earth.transform.localScale = Vector3.one * 64f;
             earth.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            earth.GetComponent<MeshRenderer>().receiveShadows = false;
             earth.layer = 8;
             earth.GetComponent<MeshRenderer>().sharedMaterial = ValidationUtility.MakeMaterial(
                 "earth blue composition material",
@@ -191,7 +197,7 @@ namespace DeepOrbitValidation
             Vector3 limbPlaneCenter = earthCenter + earthViewNormal * limbPlaneOffset;
             float[] atmosphereInnerRadii = { limbCircleRadius - 0.015f, limbCircleRadius + 0.05f, limbCircleRadius + 0.15f };
             float[] atmosphereOuterRadii = { limbCircleRadius + 0.05f, limbCircleRadius + 0.15f, limbCircleRadius + 0.32f };
-            float[] atmosphereAlpha = { 0.10f, 0.045f, 0.020f };
+            float[] atmosphereAlpha = { 0.075f, 0.034f, 0.015f };
             for (int bandIndex = 0; bandIndex < atmosphereInnerRadii.Length; bandIndex++)
             {
                 CreateAtmosphereBand(
@@ -206,30 +212,6 @@ namespace DeepOrbitValidation
                         "earth atmosphere band validation material " + bandIndex,
                         new Color(0.20f, 0.56f, 1.0f, atmosphereAlpha[bandIndex])));
             }
-            float[] cloudX = { -13.4f, -12.8f, -12.1f, -11.4f, -10.8f, -10.1f, -9.5f };
-            float[] cloudY = { 0.25f, 0.42f, 0.32f, 0.12f, 0.42f, 0.18f, 0.02f };
-            float[] cloudWidth = { 1.20f, 1.50f, 1.30f, 1.60f, 1.10f, 1.40f, 1.00f };
-            float[] cloudHeight = { 0.060f, 0.080f, 0.055f, 0.075f, 0.050f, 0.065f, 0.045f };
-            float[] cloudDepth = { 0.38f, 0.48f, 0.40f, 0.46f, 0.34f, 0.42f, 0.32f };
-            float[] cloudAngle = { -7f, 4f, 10f, -4f, 7f, -10f, 5f };
-            var cloudMaterial = MakeTransparentUnlitValidationMaterial(
-                "earth cirrus geometry validation material",
-                new Color(0.38f, 0.58f, 0.75f, 0.12f));
-            for (int cloudIndex = 0; cloudIndex < cloudX.Length; cloudIndex++)
-            {
-                Vector3 cloudPosition = FrontSpherePoint(earthCenter, earthRadius, cloudX[cloudIndex], cloudY[cloudIndex]);
-                cloudPosition += (cloudPosition - earthCenter).normalized * 0.075f;
-                var cloud = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                cloud.name = "earth cirrus validation streak " + cloudIndex;
-                cloud.transform.SetParent(root.transform, false);
-                cloud.transform.position = cloudPosition;
-                cloud.transform.rotation = Quaternion.Euler(0f, 0f, cloudAngle[cloudIndex]);
-                cloud.transform.localScale = new Vector3(cloudWidth[cloudIndex], cloudHeight[cloudIndex], cloudDepth[cloudIndex]);
-                var cloudRenderer = cloud.GetComponent<MeshRenderer>();
-                cloudRenderer.shadowCastingMode = ShadowCastingMode.Off;
-                cloudRenderer.receiveShadows = false;
-                cloudRenderer.sharedMaterial = cloudMaterial;
-            }
             // Production far-end transfer gate. Its front face uses the same source-axis
             // conversion as the mouth collar, so it is yawed 180 degrees toward the camera.
             // The rectangular throat stays open and replaces the earlier primitive black cap.
@@ -239,6 +221,7 @@ namespace DeepOrbitValidation
                 "production far-end tunnel gate",
                 new Vector3(0f, 1.30f, 21.04f));
             farGate.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            SetLayerRecursively(farGate, 10);
 
             // Constructed shallow downstream service bay behind the transfer gate. In source
             // coordinates the bay recedes in +Y; with the established import inversion and the
@@ -251,6 +234,7 @@ namespace DeepOrbitValidation
                 "production downstream service bay beyond far gate",
                 new Vector3(0f, 1.30f, 21.26f));
             downstreamBay.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            SetLayerRecursively(downstreamBay, 10);
             ValidationUtility.AddPointLight(root, "downstream bay near warm practical", new Vector3(0f, 2.20f, 22.10f), 2.6f, 0.95f, new Color(1.0f, 0.50f, 0.18f));
             ValidationUtility.AddPointLight(root, "downstream bay far warm practical", new Vector3(0f, 2.20f, 23.55f), 3.0f, 1.10f, new Color(1.0f, 0.43f, 0.13f));
             ValidationUtility.AddPointLight(root, "downstream hatch cold spill", new Vector3(0f, 1.20f, 24.25f), 1.8f, 0.48f, new Color(0.32f, 0.65f, 1.0f));
@@ -266,7 +250,7 @@ namespace DeepOrbitValidation
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.78f;
             sunGo.transform.rotation = Quaternion.Euler(34f, -48f, 8f);
-            sun.cullingMask = ~(1 << 8);
+            sun.cullingMask = ~((1 << 8) | (1 << 9) | (1 << 10));
             RenderSettings.sun = sun;
 
             var fillGo = new GameObject("cool space fill");
@@ -277,7 +261,7 @@ namespace DeepOrbitValidation
             fill.intensity = 0.24f;
             fill.shadows = LightShadows.None;
             fillGo.transform.rotation = Quaternion.Euler(18f, 128f, 0f);
-            fill.cullingMask = ~(1 << 8);
+            fill.cullingMask = ~((1 << 8) | (1 << 9) | (1 << 10));
 
             // Soft validation-only hull key: the production wall's inward face is otherwise
             // nearly edge-on to the exterior sun. This light exists only to expose the physical
@@ -290,6 +274,28 @@ namespace DeepOrbitValidation
             hullFill.intensity = 0.24f;
             hullFill.shadows = LightShadows.None;
             hullFillGo.transform.rotation = Quaternion.Euler(14f, 72f, 0f);
+
+            hullFill.cullingMask = ~((1 << 8) | (1 << 9) | (1 << 10));
+
+            var pilotKeyGo = new GameObject("pilot cloth validation soft key");
+            pilotKeyGo.transform.SetParent(root.transform, false);
+            var pilotKey = pilotKeyGo.AddComponent<Light>();
+            pilotKey.type = LightType.Directional;
+            pilotKey.color = new Color(1.0f, 0.72f, 0.50f, 1.0f);
+            pilotKey.intensity = 0.26f;
+            pilotKey.shadows = LightShadows.None;
+            pilotKeyGo.transform.rotation = Quaternion.Euler(24f, -8f, 0f);
+            pilotKey.cullingMask = 1 << 9;
+
+            var tunnelKeyGo = new GameObject("tunnel non-chrome validation soft key");
+            tunnelKeyGo.transform.SetParent(root.transform, false);
+            var tunnelKey = tunnelKeyGo.AddComponent<Light>();
+            tunnelKey.type = LightType.Directional;
+            tunnelKey.color = new Color(1.0f, 0.70f, 0.46f, 1.0f);
+            tunnelKey.intensity = 0.28f;
+            tunnelKey.shadows = LightShadows.None;
+            tunnelKeyGo.transform.rotation = Quaternion.Euler(24f, -38f, 0f);
+            tunnelKey.cullingMask = 1 << 10;
 
             var earthSunGo = new GameObject("earth limb directional validation key");
             earthSunGo.transform.SetParent(root.transform, false);
@@ -335,6 +341,12 @@ namespace DeepOrbitValidation
             Directory.CreateDirectory("Assets/ValidationScenes");
             EditorSceneManager.SaveScene(scene, "Assets/ValidationScenes/Reference02SameAngle.unity");
             AssetDatabase.SaveAssets();
+        }
+
+        private static void SetLayerRecursively(GameObject root, int layer)
+        {
+            foreach (var transform in root.GetComponentsInChildren<Transform>(true))
+                transform.gameObject.layer = layer;
         }
 
         private static void HideCompositionGlass(Transform cockpitRoot)
@@ -467,6 +479,19 @@ namespace DeepOrbitValidation
                             localSaturationScale *= 0.76f;
                             localValueScale *= 0.76f;
                         }
+                        bool palePressureFabric =
+                            materialName.Contains("glove_finger_fabric") ||
+                            materialName.Contains("glove_palm_fabric") ||
+                            materialName.Contains("glove_thumb_fabric") ||
+                            materialName.Contains("glove_cuff_fabric") ||
+                            materialName.Contains("glove_reinforced_fabric") ||
+                            materialName.Contains("suit_fabric_ivory") ||
+                            materialName.Contains("suit_armor_ivory");
+                        if (palePressureFabric)
+                        {
+                            localSaturationScale *= 0.82f;
+                            localValueScale *= 0.70f;
+                        }
                         float piecelessValueVariation = Mathf.Lerp(0.94f, 1.06f, StableHash01(materialName + "/value"));
                         Color muted = Color.HSVToRGB(hue, saturation * localSaturationScale, value * localValueScale * piecelessValueVariation);
                         muted.a = color.a;
@@ -560,6 +585,11 @@ namespace DeepOrbitValidation
             {
                 saturation *= 0.48f;
                 value *= 0.62f;
+            }
+            else if (materialName.Contains("roof_lamp_amber"))
+            {
+                saturation *= 0.42f;
+                value *= 0.55f;
             }
             Color muted = Color.HSVToRGB(hue, saturation, value);
             muted.a = baseColor.a;

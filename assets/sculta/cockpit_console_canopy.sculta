@@ -432,16 +432,13 @@ _square_button_amber_proto = box(0.040,0.014,0.025)
   | mat("console_button_amber_lit",color=amber,metallic=0.0,roughness=0.22,emissive=(1.0,0.22,0.01),emissive_strength=1.7)
 amber_buttons = inst(_square_button_amber_proto,
   at=[panel_point(-0.570+0.070*i,0.902,0.056) for i in range(4)]
-   + [panel_point(0.330+0.070*i,0.902,0.056) for i in range(2)],
+   + [panel_point(0.330+0.070*i,0.902,0.056) for i in range(4)]
+   + [panel_point(-0.180+0.072*i,0.705,0.056) for i in range(5)],
   name="amber_console_button",group="cockpit/console/controls/amber_buttons")
 _square_button_green_proto = box(0.040,0.014,0.025)
   | rot(panel_angle,0,0)
   | bevel(all,0.003,segs=1)
   | mat("console_button_green_lit",color=green,metallic=0.0,roughness=0.20,emissive=(0.01,0.48,0.03),emissive_strength=1.5)
-green_buttons = inst(_square_button_green_proto,
-  at=[panel_point(0.470+0.070*i,0.902,0.056) for i in range(2)]
-   + [panel_point(-0.180+0.072*i,0.705,0.056) for i in range(5)],
-  name="green_console_button",group="cockpit/console/controls/green_buttons")
 
 # Toggle switch bases and bat levers. The levers share a prototype but remain separate
 # instanced nodes in the GLB; the two red-guarded switches are visually distinct.

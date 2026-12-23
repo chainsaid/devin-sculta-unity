@@ -187,11 +187,14 @@ namespace DeepOrbitValidation
             earth.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             earth.GetComponent<MeshRenderer>().receiveShadows = false;
             earth.layer = 8;
-            earth.GetComponent<MeshRenderer>().sharedMaterial = ValidationUtility.MakeMaterial(
+            var earthMaterial = ValidationUtility.MakeMaterial(
                 "earth blue composition material",
-                new Color(0.012f, 0.085f, 0.220f, 1f),
+                Color.white,
                 0.0f,
                 0.05f);
+            if (earthMaterial.HasProperty("_BaseMap"))
+                earthMaterial.SetTexture("_BaseMap", CreateValidationEarthTexture());
+            earth.GetComponent<MeshRenderer>().sharedMaterial = earthMaterial;
             Vector3 earthCenter = earth.transform.position;
             Vector3 earthToCamera = camera.transform.position - earthCenter;
             float earthCameraDistance = earthToCamera.magnitude;
@@ -226,10 +229,10 @@ namespace DeepOrbitValidation
             // cirrus while conforming to the curved front of the planet sphere.
             var cloudOuterMaterial = MakeTransparentUnlitValidationMaterial(
                 "earth cirrus outer validation material",
-                new Color(0.56f, 0.72f, 0.86f, 0.042f));
+                new Color(0.56f, 0.72f, 0.86f, 0.020f));
             var cloudInnerMaterial = MakeTransparentUnlitValidationMaterial(
                 "earth cirrus inner validation material",
-                new Color(0.76f, 0.86f, 0.94f, 0.105f));
+                new Color(0.76f, 0.86f, 0.94f, 0.048f));
             float[] cloudCenterX = { -13.0f, -11.8f, -10.8f, -9.7f };
             float[] cloudCenterY = { 0.18f, 0.52f, -0.02f, 0.36f };
             float[] cloudLength = { 2.7f, 2.4f, 2.8f, 2.0f };
@@ -617,6 +620,8 @@ namespace DeepOrbitValidation
                     path.Contains("foreground cockpit") ||
                     path.Contains("foreground pilot") ||
                     path.Contains("hull service wall") ||
+                    path.Contains("floating cargo") ||
+                    path.Contains("ghost ring fragment") ||
                     path.Contains("tunnel") ||
                     path.Contains("service dressing") ||
                     path.Contains("downstream service bay");
@@ -625,11 +630,12 @@ namespace DeepOrbitValidation
 
                 bool hullAging = path.Contains("hull service wall");
                 bool mouthAging = path.Contains("docking mouth");
-                bool tunnelAging = !hullAging && !mouthAging && (path.Contains("tunnel") || path.Contains("service dressing") || path.Contains("downstream service bay"));
-                bool cockpitAging = !hullAging && !mouthAging && !tunnelAging && path.Contains("foreground cockpit");
-                bool canUseProceduralAging = (hullAging || mouthAging || tunnelAging || cockpitAging) && !path.Contains("foreground pilot");
-                float agingUvScale = hullAging ? 0.38f : mouthAging ? 0.55f : tunnelAging ? 0.78f : 1.80f;
-                Texture2D agingTexture = hullAging || mouthAging ? heavyGrime : tunnelAging ? mediumGrime : subtleGrime;
+                bool exteriorAging = path.Contains("floating cargo") || path.Contains("ghost ring fragment");
+                bool tunnelAging = !hullAging && !mouthAging && !exteriorAging && (path.Contains("tunnel") || path.Contains("service dressing") || path.Contains("downstream service bay"));
+                bool cockpitAging = !hullAging && !mouthAging && !exteriorAging && !tunnelAging && path.Contains("foreground cockpit");
+                bool canUseProceduralAging = (hullAging || mouthAging || exteriorAging || tunnelAging || cockpitAging) && !path.Contains("foreground pilot");
+                float agingUvScale = hullAging ? 0.38f : mouthAging ? 0.55f : exteriorAging ? 0.58f : tunnelAging ? 0.78f : 1.80f;
+                Texture2D agingTexture = hullAging || mouthAging || exteriorAging ? heavyGrime : tunnelAging ? mediumGrime : subtleGrime;
                 bool rendererNeedsAgingMesh = false;
 
                 Material[] sourceMaterials = renderer.sharedMaterials;
@@ -713,6 +719,42 @@ namespace DeepOrbitValidation
                 }
             }
             return variantCount;
+        }
+
+        private static Texture2D CreateValidationEarthTexture()
+        {
+            const int width = 512;
+            const int height = 256;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false, false)
+            {
+                name = "validation procedural earth ocean cloud texture",
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear,
+                anisoLevel = 4
+            };
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                float v = y / (float)height;
+                for (int x = 0; x < width; x++)
+                {
+                    float u = x / (float)width;
+                    float oceanNoise = ValidationFbm01(u, v, 4013);
+                    float cloudNoise = ValidationFbm01(u + 0.17f, v * 0.82f, 8111);
+                    float cloudBand = ValidationTileableNoise(u * 5f, v * 12f, 5, 12, 8827);
+                    float cloudMask = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((cloudNoise * 0.68f + cloudBand * 0.32f - 0.56f) / 0.22f));
+                    float latitudeShade = Mathf.Lerp(0.78f, 1.08f, Mathf.Clamp01(1.0f - Mathf.Abs(v - 0.46f) * 1.4f));
+                    Color oceanDeep = new Color(0.010f, 0.055f, 0.145f, 1f);
+                    Color oceanLight = new Color(0.025f, 0.155f, 0.310f, 1f);
+                    Color ocean = Color.Lerp(oceanDeep, oceanLight, oceanNoise) * latitudeShade;
+                    Color cloud = new Color(0.60f, 0.72f, 0.84f, 1f);
+                    Color final = Color.Lerp(ocean, cloud, cloudMask * 0.72f);
+                    pixels[y * width + x] = final;
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            return texture;
         }
 
         private static Mesh CreateValidationPlanarUvMesh(Mesh source, float uvScale)

@@ -295,8 +295,9 @@ left_wrist_status_lens = box(0.030,0.006,0.015)
 # The construction is intentionally segmented: fabric palm core, hard back plates,
 # separate finger tubes, dark flexible joints, armor scales and rubber fingertips.
 
-def make_palm_shell(sx) = sphere(0.052,segs=18,rings=12)
-  | scale(1.05,0.58,1.18)
+def make_palm_shell(sx) = box(0.092,0.050,0.096)
+  | bevel(all,0.012,segs=2)
+  | rot(5,0,sx*5)
   | move(sx*0.348,0.247,0.805)
 
 left_palm_shell = make_palm_shell(-1)
@@ -314,7 +315,7 @@ palm_inner_pads = inst(_palm_inner_pad,
   name="glove_inner_palm_pad",group="pilot/gloves/palm_pads")
 
 # Segmented dorsal armor plates and their small bright rivets.
-_dorsal_plate = box(0.082,0.020,0.030)
+_dorsal_plate = box(0.068,0.016,0.024)
   | bevel(all,0.005,segs=1)
   | mat("glove_armor_ivory",color=glove_ivory,metallic=0.16,roughness=0.58)
 dorsal_armor_plates = inst(_dorsal_plate,
@@ -334,12 +335,13 @@ dorsal_plate_rivets = inst(_dorsal_rivet,
 # outside of the vertical grip, crosses its front face and terminates toward the
 # palm center. curl shortens the little finger without changing the construction.
 def make_finger(sx,zl,curl) = tube([
-    (sx*0.348,0.274,zl),
-    (sx*(0.348+0.038*curl),0.254,zl-0.002),
-    (sx*(0.348+0.048*curl),0.216,zl-0.006),
-    (sx*(0.348+0.026*curl),0.174,zl-0.010),
-    (sx*(0.348-0.010*curl),0.179,zl-0.012)
-  ],r=0.0120)
+    (sx*0.318,0.286,zl+0.002),
+    (sx*0.348,0.288,zl+0.003),
+    (sx*(0.348+0.030*curl),0.268,zl),
+    (sx*(0.348+0.020*curl),0.222,zl-0.006),
+    (sx*(0.348-0.012*curl),0.184,zl-0.011),
+    (sx*(0.348-0.034*curl),0.190,zl-0.013)
+  ],r=0.0105)
 
 left_index_finger = make_finger(-1,0.850,0.98)
   | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
@@ -372,14 +374,14 @@ _finger_joint = sphere(0.0112,segs=14,rings=8)
   | mat("glove_finger_joint_dark",color=glove_joint,metallic=0.04,roughness=0.78)
 finger_joint_shells = inst(_finger_joint,
   at=[
-    (-0.348,0.274,0.850),(-0.385,0.254,0.848),(-0.396,0.216,0.844),
-    (-0.348,0.274,0.815),(-0.386,0.254,0.813),(-0.396,0.216,0.809),
-    (-0.348,0.274,0.780),(-0.384,0.254,0.778),(-0.394,0.216,0.774),
-    (-0.348,0.274,0.748),(-0.380,0.254,0.746),(-0.388,0.216,0.742),
-    (0.348,0.274,0.850),(0.385,0.254,0.848),(0.396,0.216,0.844),
-    (0.348,0.274,0.815),(0.386,0.254,0.813),(0.396,0.216,0.809),
-    (0.348,0.274,0.780),(0.384,0.254,0.778),(0.394,0.216,0.774),
-    (0.348,0.274,0.748),(0.380,0.254,0.746),(0.388,0.216,0.742)
+    (-0.348,0.286,0.850),(-0.385,0.268,0.848),(-0.396,0.226,0.844),
+    (-0.348,0.286,0.815),(-0.386,0.268,0.813),(-0.396,0.226,0.809),
+    (-0.348,0.286,0.780),(-0.384,0.268,0.778),(-0.394,0.226,0.774),
+    (-0.348,0.286,0.748),(-0.380,0.268,0.746),(-0.388,0.226,0.742),
+    (0.348,0.286,0.850),(0.385,0.268,0.848),(0.396,0.226,0.844),
+    (0.348,0.286,0.815),(0.386,0.268,0.813),(0.396,0.226,0.809),
+    (0.348,0.286,0.780),(0.384,0.268,0.778),(0.394,0.226,0.774),
+    (0.348,0.286,0.748),(0.380,0.268,0.746),(0.388,0.226,0.742)
   ],
   name="glove_finger_joint",group="pilot/gloves/finger_joints")
 _fingertip_cap = sphere(0.0115,segs=14,rings=8)
@@ -387,8 +389,8 @@ _fingertip_cap = sphere(0.0115,segs=14,rings=8)
   | mat("glove_fingertip_rubber",color=rubber_black,metallic=0.0,roughness=0.90)
 fingertip_caps = inst(_fingertip_cap,
   at=[
-    (-0.338,0.179,0.838),(-0.338,0.179,0.803),(-0.338,0.179,0.768),(-0.340,0.179,0.736),
-    (0.338,0.179,0.838),(0.338,0.179,0.803),(0.338,0.179,0.768),(0.340,0.179,0.736)
+    (-0.318,0.190,0.838),(-0.318,0.190,0.803),(-0.318,0.190,0.768),(-0.320,0.190,0.736),
+    (0.318,0.190,0.838),(0.318,0.190,0.803),(0.318,0.190,0.768),(0.320,0.190,0.736)
   ],
   name="glove_fingertip_cap",group="pilot/gloves/fingertips")
 
@@ -398,8 +400,8 @@ _finger_scale = box(0.030,0.014,0.018)
   | mat("glove_finger_scale_ivory",color=glove_ivory,metallic=0.14,roughness=0.60)
 finger_armor_scales = inst(_finger_scale,
   at=[
-    (-0.374,0.269,0.850),(-0.393,0.236,0.846),(-0.375,0.269,0.815),(-0.394,0.236,0.811),(-0.373,0.269,0.780),(-0.392,0.236,0.776),(-0.370,0.269,0.748),(-0.386,0.236,0.744),
-    (0.374,0.269,0.850),(0.393,0.236,0.846),(0.375,0.269,0.815),(0.394,0.236,0.811),(0.373,0.269,0.780),(0.392,0.236,0.776),(0.370,0.269,0.748),(0.386,0.236,0.744)
+    (-0.374,0.284,0.850),(-0.393,0.248,0.846),(-0.375,0.284,0.815),(-0.394,0.248,0.811),(-0.373,0.284,0.780),(-0.392,0.248,0.776),(-0.370,0.284,0.748),(-0.386,0.248,0.744),
+    (0.374,0.284,0.850),(0.393,0.248,0.846),(0.375,0.284,0.815),(0.394,0.248,0.811),(0.373,0.284,0.780),(0.392,0.248,0.776),(0.370,0.284,0.748),(0.386,0.248,0.744)
   ],
   rot=[(0,-18,-8),(0,-32,-8),(0,-18,-8),(0,-32,-8),(0,-18,-8),(0,-32,-8),(0,-18,-8),(0,-32,-8),(0,18,8),(0,32,8),(0,18,8),(0,32,8),(0,18,8),(0,32,8),(0,18,8),(0,32,8)],
   name="glove_finger_armor_scale",group="pilot/gloves/finger_armor")
@@ -438,7 +440,7 @@ thumb_armor_scales = inst(_thumb_scale,
   name="glove_thumb_armor_scale",group="pilot/gloves/thumb_armor")
 
 # Faceted hard gauntlet cuffs bridge the blue pressure rings into the palm shells.
-def make_gauntlet_cuff(sx) = cone(0.058,0.048,0.072,segs=8)
+def make_gauntlet_cuff(sx) = cone(0.052,0.044,0.068,segs=8)
   | rot(90,0,0)
   | move(sx*0.352,0.245,0.755)
 

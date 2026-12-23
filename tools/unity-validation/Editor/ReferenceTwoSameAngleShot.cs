@@ -60,7 +60,7 @@ namespace DeepOrbitValidation
             // physically present behind the camera even where the same-angle framing crops it.
             var pilotCrew = UnityEngine.Object.Instantiate(pilotCrewPrefab, Vector3.zero, Quaternion.identity, root.transform);
             pilotCrew.name = "foreground pilot_station_crew";
-            pilotCrew.transform.position = new Vector3(0f, 0.130f, -0.060f);
+            pilotCrew.transform.position = new Vector3(0f, 0.155f, -0.060f);
 
             // The source cockpit uses -Y as nose-forward. After glTF conversion that forward
             // direction is Unity +Z, so the pilot camera sits slightly behind the control columns
@@ -115,7 +115,7 @@ namespace DeepOrbitValidation
             for (int i = 0; i < 8; i++)
             {
                 float z = 6.55f + i * 1.72f;
-                Color color = i % 2 == 0 ? new Color(1.0f, 0.54f, 0.20f) : new Color(0.48f, 0.68f, 1.0f);
+                Color color = i % 3 == 2 ? new Color(0.48f, 0.68f, 1.0f) : new Color(1.0f, 0.50f, 0.17f);
                 ValidationUtility.AddPointLight(root, "tunnel practical left " + i, new Vector3(-1.45f, 2.42f, z), 3.4f, 1.45f, color);
                 ValidationUtility.AddPointLight(root, "tunnel practical right " + i, new Vector3(1.45f, 2.42f, z + 0.48f), 3.4f, 1.20f, color);
             }
@@ -130,17 +130,20 @@ namespace DeepOrbitValidation
                 hullWallPrefab,
                 root,
                 "production GF-731 right hull service wall",
-                new Vector3(3.15f, 2.10f, 6.70f));
+                new Vector3(3.48f, 2.10f, 7.15f));
             hullWall.transform.rotation = Quaternion.Euler(0f, -108f, 0f);
 
             // Floating cargo and the local ring/spine fragment establish the exterior scale cues
             // visible through the left canopy in the reference.
-            var cargoNear = ValidationUtility.InstantiateAsset(cargoPrefab, root, "floating cargo near left", new Vector3(-2.30f, 1.92f, 4.75f));
+            var cargoNear = ValidationUtility.InstantiateAsset(cargoPrefab, root, "floating cargo near left", new Vector3(-2.90f, 2.18f, 4.60f));
             cargoNear.transform.rotation = Quaternion.Euler(8f, 27f, 13f);
             cargoNear.transform.localScale = Vector3.one * 0.88f;
-            var cargoFar = ValidationUtility.InstantiateAsset(cargoPrefab, root, "floating cargo far left", new Vector3(-3.10f, 2.65f, 7.35f));
+            var cargoFar = ValidationUtility.InstantiateAsset(cargoPrefab, root, "floating cargo far left", new Vector3(-3.75f, 2.85f, 8.05f));
             cargoFar.transform.rotation = Quaternion.Euler(-11f, -18f, 23f);
             cargoFar.transform.localScale = Vector3.one * 0.58f;
+            var cargoDeep = ValidationUtility.InstantiateAsset(cargoPrefab, root, "floating cargo deep left", new Vector3(-2.45f, 3.15f, 9.45f));
+            cargoDeep.transform.rotation = Quaternion.Euler(19f, -34f, -8f);
+            cargoDeep.transform.localScale = Vector3.one * 0.34f;
 
             var ringFragment = ValidationUtility.InstantiateAsset(ringExteriorPrefab, root, "upper left ghost ring fragment", new Vector3(-4.60f, 3.65f, 8.90f));
             ringFragment.transform.rotation = Quaternion.Euler(4f, 18f, -8f);
@@ -218,21 +221,33 @@ namespace DeepOrbitValidation
             hullFill.shadows = LightShadows.None;
             hullFillGo.transform.rotation = Quaternion.Euler(14f, 72f, 0f);
 
-            ValidationUtility.AddPointLight(root, "left console amber practical", new Vector3(-0.50f, 0.95f, 0.08f), 1.25f, 1.35f, new Color(1.0f, 0.39f, 0.08f));
-            ValidationUtility.AddPointLight(root, "right console amber practical", new Vector3(0.50f, 0.95f, 0.08f), 1.25f, 1.15f, new Color(1.0f, 0.39f, 0.08f));
-            ValidationUtility.AddPointLight(root, "central screen green spill", new Vector3(0f, 0.94f, 0.02f), 0.34f, 0.055f, new Color(0.05f, 0.65f, 0.28f));
-            ValidationUtility.AddPointLight(root, "canopy overhead warm practical", new Vector3(0f, 1.68f, 0.10f), 1.15f, 0.70f, new Color(1.0f, 0.50f, 0.16f));
+            ValidationUtility.AddPointLight(root, "left console amber practical", new Vector3(-0.50f, 0.95f, 0.08f), 1.10f, 0.78f, new Color(1.0f, 0.39f, 0.08f));
+            ValidationUtility.AddPointLight(root, "right console amber practical", new Vector3(0.50f, 0.95f, 0.08f), 1.10f, 0.68f, new Color(1.0f, 0.39f, 0.08f));
+            ValidationUtility.AddPointLight(root, "central screen green spill", new Vector3(0f, 0.94f, 0.02f), 0.30f, 0.0f, new Color(0.05f, 0.65f, 0.28f));
+            ValidationUtility.AddPointLight(root, "canopy overhead warm practical", new Vector3(0f, 1.68f, 0.10f), 0.90f, 0.16f, new Color(1.0f, 0.50f, 0.16f));
 
             TuneTunnelValidationMaterials(root);
+
+            // Measure the actual projected foreground relationship before rendering variants.
+            // These diagnostics are validation-only and prevent guesses about whether the gloves
+            // are geometrically absent, merely occluded, or projected below the frame.
+            camera.fieldOfView = 66f;
+            camera.transform.position = new Vector3(0f, 1.170f, -0.900f);
+            camera.transform.LookAt(new Vector3(0f, 1.120f, 7.4f));
+            LogProjectedBounds(camera, cockpit, "glareshield_slab", new[] { "glareshield_slab" });
+            LogProjectedBounds(camera, cockpit, "left_column_grip", new[] { "left_column_grip" });
+            LogProjectedBounds(camera, pilotCrew, "left glove parts", new[] { "left_palm_shell", "left_index_finger", "glove_dorsal_armor" });
+            LogProjectedBounds(camera, pilotCrew, "right glove parts", new[] { "right_palm_shell", "right_index_finger", "glove_dorsal_armor" });
 
             string projectRoot = Directory.GetParent(Application.dataPath).FullName;
             string validationRoot = Directory.GetParent(projectRoot).FullName;
             string screenshotDir = Path.Combine(validationRoot, "screenshots");
             Directory.CreateDirectory(screenshotDir);
-            RenderCameraVariant(camera, screenshotDir, "reference02_same_angle", new Vector3(0f, 1.160f, -0.700f), new Vector3(0f, 1.130f, 7.4f), 66f);
-            RenderCameraVariant(camera, screenshotDir, "reference02_test_lower_same_exterior", new Vector3(0f, 1.160f, -0.350f), new Vector3(0f, 1.130f, 7.4f), 66f);
+            RenderCameraVariant(camera, screenshotDir, "reference02_same_angle", new Vector3(0f, 1.170f, -0.900f), new Vector3(0f, 1.120f, 7.4f), 69f);
+            RenderCameraVariant(camera, screenshotDir, "reference02_test_close_former_main", new Vector3(0f, 1.160f, -0.700f), new Vector3(0f, 1.130f, 7.4f), 66f);
             RenderCameraVariant(camera, screenshotDir, "reference02_test_high_eye", new Vector3(0f, 1.245f, -0.780f), new Vector3(0f, 1.145f, 7.4f), 66f);
             RenderCameraVariant(camera, screenshotDir, "reference02_test_high_forward", new Vector3(0f, 1.230f, -0.560f), new Vector3(0f, 1.135f, 7.4f), 66f);
+            RenderCameraVariant(camera, screenshotDir, "reference02_test_back_wide", new Vector3(0f, 1.170f, -0.900f), new Vector3(0f, 1.120f, 7.4f), 69f);
             Debug.Log("Reference02 camera variant shots written under " + screenshotDir);
 
             Directory.CreateDirectory("Assets/ValidationScenes");
@@ -284,17 +299,55 @@ namespace DeepOrbitValidation
                         continue;
                     tunedMaterialsCount++;
                     if (material.HasProperty("_Metallic"))
-                        material.SetFloat("_Metallic", Mathf.Min(material.GetFloat("_Metallic"), 0.32f));
+                        material.SetFloat("_Metallic", Mathf.Min(material.GetFloat("_Metallic"), 0.10f));
                     if (material.HasProperty("_Smoothness"))
-                        material.SetFloat("_Smoothness", Mathf.Min(material.GetFloat("_Smoothness"), 0.24f));
+                        material.SetFloat("_Smoothness", Mathf.Min(material.GetFloat("_Smoothness"), 0.14f));
                     if (material.HasProperty("_BaseColor") && !materialName.Contains("ochre") && !materialName.Contains("yellow") && !materialName.Contains("copper") && !materialName.Contains("red"))
                     {
                         Color color = material.GetColor("_BaseColor");
-                        material.SetColor("_BaseColor", new Color(color.r * 0.72f, color.g * 0.74f, color.b * 0.76f, color.a));
+                        material.SetColor("_BaseColor", new Color(color.r * 0.42f, color.g * 0.46f, color.b * 0.50f, color.a));
                     }
                 }
             }
             Debug.Log("Reference02 tunnel material tuning scanned " + scannedMaterials + " shared materials, tuned " + tunedMaterialsCount);
+        }
+
+        private static void LogProjectedBounds(Camera camera, GameObject root, string label, string[] keywords)
+        {
+            if (!ValidationUtility.TryGetKeywordBounds(root, keywords, false, out Bounds bounds, out int matched))
+            {
+                Debug.Log("Reference02 projection " + label + ": no matching renderers");
+                return;
+            }
+            Vector3 min = bounds.min;
+            Vector3 max = bounds.max;
+            float minX = float.PositiveInfinity;
+            float minY = float.PositiveInfinity;
+            float maxX = float.NegativeInfinity;
+            float maxY = float.NegativeInfinity;
+            float nearestDepth = float.PositiveInfinity;
+            for (int xi = 0; xi < 2; xi++)
+            for (int yi = 0; yi < 2; yi++)
+            for (int zi = 0; zi < 2; zi++)
+            {
+                Vector3 corner = new Vector3(xi == 0 ? min.x : max.x, yi == 0 ? min.y : max.y, zi == 0 ? min.z : max.z);
+                Vector3 viewport = camera.WorldToViewportPoint(corner);
+                minX = Mathf.Min(minX, viewport.x);
+                maxX = Mathf.Max(maxX, viewport.x);
+                minY = Mathf.Min(minY, viewport.y);
+                maxY = Mathf.Max(maxY, viewport.y);
+                nearestDepth = Mathf.Min(nearestDepth, viewport.z);
+            }
+            Vector3 centerViewport = camera.WorldToViewportPoint(bounds.center);
+            Debug.Log(
+                "Reference02 projection " + label +
+                " matched=" + matched +
+                " worldMin=" + ValidationUtility.Vec(min) +
+                " worldMax=" + ValidationUtility.Vec(max) +
+                " centerViewport=" + ValidationUtility.Vec(centerViewport) +
+                " viewportX=[" + ValidationUtility.F(minX) + "," + ValidationUtility.F(maxX) + "]" +
+                " viewportY=[" + ValidationUtility.F(minY) + "," + ValidationUtility.F(maxY) + "]" +
+                " nearestDepth=" + ValidationUtility.F(nearestDepth));
         }
 
         private static void RenderCameraVariant(Camera camera, string screenshotDir, string name, Vector3 position, Vector3 target, float fov)

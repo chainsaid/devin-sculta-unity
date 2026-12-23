@@ -597,22 +597,22 @@ left_column_boot = cone(0.052,0.026,0.070,segs=28)
   | mat("control_boot_rubber",color=rubber_black,metallic=0.02,roughness=0.84)
   | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/boot")
-left_column_shaft = tube([(-0.365,0.220,0.365),(-0.360,0.245,0.690),(-0.350,0.255,0.915)],r=0.020)
+left_column_shaft = tube([(-0.365,0.220,0.365),(-0.360,0.245,0.715),(-0.350,0.255,0.940)],r=0.020)
   | mat("control_column_shaft_steel",color=bright_steel,metallic=0.92,roughness=0.23)
   | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/shaft")
 left_column_grip = cyl(0.027,0.118,segs=24,axis=z)
   | rot(12,0,0)
-  | move(-0.348,0.260,0.975)
+  | move(-0.348,0.260,1.000)
   | mat("control_grip_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
   | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/grip")
-left_grip_top_trigger = box(0.040,0.024,0.018,at=(-0.348,0.253,1.038))
+left_grip_top_trigger = box(0.040,0.024,0.018,at=(-0.348,0.253,1.063))
   | bevel(all,0.003,segs=1)
   | mat("control_trigger_amber",color=amber,metallic=0.0,roughness=0.28,emissive=(1.0,0.20,0.01),emissive_strength=0.9)
   | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/grip")
-left_grip_hat_switch = cyl(0.010,0.010,segs=18,axis=x,at=(-0.323,0.268,0.988))
+left_grip_hat_switch = cyl(0.010,0.010,segs=18,axis=x,at=(-0.323,0.268,1.013))
   | mat("control_hat_dark",color=console_dark,metallic=0.20,roughness=0.58)
   | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/grip")
@@ -626,22 +626,22 @@ right_column_boot = cone(0.052,0.026,0.070,segs=28)
   | mat("control_boot_rubber",color=rubber_black,metallic=0.02,roughness=0.84)
   | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/boot")
-right_column_shaft = tube([(0.365,0.220,0.365),(0.360,0.245,0.690),(0.350,0.255,0.915)],r=0.020)
+right_column_shaft = tube([(0.365,0.220,0.365),(0.360,0.245,0.715),(0.350,0.255,0.940)],r=0.020)
   | mat("control_column_shaft_steel",color=bright_steel,metallic=0.92,roughness=0.23)
   | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/shaft")
 right_column_grip = cyl(0.027,0.118,segs=24,axis=z)
   | rot(12,0,0)
-  | move(0.348,0.260,0.975)
+  | move(0.348,0.260,1.000)
   | mat("control_grip_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
   | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/grip")
-right_grip_top_trigger = box(0.040,0.024,0.018,at=(0.348,0.253,1.038))
+right_grip_top_trigger = box(0.040,0.024,0.018,at=(0.348,0.253,1.063))
   | bevel(all,0.003,segs=1)
   | mat("control_trigger_amber",color=amber,metallic=0.0,roughness=0.28,emissive=(1.0,0.20,0.01),emissive_strength=0.9)
   | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/grip")
-right_grip_hat_switch = cyl(0.010,0.010,segs=18,axis=x,at=(0.323,0.268,0.988))
+right_grip_hat_switch = cyl(0.010,0.010,segs=18,axis=x,at=(0.323,0.268,1.013))
   | mat("control_hat_dark",color=console_dark,metallic=0.20,roughness=0.58)
   | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/grip")
@@ -651,7 +651,7 @@ _grip_rib_proto = torus(0.0285,0.0021,segs=22,rings=6)
   | rot(12,0,0)
   | mat("grip_rib_rubber",color=(0.050,0.053,0.050),metallic=0.0,roughness=0.88)
 control_grip_ribs = inst(_grip_rib_proto,
-  at=[(-0.348,0.2658,0.9476),(-0.348,0.260,0.975),(-0.348,0.2542,1.0024),(0.348,0.2658,0.9476),(0.348,0.260,0.975),(0.348,0.2542,1.0024)],
+  at=[(-0.348,0.2658,0.9726),(-0.348,0.260,1.000),(-0.348,0.2542,1.0274),(0.348,0.2658,0.9726),(0.348,0.260,1.000),(0.348,0.2542,1.0274)],
   name="control_grip_rib",group="cockpit/controls/column_grip_ribs")
 
 _column_bolt = cyl(0.0055,0.008,segs=14,axis=z)
@@ -832,39 +832,39 @@ canopy_a_pillar_right_upper = beam_rect([(0.520,-0.680,1.480),(0.430,-0.570,1.78
   | group("cockpit/canopy/frame/a_pillars")
 
 # Side and rear canopy hoop members.
-canopy_side_lower_rail_left = beam_rect([(-0.700,-0.820,0.960),(-0.700,0.330,0.985)],0.070,0.060)
+canopy_side_lower_rail_left = beam_rect([(-0.700,-0.820,0.960),(-0.700,0.880,0.985)],0.070,0.060)
   | bevel(all,0.005,segs=1)
   | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
   | group("cockpit/canopy/frame/side_rails")
-canopy_side_lower_rail_right = beam_rect([(0.700,-0.820,0.960),(0.700,0.330,0.985)],0.070,0.060)
+canopy_side_lower_rail_right = beam_rect([(0.700,-0.820,0.960),(0.700,0.880,0.985)],0.070,0.060)
   | bevel(all,0.005,segs=1)
   | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
   | group("cockpit/canopy/frame/side_rails")
-canopy_side_upper_rail_left = beam_rect([(-0.430,-0.570,1.780),(-0.520,0.250,1.640)],0.066,0.054)
+canopy_side_upper_rail_left = beam_rect([(-0.430,-0.570,1.780),(-0.520,0.780,1.640)],0.066,0.054)
   | bevel(all,0.004,segs=1)
   | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
   | group("cockpit/canopy/frame/side_rails")
-canopy_side_upper_rail_right = beam_rect([(0.430,-0.570,1.780),(0.520,0.250,1.640)],0.066,0.054)
+canopy_side_upper_rail_right = beam_rect([(0.430,-0.570,1.780),(0.520,0.780,1.640)],0.066,0.054)
   | bevel(all,0.004,segs=1)
   | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
   | group("cockpit/canopy/frame/side_rails")
-canopy_rear_pillar_left = beam_rect([(-0.700,0.320,0.985),(-0.520,0.250,1.640)],0.074,0.060)
+canopy_rear_pillar_left = beam_rect([(-0.700,0.880,0.985),(-0.520,0.780,1.640)],0.074,0.060)
   | bevel(all,0.005,segs=1)
   | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
   | group("cockpit/canopy/frame/rear")
-canopy_rear_pillar_right = beam_rect([(0.700,0.320,0.985),(0.520,0.250,1.640)],0.074,0.060)
+canopy_rear_pillar_right = beam_rect([(0.700,0.880,0.985),(0.520,0.780,1.640)],0.074,0.060)
   | bevel(all,0.005,segs=1)
   | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
   | group("cockpit/canopy/frame/rear")
-canopy_rear_upper_crossbeam = beam_rect([(-0.520,0.250,1.640),(0.520,0.250,1.640)],0.070,0.056)
+canopy_rear_upper_crossbeam = beam_rect([(-0.520,0.780,1.640),(0.520,0.780,1.640)],0.070,0.056)
   | bevel(all,0.005,segs=1)
   | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
   | group("cockpit/canopy/frame/rear")
-canopy_roof_center_spine = beam_rect([(0,-0.570,1.795),(0,0.250,1.655)],0.090,0.064)
+canopy_roof_center_spine = beam_rect([(0,-0.570,1.795),(0,0.780,1.655)],0.090,0.064)
   | bevel(all,0.005,segs=1)
   | mat("canopy_spine_dark",color=(0.070,0.078,0.076),metallic=0.84,roughness=0.30)
   | group("cockpit/canopy/frame/roof")
-canopy_rear_lower_crossbeam = beam_rect([(-0.700,0.330,0.985),(0.700,0.330,0.985)],0.064,0.052)
+canopy_rear_lower_crossbeam = beam_rect([(-0.700,0.880,0.985),(0.700,0.880,0.985)],0.064,0.052)
   | bevel(all,0.004,segs=1)
   | mat("canopy_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
   | group("cockpit/canopy/frame/rear")
@@ -874,7 +874,7 @@ _corner_joint_proto = box(0.112,0.096,0.096)
   | bevel(all,0.012,segs=2)
   | mat("canopy_corner_joint_cast",color=(0.075,0.083,0.081),metallic=0.86,roughness=0.28)
 canopy_corner_joints = inst(_corner_joint_proto,
-  at=[(-0.700,-0.840,0.960),(0.700,-0.840,0.960),(-0.520,-0.680,1.480),(0.520,-0.680,1.480),(-0.430,-0.570,1.780),(0.430,-0.570,1.780),(-0.700,0.330,0.985),(0.700,0.330,0.985),(-0.520,0.250,1.640),(0.520,0.250,1.640)],
+  at=[(-0.700,-0.840,0.960),(0.700,-0.840,0.960),(-0.520,-0.680,1.480),(0.520,-0.680,1.480),(-0.430,-0.570,1.780),(0.430,-0.570,1.780),(-0.700,0.880,0.985),(0.700,0.880,0.985),(-0.520,0.780,1.640),(0.520,0.780,1.640)],
   name="canopy_corner_joint",group="cockpit/canopy/frame/corner_joints")
 
 # Front-facing joint fasteners, kept as separate visible hardware.
@@ -886,12 +886,12 @@ canopy_front_bolts = inst(_canopy_bolt_proto,
 _canopy_side_bolt_proto = cyl(0.0065,0.010,segs=16,axis=x)
   | mat("canopy_fastener_bright",color=bright_steel,metallic=0.92,roughness=0.23)
 canopy_side_bolts = inst(_canopy_side_bolt_proto,
-  at=[(-0.657,-0.520,0.970),(-0.657,-0.150,0.980),(-0.657,0.180,0.990),(0.657,-0.520,0.970),(0.657,-0.150,0.980),(0.657,0.180,0.990),(-0.500,-0.340,1.700),(0.500,-0.340,1.700),(-0.505,0.050,1.665),(0.505,0.050,1.665)],
+  at=[(-0.657,-0.520,0.970),(-0.657,-0.150,0.980),(-0.657,0.180,0.990),(-0.657,0.500,0.995),(-0.657,0.760,1.000),(0.657,-0.520,0.970),(0.657,-0.150,0.980),(0.657,0.180,0.990),(0.657,0.500,0.995),(0.657,0.760,1.000),(-0.500,-0.340,1.700),(0.500,-0.340,1.700),(-0.505,0.050,1.665),(0.505,0.050,1.665),(-0.510,0.520,1.655),(0.510,0.520,1.655)],
   name="canopy_side_frame_bolt",group="cockpit/canopy/frame/fasteners")
 _canopy_roof_bolt_proto = cyl(0.006,0.010,segs=16,axis=z)
   | mat("canopy_fastener_bright",color=bright_steel,metallic=0.92,roughness=0.23)
 canopy_roof_spine_bolts = inst(_canopy_roof_bolt_proto,
-  at=[(0,-0.420,1.790),(0,-0.180,1.755),(0,0.060,1.720),(0,0.220,1.675)],
+  at=[(0,-0.420,1.790),(0,-0.180,1.755),(0,0.060,1.720),(0,0.660,1.675)],
   name="canopy_roof_spine_bolt",group="cockpit/canopy/frame/fasteners")
 
 # Canopy glazing: front lower/upper panes, side panes and split roof panes. All are
@@ -912,29 +912,29 @@ canopy_front_upper_glass = quad_sheet(
   | mat("canopy_glass_edge",color=(0.12,0.24,0.28),metallic=0.02,roughness=0.30,alpha=0.42,transmission=0.25,faces=rim)
   | group("cockpit/canopy/glazing/front_upper")
 canopy_side_glass_left = quad_sheet(
-  -0.650,-0.755,1.015, -0.650,0.250,1.035,
-  -0.405,-0.535,1.715, -0.475,0.200,1.580,
+  -0.650,-0.755,1.015, -0.650,0.820,1.035,
+  -0.405,-0.535,1.715, -0.475,0.760,1.580,
   0.010)
   | mat("canopy_glass_blue",color=canopy_blue,metallic=0.0,roughness=0.18,alpha=0.24,transmission=0.58,ior=1.46)
   | mat("canopy_glass_edge",color=(0.12,0.24,0.28),metallic=0.02,roughness=0.30,alpha=0.42,transmission=0.25,faces=rim)
   | group("cockpit/canopy/glazing/side_left")
 canopy_side_glass_right = quad_sheet(
-  0.650,-0.755,1.015, 0.650,0.250,1.035,
-  0.405,-0.535,1.715, 0.475,0.200,1.580,
+  0.650,-0.755,1.015, 0.650,0.820,1.035,
+  0.405,-0.535,1.715, 0.475,0.760,1.580,
   0.010)
   | mat("canopy_glass_blue",color=canopy_blue,metallic=0.0,roughness=0.18,alpha=0.24,transmission=0.58,ior=1.46)
   | mat("canopy_glass_edge",color=(0.12,0.24,0.28),metallic=0.02,roughness=0.30,alpha=0.42,transmission=0.25,faces=rim)
   | group("cockpit/canopy/glazing/side_right")
 canopy_roof_glass_left = quad_sheet(
   -0.365,-0.555,1.745, -0.055,-0.555,1.755,
-  -0.455,0.205,1.590, -0.055,0.205,1.620,
+  -0.455,0.760,1.590, -0.055,0.760,1.620,
   0.009)
   | mat("canopy_roof_glass_blue",color=(0.24,0.40,0.48),metallic=0.0,roughness=0.20,alpha=0.22,transmission=0.52,ior=1.46)
   | mat("canopy_glass_edge",color=(0.12,0.24,0.28),metallic=0.02,roughness=0.30,alpha=0.42,transmission=0.25,faces=rim)
   | group("cockpit/canopy/glazing/roof_left")
 canopy_roof_glass_right = quad_sheet(
   0.055,-0.555,1.755, 0.365,-0.555,1.745,
-  0.055,0.205,1.620, 0.455,0.205,1.590,
+  0.055,0.760,1.620, 0.455,0.760,1.590,
   0.009)
   | mat("canopy_roof_glass_blue",color=(0.24,0.40,0.48),metallic=0.0,roughness=0.20,alpha=0.22,transmission=0.52,ior=1.46)
   | mat("canopy_glass_edge",color=(0.12,0.24,0.28),metallic=0.02,roughness=0.30,alpha=0.42,transmission=0.25,faces=rim)
@@ -957,29 +957,29 @@ canopy_front_upper_seal = tube([
   | mat("canopy_rubber_seal",color=rubber_black,metallic=0.0,roughness=0.86)
   | group("cockpit/canopy/seals")
 canopy_side_seal_left = tube([
-  (-0.665,-0.770,1.005),(-0.665,0.270,1.025),
-  (-0.490,0.215,1.590),(-0.420,-0.548,1.725),
+  (-0.665,-0.770,1.005),(-0.665,0.835,1.025),
+  (-0.490,0.775,1.590),(-0.420,-0.548,1.725),
   (-0.665,-0.770,1.005)
 ],r=0.0105)
   | mat("canopy_rubber_seal",color=rubber_black,metallic=0.0,roughness=0.86)
   | group("cockpit/canopy/seals")
 canopy_side_seal_right = tube([
-  (0.665,-0.770,1.005),(0.665,0.270,1.025),
-  (0.490,0.215,1.590),(0.420,-0.548,1.725),
+  (0.665,-0.770,1.005),(0.665,0.835,1.025),
+  (0.490,0.775,1.590),(0.420,-0.548,1.725),
   (0.665,-0.770,1.005)
 ],r=0.0105)
   | mat("canopy_rubber_seal",color=rubber_black,metallic=0.0,roughness=0.86)
   | group("cockpit/canopy/seals")
 canopy_roof_seal_left = tube([
   (-0.375,-0.558,1.738),(-0.050,-0.558,1.748),
-  (-0.050,0.210,1.615),(-0.465,0.210,1.585),
+  (-0.050,0.765,1.615),(-0.465,0.765,1.585),
   (-0.375,-0.558,1.738)
 ],r=0.009)
   | mat("canopy_rubber_seal",color=rubber_black,metallic=0.0,roughness=0.86)
   | group("cockpit/canopy/seals")
 canopy_roof_seal_right = tube([
   (0.050,-0.558,1.748),(0.375,-0.558,1.738),
-  (0.465,0.210,1.585),(0.050,0.210,1.615),
+  (0.465,0.765,1.585),(0.050,0.765,1.615),
   (0.050,-0.558,1.748)
 ],r=0.009)
   | mat("canopy_rubber_seal",color=rubber_black,metallic=0.0,roughness=0.86)

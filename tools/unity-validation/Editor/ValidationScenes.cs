@@ -1925,15 +1925,18 @@ namespace DeepOrbitValidation
                 },
                 ["docking_tunnel_service_dressing"] = new[]
                 {
-                    new DetailSpec("walkway_pipe_closeup", new[] { "walkway_deck", "walkway_grate", "process_pipe_red", "process_pipe_clamp" }, new Vector3(0.32f, 0.18f, 1f), 1.42f, false, false, "bolted lower service walkway grating, supports and separate clamped process pipes"),
-                    new DetailSpec("cable_tray_duct_closeup", new[] { "cable_tray_bottom", "tray_cable", "service_duct_body", "service_duct_seam" }, new Vector3(0.30f, 0.20f, 1f), 1.48f, false, false, "open cable tray with separate wire colors, hangers and segmented upper service duct"),
-                    new DetailSpec("work_light_patch_closeup", new[] { "work_lamp_housing", "work_lamp_lens", "ceiling_patch_plate", "open_inspection_recess" }, new Vector3(0.28f, 0.18f, 1f), 1.42f, false, false, "hooded validation work light, uneven repair plates, fasteners and open inspection pocket")
+                    new DetailSpec("walkway_closeup", new[] { "walkway_deck", "walkway_grate", "walkway_long_grate", "walkway_support" }, new Vector3(0.32f, 0.18f, 1f), 1.34f, false, false, "bolted lower service walkway grating, edge rails, radial supports and host-liner contact in one local cluster"),
+                    new DetailSpec("process_pipe_closeup", new[] { "process_pipe_red", "process_pipe_copper", "process_pipe_black", "process_pipe_clamp", "process_valve" }, new Vector3(0.30f, 0.18f, 1f), 1.34f, false, false, "separate red/copper/black process services, couplers, clamps, supports and valve hardware"),
+                    new DetailSpec("cable_tray_closeup", new[] { "cable_tray_bottom", "cable_tray_inner_lip", "cable_tray_outer_lip", "tray_cable", "diagnostic_drop" }, new Vector3(0.30f, 0.20f, 1f), 1.34f, false, false, "open cable tray with separate wire colors, clamps, hangers and rigid diagnostic drop"),
+                    new DetailSpec("service_duct_closeup", new[] { "service_duct_body", "service_duct_seam", "service_duct_fastener" }, new Vector3(0.30f, 0.20f, 1f), 1.34f, false, false, "segmented rectangular upper service duct, sheet seams and individual fasteners"),
+                    new DetailSpec("work_light_closeup", new[] { "work_lamp_housing_0", "work_lamp_lens_0", "work_lamp_cage_bar_0", "work_lamp_cage_bar_1" }, new Vector3(0.28f, 0.18f, 1f), 1.30f, false, false, "hooded validation work light with separate lens and protective cage bars"),
+                    new DetailSpec("patch_inspection_closeup", new[] { "right_lower_patch_plate", "open_inspection_recess", "inspection_cable", "inspection_cover_plate" }, new Vector3(0.28f, 0.18f, 1f), 1.36f, false, false, "uneven repair plate, open inspection pocket, visible cable tails and displaced cover")
                 },
                 ["docking_gate_downstream_bay"] = new[]
                 {
                     new DetailSpec("receding_frame_closeup", new[] { "downbay_frame_post", "downbay_frame_lintel", "downbay_lamp_lens", "downbay_guide_rail" }, new Vector3(0.28f, 0.16f, 1f), 1.55f, false, false, "receding rectangular frame hoops, floor rails, panel seams and practical-light construction"),
                     new DetailSpec("downbay_services_closeup", new[] { "left_red_pipe", "left_copper_pipe", "ceiling_cable_tray", "downbay_pipe_clamp" }, new Vector3(0.30f, 0.20f, 1f), 1.45f, false, false, "clamped side pipe runs, ceiling cable tray, straps and colored service separation"),
-                    new DetailSpec("far_hatch_closeup", new[] { "far_hatch_leaf", "far_hatch_window", "far_hatch_wheel", "hatch_side_edge_light" }, new Vector3(0.24f, 0.14f, 1f), 1.38f, false, false, "layered far pressure hatch, window, hinges, wheel, fasteners and explicitly validation-only edge glow")
+                    new DetailSpec("far_hatch_closeup", new[] { "far_hatch_leaf", "far_hatch_window", "far_hatch_wheel", "hatch_side_edge_light" }, new Vector3(-0.28f, 0.14f, 1f), 1.38f, false, false, "layered far pressure hatch, window, hinges, wheel, fasteners and explicitly validation-only edge glow")
                 },
                 ["gf731_hull_service_wall"] = new[]
                 {
@@ -2027,9 +2030,9 @@ namespace DeepOrbitValidation
                 },
                 ["pilot_station_crew"] = new[]
                 {
-                    new DetailSpec("glove_contact_closeup", new[] { "left_middle_finger", "right_middle_finger", "glove_dorsal_armor", "glove_finger_armor", "blue_wrist_pressure" }, new Vector3(0.16f, 0.18f, -0.97f), 1.34f, false, false, "pilot-side armored glove contact: separate fingers, dark flexible joints, ivory scales, blue wrist pressure rings and grip-side construction"),
-                    new DetailSpec("forearm_armor_closeup", new[] { "left_forearm_armor", "right_forearm_armor", "orange_pressure_suit_band", "forearm_fabric_fold" }, new Vector3(0.30f, 0.22f, -0.93f), 1.36f, false, false, "faceted suit sleeves, overlapping armor shells, fabric-fold geometry and orange pressure-suit bands"),
-                    new DetailSpec("seat_harness_closeup", new[] { "center_harness_buckle", "harness_shoulder_adjuster", "left_shoulder_strap", "right_shoulder_strap", "seat_back_cushion" }, new Vector3(0.20f, 0.18f, -0.96f), 1.34f, false, false, "seat cushion, four-point harness webbing, adjusters, buckle and headrest construction")
+                    new DetailSpec("glove_contact_closeup", new[] { "left_index_finger", "left_middle_finger", "left_ring_finger", "left_little_finger", "left_palm_shell", "blue_wrist_pressure_ring_0", "glove_dorsal_armor_plate_0" }, new Vector3(0.22f, 0.20f, 0.95f), 1.36f, false, false, "front-side armored glove construction: separate curled fingers, dark flexible joints, ivory scales, palm shell and blue wrist pressure ring"),
+                    new DetailSpec("forearm_armor_closeup", new[] { "left_forearm_armor_front", "left_forearm_armor_rear", "left_forearm_suit", "orange_pressure_suit_band_0", "orange_pressure_suit_band_1", "forearm_fabric_fold_0", "forearm_fabric_fold_1", "forearm_fabric_fold_2", "suit_elbow_pad_0" }, new Vector3(0.30f, 0.22f, 0.93f), 1.34f, false, false, "front-side faceted suit sleeve, overlapping armor shells, fabric-fold geometry, elbow pad and orange pressure-suit bands"),
+                    new DetailSpec("seat_harness_closeup", new[] { "center_harness_buckle", "harness_shoulder_adjuster_0", "harness_shoulder_adjuster_1", "left_shoulder_strap", "right_shoulder_strap", "seat_back_cushion", "headrest_pad" }, new Vector3(0.20f, 0.18f, 0.96f), 1.34f, false, false, "front-side seat cushion, four-point harness webbing, adjusters, buckle and headrest construction")
                 },
                 ["cockpit_canopy_service_kit"] = new[]
                 {
@@ -2077,20 +2080,33 @@ namespace DeepOrbitValidation
             var root = StartScene(out var scene);
             var camera = ValidationUtility.CreateCamera(root, "Validation camera");
             var instance = ValidationUtility.InstantiateAsset(assets[assetName].prefab, root, assetName, Vector3.zero);
-            ValidationUtility.CenterInstanceOnStage(instance, 0.0f);
+            GameObject subject = instance;
+            if (assetName == "docking_tunnel_service_dressing")
+            {
+                var host = ValidationUtility.InstantiateAsset(assets["docking_tunnel_midsection"].prefab, root, "host docking_tunnel_midsection", Vector3.zero);
+                var assembly = new GameObject(assetName + "_with_host_tunnel");
+                assembly.transform.SetParent(root.transform, false);
+                instance.transform.SetParent(assembly.transform, true);
+                host.transform.SetParent(assembly.transform, true);
+                subject = assembly;
+            }
+            ValidationUtility.CenterInstanceOnStage(subject, 0.0f);
 
-            if (!ValidationUtility.TryComputeBounds(instance, out Bounds bounds))
+            if (!ValidationUtility.TryComputeBounds(subject, out Bounds bounds))
                 bounds = new Bounds(Vector3.zero, Vector3.one);
             ValidationUtility.SetupEnvironment(root, bounds.center, Mathf.Max(bounds.extents.magnitude, 0.7f), true, -0.005f);
 
-            RenderFramed(report, sceneName, assetName + "_overview", instance, camera, screenshotRoot, new Vector3(1f, 0.62f, 1f), margin: 1.24f, note: "asset overview after centering on validation floor");
+            string overviewNote = assetName == "docking_tunnel_service_dressing"
+                ? "dressing overview after centering with one host docking-tunnel midsection; host validates attachment context"
+                : "asset overview after centering on validation floor";
+            RenderFramed(report, sceneName, assetName + "_overview", subject, camera, screenshotRoot, new Vector3(1f, 0.62f, 1f), margin: 1.24f, note: overviewNote);
             foreach (var detail in detailSpecs)
             {
                 RenderFramed(
                     report,
                     sceneName,
                     assetName + "_" + detail.suffix,
-                    instance,
+                    subject,
                     camera,
                     screenshotRoot,
                     detail.direction,

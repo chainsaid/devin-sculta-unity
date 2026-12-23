@@ -1988,6 +1988,22 @@ namespace DeepOrbitValidation
                     new DetailSpec("pipe_panel_closeup", new[] { "outer_pipe_clamp_3", "lit_window_outer_1", "front_access_hatch_1" }, new Vector3(0.30f, 0.20f, 1f), 1.75f, false, false, "outer service-pipe clamp, lit window and raised access hatch in panel context"),
                     new DetailSpec("rim_endcap_closeup", new[] { "end_cap_positive" }, new Vector3(0.80f, 0.15f, 0.65f), 1.42f, false, false, "segment end cap and layered inner/outer rim thickness")
                 },
+                ["cockpit_console_canopy"] = new[]
+                {
+                    new DetailSpec("console_macro", new[] { "center_panel_plate", "display_bezel", "display_glass", "toggle_switch", "indicator_lamp", "rotary_trim_knob", "green_console_button" }, new Vector3(0.10f, 0.05f, -1f), 1.32f, false, false, "pilot-side dense console macro: layered panels, display bezel/glass, toggles, indicators, labels and fasteners"),
+                    new DetailSpec("canopy_seal_frame_macro", new[] { "canopy_corner_joint_0", "canopy_frame_bolt_0" }, new Vector3(0.65f, 0.18f, 0.75f), 1.50f, false, false, "canopy lower frame/coaming macro: angular frame thickness, corner joints, rubber seal compression and fasteners"),
+                    new DetailSpec("controls_closeup", new[] { "left_column_grip", "right_column_grip", "control_grip_rib", "left_grip", "right_grip", "control_column_base" }, new Vector3(0.22f, 0.18f, -0.96f), 1.36f, false, false, "dual control-column closeup: pivot-ready shafts, boots, ribbed hand grips, triggers and base fasteners"),
+                    new DetailSpec("hud_combiner_closeup", new[] { "hud_combiner", "hud_projector" }, new Vector3(0.28f, 0.22f, -0.94f), 1.34f, false, false, "physical HUD combiner glass, frame rails, hinge/supports and projector lens without projected-symbol cheat graphics"),
+                    new DetailSpec("service_connector_closeup", new[] { "underside_access", "service_connector_block", "service_connector_black_insert", "service_connector_red_insert" }, new Vector3(0.25f, 0.18f, -0.95f), 1.35f, false, false, "pilot-side underside access panel and service-connector closeup with cable tails in context")
+                },
+                ["cockpit_canopy_service_kit"] = new[]
+                {
+                    new DetailSpec("spare_seal_tool_closeup", new[] { "spare_seal", "scraper" }, new Vector3(0.35f, 0.88f, 0.55f), 1.34f, false, false, "coiled spare canopy seal, end caps and rigid seal-seat scraper tool in the foam insert"),
+                    new DetailSpec("fastener_tray_closeup", new[] { "spare_canopy", "fastener_tray" }, new Vector3(-0.35f, 0.86f, 0.55f), 1.36f, false, false, "organized canopy bolts, washers, cast corner joints and compartment rails"),
+                    new DetailSpec("lid_placard_closeup", new[] { "warning_placard", "canopy_warning_placard" }, new Vector3(0.16f, 0.16f, 1f), 1.30f, false, false, "open-lid physical warning placard, red key stripe and raised CANOPY SEAL KIT text"),
+                    new DetailSpec("case_hardware_closeup", new[] { "case_latch_body_1", "case_latch_pull_tab_1", "case_latch_pin_1", "case_handle_right_mount" }, new Vector3(0.35f, 0.20f, 1f), 1.42f, false, false, "front latch body/tab/pin and adjacent carry-handle mount hardware"),
+                    new DetailSpec("hinge_hardware_closeup", new[] { "case_hinge_barrel_1", "case_hinge_pin_segment_1", "case_hinge_pin_segment_2" }, new Vector3(0.18f, 0.55f, -0.82f), 1.45f, false, false, "rear segmented hinge barrels, pin segments and cap hardware in open-lid context")
+                },
                 ["recovery_drone"] = new[]
                 {
                     new DetailSpec("left_manipulator_closeup", new[] { "claw_left", "claw_wrist_hub_0", "claw_left_upper_mid_knuckle", "claw_left_upper_tip" }, new Vector3(0.75f, 0.35f, 1f), 1.55f, false, false, "split claw pivot hierarchy, knuckles and hardened tips"),

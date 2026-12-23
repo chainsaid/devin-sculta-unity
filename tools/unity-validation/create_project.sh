@@ -130,6 +130,8 @@ asset_names = [
     "cargo_canister",
     "drone_workbench_kit",
     "ghost_ring_exterior_segment",
+    "cockpit_console_canopy",
+    "cockpit_canopy_service_kit",
 ]
 
 entries = []

@@ -59,49 +59,49 @@ case_feet = inst(_case_foot_proto,
 case_lid_outer = box(0.520,0.020,0.205,at=(0,0.184,0.148))
   | bevel(all,0.009,segs=2)
   | mat("case_shell_polymer",color=case_polymer,metallic=0.12,roughness=0.58)
-  | pivot((0,0.174,0.047))
+  | pivot((0,0.190,0.047))
   | group("service_kit/case/lid")
 case_lid_inner_panel = box(0.470,0.008,0.160,at=(0,0.170,0.152))
   | bevel(all,0.003,segs=1)
   | mat("case_lid_inner_worn",color=(0.075,0.082,0.078),metallic=0.10,roughness=0.64)
-  | pivot((0,0.174,0.047))
+  | pivot((0,0.190,0.047))
   | group("service_kit/case/lid")
 lid_rib_horizontal_lower = box(0.455,0.012,0.018,at=(0,0.164,0.090))
   | bevel(all,0.002,segs=1)
   | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
-  | pivot((0,0.174,0.047))
+  | pivot((0,0.190,0.047))
   | group("service_kit/case/lid/ribs")
 lid_rib_horizontal_upper = box(0.455,0.012,0.018,at=(0,0.164,0.215))
   | bevel(all,0.002,segs=1)
   | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
-  | pivot((0,0.174,0.047))
+  | pivot((0,0.190,0.047))
   | group("service_kit/case/lid/ribs")
 lid_rib_vertical_left = box(0.018,0.010,0.145,at=(-0.170,0.164,0.152))
   | bevel(all,0.002,segs=1)
   | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
-  | pivot((0,0.174,0.047))
+  | pivot((0,0.190,0.047))
   | group("service_kit/case/lid/ribs")
 lid_rib_vertical_right = box(0.018,0.010,0.145,at=(0.170,0.164,0.152))
   | bevel(all,0.002,segs=1)
   | mat("case_rib_dark",color=(0.030,0.036,0.034),metallic=0.08,roughness=0.70)
-  | pivot((0,0.174,0.047))
+  | pivot((0,0.190,0.047))
   | group("service_kit/case/lid/ribs")
 
 # Hinge barrels, pin caps and lid fasteners.
 _hinge_barrel_proto = cyl(0.012,0.060,segs=20,axis=x)
-  | mat("case_hinge_darkmetal",color=dark_steel,metallic=0.84,roughness=0.30)
+  | mat("case_hinge_darkmetal",color=(0.16,0.17,0.16),metallic=0.84,roughness=0.30)
 case_hinge_barrels = inst(_hinge_barrel_proto,
-  at=[(-0.180,0.174,0.047),(0,0.174,0.047),(0.180,0.174,0.047)],
+  at=[(-0.180,0.190,0.047),(0,0.190,0.047),(0.180,0.190,0.047)],
   name="case_hinge_barrel",group="service_kit/case/hinges")
 _hinge_pin_segment_proto = cyl(0.0055,0.120,segs=18,axis=x)
   | mat("case_hinge_pin_bright",color=bright_steel,metallic=0.92,roughness=0.23)
 case_hinge_pin_segments = inst(_hinge_pin_segment_proto,
-  at=[(-0.180,0.174,0.047),(-0.060,0.174,0.047),(0.060,0.174,0.047),(0.180,0.174,0.047)],
+  at=[(-0.180,0.190,0.047),(-0.060,0.190,0.047),(0.060,0.190,0.047),(0.180,0.190,0.047)],
   name="case_hinge_pin_segment",group="service_kit/case/hinges")
 _hinge_cap_proto = cyl(0.009,0.007,segs=18,axis=x)
   | mat("case_hinge_pin_bright",color=bright_steel,metallic=0.92,roughness=0.23)
 case_hinge_caps = inst(_hinge_cap_proto,
-  at=[(-0.255,0.174,0.047),(0.255,0.174,0.047)],
+  at=[(-0.255,0.190,0.047),(0.255,0.190,0.047)],
   name="case_hinge_pin_cap",group="service_kit/case/hinges")
 
 # Front latches and their keepers; individual pieces overlap intentionally as
@@ -170,8 +170,8 @@ seal_center_y = -0.018
 seal_z = 0.095
 spare_seal_coil = tube([
   (
-    seal_center_x + (0.060-0.018*i/24)*cos((22.5*i)*pi/180),
-    seal_center_y + (0.060-0.018*i/24)*sin((22.5*i)*pi/180),
+    seal_center_x + (0.065-0.030*i/24)*cos((22.5*i)*pi/180),
+    seal_center_y + (0.065-0.030*i/24)*sin((22.5*i)*pi/180),
     seal_z
   ) for i in range(25)
 ],r=0.0052)
@@ -179,7 +179,7 @@ spare_seal_coil = tube([
   | group("service_kit/contents/spare_seal")
 spare_seal_end_caps = inst(
   cyl(0.006,0.004,segs=16,axis=z) | mat("seal_end_cap_yellow",color=oxidized_yellow,metallic=0.20,roughness=0.48),
-  at=[(-0.052,-0.018,0.095),(-0.154,-0.018,0.095)],
+  at=[(-0.047,-0.018,0.095),(-0.147,-0.018,0.095)],
   name="spare_seal_end_cap",group="service_kit/contents/spare_seal")
 
 # Fastener organizer tray: raised base, two divider directions, spare canopy bolts,
@@ -257,23 +257,23 @@ seal_scraper_blade_edge = box(0.052,0.006,0.004)
 canopy_warning_placard = box(0.235,0.006,0.072,at=(0,0.158,0.162))
   | bevel(all,0.0025,segs=1)
   | mat("warning_placard_ivory",color=label_ivory,metallic=0.08,roughness=0.58)
-  | pivot((0,0.174,0.047))
+  | pivot((0,0.190,0.047))
   | group("service_kit/contents/warning_placard")
 warning_placard_red_key = box(0.018,0.003,0.060,at=(-0.101,0.154,0.162))
   | mat("warning_key_red",color=safety_red,metallic=0.10,roughness=0.52)
-  | pivot((0,0.174,0.047))
+  | pivot((0,0.190,0.047))
   | group("service_kit/contents/warning_placard")
 warning_placard_text = text3d("CANOPY",height=0.026,depth=0.0016)
   | rot(90,0,0)
   | move(0.015,0.151,0.162)
   | mat("warning_text_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
-  | pivot((0,0.174,0.047))
+  | pivot((0,0.190,0.047))
   | group("service_kit/contents/warning_placard")
 warning_placard_subtext = text3d("SEAL KIT",height=0.014,depth=0.0013)
   | rot(90,0,0)
   | move(0.015,0.151,0.139)
   | mat("warning_text_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
-  | pivot((0,0.174,0.047))
+  | pivot((0,0.190,0.047))
   | group("service_kit/contents/warning_placard")
 
 # Small exterior identity label on the front wall.
@@ -283,7 +283,7 @@ case_identity_plate = box(0.120,0.006,0.034,at=(0,-0.183,0.101))
   | group("service_kit/case/labels")
 case_identity_text = text3d("GF-731",height=0.016,depth=0.0013)
   | rot(90,0,0)
-  | move(-0.043,-0.187,0.101)
+  | move(0,-0.187,0.101)
   | mat("warning_text_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
   | group("service_kit/case/labels")
 

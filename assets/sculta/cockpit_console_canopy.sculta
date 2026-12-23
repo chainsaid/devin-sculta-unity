@@ -202,17 +202,17 @@ center_pedestal_skin = sheet([
 
 # Underside/access panels and their fasteners. They give the lower console a
 # serviceable construction layer rather than a smooth monolithic underside.
-underside_access_panel = box(0.255,0.016,0.145)
+underside_access_panel = box(0.255,0.145,0.016)
   | rot(8,0,0)
   | move(0,0.275,0.430)
   | bevel(all,0.006,segs=1)
   | mat("cockpit_access_panel_worn",color=worn_steel,metallic=0.78,roughness=0.34)
   | pivot((0,0.267,0.470))
   | group("cockpit/console/service_access")
-_access_screw = cyl(0.0055,0.007,segs=14,axis=y)
+_access_screw = cyl(0.0055,0.007,segs=14,axis=z)
   | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
 underside_access_screws = inst(_access_screw,
-  at=[(-0.105,0.270,0.400),(0.105,0.270,0.400),(-0.105,0.263,0.460),(0.105,0.263,0.460)],
+  at=[(-0.105,0.235,0.437),(0.105,0.235,0.437),(-0.105,0.315,0.423),(0.105,0.315,0.423)],
   name="underside_access_screw",group="cockpit/console/service_access/fasteners")
 left_console_access_panel = box(0.018,0.245,0.125,at=(-0.595,-0.090,0.385))
   | bevel(all,0.005,segs=1)
@@ -690,7 +690,7 @@ canopy_corner_joints = inst(_corner_joint_proto,
 _canopy_bolt_proto = cyl(0.007,0.009,segs=16,axis=y)
   | mat("canopy_fastener_bright",color=bright_steel,metallic=0.92,roughness=0.23)
 canopy_front_bolts = inst(_canopy_bolt_proto,
-  at=[(-0.700,-0.788,0.960),(0.700,-0.788,0.960),(-0.520,-0.640,1.480),(0.520,-0.640,1.480),(-0.430,-0.528,1.780),(0.430,-0.528,1.780),(-0.225,-0.528,1.780),(0.225,-0.528,1.780)],
+  at=[(-0.700,-0.890,0.960),(0.700,-0.890,0.960),(-0.520,-0.730,1.480),(0.520,-0.730,1.480),(-0.430,-0.620,1.780),(0.430,-0.620,1.780),(-0.225,-0.620,1.780),(0.225,-0.620,1.780)],
   name="canopy_frame_bolt",group="cockpit/canopy/frame/fasteners")
 _canopy_side_bolt_proto = cyl(0.0065,0.010,segs=16,axis=x)
   | mat("canopy_fastener_bright",color=bright_steel,metallic=0.92,roughness=0.23)

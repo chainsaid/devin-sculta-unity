@@ -1,0 +1,310 @@
+# Deep Orbit — crew airlock corridor plain/no-window production variant
+# Meters, Z-up. Corridor axis is Y, width is X, vertical is Z.
+# The module tiles exactly at a 1.20 m pitch with interface planes at Y=±0.60 m.
+# This variant preserves the structural corridor module while replacing the window bay
+# with manufactured service access panels, conduit and reinforcement detail. It is intended
+# to break repeated window cadence, not to read as a window module with parts missing.
+
+module_l = 1.20
+interface_y = module_l / 2
+center_z = 1.15
+outer_w = 1.68
+outer_h = 2.46
+outer_r = 0.22
+inner_w = 1.24
+inner_h = 2.10
+inner_r = 0.14
+
+ivory = (0.64,0.63,0.57)
+pad_ivory = (0.56,0.55,0.49)
+old_ivory = (0.47,0.48,0.43)
+dark_steel = (0.12,0.14,0.14)
+worn_steel = (0.30,0.32,0.31)
+rubber_black = (0.025,0.030,0.032)
+oxidized_yellow = (0.76,0.45,0.065)
+warm_lamp = (1.0,0.66,0.24)
+red_lens = (1.0,0.055,0.025)
+glass_blue = (0.18,0.36,0.46)
+copper = (0.70,0.25,0.06)
+cable_red = (0.40,0.030,0.016)
+
+# Counter-clockwise rounded rectangle point generator in the extrude2d X/Y plane.
+# After rot(90,0,0), the extrusion depth becomes corridor-axis Y and the point Y coordinate becomes vertical Z.
+def rrect(w,h,r,zc) = [( w/2-r + r*cos((0+22.5*i)*pi/180), zc + h/2-r + r*sin((0+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((90+22.5*i)*pi/180), zc + h/2-r + r*sin((90+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((180+22.5*i)*pi/180), zc - h/2+r + r*sin((180+22.5*i)*pi/180)) for i in range(5)] + [( w/2-r + r*cos((270+22.5*i)*pi/180), zc - h/2+r + r*sin((270+22.5*i)*pi/180)) for i in range(5)]
+
+# Rounded-square structural end frames. Each half-frame stays inside the tiling interface;
+# adjacent modules form a full bolted frame. The hole faces receive a separate rubber edge material.
+_end_frame_proto = extrude2d(rrect(outer_w,outer_h,outer_r,center_z),-0.050,0.050,holes=[rrect(inner_w,inner_h,inner_r,center_z)])
+  | rot(90,0,0)
+  | mat("corridor_frame_steel", color=dark_steel, metallic=0.80, roughness=0.32)
+end_frames = inst(_end_frame_proto,
+  at=[(0,-0.55,0),(0,0.55,0)],
+  name="corridor_end_frame", group="corridor/frame")
+
+# Separate replaceable rubber compression lips on both end frames. The 50 mm radial lip
+# is thick enough to be a real seal rather than a painted decal.
+_end_gasket_proto = extrude2d(rrect(1.34,2.20,0.16,center_z),-0.048,0.048,holes=[rrect(inner_w,inner_h,inner_r,center_z)])
+  | rot(90,0,0)
+  | mat("corridor_end_gasket_rubber", color=rubber_black, metallic=0.0, roughness=0.82)
+end_gaskets = inst(_end_gasket_proto,
+  at=[(0,-0.552,0),(0,0.552,0)],
+  name="corridor_end_gasket", group="corridor/frame/seals")
+
+# Intermediate rounded-square hoop rib continuing the nested-frame language of the airlock reference.
+center_hoop_frame = extrude2d(rrect(1.60,2.38,0.20,center_z),-0.035,0.035,holes=[rrect(1.25,2.11,0.145,center_z)])
+  | rot(90,0,0)
+  | mat("corridor_hoop_steel", color=worn_steel, metallic=0.82, roughness=0.30)
+  | group("corridor/frame")
+
+# Fixed side-wall backing shells. Padded/service panels mount onto these hard structural walls.
+side_wall_left = box(0.10,1.08,2.06,at=(-0.67,0,1.15))
+  | bevel(vertical,0.010,segs=1)
+  | mat("corridor_wall_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("corridor/walls")
+side_wall_right = box(0.10,1.08,2.06,at=(0.67,0,1.15))
+  | bevel(vertical,0.010,segs=1)
+  | mat("corridor_wall_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("corridor/walls")
+
+# Ceiling side decks leave a central service/grate opening visible from inside.
+ceiling_panel_left = box(0.34,1.08,0.080,at=(-0.45,0,2.22))
+  | mat("corridor_ceiling_ivory", color=old_ivory, metallic=0.28, roughness=0.52)
+  | group("corridor/ceiling")
+ceiling_panel_right = box(0.34,1.08,0.080,at=(0.45,0,2.22))
+  | mat("corridor_ceiling_ivory", color=old_ivory, metallic=0.28, roughness=0.52)
+  | group("corridor/ceiling")
+
+# Floor side pans flank the open central walking grate.
+floor_pan_left = box(0.20,1.08,0.070,at=(-0.52,0,0.065))
+  | mat("corridor_floor_dark", color=(0.16,0.18,0.17), metallic=0.72, roughness=0.38)
+  | group("corridor/floor")
+floor_pan_right = box(0.20,1.08,0.070,at=(0.52,0,0.065))
+  | mat("corridor_floor_dark", color=(0.16,0.18,0.17), metallic=0.72, roughness=0.38)
+  | group("corridor/floor")
+
+# Longitudinal chamfer longerons cover the rounded-corner construction lines.
+_corner_longeron = box(0.065,1.08,0.065)
+  | bevel(all,0.007,segs=1)
+  | mat("corridor_corner_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+corner_longerons = inst(_corner_longeron,
+  at=[(-0.56,0,0.23),(0.56,0,0.23),(-0.56,0,2.07),(0.56,0,2.07)],
+  rot=[(0,45,0),(0,-45,0),(0,-45,0),(0,45,0)],
+  name="corridor_corner_longeron", group="corridor/frame")
+
+# Rigid padded wall tiles. They are intentionally hard, replaceable panels; cloth wrinkles,
+# stains and soft-edge noise remain Unity material/detail work.
+_wall_pad = box(0.025,0.46,0.52)
+  | bevel(all,0.010,segs=2)
+  | mat("corridor_pad_ivory", color=pad_ivory, metallic=0.04, roughness=0.72)
+wall_pads = inst(_wall_pad,
+  at=[(-0.605,-0.27,0.75),(-0.605,0.27,0.75),(-0.605,-0.27,1.45),(-0.605,0.27,1.45),
+      ( 0.605,-0.27,0.75),( 0.605,0.27,0.75)],
+  name="corridor_wall_pad", group="corridor/walls/padding")
+
+# Ochre horizontal identification bands inlaid over the padded panels.
+pad_band_left = box(0.012,1.02,0.065,at=(-0.586,0,1.49))
+  | mat("corridor_ochre_band", color=oxidized_yellow, metallic=0.10, roughness=0.58)
+  | group("corridor/walls/padding")
+pad_band_right_front = box(0.012,0.20,0.065,at=(0.586,-0.41,1.49))
+  | mat("corridor_ochre_band", color=oxidized_yellow, metallic=0.10, roughness=0.58)
+  | group("corridor/walls/padding")
+pad_band_right_rear = box(0.012,0.20,0.065,at=(0.586,0.41,1.49))
+  | mat("corridor_ochre_band", color=oxidized_yellow, metallic=0.10, roughness=0.58)
+  | group("corridor/walls/padding")
+
+# Right-side plain-wall service zone. Instead of leaving the inspection-window aperture empty,
+# the production variant carries a bolted access plate, raised perimeter frame, pull handle,
+# ventilation slots, junction box and rigid conduit/clamp hardware. The plate occupies the
+# upper-right wall bay intentionally; padding is not duplicated behind it.
+plain_service_access_panel = box(0.030,0.46,0.305,at=(0.594,0,1.585))
+  | bevel(all,0.009,segs=1)
+  | mat("plain_service_panel_ivory", color=(0.52,0.53,0.48), metallic=0.30, roughness=0.52)
+  | group("plain_corridor/service_access")
+plain_service_panel_inset = box(0.010,0.385,0.225,at=(0.574,0,1.585))
+  | bevel(all,0.005,segs=1)
+  | mat("plain_service_panel_inset_dark", color=(0.19,0.205,0.195), metallic=0.62, roughness=0.42)
+  | group("plain_corridor/service_access")
+_plain_panel_bolt = cyl(0.0085,0.014,segs=14,axis=x)
+  | mat("corridor_pad_fastener_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.27)
+plain_service_panel_bolts = inst(_plain_panel_bolt,
+  at=[(0.572,-0.175,1.455),(0.572,0.175,1.455),(0.572,-0.175,1.715),(0.572,0.175,1.715)],
+  name="plain_service_panel_bolt", group="plain_corridor/service_access/fasteners")
+plain_service_pull_handle = tube([(0.558,-0.070,1.575),(0.548,-0.070,1.640),(0.548,0.070,1.640),(0.558,0.070,1.575)],r=0.009)
+  | mat("plain_service_handle_steel", color=worn_steel, metallic=0.86, roughness=0.28)
+  | pivot((0.558,-0.070,1.575))
+  | group("plain_corridor/service_access/handle")
+
+# Vent slots are separate replaceable pressed-metal strips, not texture-only slits.
+_plain_vent_slat = box(0.012,0.155,0.018)
+  | bevel(all,0.003,segs=1)
+  | mat("plain_vent_dark_steel", color=(0.065,0.072,0.070), metallic=0.68, roughness=0.42)
+plain_vent_slats = inst(_plain_vent_slat,
+  at=[(0.586,-0.365,1.565),(0.586,-0.365,1.615),(0.586,-0.365,1.665),(0.586,-0.365,1.715)],
+  name="plain_vent_slat", group="plain_corridor/service_access/ventilation")
+
+# Surface conduit and junction box make the no-window bay a purposeful service wall.
+plain_wall_junction_box = box(0.050,0.185,0.145,at=(0.590,0.365,1.825))
+  | bevel(all,0.007,segs=1)
+  | mat("plain_junction_box_dark", color=(0.095,0.105,0.102), metallic=0.74, roughness=0.35)
+  | group("plain_corridor/service_conduit")
+plain_wall_junction_cover = box(0.014,0.155,0.112,at=(0.558,0.365,1.825))
+  | bevel(all,0.004,segs=1)
+  | mat("plain_service_panel_ivory", color=(0.52,0.53,0.48), metallic=0.30, roughness=0.52)
+  | pivot((0.558,0.285,1.825))
+  | group("plain_corridor/service_conduit/cover")
+plain_horizontal_conduit = cyl(0.018,0.88,segs=16,axis=y,at=(0.568,0,1.835))
+  | mat("corridor_underfloor_copper", color=copper, metallic=0.76, roughness=0.36)
+  | group("plain_corridor/service_conduit")
+_plain_conduit_clamp = box(0.030,0.040,0.058)
+  | mat("corridor_pipe_clamp_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+plain_conduit_clamps = inst(_plain_conduit_clamp,
+  at=[(0.574,-0.31,1.835),(0.574,0.18,1.835)],
+  name="plain_conduit_clamp", group="plain_corridor/service_conduit/clamps")
+plain_vertical_drop_conduit = tube([(0.568,0.365,1.817),(0.568,0.430,1.720),(0.568,0.430,1.365)],r=0.012)
+  | mat("corridor_underfloor_red", color=cable_red, metallic=0.06, roughness=0.70)
+  | group("plain_corridor/service_conduit")
+
+# Open floor walking grate: structural frame and crossing grid are separate nodes.
+floor_xs = [-0.32,-0.16,0.0,0.16,0.32]
+floor_ys = [-0.43,-0.31,-0.19,-0.07,0.05,0.17,0.29,0.41]
+floor_grate_frame = union([
+  box(0.060,1.08,0.070,at=(-0.42,0,0.065)),
+  box(0.060,1.08,0.070,at=( 0.42,0,0.065)),
+  box(0.84,0.055,0.070,at=(0,-0.512,0.065)),
+  box(0.84,0.055,0.070,at=(0, 0.512,0.065))
+])
+  | mat("corridor_floor_grate_frame", color=(0.12,0.14,0.13), metallic=0.80, roughness=0.38)
+  | group("corridor/floor/grate")
+floor_grate_grid = union(
+  [box(0.032,0.96,0.026,at=(x,0,0.096)) for x in floor_xs]
+  + [box(0.78,0.026,0.026,at=(0,y,0.103)) for y in floor_ys])
+  | mat("corridor_floor_grate_worn", color=(0.18,0.19,0.18), metallic=0.84, roughness=0.36)
+  | group("corridor/floor/grate")
+
+# Underfloor service lines visible through the open grate.
+underfloor_pipe_black = cyl(0.027,1.06,segs=16,axis=y,at=(-0.18,0,0.020))
+  | mat("corridor_underfloor_black", color=rubber_black, metallic=0.05, roughness=0.78)
+  | group("corridor/floor/services")
+underfloor_pipe_copper = cyl(0.020,1.06,segs=16,axis=y,at=(0.16,0,0.018))
+  | mat("corridor_underfloor_copper", color=copper, metallic=0.76, roughness=0.36)
+  | group("corridor/floor/services")
+underfloor_pipe_red = cyl(0.012,1.06,segs=12,axis=y,at=(0.04,0,0.012))
+  | mat("corridor_underfloor_red", color=cable_red, metallic=0.06, roughness=0.70)
+  | group("corridor/floor/services")
+
+# End threshold ribs align with the airlock door sill and make the tiling interface explicit.
+_threshold_end = box(0.88,0.035,0.055)
+  | mat("corridor_threshold_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+floor_thresholds = inst(_threshold_end,
+  at=[(0,-0.560,0.090),(0,0.560,0.090)],
+  name="corridor_floor_threshold", group="corridor/floor")
+
+# Open ceiling service grate, again split into frame and grid.
+ceiling_xs = [-0.20,-0.10,0.0,0.10,0.20]
+ceiling_ys = [-0.42,-0.30,-0.18,-0.06,0.06,0.18,0.30,0.42]
+ceiling_grate_frame = union([
+  box(0.045,1.08,0.040,at=(-0.28,0,2.175)),
+  box(0.045,1.08,0.040,at=( 0.28,0,2.175)),
+  box(0.56,0.045,0.040,at=(0,-0.517,2.175)),
+  box(0.56,0.045,0.040,at=(0, 0.517,2.175))
+])
+  | mat("corridor_ceiling_grate_frame", color=(0.12,0.14,0.13), metallic=0.80, roughness=0.38)
+  | group("corridor/ceiling/grate")
+ceiling_grate_grid = union(
+  [box(0.024,0.98,0.020,at=(x,0,2.168)) for x in ceiling_xs]
+  + [box(0.50,0.022,0.020,at=(0,y,2.162)) for y in ceiling_ys])
+  | mat("corridor_ceiling_grate_worn", color=(0.18,0.19,0.18), metallic=0.84, roughness=0.36)
+  | group("corridor/ceiling/grate")
+
+# Ceiling plenum cable/pipe runs visible through the grate.
+ceiling_pipe_black = cyl(0.024,1.06,segs=16,axis=y,at=(-0.12,0,2.255))
+  | mat("corridor_ceiling_pipe_black", color=rubber_black, metallic=0.05, roughness=0.78)
+  | group("corridor/ceiling/services")
+ceiling_pipe_red = cyl(0.014,1.06,segs=12,axis=y,at=(0.03,0,2.250))
+  | mat("corridor_ceiling_pipe_red", color=cable_red, metallic=0.06, roughness=0.70)
+  | group("corridor/ceiling/services")
+ceiling_pipe_copper = cyl(0.018,1.06,segs=16,axis=y,at=(0.15,0,2.248))
+  | mat("corridor_ceiling_pipe_copper", color=copper, metallic=0.76, roughness=0.36)
+  | group("corridor/ceiling/services")
+
+# Pipe clamps in the ceiling plenum.
+_ceiling_pipe_clamp = box(0.42,0.030,0.035)
+  | mat("corridor_pipe_clamp_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+ceiling_pipe_clamps = inst(_ceiling_pipe_clamp,
+  at=[(0,-0.34,2.252),(0,0.34,2.252)],
+  name="corridor_pipe_clamp", group="corridor/ceiling/services")
+
+# Warm ceiling service lights flanking the central grate.
+_lamp_housing = box(0.15,0.27,0.035)
+  | bevel(all,0.008,segs=1)
+  | mat("corridor_lamp_housing_dark", color=dark_steel, metallic=0.78, roughness=0.32)
+_lamp_lens = box(0.11,0.22,0.014)
+  | mat("corridor_lamp_lens_warm", color=warm_lamp, metallic=0.0, roughness=0.18, emissive=(1.0,0.43,0.08), emissive_strength=1.9)
+ceiling_lamp_housings = inst(_lamp_housing,
+  at=[(-0.43,-0.28,2.165),(-0.43,0.28,2.165),(0.43,-0.28,2.165),(0.43,0.28,2.165)],
+  name="corridor_lamp_housing", group="corridor/lighting")
+ceiling_lamp_lenses = inst(_lamp_lens,
+  at=[(-0.43,-0.28,2.143),(-0.43,0.28,2.143),(0.43,-0.28,2.143),(0.43,0.28,2.143)],
+  name="corridor_lamp_lens", group="corridor/lighting")
+
+# Small red emergency lens at the front-left upper frame.
+emergency_lamp_housing = box(0.13,0.045,0.10,at=(-0.43,-0.574,2.02))
+  | bevel(all,0.008,segs=1)
+  | mat("corridor_lamp_housing_dark", color=dark_steel, metallic=0.78, roughness=0.32)
+  | group("corridor/lighting")
+emergency_lamp_lens = box(0.09,0.018,0.060,at=(-0.43,-0.588,2.02))
+  | mat("corridor_emergency_red", color=red_lens, metallic=0.0, roughness=0.18, emissive=(1.0,0.015,0.005), emissive_strength=2.3)
+  | group("corridor/lighting")
+
+# Yellow longitudinal grab rails and their standoffs on both side walls.
+_grab_rail = cyl(0.022,0.84,segs=18,axis=y)
+  | mat("corridor_grab_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+side_grab_rails = inst(_grab_rail,
+  at=[(-0.52,0,1.05),(0.52,0,1.05)],
+  name="corridor_side_grab_rail", group="corridor/handholds")
+_grab_standoff = cyl(0.011,0.075,segs=12,axis=x)
+  | mat("corridor_grab_standoff_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+grab_standoffs = inst(_grab_standoff,
+  at=[(-0.555,-0.32,1.05),(-0.555,0.32,1.05),(0.555,-0.32,1.05),(0.555,0.32,1.05)],
+  name="corridor_grab_standoff", group="corridor/handholds")
+
+# Frame splice bolts on the flat portions of both rounded-square end frames.
+_frame_bolt = cyl(0.012,0.026,segs=16,axis=y)
+  | mat("corridor_frame_bolt_steel", color=(0.09,0.10,0.10), metallic=0.88, roughness=0.26)
+front_frame_bolts = inst(_frame_bolt, at=[
+  (-0.48,-0.574,2.29),(0,-0.574,2.31),(0.48,-0.574,2.29),
+  (-0.73,-0.574,1.85),(-0.73,-0.574,1.15),(-0.73,-0.574,0.45),
+  (-0.45,-0.574,0.02),(0.45,-0.574,0.02),
+  (0.73,-0.574,0.45),(0.73,-0.574,1.15),(0.73,-0.574,1.85)
+], name="corridor_front_frame_bolt", group="corridor/fasteners")
+rear_frame_bolts = inst(_frame_bolt, at=[
+  (-0.48,0.574,2.29),(0,0.574,2.31),(0.48,0.574,2.29),
+  (-0.73,0.574,1.85),(-0.73,0.574,1.15),(-0.73,0.574,0.45),
+  (-0.45,0.574,0.02),(0.45,0.574,0.02),
+  (0.73,0.574,0.45),(0.73,0.574,1.15),(0.73,0.574,1.85)
+], name="corridor_rear_frame_bolt", group="corridor/fasteners")
+
+# Pad fasteners and wall-panel seams.
+_pad_fastener = cyl(0.007,0.010,segs=12,axis=x)
+  | mat("corridor_pad_fastener_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.27)
+pad_fasteners = inst(_pad_fastener, at=[
+  (-0.586,-0.43,0.53),(-0.586,0.43,0.53),(-0.586,-0.43,1.71),(-0.586,0.43,1.71),
+  ( 0.586,-0.43,0.53),( 0.586,0.43,0.53),( 0.586,-0.43,1.71),( 0.586,0.43,1.71)
+], name="corridor_pad_fastener", group="corridor/fasteners")
+
+# Shallow exterior wall stiffeners/panel rails. These remain inside the tiling pitch and
+# break up the otherwise flat outer shell when modules are inspected from outside.
+_exterior_wall_rail = box(0.025,0.98,0.055)
+  | mat("corridor_exterior_rail_steel", color=dark_steel, metallic=0.82, roughness=0.31)
+exterior_wall_rails = inst(_exterior_wall_rail,
+  at=[(-0.725,0,0.42),(-0.725,0,1.15),(-0.725,0,1.88),
+      ( 0.725,0,0.42),( 0.725,0,1.15),( 0.725,0,1.88)],
+  name="corridor_exterior_wall_rail", group="corridor/exterior")
+
+# Blank replaceable data plate and small ochre warning plate for later Unity decals/stencils.
+corridor_data_plate = box(0.014,0.24,0.090,at=(-0.586,-0.32,1.90))
+  | mat("corridor_data_plate_dark", color=(0.045,0.055,0.055), metallic=0.48, roughness=0.40)
+  | group("corridor/trim")
+corridor_warning_plate = box(0.014,0.20,0.090,at=(-0.586,0.05,1.90))
+  | mat("corridor_warning_yellow", color=oxidized_yellow, metallic=0.08, roughness=0.58)
+  | group("corridor/trim")

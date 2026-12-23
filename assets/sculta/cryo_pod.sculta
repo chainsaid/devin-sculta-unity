@@ -39,6 +39,7 @@ green = (0.04,0.75,0.24)
 amber = (1.0,0.48,0.06)
 red = (0.55,0.025,0.012)
 copper = (0.70,0.25,0.06)
+cable_red = (0.40,0.030,0.016)
 
 # Chamfered octagonal plan loop. Positive Y is the foot end.
 def cryo_loop(w,l,c,cy) = [
@@ -507,3 +508,144 @@ plate_rivets = inst(_plate_rivet_proto,
       (hero_x-0.125,-0.977,0.218),(hero_x+0.125,-0.977,0.218),
       (hero_x-0.125,-0.977,0.332),(hero_x+0.125,-0.977,0.332)],
   name="inventory_plate_rivet", group="cryo/fasteners")
+
+# -----------------------------------------------------------------------------
+# Static service-detail pass: latch linkage, manifold gauges, valve packing and
+# quick-disconnect service connectors. These are hard mechanical details only;
+# no kinematic constraint, spring compression or animation rig is encoded here.
+# -----------------------------------------------------------------------------
+
+# Foot latch linkage. CA-735 shows the linkage engaged into the existing closed
+# latch claws; CA-734 shows the same hardware parked lower in the released state.
+# The contrast is static staging, not a solved mechanism.
+_latch_cross_shaft_proto = cyl(0.012,0.52,segs=18,axis=x)
+  | mat("latch_linkage_bright_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+latch_cross_shafts = inst(_latch_cross_shaft_proto,
+  at=[(closed_x,0.720,0.548),(hero_x,0.720,0.525)],
+  name="latch_linkage_cross_shaft", group="cryo/canopy/latch_linkage")
+_latch_bellcrank_proto = cyl(0.032,0.020,segs=20,axis=x)
+  | mat("latch_bellcrank_dark_steel", color=dark_steel, metallic=0.84, roughness=0.28)
+latch_bellcranks = inst(_latch_bellcrank_proto,
+  at=[(closed_x,0.720,0.548),(hero_x,0.720,0.525)],
+  name="latch_linkage_bellcrank", group="cryo/canopy/latch_linkage")
+
+def latch_arm_left(podx,z0,z1) = tube([
+  (podx-0.030,0.720,z0),(podx-0.120,0.728,(z0+z1)/2),(podx-0.205,0.738,z1)
+],r=0.006) | mat("latch_linkage_bright_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+def latch_arm_right(podx,z0,z1) = tube([
+  (podx+0.030,0.720,z0),(podx+0.120,0.728,(z0+z1)/2),(podx+0.205,0.738,z1)
+],r=0.006) | mat("latch_linkage_bright_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+
+latch_link_arm_left_closed = latch_arm_left(closed_x,0.548,0.588)
+  | pivot((closed_x-0.030,0.720,0.548))
+  | group("cryo/ca735_closed/canopy/latch_linkage")
+latch_link_arm_right_closed = latch_arm_right(closed_x,0.548,0.588)
+  | pivot((closed_x+0.030,0.720,0.548))
+  | group("cryo/ca735_closed/canopy/latch_linkage")
+latch_link_arm_left_released = latch_arm_left(hero_x,0.525,0.548)
+  | pivot((hero_x-0.030,0.720,0.525))
+  | group("cryo/ca734_partial_open/canopy/latch_linkage")
+latch_link_arm_right_released = latch_arm_right(hero_x,0.525,0.548)
+  | pivot((hero_x+0.030,0.720,0.525))
+  | group("cryo/ca734_partial_open/canopy/latch_linkage")
+_latch_link_end_proto = box(0.036,0.026,0.024)
+  | bevel(all,0.004,segs=1)
+  | mat("latch_bellcrank_dark_steel", color=dark_steel, metallic=0.84, roughness=0.28)
+latch_link_end_clevises = inst(_latch_link_end_proto,
+  at=[(closed_x-0.205,0.738,0.588),(closed_x+0.205,0.738,0.588),
+      (hero_x-0.205,0.738,0.548),(hero_x+0.205,0.738,0.548)],
+  name="latch_link_end_clevis", group="cryo/canopy/latch_linkage")
+
+# Manifold pressure gauges. A short rigid stem rises from the foot-end manifold;
+# bezel, face, needle and hub remain separate readable hard-surface parts.
+def gauge_stem(podx) = tube([
+  (podx+0.120,0.865,0.286),(podx+0.120,0.915,0.326),(podx+0.120,0.965,0.350)
+],r=0.0075) | mat("pipe_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+gauge_stem_closed = gauge_stem(closed_x)
+  | group("cryo/ca735_closed/plumbing/manifold_gauge")
+gauge_stem_hero = gauge_stem(hero_x)
+  | group("cryo/ca734_partial_open/plumbing/manifold_gauge")
+_gauge_body_proto = cyl(0.040,0.030,segs=24,axis=y)
+  | mat("gauge_body_dark_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+gauge_bodies = inst(_gauge_body_proto,
+  at=[(closed_x+0.120,0.975,0.355),(hero_x+0.120,0.975,0.355)],
+  name="manifold_gauge_body", group="cryo/plumbing/manifold_gauge")
+_gauge_bezel_proto = torus(0.041,0.006,segs=28,rings=8)
+  | rot(90,0,0)
+  | mat("gauge_bezel_bright_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+gauge_bezels = inst(_gauge_bezel_proto,
+  at=[(closed_x+0.120,0.993,0.355),(hero_x+0.120,0.993,0.355)],
+  name="manifold_gauge_bezel", group="cryo/plumbing/manifold_gauge")
+_gauge_face_proto = cyl(0.034,0.006,segs=24,axis=y)
+  | mat("gauge_face_ivory", color=(0.72,0.72,0.65), metallic=0.05, roughness=0.46)
+gauge_faces = inst(_gauge_face_proto,
+  at=[(closed_x+0.120,0.994,0.355),(hero_x+0.120,0.994,0.355)],
+  name="manifold_gauge_face", group="cryo/plumbing/manifold_gauge")
+_gauge_needle_proto = box(0.005,0.004,0.027)
+  | rot(0,34,0)
+  | mat("gauge_needle_red", color=red, metallic=0.12, roughness=0.44)
+gauge_needles = inst(_gauge_needle_proto,
+  at=[(closed_x+0.120,0.998,0.357),(hero_x+0.120,0.998,0.357)],
+  name="manifold_gauge_needle", group="cryo/plumbing/manifold_gauge")
+_gauge_hub_proto = cyl(0.007,0.006,segs=16,axis=y)
+  | mat("gauge_bezel_bright_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+gauge_hubs = inst(_gauge_hub_proto,
+  at=[(closed_x+0.120,1.001,0.355),(hero_x+0.120,1.001,0.355)],
+  name="manifold_gauge_hub", group="cryo/plumbing/manifold_gauge")
+
+# Valve packing glands around the existing valve stems. The copper stem, graphite
+# packing washer, hex packing nut and outer locknut make the handwheel attachment
+# read as serviceable plumbing rather than a wheel floating on the valve body.
+_valve_stem_proto = cyl(0.010,0.066,segs=16,axis=x)
+  | mat("valve_stem_copper", color=copper, metallic=0.76, roughness=0.34)
+valve_stems = inst(_valve_stem_proto,
+  at=[(closed_x+0.445,0.48,0.225),(hero_x+0.445,0.48,0.225)],
+  name="cryo_valve_stem", group="cryo/plumbing/valves/packing")
+_valve_packing_washer_proto = cyl(0.030,0.010,segs=20,axis=x)
+  | mat("valve_packing_graphite", color=(0.025,0.028,0.027), metallic=0.12, roughness=0.76)
+valve_packing_washers = inst(_valve_packing_washer_proto,
+  at=[(closed_x+0.440,0.48,0.225),(hero_x+0.440,0.48,0.225)],
+  name="valve_packing_washer", group="cryo/plumbing/valves/packing")
+_valve_packing_nut_proto = cyl(0.027,0.026,segs=6,axis=x)
+  | mat("pipe_connector_hex_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+valve_packing_nuts = inst(_valve_packing_nut_proto,
+  at=[(closed_x+0.455,0.48,0.225),(hero_x+0.455,0.48,0.225)],
+  name="valve_packing_nut", group="cryo/plumbing/valves/packing")
+_valve_locknut_proto = cyl(0.023,0.016,segs=6,axis=x)
+  | mat("latch_bellcrank_dark_steel", color=dark_steel, metallic=0.84, roughness=0.28)
+valve_locknuts = inst(_valve_locknut_proto,
+  at=[(closed_x+0.473,0.48,0.225),(hero_x+0.473,0.48,0.225)],
+  name="valve_locknut", group="cryo/plumbing/valves/packing")
+
+# Quick-disconnect service connectors at the lower ends of both rigid side pipe runs.
+# Hex collars, colored insert rings and retaining tangs are independent parts so
+# downstream material/assembly logic can distinguish connector, seal and lock hardware.
+_qd_hex_collar_proto = cyl(0.032,0.048,segs=6,axis=z)
+  | mat("pipe_connector_hex_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+service_qd_collars = inst(_qd_hex_collar_proto,
+  at=[(closed_x-0.425,0.28,0.175),(closed_x+0.425,0.28,0.175),
+      (hero_x-0.425,0.28,0.175),(hero_x+0.425,0.28,0.175)],
+  name="service_qd_hex_collar", group="cryo/plumbing/connectors/quick_disconnect")
+_qd_lockring_proto = cyl(0.035,0.012,segs=20,axis=z)
+  | mat("connector_lockring_dark", color=(0.045,0.052,0.052), metallic=0.68, roughness=0.36)
+service_qd_lockrings = inst(_qd_lockring_proto,
+  at=[(closed_x-0.425,0.28,0.199),(closed_x+0.425,0.28,0.199),
+      (hero_x-0.425,0.28,0.199),(hero_x+0.425,0.28,0.199)],
+  name="service_qd_lockring", group="cryo/plumbing/connectors/quick_disconnect")
+_qd_red_insert_proto = cyl(0.020,0.012,segs=18,axis=z)
+  | mat("connector_insert_red", color=cable_red, metallic=0.08, roughness=0.66)
+service_qd_red_inserts = inst(_qd_red_insert_proto,
+  at=[(closed_x-0.425,0.28,0.146),(hero_x-0.425,0.28,0.146)],
+  name="service_qd_red_insert", group="cryo/plumbing/connectors/quick_disconnect")
+_qd_copper_insert_proto = cyl(0.020,0.012,segs=18,axis=z)
+  | mat("connector_insert_copper", color=copper, metallic=0.76, roughness=0.36)
+service_qd_copper_inserts = inst(_qd_copper_insert_proto,
+  at=[(closed_x+0.425,0.28,0.146),(hero_x+0.425,0.28,0.146)],
+  name="service_qd_copper_insert", group="cryo/plumbing/connectors/quick_disconnect")
+_qd_retaining_tang_proto = box(0.014,0.046,0.020)
+  | bevel(all,0.003,segs=1)
+  | mat("gauge_bezel_bright_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+service_qd_retaining_tangs = inst(_qd_retaining_tang_proto,
+  at=[(closed_x-0.425,0.253,0.174),(closed_x+0.425,0.253,0.174),
+      (hero_x-0.425,0.253,0.174),(hero_x+0.425,0.253,0.174)],
+  name="service_qd_retaining_tang", group="cryo/plumbing/connectors/quick_disconnect")

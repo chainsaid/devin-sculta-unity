@@ -1,0 +1,455 @@
+# Deep Orbit — crew airlock corridor damaged/light-out production variant
+# Meters, Z-up. Corridor axis is Y, width is X, vertical is Z.
+# The module tiles exactly at a 1.20 m pitch with interface planes at Y=±0.60 m.
+# Structural end frames, walking datum and clear opening are preserved so this module can
+# substitute for selected normal corridor segments. Damage is hard-surface construction:
+# missing/misaligned panels, exposed conduit, broken window protection, dead lamp hardware,
+# displaced grate pieces and scorched sheet-metal edges. Organic cloth/cable deformation is
+# intentionally outside this pass.
+
+module_l = 1.20
+interface_y = module_l / 2
+center_z = 1.15
+outer_w = 1.68
+outer_h = 2.46
+outer_r = 0.22
+inner_w = 1.24
+inner_h = 2.10
+inner_r = 0.14
+
+ivory = (0.64,0.63,0.57)
+pad_ivory = (0.56,0.55,0.49)
+old_ivory = (0.47,0.48,0.43)
+dark_steel = (0.12,0.14,0.14)
+worn_steel = (0.30,0.32,0.31)
+rubber_black = (0.025,0.030,0.032)
+oxidized_yellow = (0.76,0.45,0.065)
+warm_lamp = (1.0,0.66,0.24)
+red_lens = (1.0,0.055,0.025)
+glass_blue = (0.18,0.36,0.46)
+copper = (0.70,0.25,0.06)
+cable_red = (0.40,0.030,0.016)
+scorch_black = (0.026,0.020,0.014)
+dead_lens = (0.055,0.050,0.040)
+bright_fracture = (0.48,0.50,0.47)
+
+# Counter-clockwise rounded rectangle point generator in the extrude2d X/Y plane.
+# After rot(90,0,0), the extrusion depth becomes corridor-axis Y and the point Y coordinate becomes vertical Z.
+def rrect(w,h,r,zc) = [( w/2-r + r*cos((0+22.5*i)*pi/180), zc + h/2-r + r*sin((0+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((90+22.5*i)*pi/180), zc + h/2-r + r*sin((90+22.5*i)*pi/180)) for i in range(5)] + [(-w/2+r + r*cos((180+22.5*i)*pi/180), zc - h/2+r + r*sin((180+22.5*i)*pi/180)) for i in range(5)] + [( w/2-r + r*cos((270+22.5*i)*pi/180), zc - h/2+r + r*sin((270+22.5*i)*pi/180)) for i in range(5)]
+
+# Rounded-square structural end frames. Each half-frame stays inside the tiling interface;
+# adjacent modules form a full bolted frame. The hole faces receive a separate rubber edge material.
+_end_frame_proto = extrude2d(rrect(outer_w,outer_h,outer_r,center_z),-0.050,0.050,holes=[rrect(inner_w,inner_h,inner_r,center_z)])
+  | rot(90,0,0)
+  | mat("corridor_frame_steel", color=dark_steel, metallic=0.80, roughness=0.32)
+end_frames = inst(_end_frame_proto,
+  at=[(0,-0.55,0),(0,0.55,0)],
+  name="corridor_end_frame", group="corridor/frame")
+
+# Separate replaceable rubber compression lips on both end frames. The 50 mm radial lip
+# is thick enough to be a real seal rather than a painted decal.
+_end_gasket_proto = extrude2d(rrect(1.34,2.20,0.16,center_z),-0.048,0.048,holes=[rrect(inner_w,inner_h,inner_r,center_z)])
+  | rot(90,0,0)
+  | mat("corridor_end_gasket_rubber", color=rubber_black, metallic=0.0, roughness=0.82)
+end_gaskets = inst(_end_gasket_proto,
+  at=[(0,-0.552,0),(0,0.552,0)],
+  name="corridor_end_gasket", group="corridor/frame/seals")
+
+# Intermediate rounded-square hoop rib continuing the nested-frame language of the airlock reference.
+center_hoop_frame = extrude2d(rrect(1.60,2.38,0.20,center_z),-0.035,0.035,holes=[rrect(1.25,2.11,0.145,center_z)])
+  | rot(90,0,0)
+  | mat("corridor_hoop_steel", color=worn_steel, metallic=0.82, roughness=0.30)
+  | group("corridor/frame")
+
+# Fixed side-wall backing shells. Padded/service panels mount onto these hard structural walls.
+side_wall_left = box(0.10,1.08,2.06,at=(-0.67,0,1.15))
+  | bevel(vertical,0.010,segs=1)
+  | mat("corridor_wall_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("corridor/walls")
+side_wall_right = box(0.10,1.08,2.06,at=(0.67,0,1.15))
+  | bevel(vertical,0.010,segs=1)
+  | cut(box(0.16,0.44,0.14,at=(0.67,0,1.58)))
+  | mat("corridor_wall_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("corridor/walls")
+
+# Ceiling side decks leave a central service/grate opening visible from inside.
+ceiling_panel_left = box(0.34,1.08,0.080,at=(-0.45,0,2.22))
+  | mat("corridor_ceiling_ivory", color=old_ivory, metallic=0.28, roughness=0.52)
+  | group("corridor/ceiling")
+ceiling_panel_right = box(0.34,1.08,0.080,at=(0.45,0,2.22))
+  | mat("corridor_ceiling_ivory", color=old_ivory, metallic=0.28, roughness=0.52)
+  | group("corridor/ceiling")
+
+# Floor side pans flank the open central walking grate.
+floor_pan_left = box(0.20,1.08,0.070,at=(-0.52,0,0.065))
+  | mat("corridor_floor_dark", color=(0.16,0.18,0.17), metallic=0.72, roughness=0.38)
+  | group("corridor/floor")
+floor_pan_right = box(0.20,1.08,0.070,at=(0.52,0,0.065))
+  | mat("corridor_floor_dark", color=(0.16,0.18,0.17), metallic=0.72, roughness=0.38)
+  | group("corridor/floor")
+
+# Longitudinal chamfer longerons cover the rounded-corner construction lines.
+_corner_longeron = box(0.065,1.08,0.065)
+  | bevel(all,0.007,segs=1)
+  | mat("corridor_corner_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+corner_longerons = inst(_corner_longeron,
+  at=[(-0.56,0,0.23),(0.56,0,0.23),(-0.56,0,2.07),(0.56,0,2.07)],
+  rot=[(0,45,0),(0,-45,0),(0,-45,0),(0,45,0)],
+  name="corridor_corner_longeron", group="corridor/frame")
+
+# Rigid padded wall tiles. They are intentionally hard, replaceable panels; cloth wrinkles,
+# stains and soft-edge noise remain Unity material/detail work.
+_wall_pad = box(0.025,0.46,0.52)
+  | bevel(all,0.010,segs=2)
+  | mat("corridor_pad_ivory", color=pad_ivory, metallic=0.04, roughness=0.72)
+wall_pads = inst(_wall_pad,
+  at=[(-0.605,-0.27,0.75),(-0.605,-0.27,1.45),
+      ( 0.605,-0.27,0.75),( 0.605,0.27,0.75)],
+  name="corridor_wall_pad", group="corridor/walls/padding")
+
+# The upper-rear left pad is still attached but pulled skewed on two remaining fasteners.
+# It is a separate pivot-ready hard panel rather than a noise-deformed cloth piece.
+damaged_upper_pad = box(0.025,0.46,0.52)
+  | bevel(all,0.010,segs=2)
+  | rot(0,-4.0,3.0)
+  | move(-0.588,0.285,1.465)
+  | mat("corridor_pad_ivory", color=pad_ivory, metallic=0.04, roughness=0.72)
+  | pivot((-0.586,0.43,1.71))
+  | group("corridor/damage/misaligned_panel")
+_damaged_pad_fastener = cyl(0.007,0.010,segs=12,axis=x)
+  | mat("corridor_pad_fastener_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.27)
+damaged_pad_remaining_fasteners = inst(_damaged_pad_fastener,
+  at=[(-0.570,0.105,1.705),(-0.570,0.445,1.690)],
+  name="damaged_pad_remaining_fastener", group="corridor/damage/misaligned_panel/fasteners")
+
+# Lower-rear left pad is missing completely. The exposed backing bay reveals rigid conduit,
+# clamp hardware, empty fastener bosses and a hinged sheet-metal cover still attached at its top hinge.
+missing_pad_backing = box(0.014,0.47,0.53,at=(-0.616,0.27,0.75))
+  | mat("damaged_backing_dark", color=(0.070,0.078,0.074), metallic=0.56, roughness=0.48)
+  | group("corridor/damage/exposed_service_bay")
+_empty_boss = cyl(0.010,0.012,segs=14,axis=x)
+  | mat("corridor_pad_fastener_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.27)
+missing_pad_empty_bosses = inst(_empty_boss,
+  at=[(-0.603,0.075,0.535),(-0.603,0.465,0.535),(-0.603,0.075,0.965),(-0.603,0.465,0.965)],
+  name="missing_pad_empty_boss", group="corridor/damage/exposed_service_bay/fasteners")
+exposed_bay_conduit_black = tube([(-0.590,0.115,0.500),(-0.590,0.115,0.965),(-0.590,0.320,1.010)],r=0.013)
+  | mat("corridor_underfloor_black", color=rubber_black, metallic=0.05, roughness=0.78)
+  | group("corridor/damage/exposed_service_bay/conduit")
+exposed_bay_conduit_copper = tube([(-0.584,0.250,0.505),(-0.584,0.250,0.935),(-0.584,0.410,0.990)],r=0.010)
+  | mat("corridor_underfloor_copper", color=copper, metallic=0.76, roughness=0.36)
+  | group("corridor/damage/exposed_service_bay/conduit")
+exposed_bay_cable_red = tube([(-0.578,0.365,0.520),(-0.578,0.365,0.760)],r=0.006)
+  | mat("corridor_underfloor_red", color=cable_red, metallic=0.06, roughness=0.70)
+  | group("corridor/damage/exposed_service_bay/conduit")
+exposed_bay_cable_end_collar = cyl(0.010,0.030,segs=14,axis=z,at=(-0.578,0.365,0.775))
+  | mat("cable_end_collar_dark", color=(0.075,0.082,0.080), metallic=0.72, roughness=0.34)
+  | group("corridor/damage/exposed_service_bay/conduit")
+_bay_clamp = box(0.028,0.11,0.030)
+  | mat("corridor_pipe_clamp_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+exposed_bay_clamps = inst(_bay_clamp,
+  at=[(-0.585,0.18,0.640),(-0.585,0.18,0.885),(-0.585,0.33,0.705)],
+  name="exposed_bay_clamp", group="corridor/damage/exposed_service_bay/clamps")
+
+# Hinged cover hangs open into the corridor but remains structurally connected to the top hinge.
+damaged_service_cover = box(0.018,0.32,0.28,at=(0,0,-0.14))
+  | bevel(all,0.005,segs=1)
+  | rot(0,-24,0)
+  | move(-0.555,0.270,0.985)
+  | mat("connection_cover_steel", color=worn_steel, metallic=0.84, roughness=0.31)
+  | pivot((-0.555,0.270,0.985))
+  | group("corridor/damage/hanging_cover")
+_cover_hinge = cyl(0.013,0.095,segs=14,axis=y)
+  | mat("connection_hinge_steel", color=bright_fracture, metallic=0.90, roughness=0.24)
+damaged_cover_hinges = inst(_cover_hinge,
+  at=[(-0.558,0.165,0.985),(-0.558,0.375,0.985)],
+  name="damaged_cover_hinge", group="corridor/damage/hanging_cover/hinge")
+
+# Scorched sheet-metal edge strips frame the missing-panel bay. They are raised geometry,
+# not a black material pass over undamaged panels.
+_scorch_strip_y = box(0.012,0.45,0.028)
+  | bevel(all,0.003,segs=1)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62)
+missing_panel_scorch_topbottom = inst(_scorch_strip_y,
+  at=[(-0.596,0.27,1.028),(-0.596,0.27,0.472)],
+  name="missing_panel_scorch_horizontal", group="corridor/damage/scorched_edges")
+_scorch_strip_z = box(0.012,0.030,0.49)
+  | bevel(all,0.003,segs=1)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62)
+missing_panel_scorch_sides = inst(_scorch_strip_z,
+  at=[(-0.596,0.028,0.75),(-0.596,0.512,0.75)],
+  name="missing_panel_scorch_vertical", group="corridor/damage/scorched_edges")
+missing_panel_bright_tear_top = box(0.010,0.075,0.014,at=(-0.589,0.048,1.020))
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25)
+  | group("corridor/damage/scorched_edges")
+missing_panel_bright_tear_bottom = box(0.010,0.060,0.014,at=(-0.589,0.480,0.482))
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25)
+  | group("corridor/damage/scorched_edges")
+missing_panel_bright_tear_side = box(0.010,0.018,0.070,at=(-0.589,0.032,0.610))
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25)
+  | group("corridor/damage/scorched_edges")
+
+# Ochre horizontal identification bands inlaid over the padded panels.
+pad_band_left = box(0.012,1.02,0.065,at=(-0.586,0,1.49))
+  | mat("corridor_ochre_band", color=oxidized_yellow, metallic=0.10, roughness=0.58)
+  | group("corridor/walls/padding")
+pad_band_right_front = box(0.012,0.20,0.065,at=(0.586,-0.41,1.49))
+  | mat("corridor_ochre_band", color=oxidized_yellow, metallic=0.10, roughness=0.58)
+  | group("corridor/walls/padding")
+pad_band_right_rear = box(0.012,0.20,0.065,at=(0.586,0.41,1.49))
+  | mat("corridor_ochre_band", color=oxidized_yellow, metallic=0.10, roughness=0.58)
+  | group("corridor/walls/padding")
+
+# Right-side inspection window is genuinely broken open: the clamping frame remains, most
+# glazing is absent, two thick shard plates stay embedded in the frame, and the center
+# protection bar is split into attached stubs plus a rotated loose segment.
+window_frame_bottom = box(0.040,0.56,0.045,at=(0.608,0,1.47))
+  | mat("corridor_window_frame", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("corridor/window")
+window_frame_top = box(0.040,0.56,0.045,at=(0.608,0,1.69))
+  | mat("corridor_window_frame", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("corridor/window")
+window_frame_front = box(0.040,0.045,0.22,at=(0.608,-0.2575,1.58))
+  | mat("corridor_window_frame", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("corridor/window")
+window_frame_rear = box(0.040,0.045,0.22,at=(0.608,0.2575,1.58))
+  | mat("corridor_window_frame", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("corridor/window")
+
+# Thick faceted glass remnants, modeled as irregular sheet solids in the wall plane.
+window_glass_shard_front = sheet([
+  [(0.657,-0.225,1.505),(0.657,-0.145,1.505),(0.657,-0.105,1.560)],
+  [(0.657,-0.225,1.610),(0.657,-0.160,1.585),(0.657,-0.115,1.640)]
+], t=0.007)
+  | mat("corridor_window_glass", color=glass_blue, metallic=0.0, roughness=0.14, alpha=0.42, transmission=0.48, ior=1.46)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | group("corridor/window/broken_glass")
+window_glass_shard_rear = sheet([
+  [(0.657,0.120,1.500),(0.657,0.225,1.500),(0.657,0.225,1.555)],
+  [(0.657,0.105,1.620),(0.657,0.170,1.600),(0.657,0.225,1.655)]
+], t=0.007)
+  | mat("corridor_window_glass", color=glass_blue, metallic=0.0, roughness=0.14, alpha=0.42, transmission=0.48, ior=1.46)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | group("corridor/window/broken_glass")
+
+# Broken protection bar: upper/lower stubs stay in the frame; the loose center piece is
+# rotated in the wall plane but still overlaps the lower stub enough to read as attached.
+window_retainer_upper_stub = box(0.018,0.036,0.052,at=(0.594,0,1.662))
+  | mat("corridor_window_frame", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("corridor/window/broken_retainer")
+window_retainer_lower_stub = box(0.018,0.036,0.050,at=(0.594,0,1.498))
+  | mat("corridor_window_frame", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("corridor/window/broken_retainer")
+window_retainer_loose_segment = box(0.018,0.036,0.090)
+  | rot(13,0,0)
+  | move(0.592,0.010,1.570)
+  | mat("corridor_window_frame", color=dark_steel, metallic=0.82, roughness=0.30)
+  | pivot((0.594,0,1.522))
+  | group("corridor/window/broken_retainer")
+window_retainer_fracture_cap_upper = box(0.020,0.040,0.012,at=(0.594,0,1.635))
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25)
+  | group("corridor/window/broken_retainer")
+window_retainer_fracture_cap_lower = box(0.020,0.040,0.012,at=(0.594,0,1.523))
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25)
+  | group("corridor/window/broken_retainer")
+
+# Heat-blackened metal around the lower/front window corner is raised sheet hardware.
+window_scorch_lower = box(0.020,0.31,0.025,at=(0.586,-0.105,1.455))
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62)
+  | group("corridor/window/scorched_frame")
+window_scorch_front = box(0.020,0.026,0.18,at=(0.586,-0.255,1.565))
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62)
+  | group("corridor/window/scorched_frame")
+
+# Open floor walking grate: structural frame and crossing grid are separate nodes.
+floor_xs = [-0.32,-0.16,0.0,0.16,0.32]
+floor_ys = [-0.43,-0.31,-0.19,-0.07,0.05,0.17,0.29,0.41]
+floor_grate_frame = union([
+  box(0.060,1.08,0.070,at=(-0.42,0,0.065)),
+  box(0.060,1.08,0.070,at=( 0.42,0,0.065)),
+  box(0.84,0.055,0.070,at=(0,-0.512,0.065)),
+  box(0.84,0.055,0.070,at=(0, 0.512,0.065))
+])
+  | mat("corridor_floor_grate_frame", color=(0.12,0.14,0.13), metallic=0.80, roughness=0.38)
+  | group("corridor/floor/grate")
+floor_grate_grid = union(
+  [box(0.032,0.96,0.026,at=(x,0,0.096)) for x in floor_xs]
+  + [box(0.78,0.026,0.026,at=(0,y,0.103)) for y in floor_ys])
+  | mat("corridor_floor_grate_worn", color=(0.18,0.19,0.18), metallic=0.84, roughness=0.36)
+  | group("corridor/floor/grate")
+
+# Underfloor service lines visible through the open grate.
+underfloor_pipe_black = cyl(0.027,1.06,segs=16,axis=y,at=(-0.18,0,0.020))
+  | mat("corridor_underfloor_black", color=rubber_black, metallic=0.05, roughness=0.78)
+  | group("corridor/floor/services")
+underfloor_pipe_copper = cyl(0.020,1.06,segs=16,axis=y,at=(0.16,0,0.018))
+  | mat("corridor_underfloor_copper", color=copper, metallic=0.76, roughness=0.36)
+  | group("corridor/floor/services")
+underfloor_pipe_red = cyl(0.012,1.06,segs=12,axis=y,at=(0.04,0,0.012))
+  | mat("corridor_underfloor_red", color=cable_red, metallic=0.06, roughness=0.70)
+  | group("corridor/floor/services")
+
+# End threshold ribs align with the airlock door sill and make the tiling interface explicit.
+_threshold_end = box(0.88,0.035,0.055)
+  | mat("corridor_threshold_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+floor_thresholds = inst(_threshold_end,
+  at=[(0,-0.560,0.090),(0,0.560,0.090)],
+  name="corridor_floor_threshold", group="corridor/floor")
+
+# Open ceiling service grate, again split into frame and grid.
+ceiling_xs = [-0.20,-0.10,0.0,0.10,0.20]
+ceiling_ys = [-0.42,-0.30,-0.18,-0.06,0.30,0.42]
+ceiling_grate_frame = union([
+  box(0.045,1.08,0.040,at=(-0.28,0,2.175)),
+  box(0.045,1.08,0.040,at=( 0.28,0,2.175)),
+  box(0.56,0.045,0.040,at=(0,-0.517,2.175)),
+  box(0.56,0.045,0.040,at=(0, 0.517,2.175))
+])
+  | mat("corridor_ceiling_grate_frame", color=(0.12,0.14,0.13), metallic=0.80, roughness=0.38)
+  | group("corridor/ceiling/grate")
+ceiling_grate_grid = union(
+  [box(0.024,0.98,0.020,at=(x,0,2.168)) for x in ceiling_xs]
+  + [box(0.50,0.022,0.020,at=(0,y,2.162)) for y in ceiling_ys])
+  | mat("corridor_ceiling_grate_worn", color=(0.18,0.19,0.18), metallic=0.84, roughness=0.36)
+  | group("corridor/ceiling/grate")
+
+# The missing ceiling-grid section lies displaced on the right floor pan. It is a small
+# rigid grate segment, shifted outside the central walking width rather than blocking the passage.
+displaced_grate_segment = union([
+  box(0.026,0.36,0.024,at=(-0.070,0,0)),
+  box(0.026,0.36,0.024,at=(0.000,0,0)),
+  box(0.026,0.36,0.024,at=(0.070,0,0)),
+  box(0.20,0.026,0.024,at=(0,-0.14,0.010)),
+  box(0.20,0.026,0.024,at=(0,0.00,0.010)),
+  box(0.20,0.026,0.024,at=(0,0.14,0.010))
+])
+  | rot(4,7,-11)
+  | move(0.505,0.145,0.145)
+  | mat("corridor_ceiling_grate_worn", color=(0.18,0.19,0.18), metallic=0.84, roughness=0.36)
+  | pivot((0.44,0.02,0.12))
+  | group("corridor/damage/displaced_grate")
+displaced_grate_scored_edge = box(0.018,0.34,0.018)
+  | rot(4,7,-11)
+  | move(0.420,0.145,0.158)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62)
+  | group("corridor/damage/displaced_grate")
+
+# Ceiling plenum cable/pipe runs visible through the grate.
+ceiling_pipe_black = cyl(0.024,1.06,segs=16,axis=y,at=(-0.12,0,2.255))
+  | mat("corridor_ceiling_pipe_black", color=rubber_black, metallic=0.05, roughness=0.78)
+  | group("corridor/ceiling/services")
+ceiling_pipe_red_front_stub = cyl(0.014,0.50,segs=12,axis=y,at=(0.03,-0.28,2.250))
+  | mat("corridor_ceiling_pipe_red", color=cable_red, metallic=0.06, roughness=0.70)
+  | group("corridor/ceiling/services")
+ceiling_pipe_red_rear_stub = cyl(0.014,0.31,segs=12,axis=y,at=(0.03,0.375,2.250))
+  | mat("corridor_ceiling_pipe_red", color=cable_red, metallic=0.06, roughness=0.70)
+  | group("corridor/ceiling/services")
+_red_pipe_end_collar = cyl(0.018,0.026,segs=14,axis=y)
+  | mat("cable_end_collar_dark", color=(0.075,0.082,0.080), metallic=0.72, roughness=0.34)
+ceiling_pipe_red_end_collars = inst(_red_pipe_end_collar,
+  at=[(0.03,-0.030,2.250),(0.03,0.220,2.250)],
+  name="ceiling_pipe_red_end_collar", group="corridor/damage/exposed_ceiling_services")
+ceiling_pipe_copper = cyl(0.018,1.06,segs=16,axis=y,at=(0.15,0,2.248))
+  | mat("corridor_ceiling_pipe_copper", color=copper, metallic=0.76, roughness=0.36)
+  | group("corridor/ceiling/services")
+
+# Pipe clamps in the ceiling plenum.
+_ceiling_pipe_clamp = box(0.42,0.030,0.035)
+  | mat("corridor_pipe_clamp_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+ceiling_pipe_clamps = inst(_ceiling_pipe_clamp,
+  at=[(0,-0.34,2.252),(0,0.34,2.252)],
+  name="corridor_pipe_clamp", group="corridor/ceiling/services")
+
+# Warm ceiling service lights flanking the central grate.
+_lamp_housing = box(0.15,0.27,0.035)
+  | bevel(all,0.008,segs=1)
+  | mat("corridor_lamp_housing_dark", color=dark_steel, metallic=0.78, roughness=0.32)
+_dead_lamp_lens_proto = box(0.11,0.22,0.014)
+  | mat("corridor_lamp_lens_dead", color=dead_lens, metallic=0.05, roughness=0.64)
+ceiling_lamp_housings = inst(_lamp_housing,
+  at=[(-0.43,-0.28,2.165),(-0.43,0.28,2.165),(0.43,-0.28,2.165),(0.43,0.28,2.165)],
+  name="corridor_lamp_housing", group="corridor/lighting")
+ceiling_lamp_lenses = inst(_dead_lamp_lens_proto,
+  at=[(-0.43,0.28,2.143),(0.43,-0.28,2.143),(0.43,0.28,2.143)],
+  name="corridor_dead_lamp_lens", group="corridor/lighting")
+
+# Missing front-left lens exposes the lamp socket backing, reflector and two copper contacts.
+dead_lamp_socket_backing = box(0.095,0.19,0.012,at=(-0.43,-0.28,2.141))
+  | mat("dead_lamp_socket_dark", color=(0.030,0.034,0.033), metallic=0.52, roughness=0.48)
+  | group("corridor/damage/dead_lighting")
+dead_lamp_reflector = box(0.072,0.145,0.008,at=(-0.43,-0.28,2.132))
+  | mat("dead_lamp_reflector_dulled", color=(0.25,0.24,0.20), metallic=0.72, roughness=0.44)
+  | group("corridor/damage/dead_lighting")
+_dead_lamp_contact = cyl(0.006,0.012,segs=12,axis=z)
+  | mat("exposed_copper_wire", color=copper, metallic=0.86, roughness=0.30)
+dead_lamp_contacts = inst(_dead_lamp_contact,
+  at=[(-0.455,-0.28,2.126),(-0.405,-0.28,2.126)],
+  name="dead_lamp_contact", group="corridor/damage/dead_lighting")
+
+# One surviving dead lens carries a hard bright fracture strip so light-out is not just black paint.
+dead_lens_fracture_strip = box(0.010,0.155,0.006)
+  | rot(0,0,28)
+  | move(0.43,0.28,2.134)
+  | mat("fracture_bright_metal", color=bright_fracture, metallic=0.92, roughness=0.22)
+  | group("corridor/damage/dead_lighting")
+
+# Small red emergency lens at the front-left upper frame.
+emergency_lamp_housing = box(0.13,0.045,0.10,at=(-0.43,-0.574,2.02))
+  | bevel(all,0.008,segs=1)
+  | mat("corridor_lamp_housing_dark", color=dark_steel, metallic=0.78, roughness=0.32)
+  | group("corridor/lighting")
+emergency_lamp_lens = box(0.09,0.018,0.060,at=(-0.43,-0.588,2.02))
+  | mat("corridor_emergency_lens_dead", color=dead_lens, metallic=0.05, roughness=0.64)
+  | group("corridor/lighting")
+
+# Yellow longitudinal grab rails and their standoffs on both side walls.
+_grab_rail = cyl(0.022,0.84,segs=18,axis=y)
+  | mat("corridor_grab_yellow", color=oxidized_yellow, metallic=0.34, roughness=0.42)
+side_grab_rails = inst(_grab_rail,
+  at=[(-0.52,0,1.05),(0.52,0,1.05)],
+  name="corridor_side_grab_rail", group="corridor/handholds")
+_grab_standoff = cyl(0.011,0.075,segs=12,axis=x)
+  | mat("corridor_grab_standoff_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+grab_standoffs = inst(_grab_standoff,
+  at=[(-0.555,-0.32,1.05),(-0.555,0.32,1.05),(0.555,-0.32,1.05),(0.555,0.32,1.05)],
+  name="corridor_grab_standoff", group="corridor/handholds")
+
+# Frame splice bolts on the flat portions of both rounded-square end frames.
+_frame_bolt = cyl(0.012,0.026,segs=16,axis=y)
+  | mat("corridor_frame_bolt_steel", color=(0.09,0.10,0.10), metallic=0.88, roughness=0.26)
+front_frame_bolts = inst(_frame_bolt, at=[
+  (-0.48,-0.574,2.29),(0,-0.574,2.31),(0.48,-0.574,2.29),
+  (-0.73,-0.574,1.85),(-0.73,-0.574,1.15),(-0.73,-0.574,0.45),
+  (-0.45,-0.574,0.02),(0.45,-0.574,0.02),
+  (0.73,-0.574,0.45),(0.73,-0.574,1.15),(0.73,-0.574,1.85)
+], name="corridor_front_frame_bolt", group="corridor/fasteners")
+rear_frame_bolts = inst(_frame_bolt, at=[
+  (-0.48,0.574,2.29),(0,0.574,2.31),(0.48,0.574,2.29),
+  (-0.73,0.574,1.85),(-0.73,0.574,1.15),(-0.73,0.574,0.45),
+  (-0.45,0.574,0.02),(0.45,0.574,0.02),
+  (0.73,0.574,0.45),(0.73,0.574,1.15),(0.73,0.574,1.85)
+], name="corridor_rear_frame_bolt", group="corridor/fasteners")
+
+# Pad fasteners and wall-panel seams.
+_pad_fastener = cyl(0.007,0.010,segs=12,axis=x)
+  | mat("corridor_pad_fastener_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.27)
+pad_fasteners = inst(_pad_fastener, at=[
+  (-0.586,-0.43,0.53),(-0.586,0.43,0.53),(-0.586,-0.43,1.71),(-0.586,0.43,1.71),
+  ( 0.586,-0.43,0.53),( 0.586,0.43,0.53),( 0.586,-0.43,1.71),( 0.586,0.43,1.71)
+], name="corridor_pad_fastener", group="corridor/fasteners")
+
+# Shallow exterior wall stiffeners/panel rails. These remain inside the tiling pitch and
+# break up the otherwise flat outer shell when modules are inspected from outside.
+_exterior_wall_rail = box(0.025,0.98,0.055)
+  | mat("corridor_exterior_rail_steel", color=dark_steel, metallic=0.82, roughness=0.31)
+exterior_wall_rails = inst(_exterior_wall_rail,
+  at=[(-0.725,0,0.42),(-0.725,0,1.15),(-0.725,0,1.88),
+      ( 0.725,0,0.42),( 0.725,0,1.15),( 0.725,0,1.88)],
+  name="corridor_exterior_wall_rail", group="corridor/exterior")
+
+# Blank replaceable data plate and small ochre warning plate for later Unity decals/stencils.
+corridor_data_plate = box(0.014,0.24,0.090,at=(-0.586,-0.32,1.90))
+  | mat("corridor_data_plate_dark", color=(0.045,0.055,0.055), metallic=0.48, roughness=0.40)
+  | group("corridor/trim")
+corridor_warning_plate = box(0.014,0.20,0.090,at=(-0.586,0.05,1.90))
+  | mat("corridor_warning_yellow", color=oxidized_yellow, metallic=0.08, roughness=0.58)
+  | group("corridor/trim")

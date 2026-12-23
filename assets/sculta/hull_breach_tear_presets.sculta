@@ -1,0 +1,506 @@
+# Deep Orbit — reusable small/medium/large non-circular hull-tear preset kit
+# Meters, Z-up. Bulkhead planes are X/Z, thickness is Y, exterior/preview front is -Y.
+# Three independent coupon-scale presets share the doubler/honeycomb/copper/collar language
+# of the hero breach while remaining separate grouped constructions for downstream reuse.
+# They are presets, not three rescaled copies: each has different opening proportions,
+# petal count, reinforcement density, service damage and loose-fragment evidence.
+
+small_x = -1.40
+medium_x = 0.0
+large_x = 1.55
+small_cz = 0.68
+medium_cz = 0.82
+large_cz = 0.86
+
+ivory = (0.64,0.63,0.57)
+ivory_inner = (0.47,0.48,0.44)
+dark_steel = (0.12,0.14,0.14)
+worn_steel = (0.30,0.32,0.31)
+bright_fracture = (0.48,0.50,0.47)
+honeycomb_aluminum = (0.56,0.57,0.52)
+rubber_black = (0.025,0.030,0.032)
+oxidized_yellow = (0.76,0.45,0.065)
+copper = (0.72,0.26,0.065)
+scorch_black = (0.026,0.020,0.014)
+insulation_gold = (0.78,0.43,0.065)
+cable_red = (0.43,0.035,0.018)
+
+# Irregular elliptical annular sheet macro. Radius noise, independent X/Z scale and
+# angular range let one construction family describe narrow punctures, vertical tears
+# and wide horizontal hull rips without copying identical petals.
+def tear_sheet(a0,a1,rin,rout,yy,curl,seed,thick,cz,sx,sz) = sheet([
+  [
+    (
+      (rin + (rout-rin)*i/3 + 0.030*sin(j*1.73+seed)*(1-i/3)) * sx * (0.92+0.06*sin(2*(a0+(a1-a0)*j/6)*pi/180)) * cos((a0+(a1-a0)*j/6)*pi/180),
+      yy + curl*(i/3)*(i/3) + 0.007*sin(j*1.31+seed),
+      cz + (rin + (rout-rin)*i/3 + 0.030*sin(j*1.73+seed)*(1-i/3)) * sz * (1.04+0.05*cos(2*(a0+(a1-a0)*j/6)*pi/180)) * sin((a0+(a1-a0)*j/6)*pi/180)
+    ) for j in range(7)
+  ] for i in range(4)
+], t=thick)
+
+# Small irregular foil/insulation patch family in the bulkhead plane.
+def foil_patch_shape(w,h,seed) = sheet([
+  [
+    (
+      -w/2 + w*i/2 + 0.005*sin(j*1.91+seed)*(i-1),
+      0.008*sin(i*2.13+j*1.37+seed),
+      -h/2 + h*j/3 + 0.005*sin(i*1.71+seed)*(j/3)
+    ) for i in range(3)
+  ] for j in range(4)
+], t=0.006)
+
+# Shared fastener/doubler construction. Bolts are captured in the plate prototype.
+def doubler_proto(w,h,t) = box(w,t,h)
+  | bevel(all,0.005,segs=1)
+  | add(cyl(0.008,t+0.008,segs=12,axis=y,at=(-w*0.28,-t*0.55,0)))
+  | add(cyl(0.008,t+0.008,segs=12,axis=y,at=( w*0.28,-t*0.55,0)))
+  | mat("rim_doubler_steel", color=(0.20,0.22,0.21), metallic=0.86, roughness=0.28)
+
+# -----------------------------------------------------------------------------
+# SMALL PRESET — service-panel puncture / local meteoroid tear.
+# Coupon 0.82 × 0.92 m; irregular opening roughly 0.34 × 0.46 m. Intended for
+# corridor service walls, small lockers and localized hull-patching inserts.
+# -----------------------------------------------------------------------------
+
+small_wall_left = box(0.19,0.10,0.92,at=(small_x-0.315,0.055,0.64))
+  | bevel(vertical,0.008,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_small/context_bulkhead")
+small_wall_right = box(0.19,0.10,0.92,at=(small_x+0.315,0.055,0.64))
+  | bevel(vertical,0.008,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_small/context_bulkhead")
+small_wall_header = box(0.46,0.10,0.16,at=(small_x,0.055,1.02))
+  | bevel(all,0.006,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_small/context_bulkhead")
+small_wall_sill = box(0.46,0.10,0.24,at=(small_x,0.055,0.30))
+  | bevel(all,0.006,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_small/context_bulkhead")
+
+# Three larger petals leave two readable exposed-core windows rather than closing the tear.
+small_skin_top = tear_sheet(35,135,0.12,0.25,-0.050,-0.026,2.0,0.007,small_cz,0.82,1.08)
+  | move(small_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((small_x,-0.050,0.88))
+  | group("tear_presets_small/skin_petals")
+small_skin_lower_left = tear_sheet(150,235,0.12,0.24,-0.054,-0.034,5.0,0.007,small_cz,0.82,1.08)
+  | move(small_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
+  | pivot((small_x-0.12,-0.050,0.58))
+  | group("tear_presets_small/skin_petals")
+small_skin_lower_right = tear_sheet(255,340,0.12,0.25,-0.052,-0.030,8.0,0.007,small_cz,0.82,1.08)
+  | move(small_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((small_x+0.11,-0.050,0.56))
+  | group("tear_presets_small/skin_petals")
+
+small_inner_liner_left = tear_sheet(135,220,0.15,0.23,0.030,0.003,21.0,0.007,small_cz,0.82,1.08)
+  | move(small_x,0,0)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("tear_presets_small/inner_liner")
+small_inner_liner_right = tear_sheet(260,350,0.15,0.23,0.030,0.004,23.0,0.007,small_cz,0.82,1.08)
+  | move(small_x,0,0)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("tear_presets_small/inner_liner")
+
+small_core_backing_right = tear_sheet(340,385,0.15,0.225,0.002,0.0,31.0,0.008,small_cz,0.82,1.08)
+  | move(small_x,0,0)
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | group("tear_presets_small/sandwich_core")
+small_core_backing_upper_left = tear_sheet(130,160,0.15,0.225,0.002,0.0,33.0,0.008,small_cz,0.82,1.08)
+  | move(small_x,0,0)
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | group("tear_presets_small/sandwich_core")
+
+_small_honeycomb_cell = pipe(0.030,0.023,0.064,segs=6)
+  | rot(90,0,0)
+  | mat("honeycomb_aluminum", color=honeycomb_aluminum, metallic=0.82, roughness=0.34)
+small_honeycomb_cells = inst(_small_honeycomb_cell,
+  at=[(small_x+0.155*0.82*cos((346+18*i)*pi/180),-0.015,small_cz+0.155*1.08*sin((346+18*i)*pi/180)) for i in range(2)]
+   + [(small_x+0.165*0.82*cos((136+13*i)*pi/180),-0.015,small_cz+0.165*1.08*sin((136+13*i)*pi/180)) for i in range(2)],
+  name="small_honeycomb_cell", group="tear_presets_small/sandwich_core")
+
+_small_rib_segment = box(0.040,0.048,0.17)
+  | bevel(all,0.005,segs=1)
+  | mat("hoop_reinforcement_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+small_reinforcement_ribs = inst(_small_rib_segment,
+  at=[(small_x+0.25*0.82*cos((20+190*i)*pi/180),0.020,small_cz+0.25*1.08*sin((20+190*i)*pi/180)) for i in range(2)],
+  rot=[(0,-20,0),(0,-210,0)],
+  scale=[(1,1,1),(1,1,0.72)],
+  name="small_reinforcement_rib", group="tear_presets_small/reinforcement")
+
+_small_doubler = doubler_proto(0.115,0.070,0.013)
+small_doubler_plates = inst(_small_doubler,
+  at=[(small_x+0.27*0.82*cos((75+180*i)*pi/180),-0.066,small_cz+0.27*1.08*sin((75+180*i)*pi/180)) for i in range(2)],
+  rot=[(0,-75,0),(0,-255,0)],
+  name="small_doubler_plate", group="tear_presets_small/reinforcement/doubler_plates")
+
+_small_foil_patch = foil_patch_shape(0.10,0.085,3.0)
+  | mat("insulation_gold_foil", color=insulation_gold, metallic=0.72, roughness=0.34)
+small_insulation_tabs = inst(_small_foil_patch,
+  at=[(small_x+0.12,-0.028,0.82),(small_x-0.10,-0.030,0.59)],
+  rot=[(0,18,0),(0,-28,0)],
+  scale=[(1,1,1),(0.78,1,0.92)],
+  name="small_insulation_tab", group="tear_presets_small/insulation_anchors")
+
+# One short severed red service line with hard collar/crimp/copper strands.
+small_service_cable_tail = tube([(small_x+0.12,-0.080,0.55),(small_x+0.18,-0.092,0.49),(small_x+0.22,-0.088,0.45)],r=0.007)
+  | mat("pipe_red_sheathed", color=cable_red, metallic=0.08, roughness=0.68)
+  | group("tear_presets_small/services")
+small_cable_end_collar = tube([(small_x+0.205,-0.090,0.468),(small_x+0.222,-0.088,0.448)],r=0.011)
+  | mat("cable_end_collar_dark", color=(0.075,0.082,0.080), metallic=0.72, roughness=0.34)
+  | group("tear_presets_small/services/cable_end_collars")
+small_cable_end_crimp = tube([(small_x+0.213,-0.089,0.458),(small_x+0.222,-0.088,0.448)],r=0.014)
+  | mat("cable_end_crimp_bright", color=bright_fracture, metallic=0.90, roughness=0.24)
+  | group("tear_presets_small/services/cable_end_collars")
+small_cable_end_wires = union([
+  tube([(small_x+0.222,-0.088,0.448),(small_x+0.236,-0.083,0.434)],r=0.0019),
+  tube([(small_x+0.222,-0.088,0.448),(small_x+0.232,-0.078,0.438)],r=0.0017),
+  tube([(small_x+0.222,-0.088,0.448),(small_x+0.234,-0.097,0.435)],r=0.0017)
+])
+  | mat("exposed_copper_wire", color=copper, metallic=0.86, roughness=0.30)
+  | group("tear_presets_small/services/cable_end_collars")
+
+small_deck_strip = box(0.72,0.34,0.055,at=(small_x,-0.19,0.070))
+  | mat("deck_dark_galvanized", color=(0.105,0.120,0.118), metallic=0.80, roughness=0.40)
+  | group("tear_presets_small/deck_context")
+small_loose_service_cover = box(0.23,0.17,0.018)
+  | bevel(all,0.004,segs=1)
+  | rot(0,0,-14)
+  | move(small_x-0.16,-0.25,0.105)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | pivot("center")
+  | group("tear_presets_small/loose_fragments")
+small_loose_cover_fastener = cyl(0.008,0.012,segs=12,axis=z,at=(small_x-0.22,-0.20,0.120))
+  | mat("rim_bolt_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.26)
+  | pivot("center")
+  | group("tear_presets_small/loose_fragments")
+
+# -----------------------------------------------------------------------------
+# MEDIUM PRESET — vertical bulkhead tear / corridor-width damage insert.
+# Coupon 1.10 × 1.28 m; irregular opening roughly 0.66 × 0.88 m. Intended for
+# compartment bulkheads and larger corridor breach set pieces.
+# -----------------------------------------------------------------------------
+
+medium_wall_left = box(0.22,0.11,1.28,at=(medium_x-0.44,0.060,0.82))
+  | bevel(vertical,0.009,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_medium/context_bulkhead")
+medium_wall_right = box(0.22,0.11,1.28,at=(medium_x+0.44,0.060,0.82))
+  | bevel(vertical,0.009,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_medium/context_bulkhead")
+medium_wall_header = box(0.68,0.11,0.20,at=(medium_x,0.060,1.36))
+  | bevel(all,0.007,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_medium/context_bulkhead")
+medium_wall_sill = box(0.68,0.11,0.24,at=(medium_x,0.060,0.30))
+  | bevel(all,0.007,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_medium/context_bulkhead")
+
+medium_skin_top = tear_sheet(64,126,0.21,0.43,-0.056,-0.032,12.0,0.008,medium_cz,0.88,1.12)
+  | move(medium_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((medium_x,-0.056,1.12))
+  | group("tear_presets_medium/skin_petals")
+medium_skin_upper_left = tear_sheet(140,196,0.21,0.42,-0.058,-0.040,15.0,0.008,medium_cz,0.88,1.12)
+  | move(medium_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((medium_x-0.22,-0.056,0.98))
+  | group("tear_presets_medium/skin_petals")
+medium_skin_lower_left = tear_sheet(226,260,0.21,0.41,-0.054,-0.026,18.0,0.008,medium_cz,0.88,1.12)
+  | move(medium_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
+  | pivot((medium_x-0.20,-0.056,0.58))
+  | group("tear_presets_medium/skin_petals")
+medium_skin_bottom_right = tear_sheet(266,332,0.21,0.43,-0.060,-0.046,21.0,0.008,medium_cz,0.88,1.12)
+  | move(medium_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
+  | pivot((medium_x+0.16,-0.056,0.53))
+  | group("tear_presets_medium/skin_petals")
+medium_skin_upper_right = tear_sheet(338,390,0.21,0.42,-0.057,-0.035,24.0,0.008,medium_cz,0.88,1.12)
+  | move(medium_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((medium_x+0.21,-0.056,0.98))
+  | group("tear_presets_medium/skin_petals")
+
+medium_inner_liner_left = tear_sheet(126,246,0.26,0.40,0.040,0.004,41.0,0.008,medium_cz,0.88,1.12)
+  | move(medium_x,0,0)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("tear_presets_medium/inner_liner")
+medium_inner_liner_right = tear_sheet(286,406,0.26,0.41,0.040,0.006,43.0,0.008,medium_cz,0.88,1.12)
+  | move(medium_x,0,0)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("tear_presets_medium/inner_liner")
+
+medium_core_backing_upper = tear_sheet(30,64,0.25,0.38,0.004,0.0,51.0,0.009,medium_cz,0.88,1.12)
+  | move(medium_x,0,0)
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | group("tear_presets_medium/sandwich_core")
+medium_core_backing_lower = tear_sheet(198,224,0.25,0.38,0.004,0.0,53.0,0.009,medium_cz,0.88,1.12)
+  | move(medium_x,0,0)
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | group("tear_presets_medium/sandwich_core")
+
+_medium_honeycomb_cell = pipe(0.034,0.027,0.074,segs=6)
+  | rot(90,0,0)
+  | mat("honeycomb_aluminum", color=honeycomb_aluminum, metallic=0.82, roughness=0.34)
+medium_honeycomb_cells = inst(_medium_honeycomb_cell,
+  at=[(medium_x+0.30*0.88*cos((34+12*i)*pi/180),-0.016,medium_cz+0.30*1.12*sin((34+12*i)*pi/180)) for i in range(3)]
+   + [(medium_x+0.35*0.88*cos((40+12*i)*pi/180),-0.016,medium_cz+0.35*1.12*sin((40+12*i)*pi/180)) for i in range(2)]
+   + [(medium_x+0.30*0.88*cos((200+12*i)*pi/180),-0.016,medium_cz+0.30*1.12*sin((200+12*i)*pi/180)) for i in range(3)],
+  name="medium_honeycomb_cell", group="tear_presets_medium/sandwich_core")
+
+_medium_rib_segment = box(0.050,0.058,0.23)
+  | bevel(all,0.006,segs=1)
+  | mat("hoop_reinforcement_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+medium_reinforcement_ribs = inst(_medium_rib_segment,
+  at=[(medium_x+0.44*0.88*cos((28+42*i)*pi/180),0.025,medium_cz+0.44*1.12*sin((28+42*i)*pi/180)) for i in range(6)],
+  rot=[(0,-(28+42*i),0) for i in range(6)],
+  scale=[(1,1,1),(1,1,0.76),(1,1,0.92),(1,1,0.68),(1,1,1),(1,1,0.82)],
+  name="medium_reinforcement_rib", group="tear_presets_medium/reinforcement")
+
+_medium_doubler = doubler_proto(0.135,0.082,0.014)
+medium_doubler_plates = inst(_medium_doubler,
+  at=[(medium_x+0.48*0.88*cos((15+90*i)*pi/180),-0.072,medium_cz+0.48*1.12*sin((15+90*i)*pi/180)) for i in range(4)],
+  rot=[(0,-(15+90*i),0) for i in range(4)],
+  name="medium_doubler_plate", group="tear_presets_medium/reinforcement/doubler_plates")
+
+_medium_foil_patch = foil_patch_shape(0.13,0.11,4.0)
+  | mat("insulation_gold_foil", color=insulation_gold, metallic=0.72, roughness=0.34)
+medium_insulation_tabs = inst(_medium_foil_patch,
+  at=[(medium_x+0.22,-0.032,1.10),(medium_x+0.28,-0.026,0.94),(medium_x-0.25,-0.030,0.62)],
+  rot=[(0,18,0),(0,-22,0),(0,-32,0)],
+  scale=[(1.0,1.0,1.0),(0.82,1.0,1.08),(0.92,1.0,0.86)],
+  name="medium_insulation_tab", group="tear_presets_medium/insulation_anchors")
+
+medium_service_cable_tail = tube([(medium_x+0.28,-0.090,0.58),(medium_x+0.36,-0.105,0.50),(medium_x+0.43,-0.098,0.44)],r=0.010)
+  | mat("pipe_red_sheathed", color=cable_red, metallic=0.08, roughness=0.68)
+  | group("tear_presets_medium/services")
+medium_cable_end_collar = tube([(medium_x+0.405,-0.101,0.470),(medium_x+0.432,-0.098,0.440)],r=0.015)
+  | mat("cable_end_collar_dark", color=(0.075,0.082,0.080), metallic=0.72, roughness=0.34)
+  | group("tear_presets_medium/services/cable_end_collars")
+medium_cable_end_crimp = tube([(medium_x+0.418,-0.099,0.454),(medium_x+0.430,-0.098,0.442)],r=0.018)
+  | mat("cable_end_crimp_bright", color=bright_fracture, metallic=0.90, roughness=0.24)
+  | group("tear_presets_medium/services/cable_end_collars")
+medium_cable_end_wires = union([
+  tube([(medium_x+0.430,-0.098,0.440),(medium_x+0.447,-0.093,0.423)],r=0.0024),
+  tube([(medium_x+0.430,-0.098,0.440),(medium_x+0.443,-0.086,0.428)],r=0.0021),
+  tube([(medium_x+0.430,-0.098,0.440),(medium_x+0.444,-0.108,0.424)],r=0.0021)
+])
+  | mat("exposed_copper_wire", color=copper, metallic=0.86, roughness=0.30)
+  | group("tear_presets_medium/services/cable_end_collars")
+
+medium_deck_strip = box(0.98,0.40,0.065,at=(medium_x,-0.20,0.070))
+  | mat("deck_dark_galvanized", color=(0.105,0.120,0.118), metallic=0.80, roughness=0.40)
+  | group("tear_presets_medium/deck_context")
+medium_loose_cassette = box(0.24,0.31,0.022,at=(medium_x-0.28,-0.24,0.118))
+  | add(box(0.24,0.026,0.036,at=(medium_x-0.28,-0.382,0.134)))
+  | add(box(0.24,0.026,0.036,at=(medium_x-0.28,-0.098,0.134)))
+  | add(box(0.026,0.31,0.036,at=(medium_x-0.387,-0.24,0.134)))
+  | add(box(0.026,0.31,0.036,at=(medium_x-0.173,-0.24,0.134)))
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | pivot("center")
+  | group("tear_presets_medium/loose_fragments")
+_medium_loose_cell = pipe(0.029,0.022,0.052,segs=6)
+  | mat("honeycomb_aluminum", color=honeycomb_aluminum, metallic=0.82, roughness=0.34)
+medium_loose_honeycomb_cells = inst(_medium_loose_cell,
+  at=[(medium_x-0.345+(i%3)*0.058+(floor(i/3)%2)*0.028,-0.315+floor(i/3)*0.062,0.148) for i in range(9)],
+  name="medium_loose_honeycomb_cell", group="tear_presets_medium/loose_fragments")
+
+# -----------------------------------------------------------------------------
+# LARGE PRESET — wide structural hull rip / bay-scale damage insert.
+# Coupon 1.66 × 1.42 m; irregular opening roughly 1.05 × 0.72 m, intentionally
+# horizontal rather than a scaled vertical copy. Intended for large hull/bay walls.
+# -----------------------------------------------------------------------------
+
+large_wall_left = box(0.25,0.12,1.42,at=(large_x-0.705,0.065,0.86))
+  | bevel(vertical,0.010,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_large/context_bulkhead")
+large_wall_right = box(0.25,0.12,1.42,at=(large_x+0.705,0.065,0.86))
+  | bevel(vertical,0.010,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_large/context_bulkhead")
+large_wall_header = box(1.18,0.12,0.22,at=(large_x,0.065,1.46))
+  | bevel(all,0.008,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_large/context_bulkhead")
+large_wall_sill = box(1.18,0.12,0.26,at=(large_x,0.065,0.29))
+  | bevel(all,0.008,segs=1)
+  | mat("bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.55)
+  | group("tear_presets_large/context_bulkhead")
+
+# Horizontal tear proportions use sx=1.25, sz=0.78. Petal arcs overlap in some sectors
+# but leave broad exposed core at the left underside and right crown.
+large_skin_top_left = tear_sheet(82,148,0.30,0.64,-0.060,-0.038,32.0,0.009,large_cz,1.25,0.78)
+  | move(large_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((large_x-0.28,-0.060,1.18))
+  | group("tear_presets_large/skin_petals")
+large_skin_top_right = tear_sheet(34,78,0.30,0.62,-0.058,-0.030,35.0,0.009,large_cz,1.25,0.78)
+  | move(large_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((large_x+0.36,-0.060,1.15))
+  | group("tear_presets_large/skin_petals")
+large_skin_right = tear_sheet(318,352,0.30,0.63,-0.062,-0.042,38.0,0.009,large_cz,1.25,0.78)
+  | move(large_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
+  | pivot((large_x+0.55,-0.060,0.79))
+  | group("tear_presets_large/skin_petals")
+large_skin_bottom_right = tear_sheet(270,314,0.30,0.64,-0.064,-0.046,41.0,0.009,large_cz,1.25,0.78)
+  | move(large_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("scorched_edge_blackened", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
+  | pivot((large_x+0.30,-0.060,0.48))
+  | group("tear_presets_large/skin_petals")
+large_skin_bottom_left = tear_sheet(214,266,0.30,0.62,-0.060,-0.034,44.0,0.009,large_cz,1.25,0.78)
+  | move(large_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((large_x-0.34,-0.060,0.49))
+  | group("tear_presets_large/skin_petals")
+large_skin_left = tear_sheet(154,208,0.30,0.64,-0.058,-0.032,47.0,0.009,large_cz,1.25,0.78)
+  | move(large_x,0,0)
+  | mat("outer_skin_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("torn_edge_bright_metal", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | pivot((large_x-0.57,-0.060,0.86))
+  | group("tear_presets_large/skin_petals")
+
+large_inner_liner_upper = tear_sheet(42,150,0.38,0.58,0.045,0.005,61.0,0.009,large_cz,1.25,0.78)
+  | move(large_x,0,0)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("tear_presets_large/inner_liner")
+large_inner_liner_lower = tear_sheet(214,334,0.38,0.59,0.045,0.006,63.0,0.009,large_cz,1.25,0.78)
+  | move(large_x,0,0)
+  | mat("inner_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("inner_liner_cut_edge", color=(0.19,0.20,0.19), metallic=0.82, roughness=0.32, faces=rim)
+  | group("tear_presets_large/inner_liner")
+
+large_core_backing_right = tear_sheet(352,32+360,0.39,0.55,0.005,0.0,71.0,0.010,large_cz,1.25,0.78)
+  | move(large_x,0,0)
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | group("tear_presets_large/sandwich_core")
+large_core_backing_lower_left = tear_sheet(190,214,0.39,0.55,0.005,0.0,73.0,0.010,large_cz,1.25,0.78)
+  | move(large_x,0,0)
+  | mat("core_backing_dark", color=(0.075,0.082,0.080), metallic=0.48, roughness=0.48)
+  | group("tear_presets_large/sandwich_core")
+
+_large_honeycomb_cell = pipe(0.038,0.030,0.082,segs=6)
+  | rot(90,0,0)
+  | mat("honeycomb_aluminum", color=honeycomb_aluminum, metallic=0.82, roughness=0.34)
+large_honeycomb_cells = inst(_large_honeycomb_cell,
+  at=[(large_x+0.45*1.25*cos((354+10*i)*pi/180),-0.017,large_cz+0.45*0.78*sin((354+10*i)*pi/180)) for i in range(4)]
+   + [(large_x+0.51*1.25*cos((0+10*i)*pi/180),-0.017,large_cz+0.51*0.78*sin((0+10*i)*pi/180)) for i in range(3)]
+   + [(large_x+0.44*1.25*cos((192+8*i)*pi/180),-0.017,large_cz+0.44*0.78*sin((192+8*i)*pi/180)) for i in range(4)],
+  name="large_honeycomb_cell", group="tear_presets_large/sandwich_core")
+
+_large_rib_segment = box(0.060,0.070,0.31)
+  | bevel(all,0.007,segs=1)
+  | mat("hoop_reinforcement_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+large_reinforcement_ribs = inst(_large_rib_segment,
+  at=[(large_x+0.66*1.25*cos((8+36*i)*pi/180),0.030,large_cz+0.66*0.78*sin((8+36*i)*pi/180)) for i in range(8)],
+  rot=[(0,-(8+36*i),0) for i in range(8)],
+  scale=[(1,1,1),(1,1,0.78),(1,1,0.92),(1,1,0.68),(1,1,1),(1,1,0.82),(1,1,0.74),(1,1,0.88)],
+  name="large_reinforcement_rib", group="tear_presets_large/reinforcement")
+
+_large_doubler = doubler_proto(0.165,0.095,0.016)
+large_doubler_plates = inst(_large_doubler,
+  at=[(large_x+0.72*1.25*cos((35+72*i)*pi/180),-0.078,large_cz+0.72*0.78*sin((35+72*i)*pi/180)) for i in range(5)],
+  rot=[(0,-(35+72*i),0) for i in range(5)],
+  name="large_doubler_plate", group="tear_presets_large/reinforcement/doubler_plates")
+
+_large_foil_patch = foil_patch_shape(0.16,0.13,7.0)
+  | mat("insulation_gold_foil", color=insulation_gold, metallic=0.72, roughness=0.34)
+large_insulation_tabs = inst(_large_foil_patch,
+  at=[(large_x+0.48,-0.034,0.97),(large_x+0.34,-0.030,0.61),(large_x-0.46,-0.032,0.69),(large_x-0.30,-0.028,1.13)],
+  rot=[(0,18,0),(0,-22,0),(0,-32,0),(0,28,0)],
+  scale=[(1.0,1.0,1.0),(0.82,1.0,1.08),(0.92,1.0,0.86),(0.76,1.0,1.02)],
+  name="large_insulation_tab", group="tear_presets_large/insulation_anchors")
+
+# Large preset adds a severed rigid pipe pass-through with hex collar plus a separate red cable end.
+large_broken_pipe_run = tube([(large_x-0.48,-0.050,1.08),(large_x-0.30,-0.070,1.00),(large_x-0.12,-0.086,0.95)],r=0.020)
+  | mat("pipe_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | group("tear_presets_large/services")
+large_pipe_end_hex_collar = cyl(0.044,0.052,segs=6,axis=z,at=(large_x-0.10,-0.088,0.945))
+  | rot(0,24,0)
+  | mat("pipe_connector_hex_steel", color=bright_fracture, metallic=0.88, roughness=0.26)
+  | group("tear_presets_large/services/pipe_end_collars")
+large_pipe_end_dark_bore = cyl(0.026,0.014,segs=20,axis=z,at=(large_x-0.085,-0.090,0.942))
+  | rot(0,24,0)
+  | mat("connector_bore_dark", color=(0.012,0.016,0.016), metallic=0.40, roughness=0.48)
+  | group("tear_presets_large/services/pipe_end_collars")
+
+large_service_cable_tail = tube([(large_x+0.36,-0.090,0.60),(large_x+0.48,-0.105,0.54),(large_x+0.57,-0.098,0.49)],r=0.011)
+  | mat("pipe_red_sheathed", color=cable_red, metallic=0.08, roughness=0.68)
+  | group("tear_presets_large/services")
+large_cable_end_collar = tube([(large_x+0.535,-0.101,0.515),(large_x+0.570,-0.098,0.490)],r=0.017)
+  | mat("cable_end_collar_dark", color=(0.075,0.082,0.080), metallic=0.72, roughness=0.34)
+  | group("tear_presets_large/services/cable_end_collars")
+large_cable_end_crimp = tube([(large_x+0.550,-0.099,0.503),(large_x+0.568,-0.098,0.492)],r=0.020)
+  | mat("cable_end_crimp_bright", color=bright_fracture, metallic=0.90, roughness=0.24)
+  | group("tear_presets_large/services/cable_end_collars")
+large_cable_end_wires = union([
+  tube([(large_x+0.570,-0.098,0.490),(large_x+0.592,-0.092,0.472)],r=0.0026),
+  tube([(large_x+0.570,-0.098,0.490),(large_x+0.586,-0.086,0.478)],r=0.0022),
+  tube([(large_x+0.570,-0.098,0.490),(large_x+0.588,-0.108,0.474)],r=0.0022)
+])
+  | mat("exposed_copper_wire", color=copper, metallic=0.86, roughness=0.30)
+  | group("tear_presets_large/services/cable_end_collars")
+
+large_deck_strip = box(1.48,0.46,0.070,at=(large_x,-0.21,0.070))
+  | mat("deck_dark_galvanized", color=(0.105,0.120,0.118), metallic=0.80, roughness=0.40)
+  | group("tear_presets_large/deck_context")
+large_loose_rib_piece_a = box(0.28,0.055,0.042)
+  | bevel(all,0.005,segs=1)
+  | rot(0,0,-12)
+  | move(large_x-0.20,-0.29,0.125)
+  | mat("hoop_reinforcement_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | pivot("center")
+  | group("tear_presets_large/loose_fragments")
+large_loose_rib_piece_b = box(0.20,0.055,0.042)
+  | bevel(all,0.005,segs=1)
+  | rot(0,0,24)
+  | move(large_x+0.06,-0.27,0.126)
+  | mat("hoop_reinforcement_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | pivot("center")
+  | group("tear_presets_large/loose_fragments")
+large_loose_rib_fracture_cap = box(0.055,0.060,0.048)
+  | bevel(all,0.005,segs=1)
+  | rot(5,-4,12)
+  | move(large_x-0.055,-0.275,0.128)
+  | mat("fracture_bright_metal", color=bright_fracture, metallic=0.92, roughness=0.22)
+  | pivot("center")
+  | group("tear_presets_large/loose_fragments")
+
+# Coupon fasteners make each context read as bolted manufactured plating rather than a plain card.
+_small_wall_bolt = cyl(0.009,0.016,segs=14,axis=y)
+  | mat("rim_bolt_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.26)
+small_wall_fasteners = inst(_small_wall_bolt,
+  at=[(small_x-0.36,-0.005,0.30),(small_x-0.36,-0.005,0.88),(small_x+0.36,-0.005,0.30),(small_x+0.36,-0.005,0.88),(small_x,-0.005,1.02)],
+  name="small_wall_fastener", group="tear_presets_small/fasteners")
+medium_wall_fasteners = inst(_small_wall_bolt,
+  at=[(medium_x-0.48,-0.005,0.34),(medium_x-0.48,-0.005,1.20),(medium_x+0.48,-0.005,0.34),(medium_x+0.48,-0.005,1.20),(medium_x-0.22,-0.005,1.36),(medium_x+0.22,-0.005,1.36)],
+  name="medium_wall_fastener", group="tear_presets_medium/fasteners")
+large_wall_fasteners = inst(_small_wall_bolt,
+  at=[(large_x-0.76,-0.005,0.34),(large_x-0.76,-0.005,1.32),(large_x+0.76,-0.005,0.34),(large_x+0.76,-0.005,1.32),(large_x-0.42,-0.005,1.46),(large_x+0.42,-0.005,1.46)],
+  name="large_wall_fastener", group="tear_presets_large/fasteners")

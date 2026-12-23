@@ -45,6 +45,9 @@ Completed locally:
 35. Fifth rendered Unity hero-static-asset validation pass: `production/unity-validation-005.md`.
 36. Reference-02 cockpit console/canopy master plus companion canopy service kit: `production/asset-review-025.md`.
 37. Sixth rendered Unity cockpit/canopy validation pass: `production/unity-validation-006.md`.
+38. Reference-02 docking-mouth armor collar, GF-731 hull service wall and far-end tunnel gate masters: `production/asset-review-026.md`.
+39. Seventh rendered Unity production mouth/hull/far-gate validation pass: `production/unity-validation-007.md`.
+40. Repeatable reference-02 same-angle validation render harness: `tools/unity-validation/run_reference02_same_angle.sh`.
 
 Current Sculta masters:
 
@@ -63,11 +66,14 @@ Current Sculta masters:
 - `assets/sculta/data_core_lock_variants.sculta`
 - `assets/sculta/docking_tunnel_midsection.sculta`
 - `assets/sculta/docking_tunnel_ring.sculta`
+- `assets/sculta/docking_mouth_armor_collar.sculta`
+- `assets/sculta/docking_tunnel_far_end_gate.sculta`
 - `assets/sculta/drone_workbench_kit.sculta`
 - `assets/sculta/eva_service_platform.sculta`
 - `assets/sculta/eva_tether_winch.sculta`
 - `assets/sculta/gf731_wayfinding_kit.sculta`
 - `assets/sculta/gf731_curved_wayfinding_variant.sculta`
+- `assets/sculta/gf731_hull_service_wall.sculta`
 - `assets/sculta/ghost_ring_exterior_segment.sculta`
 - `assets/sculta/hull_breach_fragment_kit.sculta`
 - `assets/sculta/hull_breach_noncircular_variant.sculta`
@@ -94,13 +100,15 @@ The fifth rendered validation pass is documented in `production/unity-validation
 
 The sixth rendered validation pass is documented in `production/unity-validation-006.md`. It integrates the reference-02 cockpit console/canopy master and companion canopy service kit. Key results: all 27 current GLBs copy/import successfully, 36 scenes and 151 final screenshots complete with zero scene errors, 57 measurements and 15 articulation records are written, and exact vertex-bound import checks leave zero axis warnings. The cockpit now has validated angular canopy frame/glazing/seal geometry, dense physical console controls, dual control columns, HUD combiner/projector hardware, underside service routing and companion maintenance-kit evidence. Remaining reference-02 work is integration/material/contextual rather than another missing isolated static console module.
 
+The seventh rendered validation pass is documented in `production/unity-validation-007.md`. It integrates the reference-02 docking-mouth armor collar, GF-731 hull service wall and far-end tunnel gate. Key results: all 30 current GLBs copy/import successfully, 39 scenes and 162 final screenshots complete with zero scene errors, 57 measurements and 15 articulation records are written, and exact vertex-bound import checks leave zero axis warnings. The repeatable seated same-angle render now uses production geometry for the mouth collar, right hull wall and far-end gate instead of the largest primitive placeholder blocks/planes. The structural gap to `references/02-Docking-Approach.png` is visibly smaller; remaining differences are primarily material wear, lighting/atmosphere, cockpit details, downstream depth and dynamic cloth/cable behavior rather than missing primary hard-surface masses.
+
 Windows player/gameplay acceptance remains a later optional phase and cannot be claimed from macOS editor work alone. Unity visual/import validation likewise does not replace later collision, articulation, lighting or interactive grazing-angle checks.
 
 ## Immediate next independent work
 
 These can continue without blocking on further engine setup:
 
-1. Cockpit integration follow-up: place the validated cockpit module into a GF-731 nose/hull or docking-approach layout; treat final material wear, pilot hands/seat details and any HUD symbology shader as downstream integration work rather than changes required for the static master.
+1. Reference-02 integration follow-up: final material wear/grime/decals, lighting and atmosphere; illuminated downstream gate interior; exact canopy/camera refinement; pilot hands/seat details; HUD symbology; and cloth/flexible-cable replacement or simulation. The main hard-surface mouth/hull/far-gate masses are now present.
 2. Ring follow-up: extend the ghost-ring segment into adjacent segment interfaces or a larger partial arc, then add exterior tanks/antennae and denser interior deck/city layers only after the local construction language remains readable.
 3. EVA/cargo follow-up: optional hand-authored sagging tether variants, cargo interior/latch-open states, or drone-grab contact staging; dynamic cable/constraint behavior remains outside the static Sculta masters.
 4. Workbench follow-up: optional tool-wall/pegboard, viewport bulkhead, cloth rag or additional drone-open-shell staging around the existing bench kit; organic cloth/wire dynamics remain downstream.
@@ -110,8 +118,9 @@ These can continue without blocking on further engine setup:
 8. Wayfinding follow-up: optional continuous-stroke block-letter library or radius variants if hero placement requires them; current segmented text is validated as readable and correctly oriented.
 9. Cryo follow-up: single-pod export/layout if needed plus production canopy lift-strut/latch kinematics; static gauge/valve/connector/latch detail is already present.
 10. Docking/airlock follow-up: optional damage states for other modules or additional selective damage/collision treatment; plain/no-window and damaged/light-out corridor variants are already closed.
-11. Perform collision/traversability validation separately; Unity validation 006 was visual/import/hierarchy validation, not gameplay collision validation.
-12. Optional interactive/video grazing-angle pass for adapter interfaces, damaged corridors, hull tear presets or the ring segment if any become hero camera routes.
+11. GF-731 hull follow-up: either wrap/extend the flat service-wall language into a curved fuselage shell or build neighboring hull modules so the wall does not remain a shot-specific slice.
+12. Perform collision/traversability validation separately; Unity validation 007 was visual/import/hierarchy validation, not gameplay collision validation.
+13. Optional interactive/video grazing-angle pass for adapter interfaces, damaged corridors, hull tear presets, the collar damage sector or the ring segment if any become hero camera routes.
 
 ## Validation habit
 
@@ -121,7 +130,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-025.md`; the Unity close-up, interface, articulation, grazing-angle, adapter-closure, static-variant and hero-static-asset interpretations are in `production/unity-validation-001.md` through `production/unity-validation-006.md`.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-026.md`; the Unity close-up, interface, articulation, grazing-angle, adapter-closure, static-variant, hero-static-asset and reference-composition interpretations are in `production/unity-validation-001.md` through `production/unity-validation-007.md`.
 
 ## Important interaction rule
 

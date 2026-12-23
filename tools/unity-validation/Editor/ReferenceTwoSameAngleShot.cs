@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace DeepOrbitValidation
 {
@@ -67,6 +68,11 @@ namespace DeepOrbitValidation
             // direction is Unity +Z, so the pilot camera sits slightly behind the control columns
             // at negative Z and looks into the docking tunnel at positive Z.
             var camera = ValidationUtility.CreateCamera(root, "reference02 seated pilot camera");
+            var cameraData = camera.GetComponent<UniversalAdditionalCameraData>();
+            if (cameraData == null)
+                cameraData = camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            cameraData.renderPostProcessing = true;
+            CreateReference02PostVolume(root);
             camera.fieldOfView = 69f;
             camera.nearClipPlane = 0.012f;
             camera.farClipPlane = 80f;
@@ -77,7 +83,7 @@ namespace DeepOrbitValidation
             // Docking mouth and receding modular tunnel. The tunnel centerline is deliberately
             // close to pilot eye height, as in the reference composition.
             var dockingRing = ValidationUtility.InstantiateAsset(tunnelRingPrefab, root, "docking mouth ring", new Vector3(0f, 1.30f, 5.90f));
-            SetLayerRecursively(dockingRing, 10);
+            SetLayerRecursively(dockingRing, 12);
 
             // Production docking-mouth armor collar. Source -Y is the exposed mouth face;
             // after the established glTF conversion that face is local Unity +Z, so the asset
@@ -90,7 +96,7 @@ namespace DeepOrbitValidation
                 "production docking mouth armor collar",
                 new Vector3(0f, 1.30f, 5.55f));
             mouthCollar.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
-            SetLayerRecursively(mouthCollar, 10);
+            SetLayerRecursively(mouthCollar, 12);
             for (int i = 0; i < 15; i++)
             {
                 var tunnelMidsection = ValidationUtility.InstantiateAsset(
@@ -122,12 +128,12 @@ namespace DeepOrbitValidation
                 float z = 6.55f + i * 1.72f;
                 bool cool = i % 3 == 2;
                 Color color = cool ? new Color(0.36f, 0.56f, 1.0f) : new Color(1.0f, 0.54f, 0.22f);
-                float leftIntensity = cool ? 0.42f : 0.24f;
-                float rightIntensity = cool ? 0.34f : 0.19f;
-                ValidationUtility.AddPointLight(root, "tunnel practical left " + i, new Vector3(-1.45f, 2.42f, z), 3.2f, leftIntensity, color);
+                float leftIntensity = cool ? 0.50f : 0.34f;
+                float rightIntensity = cool ? 0.40f : 0.27f;
+                ValidationUtility.AddPointLight(root, "tunnel practical left " + i, new Vector3(-1.45f, 2.42f, z), 3.2f, leftIntensity, color, i % 3 == 0);
                 ValidationUtility.AddPointLight(root, "tunnel practical right " + i, new Vector3(1.45f, 2.42f, z + 0.48f), 3.2f, rightIntensity, color);
             }
-            ValidationUtility.AddPointLight(root, "far tunnel amber glow", new Vector3(0f, 0.75f, 19.6f), 5.8f, 1.15f, new Color(1.0f, 0.48f, 0.20f));
+            ValidationUtility.AddPointLight(root, "far tunnel amber glow", new Vector3(0f, 0.75f, 19.6f), 5.8f, 1.35f, new Color(1.0f, 0.48f, 0.20f));
             for (int deckLightIndex = 0; deckLightIndex < 5; deckLightIndex++)
             {
                 float deckZ = 7.65f + deckLightIndex * 2.45f;
@@ -136,7 +142,7 @@ namespace DeepOrbitValidation
                     "transfer deck warm practical " + deckLightIndex,
                     new Vector3(deckLightIndex % 2 == 0 ? -0.42f : 0.42f, 0.73f, deckZ),
                     2.35f,
-                    0.20f,
+                    0.24f,
                     new Color(1.0f, 0.43f, 0.16f));
             }
 
@@ -151,6 +157,7 @@ namespace DeepOrbitValidation
                 "production GF-731 right hull service wall",
                 new Vector3(3.48f, 2.10f, 7.15f));
             hullWall.transform.rotation = Quaternion.Euler(0f, -108f, 0f);
+            SetLayerRecursively(hullWall, 11);
 
             // Floating cargo and the local ring/spine fragment establish the exterior scale cues
             // visible through the left canopy in the reference.
@@ -180,7 +187,7 @@ namespace DeepOrbitValidation
             earth.layer = 8;
             earth.GetComponent<MeshRenderer>().sharedMaterial = ValidationUtility.MakeMaterial(
                 "earth blue composition material",
-                new Color(0.010f, 0.075f, 0.190f, 1f),
+                new Color(0.014f, 0.105f, 0.260f, 1f),
                 0.0f,
                 0.05f);
             Vector3 earthCenter = earth.transform.position;
@@ -291,7 +298,7 @@ namespace DeepOrbitValidation
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.78f;
             sunGo.transform.rotation = Quaternion.Euler(34f, -48f, 8f);
-            sun.cullingMask = ~((1 << 8) | (1 << 9) | (1 << 10));
+            sun.cullingMask = ~((1 << 8) | (1 << 9) | (1 << 10) | (1 << 11) | (1 << 12));
             RenderSettings.sun = sun;
 
             var fillGo = new GameObject("cool space fill");
@@ -302,7 +309,7 @@ namespace DeepOrbitValidation
             fill.intensity = 0.24f;
             fill.shadows = LightShadows.None;
             fillGo.transform.rotation = Quaternion.Euler(18f, 128f, 0f);
-            fill.cullingMask = ~((1 << 8) | (1 << 9) | (1 << 10));
+            fill.cullingMask = ~((1 << 8) | (1 << 9) | (1 << 10) | (1 << 11) | (1 << 12));
 
             // Soft validation-only hull key: the production wall's inward face is otherwise
             // nearly edge-on to the exterior sun. This light exists only to expose the physical
@@ -312,12 +319,25 @@ namespace DeepOrbitValidation
             var hullFill = hullFillGo.AddComponent<Light>();
             hullFill.type = LightType.Directional;
             hullFill.color = new Color(1.0f, 0.88f, 0.72f, 1.0f);
-            hullFill.intensity = 0.36f;
+            hullFill.intensity = 1.15f;
             hullFill.shadows = LightShadows.Soft;
             hullFill.shadowStrength = 0.35f;
             hullFillGo.transform.rotation = Quaternion.Euler(14f, 72f, 0f);
 
-            hullFill.cullingMask = ~((1 << 8) | (1 << 9) | (1 << 10));
+            hullFill.cullingMask = 1 << 11;
+
+            // Dedicated exterior mouth key. The collar/ring need hard sunlit contrast like the
+            // reference mouth, while the tunnel interior remains on its separate warmer/cooler layer.
+            var mouthKeyGo = new GameObject("docking mouth exterior validation key");
+            mouthKeyGo.transform.SetParent(root.transform, false);
+            var mouthKey = mouthKeyGo.AddComponent<Light>();
+            mouthKey.type = LightType.Directional;
+            mouthKey.color = new Color(1.0f, 0.82f, 0.58f, 1.0f);
+            mouthKey.intensity = 1.25f;
+            mouthKey.shadows = LightShadows.Soft;
+            mouthKey.shadowStrength = 0.68f;
+            mouthKeyGo.transform.rotation = Quaternion.Euler(31f, -44f, 7f);
+            mouthKey.cullingMask = 1 << 12;
 
             var pilotKeyGo = new GameObject("pilot cloth validation soft key");
             pilotKeyGo.transform.SetParent(root.transform, false);
@@ -335,9 +355,9 @@ namespace DeepOrbitValidation
             var tunnelKey = tunnelKeyGo.AddComponent<Light>();
             tunnelKey.type = LightType.Directional;
             tunnelKey.color = new Color(1.0f, 0.90f, 0.75f, 1.0f);
-            tunnelKey.intensity = 0.38f;
+            tunnelKey.intensity = 0.52f;
             tunnelKey.shadows = LightShadows.Soft;
-            tunnelKey.shadowStrength = 0.48f;
+            tunnelKey.shadowStrength = 0.58f;
             tunnelKeyGo.transform.rotation = Quaternion.Euler(24f, -38f, 0f);
             tunnelKey.cullingMask = 1 << 10;
 
@@ -346,11 +366,11 @@ namespace DeepOrbitValidation
             var earthSun = earthSunGo.AddComponent<Light>();
             earthSun.type = LightType.Directional;
             earthSun.color = new Color(0.24f, 0.44f, 1.0f, 1.0f);
-            earthSun.intensity = 1.10f;
+            earthSun.intensity = 1.80f;
             earthSun.shadows = LightShadows.None;
             earthSunGo.transform.rotation = Quaternion.LookRotation(-earthViewNormal);
             earthSun.cullingMask = 1 << 8;
-            var earthKey = ValidationUtility.AddPointLight(root, "earth limb cool validation key", new Vector3(-2.2f, -3.1f, 2.5f), 30f, 1.20f, new Color(0.10f, 0.34f, 1.0f));
+            var earthKey = ValidationUtility.AddPointLight(root, "earth limb cool validation key", new Vector3(-2.2f, -3.1f, 2.5f), 30f, 1.70f, new Color(0.10f, 0.34f, 1.0f));
             earthKey.cullingMask = 1 << 8;
 
             ValidationUtility.AddPointLight(root, "left console amber practical", new Vector3(-0.50f, 0.95f, 0.08f), 0.58f, 0.13f, new Color(1.0f, 0.50f, 0.20f));
@@ -480,14 +500,14 @@ namespace DeepOrbitValidation
                         saturationScale = 0.68f;
                         valueScale = 0.56f;
                         metallicCap = 0.055f;
-                        smoothnessCap = 0.075f;
+                        smoothnessCap = 0.14f;
                     }
                     else if (hullPart)
                     {
                         saturationScale = 0.62f;
                         valueScale = 0.82f;
                         metallicCap = 0.16f;
-                        smoothnessCap = 0.16f;
+                        smoothnessCap = 0.20f;
                     }
                     else if (exteriorPart)
                     {
@@ -557,13 +577,18 @@ namespace DeepOrbitValidation
                     }
                 }
             }
-            int piecewiseVariants = ApplyPiecewiseValidationVariation(root);
-            Debug.Log("Reference02 validation preview material tuning scanned " + scannedMaterials + " shared materials, tuned " + tunedMaterialsCount + ", skipped luminous " + luminousSkipped + ", piecewise variants " + piecewiseVariants);
+            int piecewiseVariants = ApplyPiecewiseValidationVariation(root, out int proceduralAgingMeshes);
+            Debug.Log("Reference02 validation preview material tuning scanned " + scannedMaterials + " shared materials, tuned " + tunedMaterialsCount + ", skipped luminous " + luminousSkipped + ", piecewise variants " + piecewiseVariants + ", procedural aging meshes " + proceduralAgingMeshes);
         }
 
-        private static int ApplyPiecewiseValidationVariation(GameObject root)
+        private static int ApplyPiecewiseValidationVariation(GameObject root, out int proceduralAgingMeshes)
         {
             int variantCount = 0;
+            proceduralAgingMeshes = 0;
+            var agedUvMeshes = new Dictionary<Mesh, Mesh>();
+            Texture2D heavyGrime = CreateValidationGrimeTexture("validation heavy hull grime", 2311, 0.30f);
+            Texture2D mediumGrime = CreateValidationGrimeTexture("validation medium industrial grime", 7331, 0.21f);
+            Texture2D subtleGrime = CreateValidationGrimeTexture("validation subtle cockpit grime", 9173, 0.14f);
             foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 string path = ValidationUtility.TransformPath(renderer.transform).ToLowerInvariant();
@@ -576,6 +601,15 @@ namespace DeepOrbitValidation
                     path.Contains("downstream service bay");
                 if (!applicable)
                     continue;
+
+                bool hullAging = path.Contains("hull service wall");
+                bool mouthAging = path.Contains("docking mouth");
+                bool tunnelAging = !hullAging && !mouthAging && (path.Contains("tunnel") || path.Contains("service dressing") || path.Contains("downstream service bay"));
+                bool cockpitAging = !hullAging && !mouthAging && !tunnelAging && path.Contains("foreground cockpit");
+                bool canUseProceduralAging = (hullAging || mouthAging || tunnelAging || cockpitAging) && !path.Contains("foreground pilot");
+                float agingUvScale = hullAging ? 0.72f : mouthAging ? 0.95f : tunnelAging ? 1.15f : 2.35f;
+                Texture2D agingTexture = hullAging || mouthAging ? heavyGrime : tunnelAging ? mediumGrime : subtleGrime;
+                bool rendererNeedsAgingMesh = false;
 
                 Material[] sourceMaterials = renderer.sharedMaterials;
                 if (sourceMaterials == null || sourceMaterials.Length == 0)
@@ -621,14 +655,149 @@ namespace DeepOrbitValidation
                     varied.a = color.a;
                     SetValidationBaseColor(copy, varied);
                     SetValidationSmoothness(copy, Mathf.Max(0.015f, GetValidationSmoothness(copy) * Mathf.Lerp(0.70f, 1.30f, StableHash01(path + "/smooth" + i))));
+                    if (canUseProceduralAging && !pressureFabric)
+                    {
+                        if (copy.HasProperty("baseColorTexture"))
+                        {
+                            copy.SetTexture("baseColorTexture", agingTexture);
+                            rendererNeedsAgingMesh = true;
+                        }
+                        if (copy.HasProperty("baseColorTexture_ST"))
+                        {
+                            float ox = StableHash01(path + "/ageox" + i);
+                            float oy = StableHash01(path + "/ageoy" + i);
+                            copy.SetVector("baseColorTexture_ST", new Vector4(1f, 1f, ox, oy));
+                        }
+                    }
                     variedMaterials[i] = copy;
                     changed = true;
                     variantCount++;
                 }
                 if (changed)
                     renderer.sharedMaterials = variedMaterials;
+                if (rendererNeedsAgingMesh)
+                {
+                    var filter = renderer.GetComponent<MeshFilter>();
+                    if (filter != null && filter.sharedMesh != null)
+                    {
+                        Mesh sourceMesh = filter.sharedMesh;
+                        if (!agedUvMeshes.TryGetValue(sourceMesh, out Mesh uvMesh))
+                        {
+                            uvMesh = CreateValidationPlanarUvMesh(sourceMesh, agingUvScale);
+                            agedUvMeshes[sourceMesh] = uvMesh;
+                        }
+                        filter.sharedMesh = uvMesh;
+                        proceduralAgingMeshes++;
+                    }
+                }
             }
             return variantCount;
+        }
+
+        private static Mesh CreateValidationPlanarUvMesh(Mesh source, float uvScale)
+        {
+            var copy = UnityEngine.Object.Instantiate(source);
+            copy.name = source.name + " validation planar grime UV";
+            Vector3[] vertices = copy.vertices;
+            Vector3[] normals = copy.normals;
+            var uvs = new Vector2[vertices.Length];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 normal = i < normals.Length ? normals[i] : Vector3.up;
+                Vector3 a = new Vector3(Mathf.Abs(normal.x), Mathf.Abs(normal.y), Mathf.Abs(normal.z));
+                Vector3 p = vertices[i];
+                if (a.x >= a.y && a.x >= a.z)
+                    uvs[i] = new Vector2(p.y, p.z) * uvScale;
+                else if (a.y >= a.z)
+                    uvs[i] = new Vector2(p.x, p.z) * uvScale;
+                else
+                    uvs[i] = new Vector2(p.x, p.y) * uvScale;
+            }
+            copy.uv = uvs;
+            return copy;
+        }
+
+        private static Texture2D CreateValidationGrimeTexture(string name, int seed, float amplitude)
+        {
+            const int size = 256;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false, false)
+            {
+                name = name,
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear,
+                anisoLevel = 4
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float v = y / (float)size;
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size;
+                    float large = ValidationFbm01(u, v, seed);
+                    float fine = ValidationTileableNoise(u * 32f, v * 32f, 32, 32, seed + 17);
+                    float verticalStreak = ValidationTileableNoise(u * 5f, v * 28f, 5, 28, seed + 31);
+                    float crossStreak = ValidationTileableNoise(u * 27f, v * 6f, 27, 6, seed + 47);
+                    float streak = Mathf.Max(verticalStreak, crossStreak * 0.72f);
+                    float dirt = large * 0.52f + streak * 0.33f + fine * 0.15f;
+                    float scratch = fine > 0.935f ? 0.10f : 0.0f;
+                    float value = Mathf.Clamp01(1.0f - amplitude * (dirt * 0.82f + scratch));
+                    float warm = 1.0f + (large - 0.5f) * 0.035f;
+                    byte r = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * warm), 0, 255);
+                    byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value), 0, 255);
+                    byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * (2.0f - warm)), 0, 255);
+                    pixels[y * size + x] = new Color32(r, g, b, 255);
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            return texture;
+        }
+
+        private static float ValidationFbm01(float u, float v, int seed)
+        {
+            float sum =
+                ValidationTileableNoise(u * 4f, v * 4f, 4, 4, seed) * 0.48f +
+                ValidationTileableNoise(u * 8f, v * 8f, 8, 8, seed + 1) * 0.27f +
+                ValidationTileableNoise(u * 16f, v * 16f, 16, 16, seed + 2) * 0.16f +
+                ValidationTileableNoise(u * 32f, v * 32f, 32, 32, seed + 3) * 0.09f;
+            return Mathf.Clamp01(sum);
+        }
+
+        private static float ValidationTileableNoise(float x, float y, int periodX, int periodY, int seed)
+        {
+            int x0 = Mathf.FloorToInt(x);
+            int y0 = Mathf.FloorToInt(y);
+            float tx = x - x0;
+            float ty = y - y0;
+            tx = tx * tx * (3f - 2f * tx);
+            ty = ty * ty * (3f - 2f * ty);
+            int xa = PositiveModulo(x0, periodX);
+            int xb = PositiveModulo(x0 + 1, periodX);
+            int ya = PositiveModulo(y0, periodY);
+            int yb = PositiveModulo(y0 + 1, periodY);
+            float a = ValidationLatticeHash(xa, ya, seed);
+            float b = ValidationLatticeHash(xb, ya, seed);
+            float c = ValidationLatticeHash(xa, yb, seed);
+            float d = ValidationLatticeHash(xb, yb, seed);
+            return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, tx), ty);
+        }
+
+        private static int PositiveModulo(int value, int modulus)
+        {
+            int result = value % modulus;
+            return result < 0 ? result + modulus : result;
+        }
+
+        private static float ValidationLatticeHash(int x, int y, int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1442695041);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                h ^= h >> 16;
+                return (h & 0xffff) / 65535f;
+            }
         }
 
         private static void MuteValidationButtonBase(Material material, string materialName)
@@ -949,6 +1118,47 @@ namespace DeepOrbitValidation
             material.SetOverrideTag("RenderType", "Transparent");
             material.renderQueue = (int)RenderQueue.Transparent;
             return material;
+        }
+
+        private static void CreateReference02PostVolume(GameObject root)
+        {
+            var volumeGo = new GameObject("reference02 validation post volume");
+            volumeGo.transform.SetParent(root.transform, false);
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 20f;
+            volume.weight = 1f;
+
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            profile.name = "reference02 validation-only lookdev profile";
+            volume.sharedProfile = profile;
+
+            var tonemapping = profile.Add<Tonemapping>(true);
+            tonemapping.mode.value = TonemappingMode.ACES;
+
+            var colorAdjustments = profile.Add<ColorAdjustments>(true);
+            colorAdjustments.postExposure.value = 0.55f;
+            colorAdjustments.contrast.value = 20f;
+            colorAdjustments.saturation.value = -5f;
+
+            var bloom = profile.Add<Bloom>(true);
+            bloom.threshold.value = 0.76f;
+            bloom.intensity.value = 0.52f;
+            bloom.scatter.value = 0.62f;
+            bloom.highQualityFiltering.value = true;
+
+            var vignette = profile.Add<Vignette>(true);
+            vignette.center.value = new Vector2(0.5f, 0.48f);
+            vignette.intensity.value = 0.17f;
+            vignette.smoothness.value = 0.48f;
+            vignette.rounded.value = false;
+
+            var grain = profile.Add<FilmGrain>(true);
+            grain.type.value = FilmGrainLookup.Thin1;
+            grain.intensity.value = 0.065f;
+            grain.response.value = 0.86f;
+
+            Debug.Log("Reference02 validation post-processing enabled: ACES tonemapping, restrained bloom, contrast, vignette and thin film grain");
         }
 
         private static void LogProjectedBounds(Camera camera, GameObject root, string label, string[] keywords)

@@ -53,7 +53,7 @@ namespace DeepOrbitValidation
 
             var cockpit = UnityEngine.Object.Instantiate(cockpitPrefab, Vector3.zero, Quaternion.identity, root.transform);
             cockpit.name = "foreground cockpit_console_canopy";
-            HideCompositionGlass(cockpit.transform);
+            ConfigureCompositionGlass(cockpit.transform);
             HideCompositionHud(cockpit.transform);
 
             // Static first-person embodiment layer sharing the cockpit source coordinate frame.
@@ -171,6 +171,7 @@ namespace DeepOrbitValidation
                 "production GF-731 right hull service wall",
                 new Vector3(3.48f, 2.10f, 7.15f));
             hullWall.transform.rotation = Quaternion.Euler(0f, -108f, 0f);
+            hullWall.transform.localScale = Vector3.one * 1.18f;
             SetLayerRecursively(hullWall, 11);
 
             // Floating cargo and the local ring/spine fragment establish the exterior scale cues
@@ -206,7 +207,10 @@ namespace DeepOrbitValidation
                 0.05f);
             if (earthMaterial.HasProperty("_BaseMap"))
                 earthMaterial.SetTexture("_BaseMap", CreateValidationEarthTexture());
+            if (earthMaterial.HasProperty("_BaseMap_ST"))
+                earthMaterial.SetVector("_BaseMap_ST", new Vector4(1f, 1f, 0.47f, 0f));
             earth.GetComponent<MeshRenderer>().sharedMaterial = earthMaterial;
+            LogEarthViewUv(earth);
             Vector3 earthCenter = earth.transform.position;
             Vector3 earthToCamera = camera.transform.position - earthCenter;
             float earthCameraDistance = earthToCamera.magnitude;
@@ -221,7 +225,7 @@ namespace DeepOrbitValidation
             Vector3 limbPlaneCenter = earthCenter + earthViewNormal * limbPlaneOffset;
             float[] atmosphereInnerRadii = { limbCircleRadius - 0.015f, limbCircleRadius + 0.05f, limbCircleRadius + 0.15f };
             float[] atmosphereOuterRadii = { limbCircleRadius + 0.05f, limbCircleRadius + 0.15f, limbCircleRadius + 0.32f };
-            float[] atmosphereAlpha = { 0.075f, 0.034f, 0.015f };
+            float[] atmosphereAlpha = { 0.110f, 0.045f, 0.018f };
             for (int bandIndex = 0; bandIndex < atmosphereInnerRadii.Length; bandIndex++)
             {
                 CreateAtmosphereBand(
@@ -241,10 +245,10 @@ namespace DeepOrbitValidation
             // cirrus while conforming to the curved front of the planet sphere.
             var cloudOuterMaterial = MakeTransparentUnlitValidationMaterial(
                 "earth cirrus outer validation material",
-                new Color(0.56f, 0.72f, 0.86f, 0.020f));
+                new Color(0.56f, 0.72f, 0.86f, 0.004f));
             var cloudInnerMaterial = MakeTransparentUnlitValidationMaterial(
                 "earth cirrus inner validation material",
-                new Color(0.76f, 0.86f, 0.94f, 0.048f));
+                new Color(0.76f, 0.86f, 0.94f, 0.008f));
             float[] cloudCenterX = { -13.0f, -11.8f, -10.8f, -9.7f };
             float[] cloudCenterY = { 0.18f, 0.52f, -0.02f, 0.36f };
             float[] cloudLength = { 2.7f, 2.4f, 2.8f, 2.0f };
@@ -336,12 +340,16 @@ namespace DeepOrbitValidation
             var hullFill = hullFillGo.AddComponent<Light>();
             hullFill.type = LightType.Directional;
             hullFill.color = new Color(1.0f, 0.88f, 0.72f, 1.0f);
-            hullFill.intensity = 2.30f;
+            hullFill.intensity = 1.72f;
             hullFill.shadows = LightShadows.Soft;
             hullFill.shadowStrength = 0.35f;
             hullFillGo.transform.rotation = Quaternion.Euler(14f, 72f, 0f);
 
             hullFill.cullingMask = 1 << 11;
+            var hullUpperKey = ValidationUtility.AddPointLight(root, "right hull upper validation falloff key", new Vector3(1.85f, 3.10f, 5.25f), 5.4f, 0.88f, new Color(1.0f, 0.82f, 0.60f));
+            hullUpperKey.cullingMask = 1 << 11;
+            var hullDownstreamKey = ValidationUtility.AddPointLight(root, "right hull downstream validation falloff key", new Vector3(2.15f, 1.55f, 9.10f), 5.8f, 0.34f, new Color(0.78f, 0.86f, 1.0f));
+            hullDownstreamKey.cullingMask = 1 << 11;
 
             // Dedicated exterior mouth key. The collar/ring need hard sunlit contrast like the
             // reference mouth, while the tunnel interior remains on its separate warmer/cooler layer.
@@ -469,6 +477,20 @@ namespace DeepOrbitValidation
                     visible = ModuleIn(workLightModules, moduleIndex);
                 renderer.enabled = visible;
             }
+            RotateNamedDressingGroup(dressing, "pipes", Mathf.Lerp(-1.8f, 1.8f, StableHash01("dressing pipe rotation " + moduleIndex)));
+            RotateNamedDressingGroup(dressing, "cable_tray", Mathf.Lerp(-2.2f, 2.2f, StableHash01("dressing tray rotation " + moduleIndex)));
+            RotateNamedDressingGroup(dressing, "service_duct", Mathf.Lerp(-1.4f, 1.4f, StableHash01("dressing duct rotation " + moduleIndex)));
+        }
+
+        private static void RotateNamedDressingGroup(GameObject dressing, string groupName, float degrees)
+        {
+            foreach (var transform in dressing.GetComponentsInChildren<Transform>(true))
+            {
+                if (transform.name != groupName)
+                    continue;
+                transform.localRotation = Quaternion.Euler(0f, 0f, degrees) * transform.localRotation;
+                return;
+            }
         }
 
         private static bool ModuleIn(int[] modules, int moduleIndex)
@@ -533,13 +555,71 @@ namespace DeepOrbitValidation
             Debug.Log("Reference02 validation tunnel lamp lens variations " + variedLenses);
         }
 
-        private static void HideCompositionGlass(Transform cockpitRoot)
+        private static void LogEarthViewUv(GameObject earth)
+        {
+            var filter = earth.GetComponent<MeshFilter>();
+            if (filter == null || filter.sharedMesh == null)
+                return;
+            Vector3 viewDirection = (new Vector3(0f, 1.170f, -0.900f) - earth.transform.position).normalized;
+            Vector3[] vertices = filter.sharedMesh.vertices;
+            Vector2[] uvs = filter.sharedMesh.uv;
+            int best = -1;
+            float bestDot = -1f;
+            for (int i = 0; i < vertices.Length && i < uvs.Length; i++)
+            {
+                float dot = Vector3.Dot(vertices[i].normalized, viewDirection);
+                if (dot > bestDot)
+                {
+                    bestDot = dot;
+                    best = i;
+                }
+            }
+            if (best >= 0)
+                Debug.Log("Reference02 earth camera-facing uv approximately " + uvs[best] + " vertex " + vertices[best]);
+        }
+
+        private static void ConfigureCompositionGlass(Transform cockpitRoot)
         {
             foreach (var renderer in cockpitRoot.GetComponentsInChildren<MeshRenderer>(true))
             {
                 string path = ValidationUtility.TransformPath(renderer.transform).ToLowerInvariant();
-                if (path.Contains("/canopy/glazing/") || path.Contains("hud_combiner_glass"))
+                if (path.Contains("hud_combiner_glass"))
+                {
                     renderer.enabled = false;
+                    continue;
+                }
+                if (!path.Contains("/canopy/glazing/"))
+                    continue;
+                bool frontPane = path.Contains("/front_lower") || path.Contains("/front_upper");
+                bool sidePane = path.Contains("/side_left") || path.Contains("/side_right");
+                Material[] sourceMaterials = renderer.sharedMaterials;
+                Material[] glassMaterials = new Material[sourceMaterials.Length];
+                for (int i = 0; i < sourceMaterials.Length; i++)
+                {
+                    Material source = sourceMaterials[i];
+                    if (source == null)
+                        continue;
+                    var copy = new Material(source);
+                    Color color = GetValidationBaseColor(copy);
+                    string materialName = source.name.ToLowerInvariant();
+                    if (materialName.Contains("edge"))
+                    {
+                        color.a = 0.22f;
+                        SetValidationSmoothness(copy, 0.58f);
+                    }
+                    else
+                    {
+                        color.a = frontPane ? 0.060f : sidePane ? 0.080f : 0.065f;
+                        SetValidationSmoothness(copy, 0.88f);
+                    }
+                    SetValidationMetallic(copy, 0.0f);
+                    SetValidationBaseColor(copy, color);
+                    glassMaterials[i] = copy;
+                }
+                renderer.sharedMaterials = glassMaterials;
+                renderer.enabled = true;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
             }
         }
 
@@ -682,6 +762,11 @@ namespace DeepOrbitValidation
                             localSaturationScale = saturationScale * 0.70f;
                             localValueScale = 0.56f;
                         }
+                        if (hullPart && materialName.Contains("identity_band_ochre"))
+                        {
+                            localSaturationScale = saturationScale * 0.90f;
+                            localValueScale = 0.90f;
+                        }
                         bool exteriorIvory =
                             (materialName.Contains("mouth_") && materialName.Contains("ivory")) ||
                             materialName.Contains("tunnel_shell_ivory") ||
@@ -725,9 +810,9 @@ namespace DeepOrbitValidation
             int variantCount = 0;
             proceduralAgingMeshes = 0;
             var agedUvMeshes = new Dictionary<Mesh, Mesh>();
-            Texture2D heavyGrime = CreateValidationGrimeTexture("validation heavy hull grime", 2311, 0.28f);
-            Texture2D mediumGrime = CreateValidationGrimeTexture("validation medium industrial grime", 7331, 0.19f);
-            Texture2D subtleGrime = CreateValidationGrimeTexture("validation subtle cockpit grime", 9173, 0.12f);
+            Texture2D heavyGrime = CreateValidationGrimeTexture("validation heavy hull grime", 2311, 0.34f);
+            Texture2D mediumGrime = CreateValidationGrimeTexture("validation medium industrial grime", 7331, 0.23f);
+            Texture2D subtleGrime = CreateValidationGrimeTexture("validation subtle cockpit grime", 9173, 0.14f);
             foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 string path = ValidationUtility.TransformPath(renderer.transform).ToLowerInvariant();
@@ -856,15 +941,21 @@ namespace DeepOrbitValidation
                 for (int x = 0; x < width; x++)
                 {
                     float u = x / (float)width;
-                    float oceanNoise = ValidationFbm01(u, v, 4013);
-                    float cloudNoise = ValidationFbm01(u + 0.17f, v * 0.82f, 8111);
-                    float cloudBand = ValidationTileableNoise(u * 5f, v * 12f, 5, 12, 8827);
-                    float cloudMask = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((cloudNoise * 0.68f + cloudBand * 0.32f - 0.56f) / 0.22f));
-                    float latitudeShade = Mathf.Lerp(0.78f, 1.08f, Mathf.Clamp01(1.0f - Mathf.Abs(v - 0.46f) * 1.4f));
-                    Color oceanDeep = new Color(0.010f, 0.055f, 0.145f, 1f);
-                    Color oceanLight = new Color(0.025f, 0.155f, 0.310f, 1f);
+                    float warpU = (ValidationFbm01(u, v, 9103) - 0.5f) * 0.14f;
+                    float warpV = (ValidationFbm01(u, v, 9171) - 0.5f) * 0.10f;
+                    float oceanNoise = ValidationFbm01(u + warpU * 0.35f, v + warpV * 0.35f, 4013);
+                    float cloudNoise = ValidationFbm01(u + 0.17f + warpU, v * 0.82f + warpV, 8111);
+                    float cloudBand = ValidationTileableNoise((u + warpU) * 4f, (v + warpV) * 8f, 4, 8, 8827);
+                    float cloudDetail = ValidationTileableNoise((u + warpU) * 18f, (v + warpV) * 36f, 18, 36, 9101);
+                    float cloudBase = cloudNoise * 0.70f + cloudBand * 0.30f;
+                    float cloudMask = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((cloudBase - 0.50f) / 0.24f));
+                    cloudMask = Mathf.Clamp01(cloudMask + (cloudDetail - 0.5f) * 0.24f * cloudMask);
+                    float latitudeShade = Mathf.Lerp(0.80f, 1.08f, Mathf.Clamp01(1.0f - Mathf.Abs(v - 0.46f) * 1.35f));
+                    Color oceanDeep = new Color(0.008f, 0.045f, 0.125f, 1f);
+                    Color oceanLight = new Color(0.020f, 0.135f, 0.285f, 1f);
                     Color ocean = Color.Lerp(oceanDeep, oceanLight, oceanNoise) * latitudeShade;
-                    Color cloud = new Color(0.60f, 0.72f, 0.84f, 1f);
+                    float cloudShade = Mathf.Lerp(0.74f, 1.0f, cloudDetail);
+                    Color cloud = new Color(0.58f * cloudShade, 0.70f * cloudShade, 0.82f * cloudShade, 1f);
                     Color final = Color.Lerp(ocean, cloud, cloudMask * 0.72f);
                     pixels[y * width + x] = final;
                 }
@@ -926,7 +1017,7 @@ namespace DeepOrbitValidation
                     float streakMaskX = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.64f) / 0.24f));
                     float streakMaskY = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.64f) / 0.24f));
                     float multidirectionalStain = (streakMaskX + streakMaskY) * 0.5f;
-                    float blotch = Mathf.Pow(large, 1.35f);
+                    float blotch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.25f) / 0.55f));
                     float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.58f) / 0.25f));
                     float dirt = blotch * 0.58f + patch * 0.25f + multidirectionalStain * 0.12f + fine * 0.05f;
                     float scratch = fine > 0.978f ? 0.025f : 0.0f;
@@ -1331,9 +1422,9 @@ namespace DeepOrbitValidation
             colorAdjustments.saturation.value = -5f;
 
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.value = 0.72f;
-            bloom.intensity.value = 0.62f;
-            bloom.scatter.value = 0.62f;
+            bloom.threshold.value = 0.78f;
+            bloom.intensity.value = 0.52f;
+            bloom.scatter.value = 0.55f;
             bloom.highQualityFiltering.value = true;
 
             var vignette = profile.Add<Vignette>(true);

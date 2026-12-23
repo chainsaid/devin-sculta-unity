@@ -323,6 +323,75 @@ display_screws = inst(_display_screw_proto,
   at=[panel_point(-0.215,0.765,0.052),panel_point(0.215,0.765,0.052),panel_point(-0.215,0.965,0.052),panel_point(0.215,0.965,0.052)],
   name="display_bezel_screw",group="cockpit/console/display/fasteners")
 
+# Validation-only central display symbology. These are physical emissive hard-surface
+# line solids seated just proud of the glass, not a final HUD shader, texture decal or
+# dynamic avionics implementation. They exist so reference-02 framing can validate
+# scale, density and green screen read while downstream shader work remains open.
+display_reticle_outer = pipe(0.078,0.0755,0.0026,segs=48)
+  | rot(90,0,0)
+  | rot(panel_angle,0,0)
+  | move(0,panel_py(0,0.865,0.056),0.865)
+  | mat("screen_hud_line_green_validation",color=(0.04,0.72,0.20),metallic=0.0,roughness=0.20,emissive=(0.01,0.62,0.08),emissive_strength=1.9)
+  | group("cockpit/console/display/validation_symbology")
+display_reticle_inner = pipe(0.034,0.0315,0.0026,segs=40)
+  | rot(90,0,0)
+  | rot(panel_angle,0,0)
+  | move(0,panel_py(0,0.865,0.057),0.865)
+  | mat("screen_hud_line_green_validation",color=(0.04,0.72,0.20),metallic=0.0,roughness=0.20,emissive=(0.01,0.62,0.08),emissive_strength=1.9)
+  | group("cockpit/console/display/validation_symbology")
+display_crosshair_horizontal = box(0.151,0.0025,0.0032)
+  | rot(panel_angle,0,0)
+  | move(0,panel_py(0,0.865,0.058),0.865)
+  | mat("screen_hud_line_green_validation",color=(0.04,0.72,0.20),metallic=0.0,roughness=0.20,emissive=(0.01,0.62,0.08),emissive_strength=1.9)
+  | group("cockpit/console/display/validation_symbology")
+display_crosshair_vertical = box(0.0032,0.0025,0.126)
+  | rot(panel_angle,0,0)
+  | move(0,panel_py(0,0.865,0.058),0.865)
+  | mat("screen_hud_line_green_validation",color=(0.04,0.72,0.20),metallic=0.0,roughness=0.20,emissive=(0.01,0.62,0.08),emissive_strength=1.9)
+  | group("cockpit/console/display/validation_symbology")
+
+# Corner ticks around the reticle and short data-scale bars along both screen edges.
+_screen_tick_proto = box(0.014,0.0024,0.0032)
+  | rot(panel_angle,0,0)
+  | mat("screen_hud_line_green_validation",color=(0.04,0.72,0.20),metallic=0.0,roughness=0.20,emissive=(0.01,0.62,0.08),emissive_strength=1.9)
+screen_reticle_ticks = inst(_screen_tick_proto,
+  at=[panel_point(-0.096,0.865,0.058),panel_point(0.096,0.865,0.058)],
+  name="screen_reticle_horizontal_tick",group="cockpit/console/display/validation_symbology")
+_screen_vertical_tick_proto = box(0.0032,0.0024,0.014)
+  | rot(panel_angle,0,0)
+  | mat("screen_hud_line_green_validation",color=(0.04,0.72,0.20),metallic=0.0,roughness=0.20,emissive=(0.01,0.62,0.08),emissive_strength=1.9)
+screen_reticle_vertical_ticks = inst(_screen_vertical_tick_proto,
+  at=[panel_point(0,0.936,0.058),panel_point(0,0.794,0.058)],
+  name="screen_reticle_vertical_tick",group="cockpit/console/display/validation_symbology")
+_screen_scale_bar_proto = box(0.020,0.0022,0.0028)
+  | rot(panel_angle,0,0)
+  | mat("screen_hud_line_dim_validation",color=(0.025,0.34,0.095),metallic=0.0,roughness=0.26,emissive=(0.005,0.28,0.025),emissive_strength=1.25)
+screen_scale_bars = inst(_screen_scale_bar_proto,
+  at=[panel_point(-0.158,0.800+0.018*i,0.057) for i in range(7)]
+   + [panel_point(0.138,0.800+0.018*i,0.057) for i in range(7)],
+  name="screen_data_scale_bar",group="cockpit/console/display/validation_symbology")
+
+# Tiny raised alphanumeric readouts. They are deliberately sparse and geometric so
+# they remain inspectable in the GLB rather than becoming a texture shortcut.
+screen_range_text = text3d("RNG 241",height=0.012,depth=0.0012)
+  | rot(0,180,0)
+  | rot(72,0,0)
+  | move(0.080,panel_py(0.120,0.929,0.058),0.929)
+  | mat("screen_hud_text_green_validation",color=(0.04,0.72,0.20),metallic=0.0,roughness=0.20,emissive=(0.01,0.62,0.08),emissive_strength=1.8)
+  | group("cockpit/console/display/validation_symbology/text")
+screen_rate_text = text3d("V -0.18",height=0.010,depth=0.0012)
+  | rot(0,180,0)
+  | rot(72,0,0)
+  | move(0.080,panel_py(0.120,0.806,0.058),0.806)
+  | mat("screen_hud_text_green_validation",color=(0.04,0.72,0.20),metallic=0.0,roughness=0.20,emissive=(0.01,0.62,0.08),emissive_strength=1.8)
+  | group("cockpit/console/display/validation_symbology/text")
+screen_align_text = text3d("ALIGN",height=0.010,depth=0.0012)
+  | rot(0,180,0)
+  | rot(72,0,0)
+  | move(-0.145,panel_py(-0.115,0.929,0.058),0.929)
+  | mat("screen_hud_text_green_validation",color=(0.04,0.72,0.20),metallic=0.0,roughness=0.20,emissive=(0.01,0.62,0.08),emissive_strength=1.8)
+  | group("cockpit/console/display/validation_symbology/text")
+
 # Glareshield and dust lip. The lip is a separate replaceable strip with visible
 # fasteners and a shallow overhang above the display/control surfaces.
 glareshield_slab = sheet([
@@ -472,67 +541,109 @@ fleet_label_text = text3d("GF-731",height=0.017,depth=0.0015)
   | mat("cockpit_label_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
   | group("cockpit/console/labels")
 
+# Additional hard-surface micro labels on previously blank downstream decal carriers.
+# These are deliberately tiny physical raised letters; final high-density label art
+# remains a later decal/texture pass.
+nav_micro_label = text3d("NAV",height=0.0065,depth=0.0008)
+  | rot(0,180,0)
+  | rot(72,0,0)
+  | move(-0.580,panel_py(-0.570,0.748,0.057),0.748)
+  | mat("cockpit_label_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
+  | group("cockpit/console/labels/micro")
+com_micro_label = text3d("COM",height=0.0065,depth=0.0008)
+  | rot(0,180,0)
+  | rot(72,0,0)
+  | move(-0.510,panel_py(-0.500,0.748,0.057),0.748)
+  | mat("cockpit_label_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
+  | group("cockpit/console/labels/micro")
+rcs_micro_label = text3d("RCS",height=0.0065,depth=0.0008)
+  | rot(0,180,0)
+  | rot(72,0,0)
+  | move(0.320,panel_py(0.330,0.748,0.057),0.748)
+  | mat("cockpit_label_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
+  | group("cockpit/console/labels/micro")
+pwr_micro_label = text3d("PWR",height=0.0065,depth=0.0008)
+  | rot(0,180,0)
+  | rot(72,0,0)
+  | move(0.390,panel_py(0.400,0.748,0.057),0.748)
+  | mat("cockpit_label_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
+  | group("cockpit/console/labels/micro")
+trim_micro_label = text3d("TRIM",height=0.0060,depth=0.0008)
+  | rot(0,180,0)
+  | rot(72,0,0)
+  | move(0.455,panel_py(0.470,0.748,0.057),0.748)
+  | mat("cockpit_label_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
+  | group("cockpit/console/labels/micro")
+o2_micro_label = text3d("O2",height=0.0065,depth=0.0008)
+  | rot(0,180,0)
+  | rot(72,0,0)
+  | move(-0.150,panel_py(-0.144,0.675,0.057),0.675)
+  | mat("cockpit_label_black",color=(0.018,0.021,0.021),metallic=0.08,roughness=0.58)
+  | group("cockpit/console/labels/micro")
+
 # -----------------------------------------------------------------------------
 # Dual pivot-ready control columns. Palm-width-scale rubber grips, separate boots,
 # shafts, trigger/hat buttons and base fasteners are independent inspectable parts.
 # The pivot points are static hierarchy affordances only; no control law or limits.
+# The columns are shifted 100 mm aft toward the pilot and their raised grips form
+# the close foreground docking-control silhouette required by the reference-02 view.
 
-left_column_base = cyl(0.055,0.028,segs=28,axis=z,at=(-0.365,0.120,0.310))
+left_column_base = cyl(0.055,0.028,segs=28,axis=z,at=(-0.365,0.220,0.310))
   | mat("control_column_base_dark",color=dark_steel,metallic=0.84,roughness=0.30)
-  | pivot((-0.365,0.120,0.310))
+  | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/base")
 left_column_boot = cone(0.052,0.026,0.070,segs=28)
-  | move(-0.365,0.120,0.358)
+  | move(-0.365,0.220,0.358)
   | mat("control_boot_rubber",color=rubber_black,metallic=0.02,roughness=0.84)
-  | pivot((-0.365,0.120,0.310))
+  | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/boot")
-left_column_shaft = tube([(-0.365,0.120,0.365),(-0.360,0.155,0.500),(-0.350,0.190,0.605)],r=0.020)
+left_column_shaft = tube([(-0.365,0.220,0.365),(-0.360,0.245,0.690),(-0.350,0.255,0.915)],r=0.020)
   | mat("control_column_shaft_steel",color=bright_steel,metallic=0.92,roughness=0.23)
-  | pivot((-0.365,0.120,0.310))
+  | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/shaft")
 left_column_grip = cyl(0.027,0.118,segs=24,axis=z)
   | rot(12,0,0)
-  | move(-0.348,0.207,0.655)
+  | move(-0.348,0.260,0.975)
   | mat("control_grip_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
-  | pivot((-0.365,0.120,0.310))
+  | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/grip")
-left_grip_top_trigger = box(0.040,0.024,0.018,at=(-0.348,0.200,0.718))
+left_grip_top_trigger = box(0.040,0.024,0.018,at=(-0.348,0.253,1.038))
   | bevel(all,0.003,segs=1)
   | mat("control_trigger_amber",color=amber,metallic=0.0,roughness=0.28,emissive=(1.0,0.20,0.01),emissive_strength=0.9)
-  | pivot((-0.365,0.120,0.310))
+  | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/grip")
-left_grip_hat_switch = cyl(0.010,0.010,segs=18,axis=x,at=(-0.323,0.215,0.668))
+left_grip_hat_switch = cyl(0.010,0.010,segs=18,axis=x,at=(-0.323,0.268,0.988))
   | mat("control_hat_dark",color=console_dark,metallic=0.20,roughness=0.58)
-  | pivot((-0.365,0.120,0.310))
+  | pivot((-0.365,0.220,0.310))
   | group("cockpit/controls/left_column/grip")
 
-right_column_base = cyl(0.055,0.028,segs=28,axis=z,at=(0.365,0.120,0.310))
+right_column_base = cyl(0.055,0.028,segs=28,axis=z,at=(0.365,0.220,0.310))
   | mat("control_column_base_dark",color=dark_steel,metallic=0.84,roughness=0.30)
-  | pivot((0.365,0.120,0.310))
+  | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/base")
 right_column_boot = cone(0.052,0.026,0.070,segs=28)
-  | move(0.365,0.120,0.358)
+  | move(0.365,0.220,0.358)
   | mat("control_boot_rubber",color=rubber_black,metallic=0.02,roughness=0.84)
-  | pivot((0.365,0.120,0.310))
+  | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/boot")
-right_column_shaft = tube([(0.365,0.120,0.365),(0.360,0.155,0.500),(0.350,0.190,0.605)],r=0.020)
+right_column_shaft = tube([(0.365,0.220,0.365),(0.360,0.245,0.690),(0.350,0.255,0.915)],r=0.020)
   | mat("control_column_shaft_steel",color=bright_steel,metallic=0.92,roughness=0.23)
-  | pivot((0.365,0.120,0.310))
+  | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/shaft")
 right_column_grip = cyl(0.027,0.118,segs=24,axis=z)
   | rot(12,0,0)
-  | move(0.348,0.207,0.655)
+  | move(0.348,0.260,0.975)
   | mat("control_grip_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
-  | pivot((0.365,0.120,0.310))
+  | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/grip")
-right_grip_top_trigger = box(0.040,0.024,0.018,at=(0.348,0.200,0.718))
+right_grip_top_trigger = box(0.040,0.024,0.018,at=(0.348,0.253,1.038))
   | bevel(all,0.003,segs=1)
   | mat("control_trigger_amber",color=amber,metallic=0.0,roughness=0.28,emissive=(1.0,0.20,0.01),emissive_strength=0.9)
-  | pivot((0.365,0.120,0.310))
+  | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/grip")
-right_grip_hat_switch = cyl(0.010,0.010,segs=18,axis=x,at=(0.323,0.215,0.668))
+right_grip_hat_switch = cyl(0.010,0.010,segs=18,axis=x,at=(0.323,0.268,0.988))
   | mat("control_hat_dark",color=console_dark,metallic=0.20,roughness=0.58)
-  | pivot((0.365,0.120,0.310))
+  | pivot((0.365,0.220,0.310))
   | group("cockpit/controls/right_column/grip")
 
 # Molded rubber grip ribs are separate shallow rings seated around the handgrips.
@@ -540,13 +651,13 @@ _grip_rib_proto = torus(0.0285,0.0021,segs=22,rings=6)
   | rot(12,0,0)
   | mat("grip_rib_rubber",color=(0.050,0.053,0.050),metallic=0.0,roughness=0.88)
 control_grip_ribs = inst(_grip_rib_proto,
-  at=[(-0.348,0.2128,0.6276),(-0.348,0.207,0.655),(-0.348,0.2012,0.6824),(0.348,0.2128,0.6276),(0.348,0.207,0.655),(0.348,0.2012,0.6824)],
+  at=[(-0.348,0.2658,0.9476),(-0.348,0.260,0.975),(-0.348,0.2542,1.0024),(0.348,0.2658,0.9476),(0.348,0.260,0.975),(0.348,0.2542,1.0024)],
   name="control_grip_rib",group="cockpit/controls/column_grip_ribs")
 
 _column_bolt = cyl(0.0055,0.008,segs=14,axis=z)
   | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
 control_column_bolts = inst(_column_bolt,
-  at=[(-0.405,0.090,0.327),(-0.325,0.090,0.327),(-0.405,0.150,0.327),(-0.325,0.150,0.327),(0.325,0.090,0.327),(0.405,0.090,0.327),(0.325,0.150,0.327),(0.405,0.150,0.327)],
+  at=[(-0.405,0.190,0.327),(-0.325,0.190,0.327),(-0.405,0.250,0.327),(-0.325,0.250,0.327),(0.325,0.190,0.327),(0.405,0.190,0.327),(0.325,0.250,0.327),(0.405,0.250,0.327)],
   name="control_column_base_bolt",group="cockpit/controls/column_fasteners")
 
 # -----------------------------------------------------------------------------
@@ -602,6 +713,86 @@ hud_projector_shroud = pipe(0.034,0.027,0.025,segs=28)
   | move(0,-0.286,1.094)
   | mat("hud_projector_shroud_dark",color=dark_steel,metallic=0.84,roughness=0.30)
   | group("cockpit/hud/projector")
+
+# Validation-only combiner symbology: physical emissive line solids lying just on the
+# pilot side of the transparent combiner. This intentionally is not a shader, texture
+# projection, light tunnel or dynamic HUD implementation; it validates composition,
+# scale and occlusion only.
+hud_reticle_ring = pipe(0.031,0.0285,0.0022,segs=44)
+  | rot(107,0,0)
+  | move(0,-0.086,1.190)
+  | mat("hud_symbol_green_validation",color=(0.05,0.82,0.24),metallic=0.0,roughness=0.18,alpha=0.88,emissive=(0.01,0.72,0.09),emissive_strength=2.15)
+  | group("cockpit/hud/combiner/validation_symbology")
+hud_reticle_horizontal = box(0.088,0.0020,0.0025)
+  | rot(17,0,0)
+  | move(0,-0.085,1.190)
+  | mat("hud_symbol_green_validation",color=(0.05,0.82,0.24),metallic=0.0,roughness=0.18,alpha=0.88,emissive=(0.01,0.72,0.09),emissive_strength=2.15)
+  | group("cockpit/hud/combiner/validation_symbology")
+hud_reticle_vertical = box(0.0025,0.0020,0.066)
+  | rot(17,0,0)
+  | move(0,-0.085,1.190)
+  | mat("hud_symbol_green_validation",color=(0.05,0.82,0.24),metallic=0.0,roughness=0.18,alpha=0.88,emissive=(0.01,0.72,0.09),emissive_strength=2.15)
+  | group("cockpit/hud/combiner/validation_symbology")
+_hud_tick_proto = box(0.012,0.0020,0.0024)
+  | rot(17,0,0)
+  | mat("hud_symbol_green_validation",color=(0.05,0.82,0.24),metallic=0.0,roughness=0.18,alpha=0.88,emissive=(0.01,0.72,0.09),emissive_strength=2.15)
+hud_reticle_ticks = inst(_hud_tick_proto,
+  at=[(-0.046,-0.085,1.190),(0.046,-0.085,1.190)],
+  name="hud_reticle_side_tick",group="cockpit/hud/combiner/validation_symbology")
+_hud_vertical_tick_proto = box(0.0024,0.0020,0.012)
+  | rot(17,0,0)
+  | mat("hud_symbol_green_validation",color=(0.05,0.82,0.24),metallic=0.0,roughness=0.18,alpha=0.88,emissive=(0.01,0.72,0.09),emissive_strength=2.15)
+hud_reticle_vertical_ticks = inst(_hud_vertical_tick_proto,
+  at=[(0,-0.077,1.232),(0,-0.093,1.148)],
+  name="hud_reticle_vertical_tick",group="cockpit/hud/combiner/validation_symbology")
+hud_alignment_caret_left = box(0.022,0.0020,0.0025)
+  | rot(17,0,0)
+  | rot(0,0,28)
+  | move(-0.018,-0.080,1.223)
+  | mat("hud_symbol_green_validation",color=(0.05,0.82,0.24),metallic=0.0,roughness=0.18,alpha=0.88,emissive=(0.01,0.72,0.09),emissive_strength=2.15)
+  | group("cockpit/hud/combiner/validation_symbology")
+hud_alignment_caret_right = box(0.022,0.0020,0.0025)
+  | rot(17,0,0)
+  | rot(0,0,-28)
+  | move(0.018,-0.080,1.223)
+  | mat("hud_symbol_green_validation",color=(0.05,0.82,0.24),metallic=0.0,roughness=0.18,alpha=0.88,emissive=(0.01,0.72,0.09),emissive_strength=2.15)
+  | group("cockpit/hud/combiner/validation_symbology")
+
+# Additional HUD projector/combiner hard-surface detail: cooling fins, adjustment
+# knobs, clamp blocks, fasteners and a rigid service pigtail. These are physical
+# construction parts independent of the validation-only symbology above.
+_hud_cooling_fin = box(0.014,0.052,0.018)
+  | bevel(all,0.002,segs=1)
+  | mat("hud_projector_fin_dark",color=(0.070,0.080,0.080),metallic=0.78,roughness=0.32)
+hud_projector_cooling_fins = inst(_hud_cooling_fin,
+  at=[(-0.070,-0.220,1.136),(-0.035,-0.220,1.136),(0.0,-0.220,1.136),(0.035,-0.220,1.136),(0.070,-0.220,1.136)],
+  name="hud_projector_cooling_fin",group="cockpit/hud/projector/cooling")
+_hud_adjust_knob = cyl(0.015,0.012,segs=20,axis=x)
+  | mat("rotary_knob_rubber",color=(0.030,0.036,0.036),metallic=0.06,roughness=0.76)
+hud_projector_adjust_knobs = inst(_hud_adjust_knob,
+  at=[(-0.111,-0.225,1.096),(0.111,-0.225,1.096)],
+  name="hud_projector_adjust_knob",group="cockpit/hud/projector/adjusters")
+hud_combiner_left_clamp = box(0.034,0.025,0.030,at=(-0.171,-0.055,1.073))
+  | bevel(all,0.004,segs=1)
+  | mat("hud_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | pivot((0,-0.054,1.075))
+  | group("cockpit/hud/combiner/frame/clamps")
+hud_combiner_right_clamp = box(0.034,0.025,0.030,at=(0.171,-0.055,1.073))
+  | bevel(all,0.004,segs=1)
+  | mat("hud_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | pivot((0,-0.054,1.075))
+  | group("cockpit/hud/combiner/frame/clamps")
+_hud_frame_screw = cyl(0.0038,0.005,segs=14,axis=y)
+  | mat("cockpit_fastener_dark",color=(0.10,0.11,0.11),metallic=0.88,roughness=0.26)
+hud_frame_screws = inst(_hud_frame_screw,
+  at=[(-0.171,-0.040,1.073),(0.171,-0.040,1.073),(-0.155,-0.126,1.304),(0.155,-0.126,1.304)],
+  name="hud_frame_screw",group="cockpit/hud/combiner/fasteners")
+hud_projector_pigtail = tube([(0.070,-0.184,1.090),(0.112,-0.150,1.055),(0.128,-0.110,1.010)],r=0.006)
+  | mat("service_cable_black",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cockpit/hud/projector/service_routing")
+hud_pigtail_connector = cyl(0.010,0.025,segs=16,axis=y,at=(0.128,-0.103,1.004))
+  | mat("service_connector_dark",color=dark_steel,metallic=0.82,roughness=0.30)
+  | group("cockpit/hud/projector/service_routing")
 
 # -----------------------------------------------------------------------------
 # Angular canopy frame. Centerline key points produce a hexagonal front hoop,

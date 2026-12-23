@@ -1923,6 +1923,18 @@ namespace DeepOrbitValidation
                     new DetailSpec("throat_depth_closeup", new[] { "rear_gate", "throat_floor", "far_gate_light_lens", "gate_inner_liner" }, new Vector3(0.25f, 0.14f, 1f), 1.42f, false, false, "open rectangular throat, rear frame, guide rails, inner liners and service lights"),
                     new DetailSpec("machinery_pipe_closeup", new[] { "gate_right_valve_body", "gate_right_valve_cap", "gate_upper_machine_body" }, new Vector3(0.32f, 0.18f, 1f), 1.55f, false, false, "right-side end-gate valve body/cap, upper machine housing and adjacent pipe hardware in context")
                 },
+                ["docking_tunnel_service_dressing"] = new[]
+                {
+                    new DetailSpec("walkway_pipe_closeup", new[] { "walkway_deck", "walkway_grate", "process_pipe_red", "process_pipe_clamp" }, new Vector3(0.32f, 0.18f, 1f), 1.42f, false, false, "bolted lower service walkway grating, supports and separate clamped process pipes"),
+                    new DetailSpec("cable_tray_duct_closeup", new[] { "cable_tray_bottom", "tray_cable", "service_duct_body", "service_duct_seam" }, new Vector3(0.30f, 0.20f, 1f), 1.48f, false, false, "open cable tray with separate wire colors, hangers and segmented upper service duct"),
+                    new DetailSpec("work_light_patch_closeup", new[] { "work_lamp_housing", "work_lamp_lens", "ceiling_patch_plate", "open_inspection_recess" }, new Vector3(0.28f, 0.18f, 1f), 1.42f, false, false, "hooded validation work light, uneven repair plates, fasteners and open inspection pocket")
+                },
+                ["docking_gate_downstream_bay"] = new[]
+                {
+                    new DetailSpec("receding_frame_closeup", new[] { "downbay_frame_post", "downbay_frame_lintel", "downbay_lamp_lens", "downbay_guide_rail" }, new Vector3(0.28f, 0.16f, 1f), 1.55f, false, false, "receding rectangular frame hoops, floor rails, panel seams and practical-light construction"),
+                    new DetailSpec("downbay_services_closeup", new[] { "left_red_pipe", "left_copper_pipe", "ceiling_cable_tray", "downbay_pipe_clamp" }, new Vector3(0.30f, 0.20f, 1f), 1.45f, false, false, "clamped side pipe runs, ceiling cable tray, straps and colored service separation"),
+                    new DetailSpec("far_hatch_closeup", new[] { "far_hatch_leaf", "far_hatch_window", "far_hatch_wheel", "hatch_side_edge_light" }, new Vector3(0.24f, 0.14f, 1f), 1.38f, false, false, "layered far pressure hatch, window, hinges, wheel, fasteners and explicitly validation-only edge glow")
+                },
                 ["gf731_hull_service_wall"] = new[]
                 {
                     new DetailSpec("identity_band_closeup", new[] { "gf731_hull_text", "hull_warning_triangle" }, new Vector3(0.24f, 0.12f, 1f), 1.30f, false, false, "raised GF-731 hull text and warning mark against the segmented yellow identity band"),
@@ -2010,8 +2022,14 @@ namespace DeepOrbitValidation
                     new DetailSpec("console_macro", new[] { "center_panel_plate", "display_bezel", "display_glass", "toggle_switch", "indicator_lamp", "rotary_trim_knob", "green_console_button" }, new Vector3(0.10f, 0.05f, -1f), 1.32f, false, false, "pilot-side dense console macro: layered panels, display bezel/glass, toggles, indicators, labels and fasteners"),
                     new DetailSpec("canopy_seal_frame_macro", new[] { "canopy_corner_joint_0", "canopy_frame_bolt_0" }, new Vector3(0.65f, 0.18f, 0.75f), 1.50f, false, false, "canopy lower frame/coaming macro: angular frame thickness, corner joints, rubber seal compression and fasteners"),
                     new DetailSpec("controls_closeup", new[] { "left_column_grip", "right_column_grip", "control_grip_rib", "left_grip", "right_grip", "control_column_base" }, new Vector3(0.22f, 0.18f, -0.96f), 1.36f, false, false, "dual control-column closeup: pivot-ready shafts, boots, ribbed hand grips, triggers and base fasteners"),
-                    new DetailSpec("hud_combiner_closeup", new[] { "hud_combiner", "hud_projector" }, new Vector3(0.28f, 0.22f, -0.94f), 1.34f, false, false, "physical HUD combiner glass, frame rails, hinge/supports and projector lens without projected-symbol cheat graphics"),
+                    new DetailSpec("hud_combiner_closeup", new[] { "hud_combiner", "hud_projector" }, new Vector3(0.28f, 0.22f, -0.94f), 1.34f, false, false, "physical HUD combiner glass, frame rails, hinge/supports, projector hardware and explicitly validation-only geometric symbology"),
                     new DetailSpec("service_connector_closeup", new[] { "underside_access", "service_connector_block", "service_connector_black_insert", "service_connector_red_insert" }, new Vector3(0.25f, 0.18f, -0.95f), 1.35f, false, false, "pilot-side underside access panel and service-connector closeup with cable tails in context")
+                },
+                ["pilot_station_crew"] = new[]
+                {
+                    new DetailSpec("glove_contact_closeup", new[] { "left_middle_finger", "right_middle_finger", "glove_dorsal_armor", "glove_finger_armor", "blue_wrist_pressure" }, new Vector3(0.16f, 0.18f, -0.97f), 1.34f, false, false, "pilot-side armored glove contact: separate fingers, dark flexible joints, ivory scales, blue wrist pressure rings and grip-side construction"),
+                    new DetailSpec("forearm_armor_closeup", new[] { "left_forearm_armor", "right_forearm_armor", "orange_pressure_suit_band", "forearm_fabric_fold" }, new Vector3(0.30f, 0.22f, -0.93f), 1.36f, false, false, "faceted suit sleeves, overlapping armor shells, fabric-fold geometry and orange pressure-suit bands"),
+                    new DetailSpec("seat_harness_closeup", new[] { "center_harness_buckle", "harness_shoulder_adjuster", "left_shoulder_strap", "right_shoulder_strap", "seat_back_cushion" }, new Vector3(0.20f, 0.18f, -0.96f), 1.34f, false, false, "seat cushion, four-point harness webbing, adjusters, buckle and headrest construction")
                 },
                 ["cockpit_canopy_service_kit"] = new[]
                 {

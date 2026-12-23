@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -34,10 +35,11 @@ namespace DeepOrbitValidation
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.025f, 0.035f, 0.055f, 1.0f);
+            RenderSettings.ambientLight = new Color(0.014f, 0.020f, 0.036f, 1.0f);
             RenderSettings.fog = false;
 
             var cockpitPrefab = LoadPrefab("cockpit_console_canopy");
+            var pilotCrewPrefab = LoadPrefab("pilot_station_crew");
             var tunnelRingPrefab = LoadPrefab("docking_tunnel_ring");
             var tunnelMidPrefab = LoadPrefab("docking_tunnel_midsection");
             var cargoPrefab = LoadPrefab("cargo_canister");
@@ -45,10 +47,20 @@ namespace DeepOrbitValidation
             var mouthCollarPrefab = LoadPrefab("docking_mouth_armor_collar");
             var hullWallPrefab = LoadPrefab("gf731_hull_service_wall");
             var farGatePrefab = LoadPrefab("docking_tunnel_far_end_gate");
+            var serviceDressingPrefab = LoadPrefab("docking_tunnel_service_dressing");
+            var downstreamBayPrefab = LoadPrefab("docking_gate_downstream_bay");
 
             var cockpit = UnityEngine.Object.Instantiate(cockpitPrefab, Vector3.zero, Quaternion.identity, root.transform);
             cockpit.name = "foreground cockpit_console_canopy";
             HideCompositionGlass(cockpit.transform);
+            HideCompositionHud(cockpit.transform);
+
+            // Static first-person embodiment layer sharing the cockpit source coordinate frame.
+            // Its armored gloves wrap the raised control-column grips; the seat/harness remains
+            // physically present behind the camera even where the same-angle framing crops it.
+            var pilotCrew = UnityEngine.Object.Instantiate(pilotCrewPrefab, Vector3.zero, Quaternion.identity, root.transform);
+            pilotCrew.name = "foreground pilot_station_crew";
+            pilotCrew.transform.position = new Vector3(0f, 0.130f, -0.060f);
 
             // The source cockpit uses -Y as nose-forward. After glTF conversion that forward
             // direction is Unity +Z, so the pilot camera sits slightly behind the control columns
@@ -85,14 +97,27 @@ namespace DeepOrbitValidation
                     new Vector3(0f, 1.30f, 6.88f + i * 0.98f));
             }
 
+            // Sparse construction/service dressing tiles overlay selected plain midsections.
+            // They use the same 0.98 m pitch but are deliberately not present in every module:
+            // the tunnel should read as a partially fitted pressure tube, not a decorative repeat.
+            int[] dressedModules = { 1, 4, 8, 12 };
+            foreach (int moduleIndex in dressedModules)
+            {
+                ValidationUtility.InstantiateAsset(
+                    serviceDressingPrefab,
+                    root,
+                    "sparse tunnel service dressing " + moduleIndex,
+                    new Vector3(0f, 1.30f, 6.88f + moduleIndex * 0.98f));
+            }
+
             // Practical lights inside the tunnel: alternating warm/cool small sources create the
             // receding ring cadence that the static emissive lenses only identify geometrically.
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < 8; i++)
             {
-                float z = 6.35f + i * 1.18f;
-                Color color = i % 2 == 0 ? new Color(1.0f, 0.58f, 0.24f) : new Color(0.55f, 0.75f, 1.0f);
-                ValidationUtility.AddPointLight(root, "tunnel practical left " + i, new Vector3(-1.45f, 2.42f, z), 3.8f, 2.6f, color);
-                ValidationUtility.AddPointLight(root, "tunnel practical right " + i, new Vector3(1.45f, 2.42f, z + 0.35f), 3.8f, 2.1f, color);
+                float z = 6.55f + i * 1.72f;
+                Color color = i % 2 == 0 ? new Color(1.0f, 0.54f, 0.20f) : new Color(0.48f, 0.68f, 1.0f);
+                ValidationUtility.AddPointLight(root, "tunnel practical left " + i, new Vector3(-1.45f, 2.42f, z), 3.4f, 1.45f, color);
+                ValidationUtility.AddPointLight(root, "tunnel practical right " + i, new Vector3(1.45f, 2.42f, z + 0.48f), 3.4f, 1.20f, color);
             }
             ValidationUtility.AddPointLight(root, "far tunnel amber glow", new Vector3(0f, 0.75f, 19.6f), 7.5f, 4.0f, new Color(1.0f, 0.42f, 0.12f));
 
@@ -110,16 +135,16 @@ namespace DeepOrbitValidation
 
             // Floating cargo and the local ring/spine fragment establish the exterior scale cues
             // visible through the left canopy in the reference.
-            var cargoNear = ValidationUtility.InstantiateAsset(cargoPrefab, root, "floating cargo near left", new Vector3(-2.55f, 1.72f, 5.15f));
+            var cargoNear = ValidationUtility.InstantiateAsset(cargoPrefab, root, "floating cargo near left", new Vector3(-2.30f, 1.92f, 4.75f));
             cargoNear.transform.rotation = Quaternion.Euler(8f, 27f, 13f);
-            cargoNear.transform.localScale = Vector3.one * 0.74f;
-            var cargoFar = ValidationUtility.InstantiateAsset(cargoPrefab, root, "floating cargo far left", new Vector3(-3.45f, 2.55f, 8.35f));
+            cargoNear.transform.localScale = Vector3.one * 0.88f;
+            var cargoFar = ValidationUtility.InstantiateAsset(cargoPrefab, root, "floating cargo far left", new Vector3(-3.10f, 2.65f, 7.35f));
             cargoFar.transform.rotation = Quaternion.Euler(-11f, -18f, 23f);
-            cargoFar.transform.localScale = Vector3.one * 0.48f;
+            cargoFar.transform.localScale = Vector3.one * 0.58f;
 
-            var ringFragment = ValidationUtility.InstantiateAsset(ringExteriorPrefab, root, "upper left ghost ring fragment", new Vector3(-5.30f, 4.30f, 11.30f));
+            var ringFragment = ValidationUtility.InstantiateAsset(ringExteriorPrefab, root, "upper left ghost ring fragment", new Vector3(-4.60f, 3.65f, 8.90f));
             ringFragment.transform.rotation = Quaternion.Euler(4f, 18f, -8f);
-            ringFragment.transform.localScale = Vector3.one * 0.54f;
+            ringFragment.transform.localScale = Vector3.one * 0.72f;
 
             // Simple Earth/horizon approximation outside the left canopy. A very large
             // sphere gives a curved planet limb instead of a flat validation backdrop.
@@ -144,6 +169,21 @@ namespace DeepOrbitValidation
                 new Vector3(0f, 1.30f, 21.04f));
             farGate.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
+            // Constructed shallow downstream service bay behind the transfer gate. In source
+            // coordinates the bay recedes in +Y; with the established import inversion and the
+            // same 180-degree yaw as the gate, that direction continues away from the camera.
+            // Its first hoop overlaps the gate rear frame by a few centimeters as a physical
+            // bedding/continuation layer rather than leaving a black void.
+            var downstreamBay = ValidationUtility.InstantiateAsset(
+                downstreamBayPrefab,
+                root,
+                "production downstream service bay beyond far gate",
+                new Vector3(0f, 1.30f, 21.26f));
+            downstreamBay.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            ValidationUtility.AddPointLight(root, "downstream bay near warm practical", new Vector3(0f, 2.20f, 22.10f), 2.8f, 1.6f, new Color(1.0f, 0.48f, 0.14f));
+            ValidationUtility.AddPointLight(root, "downstream bay far warm practical", new Vector3(0f, 2.20f, 23.55f), 3.2f, 1.9f, new Color(1.0f, 0.38f, 0.08f));
+            ValidationUtility.AddPointLight(root, "downstream hatch cold spill", new Vector3(0f, 1.20f, 24.25f), 1.8f, 0.75f, new Color(0.32f, 0.65f, 1.0f));
+
             // Strong exterior sun and subdued cockpit practicals. The foreground remains much darker
             // than the exterior, while amber console lights preserve the reference's warm instrument accents.
             var sunGo = new GameObject("exterior sun key");
@@ -151,10 +191,10 @@ namespace DeepOrbitValidation
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.0f, 0.88f, 0.72f, 1.0f);
-            sun.intensity = 2.05f;
+            sun.intensity = 1.82f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.78f;
-            sunGo.transform.rotation = Quaternion.Euler(28f, -32f, 8f);
+            sunGo.transform.rotation = Quaternion.Euler(34f, -48f, 8f);
             RenderSettings.sun = sun;
 
             var fillGo = new GameObject("cool space fill");
@@ -180,8 +220,10 @@ namespace DeepOrbitValidation
 
             ValidationUtility.AddPointLight(root, "left console amber practical", new Vector3(-0.50f, 0.95f, 0.08f), 1.25f, 1.35f, new Color(1.0f, 0.39f, 0.08f));
             ValidationUtility.AddPointLight(root, "right console amber practical", new Vector3(0.50f, 0.95f, 0.08f), 1.25f, 1.15f, new Color(1.0f, 0.39f, 0.08f));
-            ValidationUtility.AddPointLight(root, "central screen green spill", new Vector3(0f, 1.02f, 0.15f), 0.85f, 0.65f, new Color(0.05f, 0.65f, 0.28f));
+            ValidationUtility.AddPointLight(root, "central screen green spill", new Vector3(0f, 0.94f, 0.02f), 0.34f, 0.055f, new Color(0.05f, 0.65f, 0.28f));
             ValidationUtility.AddPointLight(root, "canopy overhead warm practical", new Vector3(0f, 1.68f, 0.10f), 1.15f, 0.70f, new Color(1.0f, 0.50f, 0.16f));
+
+            TuneTunnelValidationMaterials(root);
 
             string projectRoot = Directory.GetParent(Application.dataPath).FullName;
             string validationRoot = Directory.GetParent(projectRoot).FullName;
@@ -189,6 +231,8 @@ namespace DeepOrbitValidation
             Directory.CreateDirectory(screenshotDir);
             RenderCameraVariant(camera, screenshotDir, "reference02_same_angle", new Vector3(0f, 1.160f, -0.700f), new Vector3(0f, 1.130f, 7.4f), 66f);
             RenderCameraVariant(camera, screenshotDir, "reference02_test_lower_same_exterior", new Vector3(0f, 1.160f, -0.350f), new Vector3(0f, 1.130f, 7.4f), 66f);
+            RenderCameraVariant(camera, screenshotDir, "reference02_test_high_eye", new Vector3(0f, 1.245f, -0.780f), new Vector3(0f, 1.145f, 7.4f), 66f);
+            RenderCameraVariant(camera, screenshotDir, "reference02_test_high_forward", new Vector3(0f, 1.230f, -0.560f), new Vector3(0f, 1.135f, 7.4f), 66f);
             Debug.Log("Reference02 camera variant shots written under " + screenshotDir);
 
             Directory.CreateDirectory("Assets/ValidationScenes");
@@ -204,6 +248,53 @@ namespace DeepOrbitValidation
                 if (path.Contains("/canopy/glazing/") || path.Contains("hud_combiner_glass"))
                     renderer.enabled = false;
             }
+        }
+
+        private static void HideCompositionHud(Transform cockpitRoot)
+        {
+            foreach (var renderer in cockpitRoot.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                string path = ValidationUtility.TransformPath(renderer.transform).ToLowerInvariant();
+                if (path.Contains("/cockpit/hud/") || path.Contains("hud_"))
+                    renderer.enabled = false;
+            }
+        }
+
+        private static void TuneTunnelValidationMaterials(GameObject root)
+        {
+            var tunedMaterials = new HashSet<Material>();
+            int scannedMaterials = 0;
+            int tunedMaterialsCount = 0;
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                string path = ValidationUtility.TransformPath(renderer.transform).ToLowerInvariant();
+                bool tunnelPart = path.Contains("tunnel") || path.Contains("downstream service bay") || path.Contains("service dressing");
+                if (!tunnelPart)
+                    continue;
+                foreach (var material in renderer.sharedMaterials)
+                {
+                    if (material == null || tunedMaterials.Contains(material))
+                        continue;
+                    tunedMaterials.Add(material);
+                    scannedMaterials++;
+                    string materialName = material.name.ToLowerInvariant();
+                    if (materialName.Contains("lens") || materialName.Contains("light") || materialName.Contains("lamp") || materialName.Contains("status"))
+                        continue;
+                    if (!(materialName.StartsWith("mid_") || materialName.StartsWith("dressing_") || materialName.StartsWith("downbay_") || materialName.StartsWith("gate_") || materialName.StartsWith("far_gate") || materialName.StartsWith("throat_") || materialName.StartsWith("rear_")))
+                        continue;
+                    tunedMaterialsCount++;
+                    if (material.HasProperty("_Metallic"))
+                        material.SetFloat("_Metallic", Mathf.Min(material.GetFloat("_Metallic"), 0.32f));
+                    if (material.HasProperty("_Smoothness"))
+                        material.SetFloat("_Smoothness", Mathf.Min(material.GetFloat("_Smoothness"), 0.24f));
+                    if (material.HasProperty("_BaseColor") && !materialName.Contains("ochre") && !materialName.Contains("yellow") && !materialName.Contains("copper") && !materialName.Contains("red"))
+                    {
+                        Color color = material.GetColor("_BaseColor");
+                        material.SetColor("_BaseColor", new Color(color.r * 0.72f, color.g * 0.74f, color.b * 0.76f, color.a));
+                    }
+                }
+            }
+            Debug.Log("Reference02 tunnel material tuning scanned " + scannedMaterials + " shared materials, tuned " + tunedMaterialsCount);
         }
 
         private static void RenderCameraVariant(Camera camera, string screenshotDir, string name, Vector3 position, Vector3 target, float fov)

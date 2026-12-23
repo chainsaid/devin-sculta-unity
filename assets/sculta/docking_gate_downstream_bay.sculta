@@ -1,0 +1,306 @@
+# Deep Orbit — downstream service bay visible through the reference-02 far-end gate
+# Meters, Z-up. Tunnel axis is Y; approach is from source -Y and the bay recedes in
+# source +Y behind docking_tunnel_far_end_gate. This is a shallow but constructed
+# downstream interior: receding rectangular frames, wall panels, floor rails, pipes,
+# cable tray, machinery, work lights and a far pressure hatch with edge glow.
+
+units("m")
+
+ivory = (0.50,0.50,0.45)
+old_ivory = (0.35,0.36,0.33)
+dark_steel = (0.060,0.070,0.070)
+worn_steel = (0.22,0.24,0.235)
+bright_steel = (0.46,0.48,0.46)
+rubber_black = (0.014,0.018,0.020)
+oxide_yellow = (0.68,0.35,0.040)
+copper = (0.60,0.19,0.040)
+pipe_red = (0.32,0.022,0.012)
+warm_lamp = (1.0,0.48,0.12)
+cold_lamp = (0.45,0.76,1.0)
+green_lamp = (0.05,0.65,0.20)
+amber = (1.0,0.30,0.03)
+
+# -----------------------------------------------------------------------------
+# Receding rectangular frame stations. Each hoop is built from separate posts,
+# lintels and sill members so the view through the gate has manufactured parallax.
+_frame_post = box(0.105,0.13,2.16)
+  | bevel(all,0.006,segs=1)
+  | mat("downbay_frame_dark",color=dark_steel,metallic=0.84,roughness=0.32)
+downbay_frame_posts = inst(_frame_post,
+  at=[(-0.655,0.72+0.58*i,0) for i in range(5)]
+   + [(0.655,0.72+0.58*i,0) for i in range(5)],
+  name="downbay_frame_post",group="downstream_bay/frames")
+_frame_lintel = box(1.42,0.13,0.105)
+  | bevel(all,0.006,segs=1)
+  | mat("downbay_frame_dark",color=dark_steel,metallic=0.84,roughness=0.32)
+downbay_frame_lintels = inst(_frame_lintel,
+  at=[(0,0.72+0.58*i,1.025) for i in range(5)],
+  name="downbay_frame_lintel",group="downstream_bay/frames")
+_frame_sill = box(1.42,0.13,0.105)
+  | bevel(all,0.006,segs=1)
+  | mat("downbay_frame_dark",color=dark_steel,metallic=0.84,roughness=0.32)
+downbay_frame_sills = inst(_frame_sill,
+  at=[(0,0.72+0.58*i,-1.025) for i in range(5)],
+  name="downbay_frame_sill",group="downstream_bay/frames")
+
+# Frame fasteners facing the approach camera.
+_frame_bolt = cyl(0.012,0.016,segs=12,axis=y)
+  | mat("downbay_bolt_dark",color=(0.070,0.078,0.078),metallic=0.90,roughness=0.25)
+downbay_frame_bolts = inst(_frame_bolt,
+  at=[(-0.655,0.65+0.58*i,-0.72) for i in range(5)]
+   + [(-0.655,0.65+0.58*i,0.72) for i in range(5)]
+   + [(0.655,0.65+0.58*i,-0.72) for i in range(5)]
+   + [(0.655,0.65+0.58*i,0.72) for i in range(5)]
+   + [(-0.38,0.65+0.58*i,1.025) for i in range(5)]
+   + [(0.38,0.65+0.58*i,1.025) for i in range(5)],
+  name="downbay_frame_bolt",group="downstream_bay/frames/fasteners")
+
+# -----------------------------------------------------------------------------
+# Segmented side/top/bottom wall panels between frame stations. Alternating worn
+# ivory/dark panels break the downstream interior into construction bays.
+_side_panel = box(0.055,0.50,1.82)
+  | bevel(all,0.005,segs=1)
+  | mat("downbay_wall_panel_darkivory",color=old_ivory,metallic=0.38,roughness=0.52)
+downbay_side_panels = inst(_side_panel,
+  at=[(-0.690,1.00+0.58*i,0) for i in range(4)]
+   + [(0.690,1.00+0.58*i,0) for i in range(4)],
+  name="downbay_side_panel",group="downstream_bay/walls")
+_ceiling_panel = box(1.22,0.50,0.055)
+  | bevel(all,0.005,segs=1)
+  | mat("downbay_ceiling_panel_dark",color=(0.105,0.118,0.118),metallic=0.68,roughness=0.42)
+downbay_ceiling_panels = inst(_ceiling_panel,
+  at=[(0,1.00+0.58*i,1.060) for i in range(4)],
+  name="downbay_ceiling_panel",group="downstream_bay/walls")
+_floor_panel = box(1.22,0.50,0.060)
+  | bevel(all,0.005,segs=1)
+  | mat("downbay_floor_panel_dark",color=(0.090,0.105,0.105),metallic=0.76,roughness=0.40)
+downbay_floor_panels = inst(_floor_panel,
+  at=[(0,1.00+0.58*i,-1.060) for i in range(4)],
+  name="downbay_floor_panel",group="downstream_bay/walls")
+
+# Wall-panel seam strips and small screw rows.
+_side_seam = box(0.030,0.028,1.76)
+  | mat("downbay_panel_seam_dark",color=(0.030,0.036,0.036),metallic=0.65,roughness=0.42)
+downbay_side_panel_seams = inst(_side_seam,
+  at=[(-0.654,1.00+0.58*i,0) for i in range(4)]
+   + [(0.654,1.00+0.58*i,0) for i in range(4)],
+  name="downbay_side_panel_seam",group="downstream_bay/walls/seams")
+_wall_screw = cyl(0.0055,0.007,segs=12,axis=x)
+  | mat("downbay_bolt_dark",color=(0.070,0.078,0.078),metallic=0.90,roughness=0.25)
+downbay_wall_screws = inst(_wall_screw,
+  at=[(-0.650,0.90+0.58*i,-0.72) for i in range(4)]
+   + [(-0.650,0.90+0.58*i,0.72) for i in range(4)]
+   + [(0.650,0.90+0.58*i,-0.72) for i in range(4)]
+   + [(0.650,0.90+0.58*i,0.72) for i in range(4)],
+  name="downbay_wall_screw",group="downstream_bay/walls/fasteners")
+
+# -----------------------------------------------------------------------------
+# Floor grate, cargo guide rails and rail fasteners continuing the tunnel logic.
+floor_grate_frame = union([
+  box(0.78,2.46,0.045,at=(0,2.00,-1.005)),
+  box(0.050,2.48,0.080,at=(-0.43,2.00,-0.985)),
+  box(0.050,2.48,0.080,at=(0.43,2.00,-0.985))
+])
+  | mat("downbay_floor_grate_dark",color=(0.075,0.088,0.088),metallic=0.78,roughness=0.40)
+  | group("downstream_bay/floor/grating")
+_floor_cross_slat = box(0.74,0.028,0.024)
+  | mat("downbay_floor_grate_steel",color=(0.14,0.15,0.145),metallic=0.82,roughness=0.38)
+floor_grate_slats = inst(_floor_cross_slat,
+  at=[(0,0.86+0.16*i,-0.955) for i in range(15)],
+  name="downbay_floor_grate_slat",group="downstream_bay/floor/grating")
+_guide_rail = cyl(0.022,2.48,segs=16,axis=y)
+  | mat("downbay_guide_rail_yellow",color=oxide_yellow,metallic=0.32,roughness=0.44)
+downbay_guide_rails = inst(_guide_rail,
+  at=[(-0.25,2.00,-0.925),(0.25,2.00,-0.925)],
+  name="downbay_guide_rail",group="downstream_bay/floor/guide_rails")
+_rail_clip = box(0.060,0.034,0.028)
+  | bevel(all,0.004,segs=1)
+  | mat("downbay_rail_clip_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+downbay_rail_clips = inst(_rail_clip,
+  at=[(-0.25,1.0+0.42*i,-0.900) for i in range(6)]
+   + [(0.25,1.0+0.42*i,-0.900) for i in range(6)],
+  name="downbay_rail_clip",group="downstream_bay/floor/guide_rails")
+
+# -----------------------------------------------------------------------------
+# Side service pipes and clamps. Different diameters/colors keep the downstream bay
+# mechanically legible even in the small central view through the gate.
+left_red_pipe = cyl(0.026,2.36,segs=16,axis=y,at=(-0.615,2.02,0.43))
+  | mat("downbay_pipe_red",color=pipe_red,metallic=0.08,roughness=0.68)
+  | group("downstream_bay/services/pipes")
+left_copper_pipe = cyl(0.020,2.36,segs=16,axis=y,at=(-0.615,2.02,0.59))
+  | mat("downbay_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("downstream_bay/services/pipes")
+right_black_cable = cyl(0.018,2.36,segs=14,axis=y,at=(0.615,2.02,0.46))
+  | mat("downbay_cable_black",color=rubber_black,metallic=0.03,roughness=0.82)
+  | group("downstream_bay/services/cables")
+right_copper_pipe = cyl(0.023,2.36,segs=16,axis=y,at=(0.615,2.02,-0.45))
+  | mat("downbay_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("downstream_bay/services/pipes")
+_pipe_clamp = box(0.045,0.032,0.14)
+  | bevel(all,0.004,segs=1)
+  | mat("downbay_pipe_clamp_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+downbay_pipe_clamps = inst(_pipe_clamp,
+  at=[(-0.600,1.05+0.46*i,0.51) for i in range(5)]
+   + [(0.600,1.05+0.46*i,0.46) for i in range(5)]
+   + [(0.600,1.05+0.46*i,-0.45) for i in range(5)],
+  name="downbay_pipe_clamp",group="downstream_bay/services/clamps")
+
+# Ceiling cable tray and separate cable runs.
+ceiling_cable_tray = box(0.24,2.36,0.045,at=(-0.34,2.02,0.965))
+  | bevel(all,0.004,segs=1)
+  | mat("downbay_cable_tray_dark",color=(0.070,0.080,0.080),metallic=0.78,roughness=0.38)
+  | group("downstream_bay/services/cable_tray")
+tray_cable_black = cyl(0.014,2.32,segs=14,axis=y,at=(-0.38,2.02,0.930))
+  | mat("downbay_cable_black",color=rubber_black,metallic=0.03,roughness=0.82)
+  | group("downstream_bay/services/cable_tray")
+tray_cable_red = cyl(0.011,2.32,segs=14,axis=y,at=(-0.32,2.02,0.930))
+  | mat("downbay_pipe_red",color=pipe_red,metallic=0.08,roughness=0.68)
+  | group("downstream_bay/services/cable_tray")
+tray_cable_copper = cyl(0.010,2.32,segs=14,axis=y,at=(-0.27,2.02,0.930))
+  | mat("downbay_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("downstream_bay/services/cable_tray")
+_tray_strap = box(0.27,0.032,0.035)
+  | mat("downbay_pipe_clamp_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+ceiling_tray_straps = inst(_tray_strap,
+  at=[(-0.34,1.05+0.46*i,0.940) for i in range(5)],
+  name="downbay_ceiling_tray_strap",group="downstream_bay/services/cable_tray")
+
+# -----------------------------------------------------------------------------
+# Work/practical lights at frame stations. The lenses are geometric emissive solids
+# for validation only; final fixture illumination/shading remains downstream.
+_lamp_housing = box(0.19,0.055,0.070)
+  | bevel(all,0.006,segs=1)
+  | mat("downbay_lamp_housing_dark",color=(0.045,0.052,0.052),metallic=0.78,roughness=0.34)
+downbay_lamp_housings = inst(_lamp_housing,
+  at=[(0,0.70+0.58*i,0.940) for i in range(5)],
+  name="downbay_lamp_housing",group="downstream_bay/lighting")
+_lamp_lens_warm = box(0.145,0.018,0.035)
+  | mat("downbay_lamp_lens_warm",color=warm_lamp,metallic=0.0,roughness=0.16,emissive=(1.0,0.25,0.018),emissive_strength=2.7)
+downbay_lamp_lenses = inst(_lamp_lens_warm,
+  at=[(0,0.672+0.58*i,0.940) for i in range(5)],
+  name="downbay_lamp_lens",group="downstream_bay/lighting")
+
+# Alternating small status lights on the side walls.
+_status_bezel = cyl(0.016,0.014,segs=16,axis=x)
+  | mat("downbay_status_bezel_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+downbay_status_bezels = inst(_status_bezel,
+  at=[(-0.620,1.02+0.58*i,-0.22) for i in range(4)]
+   + [(0.620,1.02+0.58*i,0.20) for i in range(4)],
+  name="downbay_status_bezel",group="downstream_bay/lighting/status")
+_status_lens_green = cyl(0.010,0.008,segs=14,axis=x)
+  | mat("downbay_status_green",color=green_lamp,metallic=0.0,roughness=0.18,emissive=(0.01,0.48,0.06),emissive_strength=1.8)
+downbay_status_green_lenses = inst(_status_lens_green,
+  at=[(-0.612,1.02+0.58*i,-0.22) for i in range(4)],
+  name="downbay_status_green_lens",group="downstream_bay/lighting/status")
+_status_lens_amber = cyl(0.010,0.008,segs=14,axis=x)
+  | mat("downbay_status_amber",color=amber,metallic=0.0,roughness=0.18,emissive=(1.0,0.12,0.005),emissive_strength=1.8)
+downbay_status_amber_lenses = inst(_status_lens_amber,
+  at=[(0.612,1.02+0.58*i,0.20) for i in range(4)],
+  name="downbay_status_amber_lens",group="downstream_bay/lighting/status")
+
+# -----------------------------------------------------------------------------
+# Machinery and maintenance equipment in the penultimate bay, kept asymmetric and
+# physically connected to the pipe/cable system.
+left_machine_cabinet = box(0.34,0.30,0.58,at=(-0.47,2.72,0.16))
+  | bevel(all,0.010,segs=1)
+  | mat("downbay_machine_dark",color=(0.10,0.115,0.115),metallic=0.78,roughness=0.36)
+  | group("downstream_bay/machinery")
+left_machine_cover = box(0.28,0.035,0.48,at=(-0.47,2.555,0.16))
+  | bevel(all,0.005,segs=1)
+  | mat("downbay_machine_cover_ivory",color=ivory,metallic=0.36,roughness=0.50)
+  | pivot((-0.59,2.555,0.16))
+  | group("downstream_bay/machinery")
+right_accumulator_body = cyl(0.16,0.42,segs=24,axis=z,at=(0.45,2.70,-0.34))
+  | mat("downbay_accumulator_ivory",color=ivory,metallic=0.40,roughness=0.48)
+  | group("downstream_bay/machinery")
+right_accumulator_top = cyl(0.10,0.08,segs=20,axis=z,at=(0.45,2.70,-0.09))
+  | mat("downbay_machine_dark",color=(0.10,0.115,0.115),metallic=0.78,roughness=0.36)
+  | group("downstream_bay/machinery")
+right_accumulator_pipe = tube([(0.45,2.70,-0.08),(0.45,2.70,0.18),(0.61,2.70,0.18)],r=0.016)
+  | mat("downbay_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("downstream_bay/machinery/plumbing")
+_machine_status_lens = cyl(0.012,0.010,segs=14,axis=y)
+  | mat("downbay_status_green",color=green_lamp,metallic=0.0,roughness=0.18,emissive=(0.01,0.48,0.06),emissive_strength=1.8)
+machine_status_lenses = inst(_machine_status_lens,
+  at=[(-0.37,2.545,0.02),(0.45,2.46,-0.18)],
+  name="downbay_machine_status_lens",group="downstream_bay/machinery/status")
+
+# -----------------------------------------------------------------------------
+# Far pressure bulkhead and closed hatch. The hatch is a constructed endpoint, not a
+# black cap: layered leaf, window, hinge barrels, wheel, perimeter seal, warning blocks
+# and narrow validation-emissive edge leaks implying a lit volume beyond.
+bulkhead_left_wall = box(0.28,0.16,2.14,at=(-0.57,3.28,0))
+  | mat("downbay_bulkhead_dark",color=(0.070,0.080,0.080),metallic=0.78,roughness=0.38)
+  | group("downstream_bay/far_bulkhead")
+bulkhead_right_wall = box(0.28,0.16,2.14,at=(0.57,3.28,0))
+  | mat("downbay_bulkhead_dark",color=(0.070,0.080,0.080),metallic=0.78,roughness=0.38)
+  | group("downstream_bay/far_bulkhead")
+bulkhead_top_wall = box(0.86,0.16,0.38,at=(0,3.28,0.88))
+  | mat("downbay_bulkhead_dark",color=(0.070,0.080,0.080),metallic=0.78,roughness=0.38)
+  | group("downstream_bay/far_bulkhead")
+bulkhead_bottom_wall = box(0.86,0.16,0.38,at=(0,3.28,-0.88))
+  | mat("downbay_bulkhead_dark",color=(0.070,0.080,0.080),metallic=0.78,roughness=0.38)
+  | group("downstream_bay/far_bulkhead")
+
+far_hatch_leaf = box(0.72,0.090,1.42,at=(0,3.19,0))
+  | bevel(all,0.018,segs=2)
+  | mat("downbay_hatch_ivory",color=ivory,metallic=0.42,roughness=0.48)
+  | pivot((-0.34,3.19,0))
+  | group("downstream_bay/far_bulkhead/hatch")
+far_hatch_inner_plate = box(0.56,0.026,1.18,at=(0,3.135,0))
+  | bevel(all,0.010,segs=1)
+  | mat("downbay_hatch_inner_dark",color=(0.12,0.135,0.135),metallic=0.72,roughness=0.40)
+  | pivot((-0.34,3.19,0))
+  | group("downstream_bay/far_bulkhead/hatch")
+far_hatch_window_frame = box(0.28,0.024,0.24,at=(0,3.116,0.34))
+  | bevel(all,0.008,segs=1)
+  | mat("downbay_hatch_window_frame",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("downstream_bay/far_bulkhead/hatch")
+far_hatch_window_glass = box(0.20,0.012,0.15,at=(0,3.100,0.34))
+  | mat("downbay_hatch_window_glass",color=(0.015,0.09,0.10),metallic=0.05,roughness=0.18,alpha=0.72,emissive=(0.005,0.10,0.11),emissive_strength=0.5)
+  | group("downstream_bay/far_bulkhead/hatch")
+far_hatch_wheel = torus(0.115,0.012,segs=24,rings=8)
+  | rot(90,0,0)
+  | move(0,3.085,-0.20)
+  | mat("downbay_hatch_wheel_steel",color=bright_steel,metallic=0.90,roughness=0.24)
+  | pivot((0,3.085,-0.20))
+  | group("downstream_bay/far_bulkhead/hatch/wheel")
+far_hatch_wheel_hub = cyl(0.026,0.045,segs=18,axis=y,at=(0,3.085,-0.20))
+  | mat("downbay_hatch_wheel_steel",color=bright_steel,metallic=0.90,roughness=0.24)
+  | pivot((0,3.085,-0.20))
+  | group("downstream_bay/far_bulkhead/hatch/wheel")
+_hinge_barrel = cyl(0.035,0.18,segs=18,axis=z)
+  | mat("downbay_hinge_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+far_hatch_hinges = inst(_hinge_barrel,
+  at=[(-0.39,3.16,-0.43),(-0.39,3.16,0.43)],
+  name="far_hatch_hinge_barrel",group="downstream_bay/far_bulkhead/hatch/hinges")
+
+# Thin validation-emissive leaks around the hatch perimeter. They are geometric strips,
+# not post-processing bloom or a final light-shaft effect.
+_hatch_edge_light = box(0.012,0.010,1.30)
+  | mat("downbay_hatch_edge_warm_validation",color=warm_lamp,metallic=0.0,roughness=0.16,emissive=(1.0,0.22,0.012),emissive_strength=2.6)
+hatch_side_edge_lights = inst(_hatch_edge_light,
+  at=[(-0.365,3.085,0),(0.365,3.085,0)],
+  name="hatch_side_edge_light",group="downstream_bay/far_bulkhead/hatch/edge_lights")
+_hatch_top_edge_light = box(0.70,0.010,0.012)
+  | mat("downbay_hatch_edge_warm_validation",color=warm_lamp,metallic=0.0,roughness=0.16,emissive=(1.0,0.22,0.012),emissive_strength=2.6)
+hatch_top_bottom_edge_lights = inst(_hatch_top_edge_light,
+  at=[(0,3.085,0.715),(0,3.085,-0.715)],
+  name="hatch_top_bottom_edge_light",group="downstream_bay/far_bulkhead/hatch/edge_lights")
+
+# Hatch perimeter bolts and caution/identification blocks.
+_hatch_bolt = cyl(0.010,0.014,segs=12,axis=y)
+  | mat("downbay_bolt_dark",color=(0.070,0.078,0.078),metallic=0.90,roughness=0.25)
+far_hatch_bolts = inst(_hatch_bolt,
+  at=[(-0.29,3.09,-0.57),(0.29,3.09,-0.57),(-0.29,3.09,0.57),(0.29,3.09,0.57),(-0.29,3.09,0),(0.29,3.09,0)],
+  name="far_hatch_bolt",group="downstream_bay/far_bulkhead/hatch/fasteners")
+_caution_block = box(0.12,0.018,0.040)
+  | mat("downbay_caution_yellow",color=oxide_yellow,metallic=0.18,roughness=0.56)
+far_hatch_caution_blocks = inst(_caution_block,
+  at=[(-0.24,3.08,-0.73),(-0.08,3.08,-0.73),(0.08,3.08,-0.73),(0.24,3.08,-0.73)],
+  name="far_hatch_caution_block",group="downstream_bay/far_bulkhead/trim")
+
+# Deterministic checks.
+section(far_hatch_leaf,0.0)
+clearance(left_red_pipe,left_copper_pipe)
+clearance(floor_grate_frame,left_red_pipe)

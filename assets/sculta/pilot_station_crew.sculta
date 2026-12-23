@@ -1,0 +1,462 @@
+# Deep Orbit — reference-02 pilot station crew/contact master
+# Meters, Z-up. Shares the cockpit_console_canopy coordinate frame: forward is -Y,
+# the pilot/camera sits at +Y, and the raised control grips are near z=0.80.
+# This is a static hard-surface/polyhedral embodiment layer: seat, harness, suit
+# sleeves, armored gloves and control-contact geometry. It is not a rigged body,
+# cloth simulation, skin mesh or final cinematic costume.
+
+units("m")
+
+# Preview/identification materials only. Final fabric weave, dirt, abrasion and
+# cinematic lighting remain downstream validation-material work.
+suit_ivory = (0.69,0.68,0.61)
+suit_shadow = (0.42,0.43,0.39)
+suit_fabric = (0.55,0.56,0.51)
+glove_ivory = (0.74,0.73,0.66)
+glove_joint = (0.075,0.085,0.084)
+rubber_black = (0.018,0.024,0.026)
+seat_shell = (0.095,0.110,0.108)
+seat_cushion = (0.055,0.070,0.070)
+harness_webbing = (0.055,0.065,0.064)
+harness_edge = (0.72,0.42,0.055)
+oxide_orange = (0.82,0.31,0.035)
+wrist_blue = (0.025,0.22,0.62)
+cyan_lit = (0.03,0.72,0.95)
+amber = (1.0,0.45,0.05)
+dark_steel = (0.105,0.120,0.118)
+worn_steel = (0.34,0.36,0.35)
+bright_steel = (0.52,0.54,0.52)
+
+# Rectangular sharp-edged structural beam along an arbitrary two-point path.
+def beam_rect(path,w,h) = sweep([(-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2)],path,closed=false)
+
+# Faceted suit-limb profile. The eight-sided section keeps the arms hard-surface
+# rather than organic/smooth while remaining watertight and manufacturable.
+def oct_profile(r) = [
+  (r,0),(0.707*r,0.707*r),(0,r),(-0.707*r,0.707*r),
+  (-r,0),(-0.707*r,-0.707*r),(0,-r),(0.707*r,-0.707*r)
+]
+
+# -----------------------------------------------------------------------------
+# Seat support structure, cushion shell, bolsters and headrest.
+
+left_seat_rail = beam_rect([(-0.245,0.390,0.170),(-0.245,0.875,0.170)],0.050,0.060)
+  | bevel(all,0.005,segs=1)
+  | mat("pilot_seat_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("pilot/seat/frame")
+right_seat_rail = beam_rect([(0.245,0.390,0.170),(0.245,0.875,0.170)],0.050,0.060)
+  | bevel(all,0.005,segs=1)
+  | mat("pilot_seat_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("pilot/seat/frame")
+seat_front_crossmember = beam_rect([(-0.280,0.410,0.190),(0.280,0.410,0.190)],0.055,0.060)
+  | bevel(all,0.005,segs=1)
+  | mat("pilot_seat_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("pilot/seat/frame")
+seat_rear_crossmember = beam_rect([(-0.280,0.830,0.190),(0.280,0.830,0.190)],0.055,0.060)
+  | bevel(all,0.005,segs=1)
+  | mat("pilot_seat_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("pilot/seat/frame")
+seat_pedestal = box(0.330,0.360,0.170,at=(0,0.625,0.245))
+  | bevel(all,0.018,segs=2)
+  | mat("pilot_seat_pedestal_worn",color=seat_shell,metallic=0.72,roughness=0.40)
+  | group("pilot/seat/frame")
+
+seat_pan_shell = box(0.560,0.500,0.095,at=(0,0.610,0.345))
+  | bevel(all,0.035,segs=3)
+  | mat("pilot_seat_shell_dark",color=seat_shell,metallic=0.66,roughness=0.42)
+  | group("pilot/seat/pan")
+seat_pan_cushion = box(0.500,0.430,0.070,at=(0,0.590,0.405))
+  | bevel(all,0.040,segs=4)
+  | mat("pilot_seat_cushion_fabric",color=seat_cushion,metallic=0.02,roughness=0.82)
+  | group("pilot/seat/pan")
+left_pan_bolster = box(0.090,0.430,0.095)
+  | rot(0,0,-5)
+  | move(-0.275,0.595,0.410)
+  | bevel(all,0.025,segs=3)
+  | mat("pilot_seat_bolster_fabric",color=(0.070,0.086,0.085),metallic=0.02,roughness=0.80)
+  | group("pilot/seat/pan/bolsters")
+right_pan_bolster = box(0.090,0.430,0.095)
+  | rot(0,0,5)
+  | move(0.275,0.595,0.410)
+  | bevel(all,0.025,segs=3)
+  | mat("pilot_seat_bolster_fabric",color=(0.070,0.086,0.085),metallic=0.02,roughness=0.80)
+  | group("pilot/seat/pan/bolsters")
+
+seat_back_frame = box(0.570,0.115,0.610)
+  | rot(-7,0,0)
+  | move(0,0.875,0.680)
+  | bevel(all,0.035,segs=3)
+  | mat("pilot_seat_shell_dark",color=seat_shell,metallic=0.66,roughness=0.42)
+  | group("pilot/seat/back")
+seat_back_cushion = box(0.500,0.080,0.540)
+  | rot(-7,0,0)
+  | move(0,0.810,0.695)
+  | bevel(all,0.045,segs=4)
+  | mat("pilot_seat_cushion_fabric",color=seat_cushion,metallic=0.02,roughness=0.82)
+  | group("pilot/seat/back")
+left_back_bolster = box(0.085,0.090,0.500)
+  | rot(-7,0,0)
+  | rot(0,0,-4)
+  | move(-0.265,0.805,0.690)
+  | bevel(all,0.025,segs=3)
+  | mat("pilot_seat_bolster_fabric",color=(0.070,0.086,0.085),metallic=0.02,roughness=0.80)
+  | group("pilot/seat/back/bolsters")
+right_back_bolster = box(0.085,0.090,0.500)
+  | rot(-7,0,0)
+  | rot(0,0,4)
+  | move(0.265,0.805,0.690)
+  | bevel(all,0.025,segs=3)
+  | mat("pilot_seat_bolster_fabric",color=(0.070,0.086,0.085),metallic=0.02,roughness=0.80)
+  | group("pilot/seat/back/bolsters")
+headrest_shell = box(0.350,0.120,0.185)
+  | rot(-7,0,0)
+  | move(0,0.935,1.035)
+  | bevel(all,0.040,segs=3)
+  | mat("pilot_seat_shell_dark",color=seat_shell,metallic=0.66,roughness=0.42)
+  | group("pilot/seat/headrest")
+headrest_pad = box(0.290,0.070,0.130)
+  | rot(-7,0,0)
+  | move(0,0.872,1.040)
+  | bevel(all,0.035,segs=3)
+  | mat("pilot_seat_cushion_fabric",color=seat_cushion,metallic=0.02,roughness=0.82)
+  | group("pilot/seat/headrest")
+
+# Seat-frame fasteners and cushion seam strips.
+_seat_frame_bolt = cyl(0.0065,0.008,segs=16,axis=z)
+  | mat("pilot_seat_fastener_dark",color=(0.09,0.10,0.10),metallic=0.88,roughness=0.26)
+seat_frame_bolts = inst(_seat_frame_bolt,
+  at=[(-0.245,0.430,0.204),(0.245,0.430,0.204),(-0.245,0.820,0.204),(0.245,0.820,0.204),(-0.130,0.430,0.337),(0.130,0.430,0.337),(-0.130,0.790,0.337),(0.130,0.790,0.337)],
+  name="seat_frame_bolt",group="pilot/seat/fasteners")
+_seat_seam = box(0.010,0.360,0.008)
+  | mat("seat_cushion_seam",color=(0.025,0.031,0.031),metallic=0.0,roughness=0.88)
+seat_pan_seams = inst(_seat_seam,
+  at=[(-0.130,0.585,0.444),(0.130,0.585,0.444)],
+  name="seat_pan_cushion_seam",group="pilot/seat/upholstery_seams")
+
+# -----------------------------------------------------------------------------
+# Four-point harness. The straps are static hard-surface webbing resting on the
+# seat because there is no rigged torso in this validation master.
+left_shoulder_strap = box(0.060,0.022,0.455)
+  | rot(-7,0,0)
+  | rot(0,0,-5)
+  | move(-0.135,0.755,0.735)
+  | bevel(all,0.006,segs=1)
+  | mat("harness_webbing_dark",color=harness_webbing,metallic=0.0,roughness=0.86)
+  | mat("harness_edge_ochre",color=harness_edge,metallic=0.0,roughness=0.72,faces=rim)
+  | group("pilot/harness/shoulder")
+right_shoulder_strap = box(0.060,0.022,0.455)
+  | rot(-7,0,0)
+  | rot(0,0,5)
+  | move(0.135,0.755,0.735)
+  | bevel(all,0.006,segs=1)
+  | mat("harness_webbing_dark",color=harness_webbing,metallic=0.0,roughness=0.86)
+  | mat("harness_edge_ochre",color=harness_edge,metallic=0.0,roughness=0.72,faces=rim)
+  | group("pilot/harness/shoulder")
+left_lap_strap = box(0.300,0.055,0.020)
+  | rot(0,-8,-4)
+  | move(-0.145,0.505,0.465)
+  | bevel(all,0.005,segs=1)
+  | mat("harness_webbing_dark",color=harness_webbing,metallic=0.0,roughness=0.86)
+  | group("pilot/harness/lap")
+right_lap_strap = box(0.300,0.055,0.020)
+  | rot(0,8,4)
+  | move(0.145,0.505,0.465)
+  | bevel(all,0.005,segs=1)
+  | mat("harness_webbing_dark",color=harness_webbing,metallic=0.0,roughness=0.86)
+  | group("pilot/harness/lap")
+center_harness_buckle = box(0.105,0.070,0.035,at=(0,0.485,0.485))
+  | bevel(all,0.010,segs=2)
+  | mat("harness_buckle_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+  | group("pilot/harness/buckle")
+center_buckle_release = cyl(0.022,0.010,segs=20,axis=z,at=(0,0.478,0.506))
+  | mat("harness_release_red",color=(0.58,0.025,0.012),metallic=0.30,roughness=0.38)
+  | group("pilot/harness/buckle")
+_harness_adjuster = pipe(0.027,0.018,0.016,segs=16)
+  | rot(90,0,0)
+  | mat("harness_adjuster_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+harness_adjusters = inst(_harness_adjuster,
+  at=[(-0.145,0.720,0.830),(0.145,0.720,0.830)],
+  name="harness_shoulder_adjuster",group="pilot/harness/hardware")
+_harness_rivet = cyl(0.0045,0.005,segs=14,axis=z)
+  | mat("harness_rivet_dark",color=(0.09,0.10,0.10),metallic=0.88,roughness=0.26)
+harness_rivets = inst(_harness_rivet,
+  at=[(-0.145,0.748,0.950),(0.145,0.748,0.950),(-0.255,0.505,0.476),(0.255,0.505,0.476)],
+  name="harness_rivet",group="pilot/harness/fasteners")
+
+# -----------------------------------------------------------------------------
+# Soft suit underlayer arms. They are deliberately faceted tapered sweeps, not
+# organic skin; folds and armor bands are separate constructive geometry.
+
+def make_upper_suit_arm(sx) = sweep(oct_profile(0.054), [
+    (sx*0.565,0.790,0.170),
+    (sx*0.520,0.640,0.235),
+    (sx*0.470,0.475,0.355)
+  ],scale_end=0.90)
+
+def make_forearm_suit_arm(sx) = sweep(oct_profile(0.050), [
+    (sx*0.470,0.475,0.355),
+    (sx*0.420,0.350,0.505),
+    (sx*0.360,0.270,0.695)
+  ],scale_end=0.88)
+
+left_upper_suit_arm = make_upper_suit_arm(-1)
+  | mat("suit_fabric_ivory",color=suit_fabric,metallic=0.0,roughness=0.84)
+  | group("pilot/suit/left/upper_arm")
+right_upper_suit_arm = make_upper_suit_arm(1)
+  | mat("suit_fabric_ivory",color=suit_fabric,metallic=0.0,roughness=0.84)
+  | group("pilot/suit/right/upper_arm")
+left_forearm_suit = make_forearm_suit_arm(-1)
+  | mat("suit_fabric_shadow",color=suit_shadow,metallic=0.0,roughness=0.86)
+  | group("pilot/suit/left/forearm")
+right_forearm_suit = make_forearm_suit_arm(1)
+  | mat("suit_fabric_shadow",color=suit_shadow,metallic=0.0,roughness=0.86)
+  | group("pilot/suit/right/forearm")
+
+# Elbow padding and fabric-fold rings. Torus rings are oriented around the mostly
+# Y-axis arm path; their slight geometric mismatch is intentional cloth bunching.
+_elbow_pad = sphere(0.058,segs=16,rings=10)
+  | scale(0.92,1.05,0.88)
+  | mat("suit_elbow_pad_fabric",color=suit_shadow,metallic=0.0,roughness=0.86)
+elbow_pads = inst(_elbow_pad,
+  at=[(-0.470,0.475,0.355),(0.470,0.475,0.355)],
+  name="suit_elbow_pad",group="pilot/suit/elbows")
+_fabric_fold_ring = torus(0.050,0.0060,segs=20,rings=8)
+  | rot(90,0,0)
+  | mat("suit_fabric_fold_shadow",color=(0.31,0.32,0.29),metallic=0.0,roughness=0.90)
+forearm_fabric_folds = inst(_fabric_fold_ring,
+  at=[(-0.445,0.425,0.420),(-0.425,0.365,0.495),(-0.397,0.320,0.585),(0.445,0.425,0.420),(0.425,0.365,0.495),(0.397,0.320,0.585)],
+  name="forearm_fabric_fold",group="pilot/suit/fabric_folds")
+upperarm_fabric_folds = inst(_fabric_fold_ring,
+  at=[(-0.520,0.630,0.245),(-0.493,0.545,0.300),(0.520,0.630,0.245),(0.493,0.545,0.300)],
+  name="upperarm_fabric_fold",group="pilot/suit/fabric_folds")
+
+# Hard armored forearm shells. Three overlapping faceted sleeves per arm create
+# readable plate segmentation while the soft suit remains visible in the joints.
+def make_forearm_plate_front(sx) = sweep(oct_profile(0.056), [
+    (sx*0.420,0.355,0.500),
+    (sx*0.394,0.315,0.585),
+    (sx*0.372,0.286,0.655)
+  ],scale_end=0.90)
+def make_forearm_plate_rear(sx) = sweep(oct_profile(0.058), [
+    (sx*0.466,0.470,0.365),
+    (sx*0.445,0.420,0.435),
+    (sx*0.425,0.372,0.505)
+  ],scale_end=0.88)
+
+left_forearm_armor_rear = make_forearm_plate_rear(-1)
+  | mat("suit_armor_ivory",color=suit_ivory,metallic=0.18,roughness=0.58)
+  | group("pilot/suit/left/armor")
+right_forearm_armor_rear = make_forearm_plate_rear(1)
+  | mat("suit_armor_ivory",color=suit_ivory,metallic=0.18,roughness=0.58)
+  | group("pilot/suit/right/armor")
+left_forearm_armor_front = make_forearm_plate_front(-1)
+  | mat("suit_armor_ivory",color=suit_ivory,metallic=0.18,roughness=0.58)
+  | group("pilot/suit/left/armor")
+right_forearm_armor_front = make_forearm_plate_front(1)
+  | mat("suit_armor_ivory",color=suit_ivory,metallic=0.18,roughness=0.58)
+  | group("pilot/suit/right/armor")
+
+# Orange pressure-suit identity bands and blue wrist cuff rings.
+_orange_suit_band = torus(0.057,0.0065,segs=22,rings=8)
+  | rot(90,0,0)
+  | mat("suit_identity_orange",color=oxide_orange,metallic=0.04,roughness=0.62)
+orange_arm_bands = inst(_orange_suit_band,
+  at=[(-0.452,0.438,0.405),(-0.438,0.405,0.455),(0.452,0.438,0.405),(0.438,0.405,0.455)],
+  name="orange_pressure_suit_band",group="pilot/suit/identity_bands")
+_blue_wrist_ring = torus(0.051,0.0080,segs=24,rings=8)
+  | rot(90,0,0)
+  | mat("wrist_pressure_ring_blue",color=wrist_blue,metallic=0.30,roughness=0.38)
+blue_wrist_rings = inst(_blue_wrist_ring,
+  at=[(-0.360,0.270,0.695),(-0.355,0.252,0.730),(0.360,0.270,0.695),(0.355,0.252,0.730)],
+  name="blue_wrist_pressure_ring",group="pilot/suit/wrist_rings")
+
+# Wrist articulation blocks and a small validation-only suit status light.
+_wrist_joint = sphere(0.040,segs=16,rings=10)
+  | scale(0.92,0.82,1.05)
+  | mat("wrist_joint_dark",color=glove_joint,metallic=0.20,roughness=0.62)
+wrist_joints = inst(_wrist_joint,
+  at=[(-0.352,0.248,0.745),(0.352,0.248,0.745)],
+  name="wrist_articulation_joint",group="pilot/gloves/wrists")
+left_wrist_status_body = box(0.050,0.018,0.032)
+  | rot(0,0,-10)
+  | move(-0.392,0.315,0.650)
+  | bevel(all,0.004,segs=1)
+  | mat("wrist_status_body_dark",color=glove_joint,metallic=0.35,roughness=0.46)
+  | group("pilot/suit/left/wrist_status")
+left_wrist_status_lens = box(0.030,0.006,0.015)
+  | rot(0,0,-10)
+  | move(-0.392,0.327,0.650)
+  | mat("wrist_status_cyan_validation",color=cyan_lit,metallic=0.0,roughness=0.18,emissive=(0.01,0.40,0.70),emissive_strength=1.6)
+  | group("pilot/suit/left/wrist_status")
+
+# -----------------------------------------------------------------------------
+# Armored gloves. Palm width is approximately 85-90 mm across the hard shell and
+# finger centerlines wrap the cockpit's 54 mm diameter raised control grips.
+# The construction is intentionally segmented: fabric palm core, hard back plates,
+# separate finger tubes, dark flexible joints, armor scales and rubber fingertips.
+
+def make_palm_shell(sx) = sphere(0.052,segs=18,rings=12)
+  | scale(1.05,0.58,1.18)
+  | move(sx*0.348,0.247,0.805)
+
+left_palm_shell = make_palm_shell(-1)
+  | mat("glove_palm_fabric",color=(0.48,0.49,0.45),metallic=0.0,roughness=0.84)
+  | group("pilot/gloves/left/palm")
+right_palm_shell = make_palm_shell(1)
+  | mat("glove_palm_fabric",color=(0.48,0.49,0.45),metallic=0.0,roughness=0.84)
+  | group("pilot/gloves/right/palm")
+
+_palm_inner_pad = box(0.060,0.018,0.090)
+  | bevel(all,0.008,segs=2)
+  | mat("glove_palm_grip_rubber",color=rubber_black,metallic=0.0,roughness=0.90)
+palm_inner_pads = inst(_palm_inner_pad,
+  at=[(-0.348,0.218,0.805),(0.348,0.218,0.805)],
+  name="glove_inner_palm_pad",group="pilot/gloves/palm_pads")
+
+# Segmented dorsal armor plates and their small bright rivets.
+_dorsal_plate = box(0.082,0.020,0.030)
+  | bevel(all,0.005,segs=1)
+  | mat("glove_armor_ivory",color=glove_ivory,metallic=0.16,roughness=0.58)
+dorsal_armor_plates = inst(_dorsal_plate,
+  at=[(-0.348,0.282,0.846),(-0.348,0.284,0.812),(-0.348,0.280,0.778),(0.348,0.282,0.846),(0.348,0.284,0.812),(0.348,0.280,0.778)],
+  rot=[(0,0,-4),(0,0,-2),(0,0,3),(0,0,4),(0,0,2),(0,0,-3)],
+  name="glove_dorsal_armor_plate",group="pilot/gloves/dorsal_armor")
+_dorsal_rivet = cyl(0.0032,0.004,segs=12,axis=y)
+  | mat("glove_rivet_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+dorsal_plate_rivets = inst(_dorsal_rivet,
+  at=[
+    (-0.373,0.293,0.846),(-0.323,0.293,0.846),(-0.373,0.295,0.812),(-0.323,0.295,0.812),(-0.373,0.291,0.778),(-0.323,0.291,0.778),
+    (0.323,0.293,0.846),(0.373,0.293,0.846),(0.323,0.295,0.812),(0.373,0.295,0.812),(0.323,0.291,0.778),(0.373,0.291,0.778)
+  ],
+  name="glove_dorsal_rivet",group="pilot/gloves/fasteners")
+
+# Finger tube macro. The path begins on the rear/dorsal side, curls around the
+# outside of the vertical grip, crosses its front face and terminates toward the
+# palm center. curl shortens the little finger without changing the construction.
+def make_finger(sx,zl,curl) = tube([
+    (sx*0.348,0.274,zl),
+    (sx*(0.348+0.038*curl),0.254,zl-0.002),
+    (sx*(0.348+0.048*curl),0.216,zl-0.006),
+    (sx*(0.348+0.026*curl),0.174,zl-0.010),
+    (sx*(0.348-0.010*curl),0.179,zl-0.012)
+  ],r=0.0120)
+
+left_index_finger = make_finger(-1,0.850,0.98)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | group("pilot/gloves/left/fingers/index")
+left_middle_finger = make_finger(-1,0.815,1.00)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | group("pilot/gloves/left/fingers/middle")
+left_ring_finger = make_finger(-1,0.780,0.95)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | group("pilot/gloves/left/fingers/ring")
+left_little_finger = make_finger(-1,0.748,0.84)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | group("pilot/gloves/left/fingers/little")
+right_index_finger = make_finger(1,0.850,0.98)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | group("pilot/gloves/right/fingers/index")
+right_middle_finger = make_finger(1,0.815,1.00)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | group("pilot/gloves/right/fingers/middle")
+right_ring_finger = make_finger(1,0.780,0.95)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | group("pilot/gloves/right/fingers/ring")
+right_little_finger = make_finger(1,0.748,0.84)
+  | mat("glove_finger_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | group("pilot/gloves/right/fingers/little")
+
+# Flexible dark joints at knuckles and finger tips. They are separate spherical
+# shells rather than painted rings so the articulation remains readable close-up.
+_finger_joint = sphere(0.0112,segs=14,rings=8)
+  | mat("glove_finger_joint_dark",color=glove_joint,metallic=0.04,roughness=0.78)
+finger_joint_shells = inst(_finger_joint,
+  at=[
+    (-0.348,0.274,0.850),(-0.385,0.254,0.848),(-0.396,0.216,0.844),
+    (-0.348,0.274,0.815),(-0.386,0.254,0.813),(-0.396,0.216,0.809),
+    (-0.348,0.274,0.780),(-0.384,0.254,0.778),(-0.394,0.216,0.774),
+    (-0.348,0.274,0.748),(-0.380,0.254,0.746),(-0.388,0.216,0.742),
+    (0.348,0.274,0.850),(0.385,0.254,0.848),(0.396,0.216,0.844),
+    (0.348,0.274,0.815),(0.386,0.254,0.813),(0.396,0.216,0.809),
+    (0.348,0.274,0.780),(0.384,0.254,0.778),(0.394,0.216,0.774),
+    (0.348,0.274,0.748),(0.380,0.254,0.746),(0.388,0.216,0.742)
+  ],
+  name="glove_finger_joint",group="pilot/gloves/finger_joints")
+_fingertip_cap = sphere(0.0115,segs=14,rings=8)
+  | scale(1.0,0.88,0.92)
+  | mat("glove_fingertip_rubber",color=rubber_black,metallic=0.0,roughness=0.90)
+fingertip_caps = inst(_fingertip_cap,
+  at=[
+    (-0.338,0.179,0.838),(-0.338,0.179,0.803),(-0.338,0.179,0.768),(-0.340,0.179,0.736),
+    (0.338,0.179,0.838),(0.338,0.179,0.803),(0.338,0.179,0.768),(0.340,0.179,0.736)
+  ],
+  name="glove_fingertip_cap",group="pilot/gloves/fingertips")
+
+# Small ivory armor scales over the first two finger segments.
+_finger_scale = box(0.030,0.014,0.018)
+  | bevel(all,0.003,segs=1)
+  | mat("glove_finger_scale_ivory",color=glove_ivory,metallic=0.14,roughness=0.60)
+finger_armor_scales = inst(_finger_scale,
+  at=[
+    (-0.374,0.269,0.850),(-0.393,0.236,0.846),(-0.375,0.269,0.815),(-0.394,0.236,0.811),(-0.373,0.269,0.780),(-0.392,0.236,0.776),(-0.370,0.269,0.748),(-0.386,0.236,0.744),
+    (0.374,0.269,0.850),(0.393,0.236,0.846),(0.375,0.269,0.815),(0.394,0.236,0.811),(0.373,0.269,0.780),(0.392,0.236,0.776),(0.370,0.269,0.748),(0.386,0.236,0.744)
+  ],
+  rot=[(0,-18,-8),(0,-32,-8),(0,-18,-8),(0,-32,-8),(0,-18,-8),(0,-32,-8),(0,-18,-8),(0,-32,-8),(0,18,8),(0,32,8),(0,18,8),(0,32,8),(0,18,8),(0,32,8),(0,18,8),(0,32,8)],
+  name="glove_finger_armor_scale",group="pilot/gloves/finger_armor")
+
+# Thumb assemblies wrap the inner/upper side of each grip and terminate in dark pads.
+def make_thumb(sx) = tube([
+    (sx*0.322,0.262,0.776),
+    (sx*0.297,0.245,0.754),
+    (sx*0.299,0.202,0.738),
+    (sx*0.326,0.171,0.742),
+    (sx*0.348,0.178,0.756)
+  ],r=0.0125)
+
+left_thumb = make_thumb(-1)
+  | mat("glove_thumb_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | group("pilot/gloves/left/thumb")
+right_thumb = make_thumb(1)
+  | mat("glove_thumb_fabric",color=glove_ivory,metallic=0.0,roughness=0.82)
+  | group("pilot/gloves/right/thumb")
+_thumb_joint = sphere(0.0135,segs=14,rings=8)
+  | mat("glove_finger_joint_dark",color=glove_joint,metallic=0.04,roughness=0.78)
+thumb_joint_shells = inst(_thumb_joint,
+  at=[(-0.322,0.262,0.776),(-0.297,0.245,0.754),(-0.299,0.202,0.738),(0.322,0.262,0.776),(0.297,0.245,0.754),(0.299,0.202,0.738)],
+  name="glove_thumb_joint",group="pilot/gloves/thumb_joints")
+_thumb_tip = sphere(0.0130,segs=14,rings=8)
+  | mat("glove_fingertip_rubber",color=rubber_black,metallic=0.0,roughness=0.90)
+thumb_tip_pads = inst(_thumb_tip,
+  at=[(-0.348,0.178,0.756),(0.348,0.178,0.756)],
+  name="glove_thumb_tip_pad",group="pilot/gloves/fingertips")
+_thumb_scale = box(0.030,0.012,0.018)
+  | bevel(all,0.003,segs=1)
+  | mat("glove_finger_scale_ivory",color=glove_ivory,metallic=0.14,roughness=0.60)
+thumb_armor_scales = inst(_thumb_scale,
+  at=[(-0.307,0.257,0.765),(-0.300,0.221,0.744),(0.307,0.257,0.765),(0.300,0.221,0.744)],
+  rot=[(0,18,-14),(0,30,-10),(0,-18,14),(0,-30,10)],
+  name="glove_thumb_armor_scale",group="pilot/gloves/thumb_armor")
+
+# Faceted hard gauntlet cuffs bridge the blue pressure rings into the palm shells.
+def make_gauntlet_cuff(sx) = cone(0.058,0.048,0.072,segs=8)
+  | rot(90,0,0)
+  | move(sx*0.352,0.245,0.755)
+
+left_gauntlet_cuff = make_gauntlet_cuff(-1)
+  | mat("glove_armor_ivory",color=glove_ivory,metallic=0.16,roughness=0.58)
+  | group("pilot/gloves/left/cuff")
+right_gauntlet_cuff = make_gauntlet_cuff(1)
+  | mat("glove_armor_ivory",color=glove_ivory,metallic=0.16,roughness=0.58)
+  | group("pilot/gloves/right/cuff")
+
+# Small cuff fasteners complete the pressure-ring construction.
+_cuff_fastener = cyl(0.0035,0.005,segs=12,axis=y)
+  | mat("glove_rivet_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+wrist_cuff_fasteners = inst(_cuff_fastener,
+  at=[(-0.390,0.268,0.700),(-0.330,0.268,0.700),(0.330,0.268,0.700),(0.390,0.268,0.700)],
+  name="wrist_cuff_fastener",group="pilot/gloves/fasteners")
+
+# Deterministic checks: palm scale, finger/glove clearances and seat volume.
+section(seat_pan_shell, z=0.345)
+clearance(left_middle_finger, right_middle_finger)
+clearance(left_palm_shell, seat_pan_cushion)

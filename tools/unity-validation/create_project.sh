@@ -119,6 +119,8 @@ asset_names = [
     "docking_tunnel_ring",
     "docking_mouth_armor_collar",
     "docking_tunnel_far_end_gate",
+    "docking_tunnel_service_dressing",
+    "docking_gate_downstream_bay",
     "gf731_hull_service_wall",
     "hull_breach_fragment_kit",
     "hull_breach_noncircular_variant",
@@ -135,6 +137,7 @@ asset_names = [
     "ghost_ring_exterior_segment",
     "cockpit_console_canopy",
     "cockpit_canopy_service_kit",
+    "pilot_station_crew",
 ]
 
 entries = []

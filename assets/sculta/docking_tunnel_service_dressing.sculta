@@ -1,0 +1,314 @@
+# Deep Orbit — sparse service/construction dressing tile for the reference-02 docking tunnel
+# Meters, Z-up. Tunnel axis is Y. The tile respects the same 0.98 m module pitch as
+# docking_tunnel_midsection and no part crosses the Y=±0.49 interface planes.
+# It is intended to be instanced sparsely between plain modules: asymmetric walkway,
+# pipe bundle, cable tray, duct, patch plates, work lights and floor service hardware.
+
+units("m")
+
+module_l = 0.98
+floor_z = -2.25
+
+ivory = (0.54,0.54,0.49)
+old_ivory = (0.40,0.41,0.37)
+dark_steel = (0.075,0.087,0.087)
+worn_steel = (0.25,0.27,0.26)
+bright_steel = (0.48,0.50,0.48)
+rubber_black = (0.018,0.023,0.025)
+oxide_yellow = (0.70,0.38,0.045)
+copper = (0.62,0.20,0.045)
+pipe_red = (0.34,0.025,0.014)
+cable_blue = (0.025,0.16,0.32)
+warm_lamp = (1.0,0.56,0.16)
+cold_lamp = (0.55,0.78,1.0)
+amber = (1.0,0.34,0.035)
+
+def beam_rect(path,w,h) = sweep([(-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2)],path,closed=false)
+
+# -----------------------------------------------------------------------------
+# Lower-left crew/service walkway. The slightly rotated rectangular deck follows the
+# local tangent of the cylindrical liner closely enough for a validation hard-surface
+# assembly, while separate brackets show how it is anchored to the pressure shell.
+walkway_deck = box(0.54,0.86,0.045)
+  | rot(0,-42,0)
+  | move(-1.34,0,-1.70)
+  | bevel(all,0.006,segs=1)
+  | mat("dressing_walkway_dark_galvanized",color=(0.10,0.115,0.115),metallic=0.78,roughness=0.42)
+  | group("dressing/walkway")
+walkway_inner_edge_rail = beam_rect([(-1.10,-0.41,-1.54),(-1.10,0.41,-1.54)],0.032,0.070)
+  | bevel(all,0.004,segs=1)
+  | mat("dressing_edge_rail_yellow",color=oxide_yellow,metallic=0.30,roughness=0.48)
+  | group("dressing/walkway/edges")
+walkway_outer_edge_rail = beam_rect([(-1.58,-0.41,-1.86),(-1.58,0.41,-1.86)],0.032,0.070)
+  | bevel(all,0.004,segs=1)
+  | mat("dressing_edge_rail_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("dressing/walkway/edges")
+
+# Individual grating bars make the walkway readable at tunnel distance without a texture.
+_walkway_grate_bar = box(0.47,0.026,0.018)
+  | rot(0,-42,0)
+  | mat("dressing_walkway_grate_steel",color=(0.16,0.17,0.16),metallic=0.82,roughness=0.38)
+walkway_grate_bars = inst(_walkway_grate_bar,
+  at=[(-1.34,-0.36+0.12*i,-1.674) for i in range(7)],
+  name="walkway_grate_bar",group="dressing/walkway/grating")
+_walkway_long_grate = box(0.020,0.80,0.016)
+  | rot(0,-42,0)
+  | mat("dressing_walkway_grate_steel",color=(0.16,0.17,0.16),metallic=0.82,roughness=0.38)
+walkway_long_grates = inst(_walkway_long_grate,
+  at=[(-1.23,0,-1.62),(-1.36,0,-1.72),(-1.48,0,-1.81)],
+  name="walkway_long_grate",group="dressing/walkway/grating")
+
+# Radial/diagonal support struts and their bolted feet.
+_walkway_support_proto = tube([(0,0,0),(-0.24,0,-0.28)],r=0.016)
+  | mat("dressing_support_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+walkway_support_struts = inst(_walkway_support_proto,
+  at=[(-1.42,-0.31,-1.77),(-1.42,0.0,-1.77),(-1.42,0.31,-1.77)],
+  name="walkway_support_strut",group="dressing/walkway/supports")
+_walkway_support_foot = box(0.070,0.050,0.025)
+  | rot(0,-42,0)
+  | mat("dressing_support_foot_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+walkway_support_feet = inst(_walkway_support_foot,
+  at=[(-1.64,-0.31,-2.03),(-1.64,0.0,-2.03),(-1.64,0.31,-2.03)],
+  name="walkway_support_foot",group="dressing/walkway/supports")
+
+# -----------------------------------------------------------------------------
+# Right lower-quadrant process pipe bundle. Three different services remain separate
+# and visibly clamped rather than becoming one smooth decorative tube.
+process_pipe_red = cyl(0.034,0.86,segs=18,axis=y,at=(1.52,0,-1.43))
+  | mat("dressing_pipe_red",color=pipe_red,metallic=0.08,roughness=0.66)
+  | group("dressing/pipes")
+process_pipe_copper = cyl(0.027,0.86,segs=18,axis=y,at=(1.62,0,-1.34))
+  | mat("dressing_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("dressing/pipes")
+process_pipe_black = cyl(0.022,0.86,segs=16,axis=y,at=(1.43,0,-1.33))
+  | mat("dressing_cable_black",color=rubber_black,metallic=0.03,roughness=0.80)
+  | group("dressing/pipes")
+
+# Short couplers and clamp saddles at repeated intervals.
+_red_coupler = cyl(0.042,0.052,segs=18,axis=y)
+  | mat("dressing_pipe_coupler_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+process_red_couplers = inst(_red_coupler,
+  at=[(1.52,-0.31,-1.43),(1.52,0.31,-1.43)],
+  name="process_red_coupler",group="dressing/pipes/couplers")
+_copper_coupler = cyl(0.034,0.048,segs=18,axis=y)
+  | mat("dressing_pipe_coupler_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+process_copper_couplers = inst(_copper_coupler,
+  at=[(1.62,-0.31,-1.34),(1.62,0.31,-1.34)],
+  name="process_copper_coupler",group="dressing/pipes/couplers")
+_pipe_clamp_saddle = box(0.18,0.035,0.055)
+  | rot(0,38,0)
+  | bevel(all,0.004,segs=1)
+  | mat("dressing_pipe_clamp_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+process_pipe_clamps = inst(_pipe_clamp_saddle,
+  at=[(1.52,-0.22,-1.39),(1.52,0.0,-1.39),(1.52,0.22,-1.39)],
+  name="process_pipe_clamp",group="dressing/pipes/clamps")
+_pipe_support_proto = tube([(0,0,0),(0.28,0,-0.20)],r=0.014)
+  | mat("dressing_support_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+process_pipe_supports = inst(_pipe_support_proto,
+  at=[(1.56,-0.22,-1.43),(1.56,0.0,-1.43),(1.56,0.22,-1.43)],
+  name="process_pipe_support",group="dressing/pipes/supports")
+
+# Small valve and drain branch on the copper line.
+process_valve_body = cyl(0.055,0.070,segs=20,axis=z,at=(1.62,0.02,-1.25))
+  | mat("dressing_valve_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("dressing/pipes/valve")
+process_valve_wheel = torus(0.052,0.007,segs=20,rings=8)
+  | move(1.62,0.02,-1.18)
+  | mat("dressing_valve_wheel_red",color=pipe_red,metallic=0.24,roughness=0.46)
+  | pivot((1.62,0.02,-1.18))
+  | group("dressing/pipes/valve")
+process_valve_stem = cyl(0.010,0.065,segs=14,axis=z,at=(1.62,0.02,-1.215))
+  | mat("dressing_valve_stem_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+  | pivot((1.62,0.02,-1.18))
+  | group("dressing/pipes/valve")
+
+# -----------------------------------------------------------------------------
+# Upper-left open cable tray: bottom, two lips, separate cable colors, clamps and
+# radial hanger straps. It remains visibly incomplete/open like construction work.
+cable_tray_bottom = box(0.27,0.86,0.032)
+  | rot(0,44,0)
+  | move(-1.48,0,1.53)
+  | bevel(all,0.004,segs=1)
+  | mat("dressing_cable_tray_dark",color=(0.085,0.095,0.095),metallic=0.78,roughness=0.38)
+  | group("dressing/cable_tray")
+cable_tray_inner_lip = box(0.026,0.86,0.092)
+  | rot(0,44,0)
+  | move(-1.34,0,1.43)
+  | bevel(all,0.003,segs=1)
+  | mat("dressing_cable_tray_edge",color=worn_steel,metallic=0.84,roughness=0.32)
+  | group("dressing/cable_tray")
+cable_tray_outer_lip = box(0.026,0.86,0.092)
+  | rot(0,44,0)
+  | move(-1.62,0,1.63)
+  | bevel(all,0.003,segs=1)
+  | mat("dressing_cable_tray_edge",color=worn_steel,metallic=0.84,roughness=0.32)
+  | group("dressing/cable_tray")
+tray_cable_black = cyl(0.018,0.84,segs=14,axis=y,at=(-1.48,0,1.57))
+  | mat("dressing_cable_black",color=rubber_black,metallic=0.03,roughness=0.80)
+  | group("dressing/cable_tray/cables")
+tray_cable_red = cyl(0.014,0.84,segs=14,axis=y,at=(-1.53,0,1.55))
+  | mat("dressing_cable_red",color=pipe_red,metallic=0.04,roughness=0.72)
+  | group("dressing/cable_tray/cables")
+tray_cable_blue = cyl(0.012,0.84,segs=14,axis=y,at=(-1.43,0,1.53))
+  | mat("dressing_cable_blue",color=cable_blue,metallic=0.04,roughness=0.72)
+  | group("dressing/cable_tray/cables")
+
+_tray_clamp = box(0.24,0.030,0.035)
+  | rot(0,44,0)
+  | mat("dressing_tray_clamp_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+cable_tray_clamps = inst(_tray_clamp,
+  at=[(-1.48,-0.30,1.53),(-1.48,0.0,1.53),(-1.48,0.30,1.53)],
+  name="cable_tray_clamp",group="dressing/cable_tray/clamps")
+_tray_hanger_proto = tube([(0,0,0),(-0.25,0,0.22)],r=0.013)
+  | mat("dressing_support_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+cable_tray_hangers = inst(_tray_hanger_proto,
+  at=[(-1.57,-0.29,1.59),(-1.57,0.0,1.59),(-1.57,0.29,1.59)],
+  name="cable_tray_hanger",group="dressing/cable_tray/supports")
+
+# A rigid temporary diagnostic lead drops out of the tray and returns to a clipped
+# junction point. It is a static hard-surface silhouette, not simulated flexible cable.
+diagnostic_drop_cable = tube([(-1.43,-0.28,1.50),(-1.52,-0.22,1.28),(-1.55,-0.10,1.12),(-1.50,0.02,1.25)],r=0.009)
+  | mat("dressing_diagnostic_cable_orange",color=oxide_yellow,metallic=0.04,roughness=0.68)
+  | group("dressing/cable_tray/diagnostic_drop")
+diagnostic_drop_connector = cyl(0.016,0.040,segs=14,axis=z,at=(-1.50,0.02,1.22))
+  | mat("dressing_connector_dark",color=dark_steel,metallic=0.82,roughness=0.30)
+  | group("dressing/cable_tray/diagnostic_drop")
+
+# -----------------------------------------------------------------------------
+# Upper-right rectangular service duct with separate sheet seams and fasteners.
+service_duct_body = box(0.24,0.86,0.18)
+  | rot(0,-44,0)
+  | move(1.48,0,1.55)
+  | bevel(all,0.008,segs=1)
+  | mat("dressing_duct_ivory_worn",color=old_ivory,metallic=0.42,roughness=0.50)
+  | group("dressing/service_duct")
+_duct_seam_band = box(0.265,0.030,0.200)
+  | rot(0,-44,0)
+  | mat("dressing_duct_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.38)
+service_duct_seams = inst(_duct_seam_band,
+  at=[(1.48,-0.29,1.55),(1.48,0.0,1.55),(1.48,0.29,1.55)],
+  name="service_duct_seam_band",group="dressing/service_duct/seams")
+_duct_fastener = cyl(0.006,0.008,segs=12,axis=z)
+  | mat("dressing_fastener_dark",color=(0.075,0.082,0.082),metallic=0.90,roughness=0.25)
+service_duct_fasteners = inst(_duct_fastener,
+  at=[(1.39,-0.29,1.45),(1.57,-0.29,1.65),(1.39,0.0,1.45),(1.57,0.0,1.65),(1.39,0.29,1.45),(1.57,0.29,1.65)],
+  name="service_duct_fastener",group="dressing/service_duct/fasteners")
+
+# -----------------------------------------------------------------------------
+# Uneven liner patch panels. These are physical repair/replacement plates with screws,
+# deliberately not aligned into a perfect repeating decorative pattern.
+ceiling_patch_plate = box(0.62,0.39,0.026,at=(0.12,-0.08,2.285))
+  | bevel(all,0.006,segs=1)
+  | mat("dressing_patch_ivory",color=ivory,metallic=0.34,roughness=0.52)
+  | group("dressing/patch_panels")
+right_lower_patch_plate = box(0.026,0.38,0.54,at=(2.205,0.10,-0.72))
+  | bevel(all,0.006,segs=1)
+  | mat("dressing_patch_dark_ivory",color=old_ivory,metallic=0.34,roughness=0.52)
+  | group("dressing/patch_panels")
+left_mid_patch_plate = box(0.026,0.34,0.48,at=(-2.215,-0.18,0.44))
+  | bevel(all,0.006,segs=1)
+  | mat("dressing_patch_dark_ivory",color=old_ivory,metallic=0.34,roughness=0.52)
+  | group("dressing/patch_panels")
+
+_patch_screw_z = cyl(0.0065,0.008,segs=12,axis=z)
+  | mat("dressing_fastener_dark",color=(0.075,0.082,0.082),metallic=0.90,roughness=0.25)
+ceiling_patch_screws = inst(_patch_screw_z,
+  at=[(-0.14,-0.23,2.302),(0.38,-0.23,2.302),(-0.14,0.07,2.302),(0.38,0.07,2.302)],
+  name="ceiling_patch_screw",group="dressing/patch_panels/fasteners")
+_patch_screw_x = cyl(0.0065,0.008,segs=12,axis=x)
+  | mat("dressing_fastener_dark",color=(0.075,0.082,0.082),metallic=0.90,roughness=0.25)
+side_patch_screws = inst(_patch_screw_x,
+  at=[(2.222,-0.04,-0.93),(2.222,0.24,-0.93),(2.222,-0.04,-0.51),(2.222,0.24,-0.51),(-2.232,-0.31,0.25),(-2.232,-0.05,0.25),(-2.232,-0.31,0.63),(-2.232,-0.05,0.63)],
+  name="side_patch_screw",group="dressing/patch_panels/fasteners")
+
+# One open liner inspection pocket with visible cable tails behind a missing plate.
+open_inspection_recess = box(0.030,0.30,0.42,at=(2.205,-0.20,0.68))
+  | mat("dressing_open_recess_dark",color=(0.012,0.016,0.016),metallic=0.20,roughness=0.70)
+  | group("dressing/patch_panels/open_inspection")
+inspection_cable_red_tail = tube([(2.17,-0.28,0.56),(2.12,-0.20,0.63),(2.15,-0.10,0.72)],r=0.009)
+  | mat("dressing_cable_red",color=pipe_red,metallic=0.04,roughness=0.72)
+  | group("dressing/patch_panels/open_inspection")
+inspection_cable_black_tail = tube([(2.17,-0.26,0.78),(2.11,-0.17,0.75),(2.14,-0.08,0.66)],r=0.010)
+  | mat("dressing_cable_black",color=rubber_black,metallic=0.03,roughness=0.80)
+  | group("dressing/patch_panels/open_inspection")
+inspection_cover_plate = box(0.026,0.30,0.42)
+  | rot(0,0,18)
+  | move(2.12,-0.30,0.98)
+  | bevel(all,0.005,segs=1)
+  | mat("dressing_patch_ivory",color=ivory,metallic=0.34,roughness=0.52)
+  | pivot((2.16,-0.18,0.88))
+  | group("dressing/patch_panels/open_inspection")
+
+# -----------------------------------------------------------------------------
+# Hooded construction/work lights. Housings, lenses and simple protective cage bars are
+# separate geometric parts; emissive materials are validation identifiers only.
+_work_lamp_housing = box(0.13,0.075,0.095)
+  | bevel(all,0.008,segs=1)
+  | mat("dressing_work_lamp_housing",color=(0.055,0.062,0.062),metallic=0.78,roughness=0.34)
+work_lamp_housings = inst(_work_lamp_housing,
+  at=[(-1.06,-0.31,-1.55),(1.16,0.18,-1.54),(1.33,0.0,1.42)],
+  rot=[(0,-30,0),(0,28,0),(0,-42,0)],
+  name="work_lamp_housing",group="dressing/work_lights")
+_work_lamp_lens_warm = box(0.095,0.020,0.060)
+  | mat("dressing_work_lens_warm",color=warm_lamp,metallic=0.0,roughness=0.16,emissive=(1.0,0.28,0.025),emissive_strength=2.4)
+work_lamp_lenses = inst(_work_lamp_lens_warm,
+  at=[(-1.02,-0.31,-1.51),(1.12,0.18,-1.50),(1.29,0.0,1.39)],
+  rot=[(0,-30,0),(0,28,0),(0,-42,0)],
+  name="work_lamp_lens",group="dressing/work_lights")
+_work_cage_bar = box(0.010,0.028,0.078)
+  | mat("dressing_lamp_cage_steel",color=bright_steel,metallic=0.90,roughness=0.24)
+work_lamp_cage_bars = inst(_work_cage_bar,
+  at=[(-0.995,-0.335,-1.51),(-1.045,-0.335,-1.51),(1.095,0.155,-1.50),(1.145,0.155,-1.50),(1.265,-0.025,1.39),(1.315,-0.025,1.39)],
+  rot=[(0,-30,0),(0,-30,0),(0,28,0),(0,28,0),(0,-42,0),(0,-42,0)],
+  name="work_lamp_cage_bar",group="dressing/work_lights/cages")
+
+# -----------------------------------------------------------------------------
+# Center floor additions: a service cover, low cable ramps and rail fasteners layered
+# over the plain module's guide track without crossing module interfaces.
+floor_service_cover = box(0.46,0.28,0.026,at=(0,0.04,-2.137))
+  | bevel(all,0.006,segs=1)
+  | mat("dressing_floor_cover_dark",color=(0.12,0.135,0.135),metallic=0.78,roughness=0.38)
+  | pivot((-0.20,0.04,-2.137))
+  | group("dressing/floor/service_cover")
+floor_cover_handle = torus(0.045,0.006,segs=18,rings=8)
+  | move(0,0.04,-2.119)
+  | mat("dressing_floor_handle_steel",color=bright_steel,metallic=0.90,roughness=0.24)
+  | pivot((0,0.04,-2.119))
+  | group("dressing/floor/service_cover")
+_floor_cover_screw = cyl(0.006,0.008,segs=12,axis=z)
+  | mat("dressing_fastener_dark",color=(0.075,0.082,0.082),metallic=0.90,roughness=0.25)
+floor_cover_screws = inst(_floor_cover_screw,
+  at=[(-0.18,-0.07,-2.119),(0.18,-0.07,-2.119),(-0.18,0.15,-2.119),(0.18,0.15,-2.119)],
+  name="floor_cover_screw",group="dressing/floor/service_cover/fasteners")
+
+floor_cable_ramp_front = box(0.82,0.095,0.052,at=(0,-0.305,-2.145))
+  | bevel(all,0.012,segs=2)
+  | mat("dressing_cable_ramp_rubber",color=rubber_black,metallic=0.02,roughness=0.84)
+  | group("dressing/floor/cable_ramps")
+floor_cable_ramp_rear = box(0.82,0.095,0.052,at=(0,0.305,-2.145))
+  | bevel(all,0.012,segs=2)
+  | mat("dressing_cable_ramp_rubber",color=rubber_black,metallic=0.02,roughness=0.84)
+  | group("dressing/floor/cable_ramps")
+_ramp_edge = box(0.80,0.012,0.010)
+  | mat("dressing_ramp_edge_yellow",color=oxide_yellow,metallic=0.24,roughness=0.48)
+floor_ramp_edges = inst(_ramp_edge,
+  at=[(0,-0.352,-2.124),(0,0.258,-2.124),(0,-0.258,-2.124),(0,0.352,-2.124)],
+  name="floor_ramp_yellow_edge",group="dressing/floor/cable_ramps")
+
+# Rail clip blocks and bolt heads add scale to the existing guide-track logic.
+_rail_clip = box(0.070,0.034,0.030)
+  | bevel(all,0.004,segs=1)
+  | mat("dressing_rail_clip_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+floor_rail_clips = inst(_rail_clip,
+  at=[(-0.25,-0.34,-2.105),(0.25,-0.34,-2.105),(-0.25,0.0,-2.105),(0.25,0.0,-2.105),(-0.25,0.34,-2.105),(0.25,0.34,-2.105)],
+  name="floor_guide_rail_clip",group="dressing/floor/rail_clips")
+_rail_clip_bolt = cyl(0.0055,0.007,segs=12,axis=z)
+  | mat("dressing_fastener_dark",color=(0.075,0.082,0.082),metallic=0.90,roughness=0.25)
+floor_rail_clip_bolts = inst(_rail_clip_bolt,
+  at=[(-0.25,-0.34,-2.087),(0.25,-0.34,-2.087),(-0.25,0.0,-2.087),(0.25,0.0,-2.087),(-0.25,0.34,-2.087),(0.25,0.34,-2.087)],
+  name="floor_rail_clip_bolt",group="dressing/floor/rail_clips/fasteners")
+
+# Deterministic checks.
+section(walkway_deck,z=-1.70)
+clearance(process_pipe_red,process_pipe_copper)
+clearance(tray_cable_black,tray_cable_red)

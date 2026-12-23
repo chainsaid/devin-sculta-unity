@@ -1,0 +1,459 @@
+# Deep Orbit — GF-731 hull/service wall production section
+# Meters, Z-up. The wall plane is X/Z, thickness is Y, and the visible exterior face is negative Y.
+# The section is dimensioned as a large right-side hull context for reference 02:
+# layered pressure plating, logical yellow identity band, raised hard-surface fleet text,
+# service cavity, vents, equipment boxes, pipe runs and exposed fasteners.
+
+units("m")
+
+wall_w = 7.20
+wall_h = 4.40
+shell_t = 0.16
+front_y = -0.108
+
+ivory = (0.64,0.63,0.57)
+ivory_warm = (0.56,0.55,0.49)
+ivory_dark = (0.43,0.44,0.40)
+dark_steel = (0.105,0.120,0.118)
+worn_steel = (0.31,0.33,0.32)
+bright_steel = (0.52,0.54,0.52)
+black_paint = (0.018,0.021,0.021)
+oxidized_yellow = (0.76,0.43,0.055)
+oxidized_yellow_dark = (0.53,0.25,0.030)
+rubber_black = (0.022,0.027,0.029)
+copper = (0.70,0.25,0.060)
+cable_red = (0.43,0.035,0.018)
+cyan = (0.03,0.55,0.82)
+amber = (1.0,0.42,0.045)
+warm_window = (1.0,0.56,0.14)
+
+# Scaled unit panel prototype. Instance scaling gives the real ordered/nonuniform plate
+# dimensions while preserving one inspectable source mesh and the exported instance hierarchy.
+_hull_panel_proto = box(1.0,0.045,1.0)
+  | bevel(all,0.010,segs=1)
+  | mat("hull_panel_ivory",color=ivory,metallic=0.24,roughness=0.55)
+_hull_panel_alt_proto = box(1.0,0.045,1.0)
+  | bevel(all,0.010,segs=1)
+  | mat("hull_panel_warm_ivory",color=ivory_warm,metallic=0.27,roughness=0.58)
+_hull_panel_dark_proto = box(1.0,0.045,1.0)
+  | bevel(all,0.010,segs=1)
+  | mat("hull_panel_dark_ivory",color=ivory_dark,metallic=0.34,roughness=0.52)
+
+# Ordered plate specifications: center x, center z, width, height. The service-cavity
+# rectangle x=0.90..2.20, z=-1.59..-0.71 is deliberately left open.
+lower_panel_specs = [
+  (-2.94,-1.86,1.08,0.50),(-1.78,-1.86,1.02,0.50),(-0.62,-1.86,1.08,0.50),
+  (0.58,-1.86,1.08,0.50),(1.70,-1.90,1.00,0.42),(2.88,-1.86,1.20,0.50),
+  (-2.94,-1.03,1.08,0.62),(-1.78,-1.03,1.02,0.62),(-0.62,-1.03,1.08,0.62),
+  (0.45,-1.03,0.74,0.62),(2.90,-1.03,1.10,0.62)
+]
+upper_panel_specs = [
+  (-2.94,1.12,1.08,0.67),(-1.78,1.12,1.02,0.67),(-0.62,1.12,1.08,0.67),
+  (0.58,1.12,1.08,0.67),(1.74,1.12,1.02,0.67),(2.88,1.12,1.20,0.67),
+  (-2.94,1.84,1.08,0.53),(-1.78,1.84,1.02,0.53),(-0.62,1.84,1.08,0.53),
+  (0.58,1.84,1.08,0.53),(1.74,1.84,1.02,0.53),(2.88,1.84,1.20,0.53)
+]
+replacement_panel_specs = [
+  (-2.94,-0.43,1.08,0.34),(2.90,-0.43,1.10,0.34)
+]
+
+# Main structural shell is darker than the removable armor plates so physical gaps read as
+# seams. The maintenance cavity is a real boolean recess cut into the pressure backing.
+hull_pressure_backing = box(wall_w,shell_t,wall_h,at=(0,0,0))
+  | cut(box(1.30,0.145,0.88,at=(1.55,-0.078,-1.15)))
+  | mat("hull_pressure_backing_dark",color=(0.075,0.085,0.084),metallic=0.66,roughness=0.42)
+  | group("gf731_wall/pressure_structure")
+
+lower_hull_armor_panels = inst(_hull_panel_proto,
+  at=[(x,front_y,z) for (x,z,sx,sz) in lower_panel_specs],
+  scale=[(sx,1,sz) for (x,z,sx,sz) in lower_panel_specs],
+  name="lower_hull_armor_panel",group="gf731_wall/cladding/lower")
+upper_hull_armor_panels = inst(_hull_panel_alt_proto,
+  at=[(x,front_y,z) for (x,z,sx,sz) in upper_panel_specs],
+  scale=[(sx,1,sz) for (x,z,sx,sz) in upper_panel_specs],
+  name="upper_hull_armor_panel",group="gf731_wall/cladding/upper")
+replacement_hull_panels = inst(_hull_panel_dark_proto,
+  at=[(x,front_y-0.004,z) for (x,z,sx,sz) in replacement_panel_specs],
+  scale=[(sx,1,sz) for (x,z,sx,sz) in replacement_panel_specs],
+  name="replacement_hull_panel",group="gf731_wall/cladding/replacement")
+
+# Perimeter pressure frame and thick end caps establish the wall as a cut section of a
+# larger vessel rather than a floating flat rectangle.
+wall_left_end_rib = box(0.16,0.24,4.40,at=(-3.60,-0.020,0))
+  | bevel(vertical,0.015,segs=1)
+  | mat("hull_end_rib_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/perimeter_frame")
+wall_right_end_rib = box(0.16,0.24,4.40,at=(3.60,-0.020,0))
+  | bevel(vertical,0.015,segs=1)
+  | mat("hull_end_rib_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/perimeter_frame")
+wall_top_longitudinal_rib = box(7.20,0.24,0.16,at=(0,-0.020,2.20))
+  | bevel(all,0.012,segs=1)
+  | mat("hull_longitudinal_rib_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/perimeter_frame")
+wall_bottom_longitudinal_rib = box(7.20,0.24,0.16,at=(0,-0.020,-2.20))
+  | bevel(all,0.012,segs=1)
+  | mat("hull_longitudinal_rib_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/perimeter_frame")
+
+# Dark recessed seam backing strips. They are shallow physical geometry, not texture lines.
+horizontal_seam_zs = [-1.57,-0.57,0.69,1.50]
+vertical_seam_xs = [-2.36,-1.20,0.00,1.20,2.40]
+_horizontal_seam_proto = box(1.0,0.025,0.036)
+  | mat("hull_seam_recess_dark",color=(0.025,0.030,0.030),metallic=0.46,roughness=0.54)
+horizontal_panel_seams = inst(_horizontal_seam_proto,
+  at=[(0,-0.126,z) for z in horizontal_seam_zs],
+  scale=[(7.02,1,1) for z in horizontal_seam_zs],
+  name="horizontal_panel_seam",group="gf731_wall/seams")
+_vertical_seam_proto = box(0.036,0.025,1.0)
+  | mat("hull_seam_recess_dark",color=(0.025,0.030,0.030),metallic=0.46,roughness=0.54)
+vertical_panel_seams = inst(_vertical_seam_proto,
+  at=[(x,-0.126,0) for x in vertical_seam_xs],
+  scale=[(1,1,4.02) for x in vertical_seam_xs],
+  name="vertical_panel_seam",group="gf731_wall/seams")
+
+# -----------------------------------------------------------------------------
+# Yellow identity band: segmented shallow cladding plates with real top/bottom seams.
+# The fleet identifier and warning mark are raised hard-surface geometry, not texture.
+# -----------------------------------------------------------------------------
+band_segment_specs = [
+  (-2.95,1.10),(-1.77,1.08),(-0.59,1.08),(0.59,1.08),(1.77,1.08),(2.95,1.10)
+]
+_band_segment_proto = box(1.0,0.038,0.68)
+  | bevel(all,0.008,segs=1)
+  | mat("gf731_identity_band_ochre",color=oxidized_yellow,metallic=0.10,roughness=0.62)
+identity_band_segments = inst(_band_segment_proto,
+  at=[(x,-0.139,0.28) for (x,sx) in band_segment_specs],
+  scale=[(sx,1,1) for (x,sx) in band_segment_specs],
+  name="identity_band_segment",group="gf731_wall/identity_band/panels")
+
+identity_band_upper_seal = box(7.05,0.030,0.045,at=(0,-0.153,0.645))
+  | mat("identity_band_edge_dark",color=oxidized_yellow_dark,metallic=0.28,roughness=0.52)
+  | group("gf731_wall/identity_band/seams")
+identity_band_lower_seal = box(7.05,0.030,0.045,at=(0,-0.153,-0.085))
+  | mat("identity_band_edge_dark",color=oxidized_yellow_dark,metallic=0.28,roughness=0.52)
+  | group("gf731_wall/identity_band/seams")
+
+# Large raised fleet text. Its dimensions follow the validated wayfinding master, scaled
+# up for the exterior hull band rather than being a Unity-side stencil substitute.
+gf731_hull_text = text3d("GF-731",height=0.46,depth=0.018)
+  | rot(90,0,0)
+  | move(0.62,-0.166,0.28)
+  | mat("gf731_black_paint",color=black_paint,metallic=0.10,roughness=0.58)
+  | group("gf731_wall/identity_band/graphics")
+
+# Large triangular caution mark at the left end of the band.
+hull_warning_triangle = extrude2d([(-0.22,-0.18),(0.22,-0.18),(0.0,0.23)],-0.009,0.009,holes=[[(-0.145,-0.115),(0.145,-0.115),(0.0,0.145)]])
+  | rot(90,0,0)
+  | move(-2.55,-0.166,0.28)
+  | mat("gf731_black_paint",color=black_paint,metallic=0.10,roughness=0.58)
+  | group("gf731_wall/identity_band/graphics")
+hull_warning_stem = box(0.035,0.014,0.125,at=(-2.55,-0.174,0.275))
+  | mat("gf731_black_paint",color=black_paint,metallic=0.10,roughness=0.58)
+  | group("gf731_wall/identity_band/graphics")
+hull_warning_dot = box(0.035,0.014,0.032,at=(-2.55,-0.174,0.165))
+  | mat("gf731_black_paint",color=black_paint,metallic=0.10,roughness=0.58)
+  | group("gf731_wall/identity_band/graphics")
+
+# Small physical compartment tag on the band's right side.
+band_data_plate = box(0.52,0.024,0.18,at=(2.76,-0.172,0.28))
+  | bevel(all,0.004,segs=1)
+  | mat("band_data_plate_ivory",color=(0.70,0.69,0.62),metallic=0.18,roughness=0.56)
+  | group("gf731_wall/identity_band/plates")
+band_data_text = text3d("D-04",height=0.072,depth=0.006)
+  | rot(90,0,0)
+  | move(2.76,-0.178,0.28)
+  | mat("gf731_black_paint",color=black_paint,metallic=0.10,roughness=0.58)
+  | group("gf731_wall/identity_band/plates")
+
+# -----------------------------------------------------------------------------
+# Maintenance cavity: boolean recess, formed edge liners, exposed stringers, equipment,
+# pipework and a hinged-open cover. This is constructed missing-panel evidence rather
+# than a dark rectangle pasted onto the wall.
+# -----------------------------------------------------------------------------
+maintenance_cavity_backing = box(1.24,0.030,0.82,at=(1.55,-0.002,-1.15))
+  | mat("maintenance_cavity_backing",color=(0.030,0.036,0.036),metallic=0.54,roughness=0.50)
+  | group("gf731_wall/service_cavity/interior")
+
+# Cavity edge liners show thickness around the cut opening.
+cavity_liner_top = box(1.32,0.10,0.050,at=(1.55,-0.070,-0.695))
+  | mat("cavity_liner_bright_edge",color=bright_steel,metallic=0.90,roughness=0.25)
+  | group("gf731_wall/service_cavity/edge_liners")
+cavity_liner_bottom = box(1.32,0.10,0.050,at=(1.55,-0.070,-1.605))
+  | mat("cavity_liner_bright_edge",color=bright_steel,metallic=0.90,roughness=0.25)
+  | group("gf731_wall/service_cavity/edge_liners")
+cavity_liner_left = box(0.050,0.10,0.86,at=(0.885,-0.070,-1.15))
+  | mat("cavity_liner_bright_edge",color=bright_steel,metallic=0.90,roughness=0.25)
+  | group("gf731_wall/service_cavity/edge_liners")
+cavity_liner_right = box(0.050,0.10,0.86,at=(2.215,-0.070,-1.15))
+  | mat("cavity_liner_bright_edge",color=bright_steel,metallic=0.90,roughness=0.25)
+  | group("gf731_wall/service_cavity/edge_liners")
+
+# Bolted outer frame around the opening.
+cavity_frame_top = box(1.52,0.070,0.105,at=(1.55,-0.145,-0.660))
+  | bevel(all,0.006,segs=1)
+  | mat("service_frame_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/service_cavity/frame")
+cavity_frame_bottom = box(1.52,0.070,0.105,at=(1.55,-0.145,-1.640))
+  | bevel(all,0.006,segs=1)
+  | mat("service_frame_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/service_cavity/frame")
+cavity_frame_left = box(0.105,0.070,1.08,at=(0.845,-0.145,-1.15))
+  | bevel(all,0.006,segs=1)
+  | mat("service_frame_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/service_cavity/frame")
+cavity_frame_right = box(0.105,0.070,1.08,at=(2.255,-0.145,-1.15))
+  | bevel(all,0.006,segs=1)
+  | mat("service_frame_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/service_cavity/frame")
+
+# Exposed transverse stringers and vertical standoffs inside the cavity.
+_cavity_crossmember = box(1.12,0.045,0.050)
+  | mat("cavity_crossmember_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+cavity_crossmembers = inst(_cavity_crossmember,
+  at=[(1.55,-0.055,-1.43),(1.55,-0.055,-0.88)],
+  name="cavity_crossmember",group="gf731_wall/service_cavity/interior")
+_cavity_vertical_rib = box(0.048,0.045,0.72)
+  | mat("cavity_crossmember_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+cavity_vertical_ribs = inst(_cavity_vertical_rib,
+  at=[(1.18,-0.052,-1.15),(1.88,-0.052,-1.15)],
+  name="cavity_vertical_rib",group="gf731_wall/service_cavity/interior")
+
+# Equipment modules inside the opening: inverter box, cylindrical accumulator, connector
+# rail and colored status lenses.
+cavity_inverter_body = box(0.42,0.12,0.34,at=(1.20,-0.105,-1.28))
+  | bevel(all,0.012,segs=1)
+  | mat("cavity_inverter_dark",color=(0.12,0.14,0.14),metallic=0.78,roughness=0.34)
+  | group("gf731_wall/service_cavity/equipment")
+cavity_inverter_cover = box(0.36,0.028,0.28,at=(1.20,-0.176,-1.28))
+  | bevel(all,0.006,segs=1)
+  | mat("cavity_inverter_cover_ivory",color=ivory_dark,metallic=0.42,roughness=0.46)
+  | pivot((1.02,-0.176,-1.28))
+  | group("gf731_wall/service_cavity/equipment")
+cavity_accumulator = cyl(0.115,0.44,segs=24,axis=z,at=(1.77,-0.105,-1.20))
+  | mat("cavity_accumulator_steel",color=(0.38,0.40,0.39),metallic=0.88,roughness=0.28)
+  | group("gf731_wall/service_cavity/equipment")
+cavity_accumulator_cap_top = cyl(0.125,0.040,segs=24,axis=z,at=(1.77,-0.105,-0.955))
+  | mat("cavity_accumulator_cap_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("gf731_wall/service_cavity/equipment")
+cavity_accumulator_cap_bottom = cyl(0.125,0.040,segs=24,axis=z,at=(1.77,-0.105,-1.445))
+  | mat("cavity_accumulator_cap_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("gf731_wall/service_cavity/equipment")
+cavity_connector_rail = box(0.66,0.060,0.070,at=(1.48,-0.145,-0.86))
+  | mat("cavity_connector_rail_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/service_cavity/equipment")
+_connector_socket = cyl(0.027,0.032,segs=16,axis=y)
+  | mat("cavity_connector_socket_metal",color=bright_steel,metallic=0.90,roughness=0.24)
+cavity_connector_sockets = inst(_connector_socket,
+  at=[(1.24,-0.184,-0.86),(1.42,-0.184,-0.86),(1.60,-0.184,-0.86),(1.78,-0.184,-0.86)],
+  name="cavity_connector_socket",group="gf731_wall/service_cavity/equipment")
+cavity_status_green = cyl(0.020,0.018,segs=18,axis=y,at=(1.08,-0.194,-1.19))
+  | mat("cavity_status_green",color=(0.05,0.55,0.16),metallic=0.0,roughness=0.18,emissive=(0.02,0.55,0.10),emissive_strength=1.6)
+  | group("gf731_wall/service_cavity/equipment")
+cavity_status_amber = cyl(0.020,0.018,segs=18,axis=y,at=(1.08,-0.194,-1.34))
+  | mat("cavity_status_amber",color=amber,metallic=0.0,roughness=0.18,emissive=(1.0,0.15,0.01),emissive_strength=1.6)
+  | group("gf731_wall/service_cavity/equipment")
+
+# Rigid pipe/cable loops inside the service bay.
+cavity_red_pipe = tube([(1.02,-0.135,-1.48),(1.02,-0.135,-0.90),(1.46,-0.135,-0.90),(1.46,-0.135,-1.49)],r=0.020)
+  | mat("cavity_pipe_red",color=cable_red,metallic=0.08,roughness=0.66)
+  | group("gf731_wall/service_cavity/pipes")
+cavity_copper_pipe = tube([(2.04,-0.130,-1.48),(2.04,-0.130,-0.92),(1.82,-0.130,-0.92),(1.82,-0.130,-1.02)],r=0.017)
+  | mat("cavity_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("gf731_wall/service_cavity/pipes")
+cavity_black_cable = tube([(1.08,-0.160,-1.46),(1.32,-0.170,-1.50),(1.62,-0.165,-1.48),(1.96,-0.150,-1.42)],r=0.013)
+  | mat("cavity_cable_black",color=rubber_black,metallic=0.03,roughness=0.80)
+  | group("gf731_wall/service_cavity/pipes")
+
+# Open cover is rotated outward around its right-side vertical hinge. It is a real thick
+# panel with inner reinforcement ribs, not merely an absent plate.
+service_cover_open = box(0.62,0.045,0.82,at=(0.31,0,0))
+  | bevel(all,0.008,segs=1)
+  | rot(0,0,-52)
+  | move(2.20,-0.155,-1.15)
+  | mat("service_cover_open_ivory",color=ivory_warm,metallic=0.30,roughness=0.52)
+  | pivot((2.20,-0.155,-1.15))
+  | group("gf731_wall/service_cavity/open_cover")
+service_cover_inner_rib_top = box(0.50,0.030,0.045,at=(0.31,-0.032,0.31))
+  | rot(0,0,-52)
+  | move(2.20,-0.155,-1.15)
+  | mat("service_cover_rib_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/service_cavity/open_cover")
+service_cover_inner_rib_bottom = box(0.50,0.030,0.045,at=(0.31,-0.032,-0.31))
+  | rot(0,0,-52)
+  | move(2.20,-0.155,-1.15)
+  | mat("service_cover_rib_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/service_cavity/open_cover")
+service_cover_hinge_upper = cyl(0.030,0.16,segs=18,axis=z,at=(2.20,-0.160,-0.82))
+  | mat("service_hinge_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+  | pivot((2.20,-0.160,-0.82))
+  | group("gf731_wall/service_cavity/hinges")
+service_cover_hinge_lower = cyl(0.030,0.16,segs=18,axis=z,at=(2.20,-0.160,-1.48))
+  | mat("service_hinge_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+  | pivot((2.20,-0.160,-1.48))
+  | group("gf731_wall/service_cavity/hinges")
+
+# -----------------------------------------------------------------------------
+# Louvered vents. Frames are raised, backs are recessed dark plates, and each louver is a
+# separate angled hard-surface slat.
+# -----------------------------------------------------------------------------
+def vent_frame(cx,cz,w,h) = union([
+  box(w,0.060,0.060,at=(cx,-0.142,cz+h/2)),
+  box(w,0.060,0.060,at=(cx,-0.142,cz-h/2)),
+  box(0.060,0.060,h,at=(cx-w/2,-0.142,cz)),
+  box(0.060,0.060,h,at=(cx+w/2,-0.142,cz))
+])
+  | mat("vent_frame_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+
+vent_left_frame = vent_frame(-2.35,1.20,1.02,0.66)
+  | group("gf731_wall/vents/left")
+vent_left_backing = box(0.90,0.030,0.54,at=(-2.35,-0.120,1.20))
+  | mat("vent_backing_black",color=(0.018,0.022,0.022),metallic=0.36,roughness=0.56)
+  | group("gf731_wall/vents/left")
+vent_right_frame = vent_frame(2.76,1.18,0.72,0.52)
+  | group("gf731_wall/vents/right")
+vent_right_backing = box(0.60,0.030,0.40,at=(2.76,-0.120,1.18))
+  | mat("vent_backing_black",color=(0.018,0.022,0.022),metallic=0.36,roughness=0.56)
+  | group("gf731_wall/vents/right")
+
+_louver_proto = box(0.86,0.034,0.048)
+  | bevel(all,0.004,segs=1)
+  | mat("vent_louver_galvanized",color=(0.24,0.26,0.25),metallic=0.84,roughness=0.34)
+left_vent_louvers = inst(_louver_proto,
+  at=[(-2.35,-0.166,1.02+0.072*i) for i in range(6)],
+  rot=[(16,0,0) for i in range(6)],
+  name="left_vent_louver",group="gf731_wall/vents/left/louvers")
+_right_louver_proto = box(0.56,0.034,0.044)
+  | bevel(all,0.004,segs=1)
+  | mat("vent_louver_galvanized",color=(0.24,0.26,0.25),metallic=0.84,roughness=0.34)
+right_vent_louvers = inst(_right_louver_proto,
+  at=[(2.76,-0.166,1.04+0.066*i) for i in range(5)],
+  rot=[(16,0,0) for i in range(5)],
+  name="right_vent_louver",group="gf731_wall/vents/right/louvers")
+
+# -----------------------------------------------------------------------------
+# Access hatch, equipment boxes and small practical lights.
+# -----------------------------------------------------------------------------
+access_hatch_frame = union([
+  box(0.88,0.060,0.060,at=(-1.05,-0.148,-0.72)),
+  box(0.88,0.060,0.060,at=(-1.05,-0.148,-1.48)),
+  box(0.060,0.060,0.82,at=(-1.46,-0.148,-1.10)),
+  box(0.060,0.060,0.82,at=(-0.64,-0.148,-1.10))
+])
+  | mat("access_hatch_frame_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_wall/access_hatch")
+access_hatch_panel = box(0.74,0.040,0.66,at=(-1.05,-0.164,-1.10))
+  | bevel(all,0.009,segs=1)
+  | mat("access_hatch_ivory",color=ivory_warm,metallic=0.30,roughness=0.52)
+  | pivot((-1.39,-0.164,-1.10))
+  | group("gf731_wall/access_hatch")
+access_hatch_handle = cyl(0.020,0.26,segs=18,axis=z,at=(-0.78,-0.196,-1.10))
+  | add(cyl(0.014,0.060,segs=14,axis=y,at=(-0.78,-0.174,-1.20)))
+  | add(cyl(0.014,0.060,segs=14,axis=y,at=(-0.78,-0.174,-1.00)))
+  | mat("access_handle_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.42)
+  | pivot((-0.78,-0.196,-1.10))
+  | group("gf731_wall/access_hatch")
+access_hatch_hinge_upper = cyl(0.026,0.15,segs=18,axis=z,at=(-1.43,-0.184,-0.88))
+  | mat("access_hinge_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+  | group("gf731_wall/access_hatch/hinges")
+access_hatch_hinge_lower = cyl(0.026,0.15,segs=18,axis=z,at=(-1.43,-0.184,-1.32))
+  | mat("access_hinge_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+  | group("gf731_wall/access_hatch/hinges")
+
+# Two surface equipment boxes with independent covers and status lenses.
+def equipment_box(cx,cz,w,h) = union([
+  box(w,0.105,h,at=(cx,-0.145,cz)),
+  box(w-0.08,0.028,h-0.08,at=(cx,-0.210,cz))
+])
+  | mat("equipment_box_dark",color=(0.12,0.14,0.14),metallic=0.78,roughness=0.34)
+equipment_box_left = equipment_box(-2.72,-0.92,0.54,0.48)
+  | group("gf731_wall/equipment_boxes")
+equipment_box_upper = equipment_box(1.55,1.48,0.62,0.44)
+  | group("gf731_wall/equipment_boxes")
+equipment_green_lens = cyl(0.021,0.018,segs=18,axis=y,at=(-2.86,-0.232,-0.82))
+  | mat("equipment_green_lens",color=(0.04,0.50,0.13),metallic=0.0,roughness=0.18,emissive=(0.01,0.48,0.08),emissive_strength=1.5)
+  | group("gf731_wall/equipment_boxes/lenses")
+equipment_amber_lens = cyl(0.021,0.018,segs=18,axis=y,at=(1.34,-0.232,1.56))
+  | mat("equipment_amber_lens",color=amber,metallic=0.0,roughness=0.18,emissive=(1.0,0.14,0.01),emissive_strength=1.5)
+  | group("gf731_wall/equipment_boxes/lenses")
+
+# Small warm hull practicals in the lower service zone.
+_lamp_housing_proto = box(0.18,0.052,0.070)
+  | bevel(all,0.006,segs=1)
+  | mat("hull_lamp_housing_dark",color=dark_steel,metallic=0.80,roughness=0.32)
+hull_lamp_housings = inst(_lamp_housing_proto,
+  at=[(-0.15,-0.166,-1.62),(0.42,-0.166,-1.62),(2.72,-0.166,-0.52)],
+  name="hull_lamp_housing",group="gf731_wall/lighting")
+_lamp_lens_proto = box(0.14,0.020,0.038)
+  | mat("hull_lamp_lens_warm",color=warm_window,metallic=0.0,roughness=0.18,emissive=(1.0,0.28,0.035),emissive_strength=1.8)
+hull_lamp_lenses = inst(_lamp_lens_proto,
+  at=[(-0.15,-0.200,-1.62),(0.42,-0.200,-1.62),(2.72,-0.200,-0.52)],
+  name="hull_lamp_lens",group="gf731_wall/lighting")
+
+# -----------------------------------------------------------------------------
+# Pipe and cable runs. They follow the wall construction logic: horizontal mains along
+# the lower seam, vertical drops into equipment/cavity zones, and physical clamp straps.
+# -----------------------------------------------------------------------------
+main_red_pipe = tube([(-3.34,-0.180,-1.82),(-1.20,-0.180,-1.82),(-1.20,-0.180,-0.72),(0.70,-0.180,-0.72),(0.70,-0.180,-1.82),(3.30,-0.180,-1.82)],r=0.026)
+  | mat("hull_pipe_red",color=cable_red,metallic=0.08,roughness=0.66)
+  | group("gf731_wall/services/pipes")
+main_copper_pipe = tube([(-3.30,-0.188,-1.94),(3.30,-0.188,-1.94)],r=0.019)
+  | mat("hull_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("gf731_wall/services/pipes")
+upper_black_cable = tube([(-3.25,-0.178,1.62),(-0.75,-0.178,1.62),(-0.75,-0.178,0.82),(2.25,-0.178,0.82),(2.25,-0.178,1.62),(3.25,-0.178,1.62)],r=0.018)
+  | mat("hull_cable_black",color=rubber_black,metallic=0.03,roughness=0.80)
+  | group("gf731_wall/services/cables")
+
+# Clamp straps crossing horizontal and vertical runs. Their overlap with pipes is intentional.
+_pipe_clamp_proto = box(0.055,0.026,0.15)
+  | bevel(all,0.004,segs=1)
+  | mat("pipe_clamp_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+lower_pipe_clamps = inst(_pipe_clamp_proto,
+  at=[(-2.85,-0.205,-1.82),(-2.05,-0.205,-1.82),(-1.20,-0.205,-1.15),(-0.25,-0.205,-0.72),(0.70,-0.205,-1.15),(1.55,-0.205,-1.82),(2.45,-0.205,-1.82)],
+  name="lower_pipe_clamp",group="gf731_wall/services/clamps")
+_cable_clip_proto = box(0.13,0.024,0.045)
+  | bevel(all,0.004,segs=1)
+  | mat("pipe_clamp_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+upper_cable_clips = inst(_cable_clip_proto,
+  at=[(-2.60,-0.202,1.62),(-1.45,-0.202,1.62),(-0.75,-0.202,1.20),(0.70,-0.202,0.82),(2.25,-0.202,1.20),(2.85,-0.202,1.62)],
+  name="upper_cable_clip",group="gf731_wall/services/clamps")
+
+# -----------------------------------------------------------------------------
+# Fasteners: seam bolts, hatch screws, frame bolts and equipment-cover screws.
+# -----------------------------------------------------------------------------
+_seam_bolt_proto = cyl(0.018,0.020,segs=6,axis=y)
+  | mat("hull_fastener_dark",color=(0.09,0.10,0.10),metallic=0.90,roughness=0.25)
+seam_fasteners = inst(_seam_bolt_proto,
+  at=[(x,-0.154,-1.57) for x in [-3.25,-2.65,-2.05,-1.45,-0.85,-0.25,0.35,0.95,1.55,2.15,2.75,3.25]]
+   + [(x,-0.154,0.69) for x in [-3.25,-2.65,-2.05,-1.45,-0.85,-0.25,0.35,0.95,1.55,2.15,2.75,3.25]]
+   + [(x,-0.154,1.50) for x in [-3.25,-2.65,-2.05,-1.45,-0.85,-0.25,0.35,0.95,1.55,2.15,2.75,3.25]],
+  name="hull_seam_fastener",group="gf731_wall/fasteners")
+_cavity_frame_bolt_proto = cyl(0.020,0.024,segs=6,axis=y)
+  | mat("cavity_frame_bolt_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+cavity_frame_bolts = inst(_cavity_frame_bolt_proto,
+  at=[(0.90,-0.190,-0.70),(1.55,-0.190,-0.70),(2.20,-0.190,-0.70),(0.90,-0.190,-1.60),(1.55,-0.190,-1.60),(2.20,-0.190,-1.60),(0.90,-0.190,-1.15),(2.20,-0.190,-1.15)],
+  name="cavity_frame_bolt",group="gf731_wall/service_cavity/fasteners")
+_access_screw_proto = cyl(0.012,0.014,segs=16,axis=y)
+  | cut(box(0.020,0.010,0.004,at=(0,-0.008,0)))
+  | mat("access_screw_steel",color=bright_steel,metallic=0.90,roughness=0.24)
+access_hatch_screws = inst(_access_screw_proto,
+  at=[(-1.34,-0.190,-0.82),(-0.76,-0.190,-0.82),(-1.34,-0.190,-1.38),(-0.76,-0.190,-1.38)],
+  name="access_hatch_screw",group="gf731_wall/access_hatch/fasteners")
+
+# Replaceable physical label plate near the service cavity; downstream stencil decals can
+# use it without floating texture cards.
+service_wall_data_plate = box(0.46,0.020,0.16,at=(0.55,-0.172,-0.52))
+  | bevel(all,0.004,segs=1)
+  | mat("service_data_plate_ivory",color=(0.67,0.66,0.59),metallic=0.20,roughness=0.56)
+  | group("gf731_wall/trim")
+service_wall_data_text = text3d("O2 LINE",height=0.052,depth=0.005)
+  | rot(90,0,0)
+  | move(0.55,-0.178,-0.52)
+  | mat("gf731_black_paint",color=black_paint,metallic=0.10,roughness=0.58)
+  | group("gf731_wall/trim")
+
+# Deterministic validation evidence: backing remains a solid rectangular wall with the
+# service recess cut into it; cover and cavity equipment are separate measurable parts.
+section(hull_pressure_backing,0.0)
+clearance(cavity_accumulator,cavity_inverter_body)
+clearance(service_cover_open,main_red_pipe)

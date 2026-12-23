@@ -1,0 +1,455 @@
+# Deep Orbit — docking-mouth armor collar and damaged perimeter master
+# Meters, Z-up. Tunnel axis is Y; the exterior approach face is negative Y.
+# This is the heavy pressure-vessel perimeter visible in reference 02. It is not a
+# replacement for the tunnel interior modules: inner radius and axial interface are
+# dimensioned to overlap the existing 2.38–2.76 m docking-ring construction.
+
+units("m")
+
+inner_clear_r = 2.36
+liner_iface_r = 2.48
+armor_inner_r = 2.52
+armor_split_r = 2.77
+armor_outer_r = 3.06
+outer_rim_r = 3.16
+front_y = -0.34
+rear_y = 0.34
+sector_pitch = 20.0
+
+ivory = (0.64,0.63,0.57)
+old_ivory = (0.49,0.50,0.45)
+oxidized_yellow = (0.76,0.43,0.055)
+oxidized_yellow_dark = (0.55,0.27,0.035)
+dark_steel = (0.105,0.120,0.118)
+worn_steel = (0.31,0.33,0.32)
+bright_steel = (0.52,0.54,0.52)
+rubber_black = (0.022,0.027,0.029)
+copper = (0.70,0.25,0.060)
+cable_red = (0.43,0.035,0.018)
+insulation_gold = (0.72,0.38,0.055)
+scorch_black = (0.028,0.023,0.017)
+cold_white = (0.72,0.88,1.0)
+warm_white = (1.0,0.74,0.42)
+amber = (1.0,0.42,0.045)
+
+# Curved annular armor sheet helper. Rows are radial, columns angular; sheet thickness
+# is real geometry, so every cladding panel has a readable edge rather than being a decal.
+def ring_panel(r0,r1,a0,a1,y,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos((a0+(a1-a0)*j/4)*pi/180), y, (r0+(r1-r0)*i/2)*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
+# Narrow curved structural strip helper used beneath missing panels and around seams.
+def arc_strip(r0,r1,a0,a1,y,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos((a0+(a1-a0)*j/6)*pi/180), y, (r0+(r1-r0)*i/2)*sin((a0+(a1-a0)*j/6)*pi/180)) for j in range(7)
+  ] for i in range(3)
+],t=t)
+
+# Jagged curved sheet family for peeled armor/foil remnants. The radial edge noise is
+# deterministic and the free edge curls toward the approach camera (negative Y).
+def torn_ring_sheet(a0,a1,rin,rout,y,curl,seed,thick) = sheet([
+  [
+    (
+      (rin+(rout-rin)*i/3 + 0.026*sin(j*1.73+seed)*(1-i/3)) * cos((a0+(a1-a0)*j/6)*pi/180),
+      y + curl*(i/3)*(i/3) + 0.008*sin(j*1.31+seed),
+      (rin+(rout-rin)*i/3 + 0.026*sin(j*1.73+seed)*(1-i/3)) * sin((a0+(a1-a0)*j/6)*pi/180)
+    ) for j in range(7)
+  ] for i in range(4)
+],t=thick)
+
+# Box whose long axis is radial at zero degrees; rotating around source Y carries it
+# around the circular mouth in the X/Z plane.
+def radial_beam(r0,r1,a,y,depth,width) = box(r1-r0,depth,width,at=((r0+r1)/2,0,0))
+  | rot(0,-a,0)
+  | move(0,y,0)
+
+# -----------------------------------------------------------------------------
+# Deep pressure-vessel structure. These continuous rings are deliberately mostly covered
+# by maintainable segmented cladding; in the damaged sector they become the exposed
+# understructure instead of a void or visual cheat.
+# -----------------------------------------------------------------------------
+rear_pressure_collar = pipe(3.08,liner_iface_r,0.24,segs=48)
+  | rot(90,0,0)
+  | move(0,0.205,0)
+  | mat("mouth_pressure_collar_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("mouth_collar/pressure_structure")
+
+front_backing_ring = pipe(3.035,2.485,0.22,segs=48)
+  | rot(90,0,0)
+  | move(0,-0.170,0)
+  | mat("mouth_backing_worn_steel",color=worn_steel,metallic=0.82,roughness=0.34)
+  | group("mouth_collar/pressure_structure")
+
+outer_pressure_rim = pipe(outer_rim_r,3.035,0.57,segs=48)
+  | rot(90,0,0)
+  | move(0,-0.015,0)
+  | mat("mouth_outer_rim_ivory",color=(0.52,0.52,0.48),metallic=0.38,roughness=0.48)
+  | group("mouth_collar/pressure_structure")
+
+inner_compression_seal = pipe(2.475,inner_clear_r,0.19,segs=48)
+  | rot(90,0,0)
+  | move(0,-0.265,0)
+  | mat("mouth_compression_rubber",color=rubber_black,metallic=0.0,roughness=0.82)
+  | group("mouth_collar/seals")
+
+inner_metal_wiper_ring = pipe(2.505,2.455,0.105,segs=48)
+  | rot(90,0,0)
+  | move(0,-0.355,0)
+  | mat("mouth_inner_wiper_steel",color=bright_steel,metallic=0.90,roughness=0.24)
+  | group("mouth_collar/seals")
+
+rear_interface_flange = pipe(3.02,2.68,0.12,segs=48)
+  | rot(90,0,0)
+  | move(0,rear_y,0)
+  | mat("mouth_rear_flange_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("mouth_collar/interface")
+
+front_outer_lip = pipe(3.15,2.94,0.105,segs=48)
+  | rot(90,0,0)
+  | move(0,-0.360,0)
+  | mat("mouth_front_lip_dark",color=(0.15,0.16,0.155),metallic=0.84,roughness=0.31)
+  | group("mouth_collar/pressure_structure")
+
+# Continuous circumferential expansion-joint shadows beneath the two radial cladding bands.
+split_shadow_ring = pipe(2.790,2.750,0.045,segs=48)
+  | rot(90,0,0)
+  | move(0,-0.302,0)
+  | mat("mouth_seam_bedding_dark",color=(0.035,0.040,0.040),metallic=0.42,roughness=0.54)
+  | group("mouth_collar/panel_bedding")
+
+outer_panel_bedding = pipe(3.070,3.035,0.045,segs=48)
+  | rot(90,0,0)
+  | move(0,-0.302,0)
+  | mat("mouth_seam_bedding_dark",color=(0.035,0.040,0.040),metallic=0.42,roughness=0.54)
+  | group("mouth_collar/panel_bedding")
+
+inner_panel_bedding = pipe(2.545,2.505,0.045,segs=48)
+  | rot(90,0,0)
+  | move(0,-0.302,0)
+  | mat("mouth_seam_bedding_dark",color=(0.035,0.040,0.040),metallic=0.42,roughness=0.54)
+  | group("mouth_collar/panel_bedding")
+
+# -----------------------------------------------------------------------------
+# Segmented armor cladding. Pitch is 20 degrees; each plate leaves a physical dark gap.
+# Source angles 40 and 60 degrees are missing. Angles 20 and 80 are damaged edge pieces,
+# so the opening has constructed boundaries rather than a boolean-looking hole.
+# -----------------------------------------------------------------------------
+ochre_angles = [0,100,140,160,200,240,260,300,340]
+ivory_angles = [120,180,220,280,320]
+
+_outer_ochre_panel = ring_panel(armor_split_r+0.015,armor_outer_r,-8.35,8.35,-0.318,0.066)
+  | mat("mouth_armor_ochre",color=oxidized_yellow,metallic=0.15,roughness=0.60)
+  | mat("mouth_panel_edge_oxidized",color=oxidized_yellow_dark,metallic=0.34,roughness=0.52,faces=rim)
+outer_ochre_armor_panels = inst(_outer_ochre_panel,
+  at=[(0,0,0) for a in ochre_angles],
+  rot=[(0,a,0) for a in ochre_angles],
+  name="outer_ochre_armor_panel",group="mouth_collar/cladding/outer")
+
+_inner_ochre_panel = ring_panel(armor_inner_r,armor_split_r-0.015,-8.35,8.35,-0.306,0.060)
+  | mat("mouth_armor_ochre_inner",color=(0.68,0.36,0.045),metallic=0.17,roughness=0.62)
+  | mat("mouth_panel_edge_oxidized",color=oxidized_yellow_dark,metallic=0.34,roughness=0.52,faces=rim)
+inner_ochre_armor_panels = inst(_inner_ochre_panel,
+  at=[(0,0,0) for a in ochre_angles],
+  rot=[(0,a,0) for a in ochre_angles],
+  name="inner_ochre_armor_panel",group="mouth_collar/cladding/inner")
+
+_outer_ivory_panel = ring_panel(armor_split_r+0.015,armor_outer_r,-8.35,8.35,-0.318,0.066)
+  | mat("mouth_replacement_ivory",color=ivory,metallic=0.24,roughness=0.56)
+  | mat("mouth_ivory_panel_edge",color=old_ivory,metallic=0.42,roughness=0.48,faces=rim)
+outer_ivory_replacement_panels = inst(_outer_ivory_panel,
+  at=[(0,0,0) for a in ivory_angles],
+  rot=[(0,a,0) for a in ivory_angles],
+  name="outer_ivory_replacement_panel",group="mouth_collar/cladding/outer")
+
+_inner_ivory_panel = ring_panel(armor_inner_r,armor_split_r-0.015,-8.35,8.35,-0.306,0.060)
+  | mat("mouth_replacement_ivory_inner",color=(0.58,0.58,0.52),metallic=0.26,roughness=0.56)
+  | mat("mouth_ivory_panel_edge",color=old_ivory,metallic=0.42,roughness=0.48,faces=rim)
+inner_ivory_replacement_panels = inst(_inner_ivory_panel,
+  at=[(0,0,0) for a in ivory_angles],
+  rot=[(0,a,0) for a in ivory_angles],
+  name="inner_ivory_replacement_panel",group="mouth_collar/cladding/inner")
+
+# Dark radial bedding strips are visible in every panel gap. They also continue across
+# the damaged sector, making the missing armor read as removed plates over real structure.
+_radial_seam_proto = radial_beam(armor_inner_r-0.025,armor_outer_r+0.025,0,-0.306,0.030,0.046)
+  | mat("mouth_radial_seam_bedding",color=(0.030,0.034,0.034),metallic=0.48,roughness=0.55)
+radial_panel_seams = inst(_radial_seam_proto,
+  at=[(0,0,0) for i in range(18)],
+  rot=[(0,10+20*i,0) for i in range(18)],
+  name="mouth_radial_panel_seam",group="mouth_collar/panel_bedding")
+
+# Two incomplete/dented edge plates flanking the missing sector. Their free edges are
+# irregular and curled forward, exposing thickness and bright fracture metal.
+damaged_panel_edge_low = torn_ring_sheet(12.0,27.0,2.545,3.035,-0.330,-0.060,4.0,0.016)
+  | mat("mouth_damaged_armor_ochre",color=(0.59,0.29,0.035),metallic=0.26,roughness=0.57)
+  | mat("mouth_torn_edge_bright",color=bright_steel,metallic=0.92,roughness=0.24,faces=rim)
+  | pivot((2.72*cos(20*pi/180),-0.34,2.72*sin(20*pi/180)))
+  | group("mouth_collar/damage/peeled_armor")
+
+damaged_panel_edge_high = torn_ring_sheet(73.0,88.0,2.545,3.035,-0.330,-0.045,9.0,0.016)
+  | mat("mouth_damaged_armor_ochre",color=(0.59,0.29,0.035),metallic=0.26,roughness=0.57)
+  | mat("mouth_torn_edge_blackened",color=scorch_black,metallic=0.42,roughness=0.64,faces=rim)
+  | pivot((2.72*cos(80*pi/180),-0.34,2.72*sin(80*pi/180)))
+  | group("mouth_collar/damage/peeled_armor")
+
+# Exposed radial and circumferential understructure in the missing 40–60 degree bay.
+_damage_rib_proto = radial_beam(2.50,3.08,0,-0.340,0.120,0.078)
+  | bevel(all,0.006,segs=1)
+  | mat("mouth_exposed_rib_steel",color=(0.20,0.22,0.215),metallic=0.86,roughness=0.30)
+damage_exposed_radial_ribs = inst(_damage_rib_proto,
+  at=[(0,0,0) for a in [30,40,50,60,70]],
+  rot=[(0,a,0) for a in [30,40,50,60,70]],
+  name="damage_exposed_radial_rib",group="mouth_collar/damage/exposed_structure")
+
+damage_inner_hoop_exposed = arc_strip(2.535,2.585,27,73,-0.374,0.038)
+  | mat("mouth_exposed_hoop_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+  | group("mouth_collar/damage/exposed_structure")
+damage_mid_hoop_exposed = arc_strip(2.745,2.800,27,73,-0.372,0.038)
+  | mat("mouth_exposed_hoop_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+  | group("mouth_collar/damage/exposed_structure")
+damage_outer_hoop_exposed = arc_strip(2.945,3.000,27,73,-0.370,0.038)
+  | mat("mouth_exposed_hoop_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+  | group("mouth_collar/damage/exposed_structure")
+
+# Rigidly modeled foil/insulation remnants. Final flexible cloth/foil remains downstream,
+# but these thick torn sheets establish the missing-panel silhouette in hard geometry.
+damaged_gold_insulation_main = torn_ring_sheet(32,66,2.59,2.94,-0.386,-0.090,15.0,0.014)
+  | mat("mouth_torn_insulation_gold",color=insulation_gold,metallic=0.54,roughness=0.43)
+  | mat("mouth_insulation_scorched_edge",color=scorch_black,metallic=0.20,roughness=0.76,faces=rim)
+  | group("mouth_collar/damage/insulation")
+
+damaged_dark_insulation_flap = torn_ring_sheet(46,76,2.60,2.88,-0.392,-0.120,23.0,0.012)
+  | mat("mouth_torn_insulation_dark",color=(0.12,0.095,0.055),metallic=0.16,roughness=0.72)
+  | mat("mouth_insulation_scorched_edge",color=scorch_black,metallic=0.20,roughness=0.76,faces=rim)
+  | group("mouth_collar/damage/insulation")
+
+# Large flexible-insulation tongue silhouetted inside the aperture. It is deliberately
+# modeled as a thick curved hard-surface sheet: enough to establish the missing-panel
+# silhouette in the validation composition, while cloth/foil dynamics remain downstream.
+damage_hanging_insulation_tongue = sheet([
+  [(1.46,-0.420,2.76),(1.62,-0.432,2.80),(1.78,-0.424,2.77),(1.94,-0.438,2.73),(2.08,-0.428,2.68)],
+  [(1.50,-0.485,2.43),(1.66,-0.500,2.47),(1.80,-0.488,2.43),(1.93,-0.505,2.38),(2.02,-0.492,2.33)],
+  [(1.44,-0.555,2.08),(1.59,-0.575,2.13),(1.72,-0.552,2.08),(1.84,-0.570,2.02),(1.91,-0.548,1.96)],
+  [(1.50,-0.505,1.70),(1.62,-0.535,1.76),(1.73,-0.500,1.68),(1.82,-0.525,1.60),(1.88,-0.492,1.54)]
+],t=0.014)
+  | mat("mouth_hanging_insulation_ivory_gold",color=(0.62,0.42,0.16),metallic=0.34,roughness=0.58)
+  | mat("mouth_insulation_scorched_edge",color=scorch_black,metallic=0.20,roughness=0.76,faces=rim)
+  | group("mouth_collar/damage/insulation")
+
+# -----------------------------------------------------------------------------
+# Fasteners. Every intact sector has paired inner/outer hex bolts with washers. Damage
+# sectors omit them except for exposed empty backing studs around the torn opening.
+# -----------------------------------------------------------------------------
+def bolt_at(r,a,yy) = cyl(0.027,0.034,segs=6,axis=y,at=(r*cos(a*pi/180),yy,r*sin(a*pi/180)))
+  | mat("mouth_bolt_hex_steel",color=(0.12,0.13,0.13),metallic=0.90,roughness=0.24)
+def washer_at(r,a,yy) = cyl(0.037,0.010,segs=20,axis=y,at=(r*cos(a*pi/180),yy+0.014,r*sin(a*pi/180)))
+  | mat("mouth_washer_dark",color=(0.055,0.060,0.060),metallic=0.86,roughness=0.30)
+
+_sector_bolt_set = union([
+  washer_at(2.625,-4.8,-0.352), bolt_at(2.625,-4.8,-0.366),
+  washer_at(2.625, 4.8,-0.352), bolt_at(2.625, 4.8,-0.366),
+  washer_at(2.925,-4.8,-0.360), bolt_at(2.925,-4.8,-0.374),
+  washer_at(2.925, 4.8,-0.360), bolt_at(2.925, 4.8,-0.374)
+])
+armor_fastener_sets = inst(_sector_bolt_set,
+  at=[(0,0,0) for a in ochre_angles + ivory_angles],
+  rot=[(0,a,0) for a in ochre_angles + ivory_angles],
+  name="mouth_armor_fastener_set",group="mouth_collar/fasteners")
+
+# Exposed threaded studs/empty washers around the missing armor bay.
+_empty_stud_proto = cyl(0.018,0.045,segs=12,axis=y,at=(2.79,-0.382,0))
+  | mat("mouth_empty_stud_bright",color=bright_steel,metallic=0.92,roughness=0.24)
+damage_empty_studs = inst(_empty_stud_proto,
+  at=[(0,0,0) for a in [28,34,66,72]],
+  rot=[(0,a,0) for a in [28,34,66,72]],
+  name="damage_empty_stud",group="mouth_collar/damage/fasteners")
+
+# Rear interface bolt circle; this is primarily validation/interface evidence but is a
+# real bolted joint rather than a smooth cylinder cap.
+_rear_flange_bolt = cyl(0.025,0.040,segs=6,axis=y)
+  | mat("mouth_rear_bolt_steel",color=(0.10,0.11,0.11),metallic=0.90,roughness=0.25)
+rear_interface_bolts = inst(_rear_flange_bolt,
+  at=[(2.86*cos(2*pi*i/20),rear_y+0.070,2.86*sin(2*pi*i/20)) for i in range(20)],
+  name="mouth_rear_interface_bolt",group="mouth_collar/interface/fasteners")
+
+# -----------------------------------------------------------------------------
+# Circumferential protective bumper blocks. They create a constructed outer silhouette
+# rather than a smooth toy torus. The two blocks in the impact sector are deliberately absent.
+# -----------------------------------------------------------------------------
+bumper_angles = [0,20,80,100,120,140,160,180,200,220,240,260,280,300,320,340]
+_bumper_proto = box(0.17,0.30,0.31,at=(3.135,-0.025,0))
+  | bevel(all,0.018,segs=1)
+  | mat("mouth_outer_bumper_ivory",color=(0.46,0.46,0.42),metallic=0.42,roughness=0.45)
+outer_perimeter_bumpers = inst(_bumper_proto,
+  at=[(0,0,0) for a in bumper_angles],
+  rot=[(0,a,0) for a in bumper_angles],
+  name="mouth_outer_perimeter_bumper",group="mouth_collar/outer_rim/bumpers")
+
+# Smaller bright rub strips on the surviving bumpers.
+_bumper_rub_proto = box(0.026,0.318,0.22,at=(3.225,-0.035,0))
+  | bevel(all,0.004,segs=1)
+  | mat("mouth_bumper_rub_steel",color=bright_steel,metallic=0.92,roughness=0.24)
+outer_bumper_rub_strips = inst(_bumper_rub_proto,
+  at=[(0,0,0) for a in bumper_angles],
+  rot=[(0,a,0) for a in bumper_angles],
+  name="mouth_bumper_rub_strip",group="mouth_collar/outer_rim/bumpers")
+
+# Axial seams and raised weld strips break up the otherwise smooth outer cylindrical rim.
+# They remain present in the impact sector because they are structural rim construction,
+# unlike the missing removable armor plates.
+_outer_rim_seam_proto = box(0.038,0.455,0.058,at=(3.165,-0.020,0))
+  | bevel(all,0.005,segs=1)
+  | mat("mouth_outer_rim_seam_dark",color=(0.12,0.13,0.13),metallic=0.82,roughness=0.32)
+outer_rim_axial_seams = inst(_outer_rim_seam_proto,
+  at=[(0,0,0) for i in range(18)],
+  rot=[(0,10+20*i,0) for i in range(18)],
+  name="mouth_outer_rim_axial_seam",group="mouth_collar/outer_rim/seams")
+
+_outer_rim_weld_proto = box(0.025,0.38,0.032,at=(3.188,-0.020,0))
+  | mat("mouth_outer_rim_weld_bright",color=(0.38,0.40,0.38),metallic=0.88,roughness=0.28)
+outer_rim_weld_strips = inst(_outer_rim_weld_proto,
+  at=[(0,0,0) for i in range(9)],
+  rot=[(0,20+40*i,0) for i in range(9)],
+  name="mouth_outer_rim_weld_strip",group="mouth_collar/outer_rim/seams")
+
+# -----------------------------------------------------------------------------
+# Physically modeled strip-light fixtures around the inner mouth. Housing, lens and end
+# brackets are separate layered geometry. They sit inside the compression seal radius so
+# their repeated silhouettes remain visible from the approach camera.
+# -----------------------------------------------------------------------------
+light_angles = [0,30,60,90,120,150,180,210,240,270,300,330]
+_strip_housing_proto = radial_beam(2.405,2.620,0,-0.420,0.052,0.105)
+  | bevel(all,0.006,segs=1)
+  | mat("mouth_strip_housing_dark",color=(0.060,0.068,0.068),metallic=0.78,roughness=0.32)
+mouth_strip_light_housings = inst(_strip_housing_proto,
+  at=[(0,0,0) for a in light_angles],
+  rot=[(0,a,0) for a in light_angles],
+  name="mouth_strip_light_housing",group="mouth_collar/lighting/housings")
+
+_strip_lens_proto = radial_beam(2.435,2.590,0,-0.451,0.018,0.064)
+  | bevel(all,0.003,segs=1)
+  | mat("mouth_strip_lens_cold",color=cold_white,metallic=0.0,roughness=0.16,emissive=(0.32,0.70,1.0),emissive_strength=2.3)
+mouth_strip_light_lenses = inst(_strip_lens_proto,
+  at=[(0,0,0) for a in light_angles],
+  rot=[(0,a,0) for a in light_angles],
+  name="mouth_strip_light_lens",group="mouth_collar/lighting/lenses")
+
+_strip_end_cap_proto = union([
+  box(0.034,0.055,0.108,at=(2.395,-0.421,0)),
+  box(0.034,0.055,0.108,at=(2.630,-0.421,0))
+])
+  | mat("mouth_strip_endcap_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+mouth_strip_light_endcaps = inst(_strip_end_cap_proto,
+  at=[(0,0,0) for a in light_angles],
+  rot=[(0,a,0) for a in light_angles],
+  name="mouth_strip_light_endcap",group="mouth_collar/lighting/housings")
+
+# Three warm docking status beacons recessed into the face at cardinal/triangular positions.
+def face_beacon(x,z) = cyl(0.052,0.042,segs=20,axis=y,at=(x,-0.428,z))
+  | mat("mouth_status_amber",color=amber,metallic=0.0,roughness=0.18,emissive=(1.0,0.16,0.01),emissive_strength=2.0)
+  | group("mouth_collar/lighting/status")
+status_beacon_top = face_beacon(0,2.78)
+status_beacon_left = face_beacon(-2.78,0)
+status_beacon_right = face_beacon(2.78,0)
+
+# -----------------------------------------------------------------------------
+# Pipe/cable ports and service hardware mounted into the collar face. These are localized
+# manufactured assemblies rather than random greebles: box, cover, gland nuts and a short
+# rigid pipe tail all share one angular mounting zone.
+# -----------------------------------------------------------------------------
+def collar_port_proto() = union([
+  box(0.34,0.105,0.42,at=(2.825,-0.390,0)),
+  box(0.27,0.060,0.34,at=(2.825,-0.455,0)),
+  cyl(0.050,0.080,segs=20,axis=y,at=(2.825,-0.492,-0.095)),
+  cyl(0.050,0.080,segs=20,axis=y,at=(2.825,-0.492,0.095))
+])
+port_angles = [0,90,180,270]
+_port_body_proto = collar_port_proto()
+  | mat("mouth_service_port_dark",color=(0.12,0.14,0.14),metallic=0.80,roughness=0.34)
+collar_service_ports = inst(_port_body_proto,
+  at=[(0,0,0) for a in port_angles],
+  rot=[(0,a,0) for a in port_angles],
+  name="mouth_collar_service_port",group="mouth_collar/services/ports")
+
+_port_cover_proto = box(0.285,0.025,0.355,at=(2.825,-0.492,0))
+  | bevel(all,0.006,segs=1)
+  | mat("mouth_service_cover_ivory",color=(0.49,0.49,0.45),metallic=0.38,roughness=0.48)
+collar_service_port_covers = inst(_port_cover_proto,
+  at=[(0,0,0) for a in port_angles],
+  rot=[(0,a,0) for a in port_angles],
+  name="mouth_service_port_cover",group="mouth_collar/services/ports")
+
+# Short rigid tails entering the damaged bay, plus clamp blocks. They explain where the
+# torn insulation/cables belong instead of leaving isolated decorative wires.
+damage_pipe_tail_red = tube([
+  (2.82*cos(30*pi/180),-0.43,2.82*sin(30*pi/180)),
+  (2.78*cos(39*pi/180),-0.47,2.78*sin(39*pi/180)),
+  (2.66*cos(50*pi/180),-0.42,2.66*sin(50*pi/180)),
+  (2.54*cos(58*pi/180),-0.25,2.54*sin(58*pi/180))
+],r=0.024)
+  | mat("mouth_damage_pipe_red",color=cable_red,metallic=0.10,roughness=0.66)
+  | group("mouth_collar/damage/service_lines")
+
+damage_pipe_tail_copper = tube([
+  (2.92*cos(68*pi/180),-0.42,2.92*sin(68*pi/180)),
+  (2.86*cos(59*pi/180),-0.49,2.86*sin(59*pi/180)),
+  (2.70*cos(48*pi/180),-0.45,2.70*sin(48*pi/180)),
+  (2.56*cos(42*pi/180),-0.18,2.56*sin(42*pi/180))
+],r=0.020)
+  | mat("mouth_damage_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("mouth_collar/damage/service_lines")
+
+damage_hanging_black_cable = tube([
+  (2.96*cos(54*pi/180),-0.43,2.96*sin(54*pi/180)),
+  (2.82*cos(52*pi/180),-0.58,2.82*sin(52*pi/180)),
+  (2.61*cos(49*pi/180),-0.66,2.61*sin(49*pi/180)),
+  (2.39*cos(47*pi/180),-0.50,2.39*sin(47*pi/180)),
+  (2.28*cos(45*pi/180),-0.18,2.28*sin(45*pi/180))
+],r=0.017)
+  | mat("mouth_hanging_cable_black",color=rubber_black,metallic=0.03,roughness=0.80)
+  | group("mouth_collar/damage/service_lines")
+
+damage_hanging_red_cable = tube([
+  (2.88*cos(43*pi/180),-0.44,2.88*sin(43*pi/180)),
+  (2.72*cos(42*pi/180),-0.61,2.72*sin(42*pi/180)),
+  (2.52*cos(39*pi/180),-0.69,2.52*sin(39*pi/180)),
+  (2.34*cos(37*pi/180),-0.48,2.34*sin(37*pi/180))
+],r=0.014)
+  | mat("mouth_hanging_cable_red",color=cable_red,metallic=0.06,roughness=0.72)
+  | group("mouth_collar/damage/service_lines")
+
+# End collars where the damaged lines disappear into the pressure structure.
+_line_end_collar = cyl(0.031,0.046,segs=16,axis=y)
+  | mat("mouth_line_end_collar_steel",color=bright_steel,metallic=0.90,roughness=0.25)
+damage_line_end_collars = inst(_line_end_collar,
+  at=[(2.54*cos(58*pi/180),-0.25,2.54*sin(58*pi/180)),(2.56*cos(42*pi/180),-0.18,2.56*sin(42*pi/180))],
+  rot=[(0,0,0),(0,0,0)],
+  name="damage_line_end_collar",group="mouth_collar/damage/service_lines")
+
+# Cable anchor brackets on both sides of the tear.
+_cable_anchor_proto = union([
+  box(0.11,0.055,0.16,at=(2.91,-0.410,0)),
+  cyl(0.030,0.070,segs=16,axis=y,at=(2.91,-0.452,0))
+])
+  | mat("mouth_cable_anchor_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+damage_cable_anchors = inst(_cable_anchor_proto,
+  at=[(0,0,0) for a in [34,44,58,68]],
+  rot=[(0,a,0) for a in [34,44,58,68]],
+  name="damage_cable_anchor",group="mouth_collar/damage/anchors")
+
+# Blank physical data plate and small raised edge stripe; Unity-side stencil/decal text
+# can later use this plate without needing a floating texture.
+mouth_data_plate = box(0.42,0.022,0.15,at=(2.20,-0.432,1.72))
+  | bevel(all,0.005,segs=1)
+  | mat("mouth_data_plate_dark",color=(0.040,0.050,0.050),metallic=0.48,roughness=0.40)
+  | group("mouth_collar/trim")
+mouth_data_plate_key = box(0.034,0.026,0.13,at=(2.02,-0.438,1.56))
+  | mat("mouth_data_key_red",color=cable_red,metallic=0.08,roughness=0.58)
+  | group("mouth_collar/trim")
+
+# Deterministic validation queries. The rear collar section confirms a real annular
+# pressure structure; clearances confirm the strip lens and hanging cable are not buried.
+section(rear_pressure_collar,0.0)
+clearance(damage_hanging_black_cable,damage_pipe_tail_copper)

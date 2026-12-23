@@ -472,13 +472,6 @@ finger_joint_shells = inst(_finger_crease,
 _fingertip_cap = sphere(0.0068,segs=14,rings=8)
   | scale(0.78,0.66,0.88)
   | mat("glove_fingertip_rubber",color=(0.095,0.095,0.082),metallic=0.0,roughness=0.94)
-fingertip_caps = inst(_fingertip_cap,
-  at=[
-    (-0.297,0.224,0.826),(-0.302,0.224,0.787),(-0.311,0.224,0.753),(-0.321,0.224,0.723),
-    (0.297,0.224,0.826),(0.302,0.224,0.787),(0.311,0.224,0.753),(0.321,0.224,0.723)
-  ],
-  name="glove_fingertip_cap",group="pilot/gloves/fingertips")
-
 # Low padded reinforcement on the rear finger segments. The pads are smaller and
 # softer than the former bright rectangular armor scales.
 _finger_scale = sphere(0.0082,segs=14,rings=8)

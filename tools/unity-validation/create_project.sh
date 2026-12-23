@@ -126,6 +126,10 @@ asset_names = [
     "data_core_rack",
     "data_core_lock_variants",
     "recovery_drone",
+    "eva_tether_winch",
+    "cargo_canister",
+    "drone_workbench_kit",
+    "ghost_ring_exterior_segment",
 ]
 
 entries = []

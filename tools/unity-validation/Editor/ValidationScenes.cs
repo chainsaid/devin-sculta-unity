@@ -1959,6 +1959,35 @@ namespace DeepOrbitValidation
                     new DetailSpec("engaged_lock_closeup", new[] { "engaged_lock", "engaged_plunger", "engaged_witness" }, new Vector3(0.85f, 0.35f, 0.75f), 1.48f, false, false, "engaged plunger/plate/witness relationship"),
                     new DetailSpec("travel_scale_closeup", new[] { "travel_scale", "witness_pointer" }, new Vector3(0.30f, 0.60f, 0.75f), 1.45f, false, false, "travel scale ticks and witness pointer readability")
                 },
+                ["eva_tether_winch"] = new[]
+                {
+                    new DetailSpec("spool_ratchet_closeup", new[] { "ratchet_wheel", "ratchet_pawl", "spool_bearing_cap" }, new Vector3(0.75f, 0.38f, 0.70f), 1.55f, false, false, "spool bearing cap, toothed ratchet wheel, pawl and cable-winding edge"),
+                    new DetailSpec("crank_cable_guide_closeup", new[] { "crank_arm", "crank_knob_grip", "guide_roller" }, new Vector3(-0.78f, 0.34f, 0.72f), 1.55f, false, false, "forged crank, ribbed rotating knob and paired cable-guide rollers"),
+                    new DetailSpec("tether_hardware_closeup", new[] { "outgoing_tether_marker", "tether_end_swivel", "carabiner_body", "carabiner_gate", "carabiner_locking_sleeve" }, new Vector3(0.28f, 0.16f, 1f), 1.50f, false, false, "rigid outgoing tether segment, orange marker, swivel and locking carabiner"),
+                    new DetailSpec("control_serial_closeup", new[] { "control_block", "control_green_lens", "control_amber_lens", "serial_text" }, new Vector3(0.00f, 0.12f, 1f), 1.82f, false, false, "status lenses, reset button and raised TW-07 serial marking")
+                },
+                ["cargo_canister"] = new[]
+                {
+                    new DetailSpec("medium_latch_stencil_closeup", new[] { "medium_latch_base", "medium_latch_lever", "medium_stencil_text", "medium_status_lens" }, new Vector3(0.35f, 0.24f, 1f), 1.45f, false, false, "medium-canister twin latches, status lens and raised GF-731 stencil on the front face"),
+                    new DetailSpec("medium_hardpoint_closeup", new[] { "medium_hardpoint_ring", "medium_hardpoint_plate", "medium_hardpoint_pin", "medium_hardpoint_bolt" }, new Vector3(-0.35f, 0.85f, 0.35f), 1.55f, false, false, "top tether hardpoint ring, ears, pin, plate and bolted contact"),
+                    new DetailSpec("small_variant_front_closeup", new[] { "small_center_latch", "small_status_lens", "small_blank_stencil_plate", "small_manifest_line" }, new Vector3(0.35f, 0.24f, 1f), 1.45f, false, false, "small-canister central latch, amber status lens and blank manifest plate"),
+                    new DetailSpec("small_hardpoint_closeup", new[] { "small_hardpoint_ring", "small_hardpoint_plate" }, new Vector3(0.80f, 0.34f, 0.42f), 1.55f, false, false, "small-canister side tether hardpoint ring and reinforced mounting plate")
+                },
+                ["drone_workbench_kit"] = new[]
+                {
+                    new DetailSpec("upgrade_module_closeup", new[] { "upgrade_board", "upgrade_main_chip", "upgrade_connector_tooth", "cradle_rubber_pad" }, new Vector3(0.45f, 0.85f, 0.65f), 1.42f, false, false, "upgrade circuit module, connector teeth, foam pad and drone cradle organization"),
+                    new DetailSpec("hand_tools_closeup", new[] { "wrench", "pliers", "screwdriver" }, new Vector3(0.35f, 0.90f, 0.70f), 1.38f, false, false, "recognizable wrench, pliers and screwdriver silhouettes on the cutting mat"),
+                    new DetailSpec("multimeter_closeup", new[] { "multimeter_boot", "multimeter_face", "multimeter_dial", "probe_red_handle", "test_lead" }, new Vector3(-0.45f, 0.82f, 0.65f), 1.42f, false, false, "multimeter boot, screen, dial, input jacks, probes and rigid test leads"),
+                    new DetailSpec("parts_tray_closeup", new[] { "parts_tray", "tray_bearing_ball", "tray_copper_spring", "tray_red_oring", "heat_sink_fin" }, new Vector3(-0.55f, 0.85f, 0.55f), 1.40f, false, false, "compartmented tray with bearings, springs, O-rings, washers, screws and heat sink"),
+                    new DetailSpec("rear_services_closeup", new[] { "binding_post", "cable_clip" }, new Vector3(0.35f, 0.42f, 0.85f), 1.55f, false, false, "rear binding posts, hex nuts, colored caps and rigid clipped service cable")
+                },
+                ["ghost_ring_exterior_segment"] = new[]
+                {
+                    new DetailSpec("open_bay_closeup", new[] { "bay_frame_1", "interior_deck_grate_1", "bay_service_light_1", "bay_warm_window_1" }, new Vector3(0.35f, 0.25f, 1f), 1.42f, false, false, "open hull bay frame with recessed backing, interior deck grate and service lighting"),
+                    new DetailSpec("spine_interface_closeup", new[] { "spine_core", "spine_center_collar", "spine_flange", "spine_flange_bolt" }, new Vector3(-0.60f, 0.25f, 1f), 1.40f, false, false, "central spine core, collar, flange rings and bolt circle"),
+                    new DetailSpec("pipe_panel_closeup", new[] { "outer_pipe_clamp_3", "lit_window_outer_1", "front_access_hatch_1" }, new Vector3(0.30f, 0.20f, 1f), 1.75f, false, false, "outer service-pipe clamp, lit window and raised access hatch in panel context"),
+                    new DetailSpec("rim_endcap_closeup", new[] { "end_cap_positive" }, new Vector3(0.80f, 0.15f, 0.65f), 1.42f, false, false, "segment end cap and layered inner/outer rim thickness")
+                },
                 ["recovery_drone"] = new[]
                 {
                     new DetailSpec("left_manipulator_closeup", new[] { "claw_left", "claw_wrist_hub_0", "claw_left_upper_mid_knuckle", "claw_left_upper_tip" }, new Vector3(0.75f, 0.35f, 1f), 1.55f, false, false, "split claw pivot hierarchy, knuckles and hardened tips"),

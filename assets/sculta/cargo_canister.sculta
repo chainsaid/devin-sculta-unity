@@ -1,0 +1,362 @@
+units("m")
+
+mx = -0.300
+my = 0.000
+mz0 = 0.025
+mw = 0.480
+md = 0.340
+mh = 0.320
+mz = mz0 + mh / 2
+mtop = mz0 + mh
+
+sx = 0.390
+sy = 0.000
+sz0 = 0.025
+sw = 0.320
+sd = 0.250
+sh = 0.240
+sz = sz0 + sh / 2
+stop = sz0 + sh
+
+ivory = (0.64,0.63,0.57)
+ivory_dark = (0.46,0.47,0.43)
+oxidized_yellow = (0.76,0.45,0.065)
+dark_steel = (0.105,0.120,0.118)
+worn_steel = (0.34,0.36,0.35)
+bright_steel = (0.52,0.54,0.52)
+rubber_black = (0.025,0.030,0.032)
+green = (0.04,0.55,0.12)
+amber = (1.0,0.46,0.06)
+red = (0.56,0.028,0.014)
+black_paint = (0.018,0.021,0.021)
+
+medium_shell = box(mw,md,mh,at=(mx,my,mz))
+  | bevel(all,0.014,segs=2)
+  | mat("cargo_medium_yellow_shell",color=oxidized_yellow,metallic=0.25,roughness=0.52)
+  | pivot((mx,my,mz0))
+  | group("cargo_canister_medium/body")
+
+medium_front_recess = box(0.372,0.012,0.208,at=(mx,my-md/2-0.005,mz+0.005))
+  | bevel(all,0.006,segs=1)
+  | mat("cargo_panel_backing_dark",color=dark_steel,metallic=0.72,roughness=0.36)
+  | group("cargo_canister_medium/panels")
+medium_front_panel = box(0.342,0.008,0.180,at=(mx,my-md/2-0.012,mz+0.005))
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_ivory_inset_panel",color=ivory,metallic=0.18,roughness=0.56)
+  | group("cargo_canister_medium/panels")
+medium_rear_recess = box(0.372,0.012,0.208,at=(mx,my+md/2+0.005,mz+0.005))
+  | bevel(all,0.006,segs=1)
+  | mat("cargo_panel_backing_dark",color=dark_steel,metallic=0.72,roughness=0.36)
+  | group("cargo_canister_medium/panels")
+medium_rear_panel = box(0.342,0.008,0.180,at=(mx,my+md/2+0.012,mz+0.005))
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_ivory_inset_panel",color=ivory,metallic=0.18,roughness=0.56)
+  | group("cargo_canister_medium/panels")
+medium_left_panel = box(0.008,0.220,0.170,at=(mx-mw/2-0.010,my,mz+0.005))
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_side_inset_panel",color=ivory_dark,metallic=0.22,roughness=0.55)
+  | group("cargo_canister_medium/panels")
+medium_right_panel = box(0.008,0.220,0.170,at=(mx+mw/2+0.010,my,mz+0.005))
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_side_inset_panel",color=ivory_dark,metallic=0.22,roughness=0.55)
+  | group("cargo_canister_medium/panels")
+
+medium_lid_gasket_front = box(0.410,0.010,0.018,at=(mx,my-md/2-0.004,mz0+mh-0.068))
+  | mat("cargo_lid_gasket_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cargo_canister_medium/lid_seal")
+medium_lid_gasket_rear = box(0.410,0.010,0.018,at=(mx,my+md/2+0.004,mz0+mh-0.068))
+  | mat("cargo_lid_gasket_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cargo_canister_medium/lid_seal")
+medium_lid_gasket_left = box(0.010,0.290,0.018,at=(mx-mw/2-0.004,my,mz0+mh-0.068))
+  | mat("cargo_lid_gasket_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cargo_canister_medium/lid_seal")
+medium_lid_gasket_right = box(0.010,0.290,0.018,at=(mx+mw/2+0.004,my,mz0+mh-0.068))
+  | mat("cargo_lid_gasket_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cargo_canister_medium/lid_seal")
+
+_med_xrail = box(0.432,0.025,0.025)
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_frame_yellow",color=(0.62,0.34,0.045),metallic=0.36,roughness=0.44)
+medium_x_frame_rails = inst(_med_xrail,
+  at=[(mx,my-md/2+0.006,mz0+0.013),(mx,my+md/2-0.006,mz0+0.013),(mx,my-md/2+0.006,mtop-0.013),(mx,my+md/2-0.006,mtop-0.013)],
+  name="medium_x_frame_rail",group="cargo_canister_medium/reinforced_frame")
+_med_yrail = box(0.025,0.294,0.025)
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_frame_yellow",color=(0.62,0.34,0.045),metallic=0.36,roughness=0.44)
+medium_y_frame_rails = inst(_med_yrail,
+  at=[(mx-mw/2+0.006,my,mz0+0.013),(mx+mw/2-0.006,my,mz0+0.013),(mx-mw/2+0.006,my,mtop-0.013),(mx+mw/2-0.006,my,mtop-0.013)],
+  name="medium_y_frame_rail",group="cargo_canister_medium/reinforced_frame")
+_med_zrail = box(0.027,0.027,0.272)
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_frame_yellow",color=(0.62,0.34,0.045),metallic=0.36,roughness=0.44)
+medium_vertical_frame_rails = inst(_med_zrail,
+  at=[(mx-mw/2+0.010,my-md/2+0.010,mz),(mx+mw/2-0.010,my-md/2+0.010,mz),(mx-mw/2+0.010,my+md/2-0.010,mz),(mx+mw/2-0.010,my+md/2-0.010,mz)],
+  name="medium_vertical_frame_rail",group="cargo_canister_medium/reinforced_frame")
+
+_med_corner_cap = box(0.058,0.058,0.058)
+  | bevel(all,0.006,segs=1)
+  | mat("cargo_corner_protector_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+medium_corner_protectors = inst(_med_corner_cap,
+  at=[
+    (mx-mw/2+0.018,my-md/2+0.018,mz0+0.018),(mx+mw/2-0.018,my-md/2+0.018,mz0+0.018),
+    (mx-mw/2+0.018,my+md/2-0.018,mz0+0.018),(mx+mw/2-0.018,my+md/2-0.018,mz0+0.018),
+    (mx-mw/2+0.018,my-md/2+0.018,mtop-0.018),(mx+mw/2-0.018,my-md/2+0.018,mtop-0.018),
+    (mx-mw/2+0.018,my+md/2-0.018,mtop-0.018),(mx+mw/2-0.018,my+md/2-0.018,mtop-0.018)
+  ],
+  name="medium_corner_protector",group="cargo_canister_medium/reinforced_frame/corner_protectors")
+
+medium_latch_base_left = box(0.052,0.012,0.074,at=(mx-0.135,my-md/2-0.020,mz0+mh-0.070))
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_latch_base_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cargo_canister_medium/latches")
+medium_latch_base_right = box(0.052,0.012,0.074,at=(mx+0.135,my-md/2-0.020,mz0+mh-0.070))
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_latch_base_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cargo_canister_medium/latches")
+medium_latch_lever_left = box(0.038,0.013,0.096)
+  | rot(0,-7,0)
+  | move(mx-0.135,my-md/2-0.034,mz0+mh-0.092)
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_latch_lever_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+  | pivot((mx-0.135,my-md/2-0.028,mz0+mh-0.040))
+  | group("cargo_canister_medium/latches")
+medium_latch_lever_right = box(0.038,0.013,0.096)
+  | rot(0,7,0)
+  | move(mx+0.135,my-md/2-0.034,mz0+mh-0.092)
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_latch_lever_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+  | pivot((mx+0.135,my-md/2-0.028,mz0+mh-0.040))
+  | group("cargo_canister_medium/latches")
+_medium_latch_pivot = cyl(0.008,0.058,segs=18,axis=x)
+  | mat("cargo_latch_pivot_dark",color=dark_steel,metallic=0.88,roughness=0.26)
+medium_latch_pivots = inst(_medium_latch_pivot,
+  at=[(mx-0.135,my-md/2-0.034,mz0+mh-0.040),(mx+0.135,my-md/2-0.034,mz0+mh-0.040)],
+  name="medium_latch_pivot",group="cargo_canister_medium/latches")
+_medium_latch_catch = box(0.046,0.014,0.022)
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_latch_catch_yellow",color=oxidized_yellow,metallic=0.36,roughness=0.43)
+medium_latch_catches = inst(_medium_latch_catch,
+  at=[(mx-0.135,my-md/2-0.022,mz0+mh-0.020),(mx+0.135,my-md/2-0.022,mz0+mh-0.020)],
+  name="medium_latch_catch",group="cargo_canister_medium/latches")
+
+medium_left_handle = tube([
+  (mx-mw/2-0.006,my-0.073,mz+0.005),
+  (mx-mw/2-0.043,my-0.073,mz+0.005),
+  (mx-mw/2-0.050,my,mz+0.005),
+  (mx-mw/2-0.043,my+0.073,mz+0.005),
+  (mx-mw/2-0.006,my+0.073,mz+0.005)
+],r=0.0075)
+  | mat("cargo_handle_dark_steel",color=dark_steel,metallic=0.86,roughness=0.30)
+  | pivot((mx-mw/2-0.006,my,mz+0.005))
+  | group("cargo_canister_medium/handles")
+medium_right_handle = tube([
+  (mx+mw/2+0.006,my-0.073,mz+0.005),
+  (mx+mw/2+0.043,my-0.073,mz+0.005),
+  (mx+mw/2+0.050,my,mz+0.005),
+  (mx+mw/2+0.043,my+0.073,mz+0.005),
+  (mx+mw/2+0.006,my+0.073,mz+0.005)
+],r=0.0075)
+  | mat("cargo_handle_dark_steel",color=dark_steel,metallic=0.86,roughness=0.30)
+  | pivot((mx+mw/2+0.006,my,mz+0.005))
+  | group("cargo_canister_medium/handles")
+_medium_handle_grip = cyl(0.010,0.082,segs=20,axis=y)
+  | mat("cargo_handle_grip_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+medium_handle_grips = inst(_medium_handle_grip,
+  at=[(mx-mw/2-0.050,my,mz+0.005),(mx+mw/2+0.050,my,mz+0.005)],
+  name="medium_handle_grip",group="cargo_canister_medium/handles")
+_medium_handle_boss = cyl(0.012,0.012,segs=18,axis=x)
+  | mat("cargo_handle_boss_steel",color=bright_steel,metallic=0.92,roughness=0.22)
+medium_handle_bosses = inst(_medium_handle_boss,
+  at=[(mx-mw/2-0.007,my-0.073,mz+0.005),(mx-mw/2-0.007,my+0.073,mz+0.005),(mx+mw/2+0.007,my-0.073,mz+0.005),(mx+mw/2+0.007,my+0.073,mz+0.005)],
+  name="medium_handle_boss",group="cargo_canister_medium/handles/fasteners")
+
+medium_hardpoint_plate = box(0.112,0.080,0.012,at=(mx-0.110,my+0.045,mtop+0.006))
+  | bevel(all,0.005,segs=1)
+  | mat("cargo_hardpoint_plate_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cargo_canister_medium/tether_hardpoint")
+medium_hardpoint_ring = torus(0.030,0.006,segs=28,rings=8)
+  | rot(90,0,0)
+  | move(mx-0.110,my+0.045,mtop+0.041)
+  | mat("cargo_hardpoint_ring_steel",color=bright_steel,metallic=0.94,roughness=0.21)
+  | pivot((mx-0.110,my+0.045,mtop+0.012))
+  | group("cargo_canister_medium/tether_hardpoint")
+_hardpoint_ear = box(0.058,0.008,0.034)
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_hardpoint_ear_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+medium_hardpoint_ears = inst(_hardpoint_ear,
+  at=[(mx-0.110,my+0.029,mtop+0.022),(mx-0.110,my+0.061,mtop+0.022)],
+  name="medium_hardpoint_ear",group="cargo_canister_medium/tether_hardpoint")
+medium_hardpoint_pin = cyl(0.006,0.044,segs=18,axis=y,at=(mx-0.110,my+0.045,mtop+0.041))
+  | mat("cargo_hardpoint_pin_bright",color=bright_steel,metallic=0.94,roughness=0.20)
+  | group("cargo_canister_medium/tether_hardpoint")
+_medium_hardpoint_bolt = cyl(0.0055,0.008,segs=14,axis=z)
+  | mat("cargo_bolt_steel",color=(0.12,0.13,0.13),metallic=0.88,roughness=0.26)
+medium_hardpoint_bolts = inst(_medium_hardpoint_bolt,
+  at=[(mx-0.150,my+0.018,mtop+0.014),(mx-0.070,my+0.018,mtop+0.014),(mx-0.150,my+0.072,mtop+0.014),(mx-0.070,my+0.072,mtop+0.014)],
+  name="medium_hardpoint_bolt",group="cargo_canister_medium/tether_hardpoint/fasteners")
+
+medium_status_bezel = cyl(0.012,0.008,segs=20,axis=y,at=(mx+0.190,my-md/2-0.020,mz0+mh-0.118))
+  | mat("cargo_status_bezel_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cargo_canister_medium/status")
+medium_status_lens = cyl(0.008,0.006,segs=20,axis=y,at=(mx+0.190,my-md/2-0.027,mz0+mh-0.118))
+  | mat("cargo_status_green",color=green,metallic=0.0,roughness=0.20,emissive=(0.01,0.55,0.04),emissive_strength=1.6)
+  | group("cargo_canister_medium/status")
+
+medium_stencil_plate = box(0.180,0.006,0.060,at=(mx,my-md/2-0.019,mz-0.060))
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_stencil_plate_ivory",color=(0.72,0.71,0.65),metallic=0.10,roughness=0.60)
+  | group("cargo_canister_medium/marks")
+medium_stencil_text = text3d("GF-731",height=0.039,depth=0.0025)
+  | rot(90,0,0)
+  | move(mx,my-md/2-0.024,mz-0.060)
+  | mat("cargo_stencil_black",color=black_paint,metallic=0.08,roughness=0.60)
+  | group("cargo_canister_medium/marks")
+medium_blank_manifest_plate = box(0.118,0.006,0.046,at=(mx-0.130,my-md/2-0.019,mz-0.060))
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_manifest_blank_plate",color=(0.55,0.56,0.51),metallic=0.18,roughness=0.58)
+  | group("cargo_canister_medium/marks")
+
+_medium_panel_screw = cyl(0.0045,0.006,segs=14,axis=y)
+  | mat("cargo_panel_screw_dark",color=(0.11,0.12,0.12),metallic=0.88,roughness=0.26)
+medium_panel_screws = inst(_medium_panel_screw,
+  at=[
+    (mx-0.155,my-md/2-0.018,mz+0.080),(mx+0.155,my-md/2-0.018,mz+0.080),
+    (mx-0.155,my-md/2-0.018,mz-0.070),(mx+0.155,my-md/2-0.018,mz-0.070),
+    (mx-0.155,my+md/2+0.018,mz+0.080),(mx+0.155,my+md/2+0.018,mz+0.080),
+    (mx-0.155,my+md/2+0.018,mz-0.070),(mx+0.155,my+md/2+0.018,mz-0.070)
+  ],
+  name="medium_panel_screw",group="cargo_canister_medium/panels/fasteners")
+
+small_shell = box(sw,sd,sh,at=(sx,sy,sz))
+  | bevel(all,0.012,segs=2)
+  | mat("cargo_small_ivory_shell",color=ivory,metallic=0.22,roughness=0.54)
+  | pivot((sx,sy,sz0))
+  | group("cargo_canister_small/body")
+
+small_front_recess = box(0.242,0.010,0.148,at=(sx,sy-sd/2-0.004,sz+0.002))
+  | bevel(all,0.005,segs=1)
+  | mat("cargo_panel_backing_dark",color=dark_steel,metallic=0.72,roughness=0.36)
+  | group("cargo_canister_small/panels")
+small_front_panel = box(0.218,0.007,0.126,at=(sx,sy-sd/2-0.010,sz+0.002))
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_small_yellow_inset",color=oxidized_yellow,metallic=0.18,roughness=0.56)
+  | group("cargo_canister_small/panels")
+small_rear_panel = box(0.218,0.007,0.126,at=(sx,sy+sd/2+0.010,sz+0.002))
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_small_yellow_inset",color=oxidized_yellow,metallic=0.18,roughness=0.56)
+  | group("cargo_canister_small/panels")
+
+small_lid_gasket_front = box(0.270,0.009,0.015,at=(sx,sy-sd/2-0.004,sz0+sh-0.052))
+  | mat("cargo_lid_gasket_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cargo_canister_small/lid_seal")
+small_lid_gasket_rear = box(0.270,0.009,0.015,at=(sx,sy+sd/2+0.004,sz0+sh-0.052))
+  | mat("cargo_lid_gasket_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cargo_canister_small/lid_seal")
+small_lid_gasket_left = box(0.009,0.210,0.015,at=(sx-sw/2-0.004,sy,sz0+sh-0.052))
+  | mat("cargo_lid_gasket_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cargo_canister_small/lid_seal")
+small_lid_gasket_right = box(0.009,0.210,0.015,at=(sx+sw/2+0.004,sy,sz0+sh-0.052))
+  | mat("cargo_lid_gasket_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cargo_canister_small/lid_seal")
+
+_small_xrail = box(0.286,0.021,0.021)
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_small_frame_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+small_x_frame_rails = inst(_small_xrail,
+  at=[(sx,sy-sd/2+0.005,sz0+0.011),(sx,sy+sd/2-0.005,sz0+0.011),(sx,sy-sd/2+0.005,stop-0.011),(sx,sy+sd/2-0.005,stop-0.011)],
+  name="small_x_frame_rail",group="cargo_canister_small/reinforced_frame")
+_small_yrail = box(0.021,0.216,0.021)
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_small_frame_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+small_y_frame_rails = inst(_small_yrail,
+  at=[(sx-sw/2+0.005,sy,sz0+0.011),(sx+sw/2-0.005,sy,sz0+0.011),(sx-sw/2+0.005,sy,stop-0.011),(sx+sw/2-0.005,sy,stop-0.011)],
+  name="small_y_frame_rail",group="cargo_canister_small/reinforced_frame")
+_small_zrail = box(0.023,0.023,0.202)
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_small_frame_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+small_vertical_frame_rails = inst(_small_zrail,
+  at=[(sx-sw/2+0.009,sy-sd/2+0.009,sz),(sx+sw/2-0.009,sy-sd/2+0.009,sz),(sx-sw/2+0.009,sy+sd/2-0.009,sz),(sx+sw/2-0.009,sy+sd/2-0.009,sz)],
+  name="small_vertical_frame_rail",group="cargo_canister_small/reinforced_frame")
+_small_corner_cap = box(0.046,0.046,0.046)
+  | bevel(all,0.005,segs=1)
+  | mat("cargo_corner_protector_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+small_corner_protectors = inst(_small_corner_cap,
+  at=[
+    (sx-sw/2+0.015,sy-sd/2+0.015,sz0+0.015),(sx+sw/2-0.015,sy-sd/2+0.015,sz0+0.015),
+    (sx-sw/2+0.015,sy+sd/2-0.015,sz0+0.015),(sx+sw/2-0.015,sy+sd/2-0.015,sz0+0.015),
+    (sx-sw/2+0.015,sy-sd/2+0.015,stop-0.015),(sx+sw/2-0.015,sy-sd/2+0.015,stop-0.015),
+    (sx-sw/2+0.015,sy+sd/2-0.015,stop-0.015),(sx+sw/2-0.015,sy+sd/2-0.015,stop-0.015)
+  ],
+  name="small_corner_protector",group="cargo_canister_small/reinforced_frame/corner_protectors")
+
+small_center_latch_base = box(0.048,0.011,0.064,at=(sx,sy-sd/2-0.018,sz0+sh-0.055))
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_latch_base_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cargo_canister_small/latches")
+small_center_latch_lever = box(0.034,0.012,0.080)
+  | rot(0,-5,0)
+  | move(sx,sy-sd/2-0.030,sz0+sh-0.073)
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_latch_lever_steel",color=bright_steel,metallic=0.92,roughness=0.23)
+  | pivot((sx,sy-sd/2-0.025,sz0+sh-0.032))
+  | group("cargo_canister_small/latches")
+small_latch_pivot = cyl(0.007,0.048,segs=18,axis=x,at=(sx,sy-sd/2-0.030,sz0+sh-0.032))
+  | mat("cargo_latch_pivot_dark",color=dark_steel,metallic=0.88,roughness=0.26)
+  | group("cargo_canister_small/latches")
+
+small_right_handle = tube([
+  (sx+sw/2+0.005,sy-0.058,sz),
+  (sx+sw/2+0.036,sy-0.058,sz),
+  (sx+sw/2+0.042,sy,sz),
+  (sx+sw/2+0.036,sy+0.058,sz),
+  (sx+sw/2+0.005,sy+0.058,sz)
+],r=0.0065)
+  | mat("cargo_handle_dark_steel",color=dark_steel,metallic=0.86,roughness=0.30)
+  | pivot((sx+sw/2+0.005,sy,sz))
+  | group("cargo_canister_small/handles")
+small_right_handle_grip = cyl(0.009,0.068,segs=20,axis=y,at=(sx+sw/2+0.042,sy,sz))
+  | mat("cargo_handle_grip_rubber",color=rubber_black,metallic=0.02,roughness=0.82)
+  | group("cargo_canister_small/handles")
+
+small_hardpoint_plate = box(0.012,0.074,0.094,at=(sx-sw/2-0.006,sy+0.020,sz+0.020))
+  | bevel(all,0.004,segs=1)
+  | mat("cargo_hardpoint_plate_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cargo_canister_small/tether_hardpoint")
+small_hardpoint_ring = torus(0.026,0.005,segs=26,rings=8)
+  | rot(0,90,0)
+  | move(sx-sw/2-0.043,sy+0.020,sz+0.020)
+  | mat("cargo_hardpoint_ring_steel",color=bright_steel,metallic=0.94,roughness=0.21)
+  | pivot((sx-sw/2-0.012,sy+0.020,sz+0.020))
+  | group("cargo_canister_small/tether_hardpoint")
+
+small_status_bezel = cyl(0.010,0.007,segs=18,axis=y,at=(sx+0.105,sy-sd/2-0.018,sz0+sh-0.095))
+  | mat("cargo_status_bezel_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("cargo_canister_small/status")
+small_status_lens = cyl(0.0065,0.005,segs=18,axis=y,at=(sx+0.105,sy-sd/2-0.024,sz0+sh-0.095))
+  | mat("cargo_status_amber",color=amber,metallic=0.0,roughness=0.20,emissive=(1.0,0.20,0.01),emissive_strength=1.5)
+  | group("cargo_canister_small/status")
+
+small_blank_stencil_plate = box(0.130,0.006,0.048,at=(sx-0.020,sy-sd/2-0.018,sz-0.046))
+  | bevel(all,0.003,segs=1)
+  | mat("cargo_manifest_blank_plate",color=(0.55,0.56,0.51),metallic=0.18,roughness=0.58)
+  | group("cargo_canister_small/marks")
+_small_manifest_line = box(0.114,0.003,0.004)
+  | mat("cargo_manifest_line_dark",color=black_paint,metallic=0.08,roughness=0.60)
+small_stencil_frame_lines = inst(_small_manifest_line,
+  at=[(sx-0.020,sy-sd/2-0.022,sz-0.028),(sx-0.020,sy-sd/2-0.022,sz-0.064)],
+  name="small_manifest_line",group="cargo_canister_small/marks")
+
+_small_panel_screw = cyl(0.004,0.005,segs=14,axis=y)
+  | mat("cargo_panel_screw_dark",color=(0.11,0.12,0.12),metallic=0.88,roughness=0.26)
+small_panel_screws = inst(_small_panel_screw,
+  at=[
+    (sx-0.095,sy-sd/2-0.016,sz+0.055),(sx+0.095,sy-sd/2-0.016,sz+0.055),
+    (sx-0.095,sy-sd/2-0.016,sz-0.055),(sx+0.095,sy-sd/2-0.016,sz-0.055),
+    (sx-0.095,sy+sd/2+0.016,sz+0.055),(sx+0.095,sy+sd/2+0.016,sz+0.055),
+    (sx-0.095,sy+sd/2+0.016,sz-0.055),(sx+0.095,sy+sd/2+0.016,sz-0.055)
+  ],
+  name="small_panel_screw",group="cargo_canister_small/panels/fasteners")
+
+section(medium_shell,mz)
+clearance(medium_hardpoint_ring,medium_shell)
+section(small_shell,sz)

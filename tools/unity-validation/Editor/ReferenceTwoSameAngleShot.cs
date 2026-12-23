@@ -42,6 +42,9 @@ namespace DeepOrbitValidation
             var tunnelMidPrefab = LoadPrefab("docking_tunnel_midsection");
             var cargoPrefab = LoadPrefab("cargo_canister");
             var ringExteriorPrefab = LoadPrefab("ghost_ring_exterior_segment");
+            var mouthCollarPrefab = LoadPrefab("docking_mouth_armor_collar");
+            var hullWallPrefab = LoadPrefab("gf731_hull_service_wall");
+            var farGatePrefab = LoadPrefab("docking_tunnel_far_end_gate");
 
             var cockpit = UnityEngine.Object.Instantiate(cockpitPrefab, Vector3.zero, Quaternion.identity, root.transform);
             cockpit.name = "foreground cockpit_console_canopy";
@@ -62,31 +65,17 @@ namespace DeepOrbitValidation
             // close to pilot eye height, as in the reference composition.
             var dockingRing = ValidationUtility.InstantiateAsset(tunnelRingPrefab, root, "docking mouth ring", new Vector3(0f, 1.30f, 5.90f));
 
-            // Segmented yellow pressure-vessel cladding around the docking mouth. The modular
-            // tunnel assets provide the interior rings; these simple validation-only panels restore
-            // the large ochre outer lip that dominates the reference composition.
-            for (int i = 0; i < 32; i++)
-            {
-                float angle = i * Mathf.PI * 2.0f / 32.0f;
-                float radius = 2.59f;
-                var segment = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                segment.name = "docking mouth ochre cladding segment " + i;
-                segment.transform.SetParent(root.transform, false);
-                segment.transform.position = new Vector3(
-                    Mathf.Cos(angle) * radius,
-                    1.30f + Mathf.Sin(angle) * radius,
-                    4.92f);
-                segment.transform.rotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg - 90.0f);
-                segment.transform.localScale = new Vector3(0.56f, 0.34f, 0.22f);
-                Color panelColor = i % 5 == 0
-                    ? new Color(0.34f, 0.32f, 0.27f, 1.0f)
-                    : new Color(0.45f, 0.16f, 0.008f, 1.0f);
-                segment.GetComponent<MeshRenderer>().sharedMaterial = ValidationUtility.MakeMaterial(
-                    "docking mouth cladding material",
-                    panelColor,
-                    0.12f,
-                    0.34f);
-            }
+            // Production docking-mouth armor collar. Source -Y is the exposed mouth face;
+            // after the established glTF conversion that face is local Unity +Z, so the asset
+            // is yawed 180 degrees to put its armored/damaged front toward the seated camera.
+            // The collar is slightly ahead of the modular ring so the pressure-vessel mouth reads
+            // as a layered exterior structure rather than another flush tunnel hoop.
+            var mouthCollar = ValidationUtility.InstantiateAsset(
+                mouthCollarPrefab,
+                root,
+                "production docking mouth armor collar",
+                new Vector3(0f, 1.30f, 5.55f));
+            mouthCollar.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             for (int i = 0; i < 15; i++)
             {
                 ValidationUtility.InstantiateAsset(
@@ -107,27 +96,17 @@ namespace DeepOrbitValidation
             }
             ValidationUtility.AddPointLight(root, "far tunnel amber glow", new Vector3(0f, 0.75f, 19.6f), 7.5f, 4.0f, new Color(1.0f, 0.42f, 0.12f));
 
-            // Large GF-731 hull plane at frame right. It is intentionally angled toward the camera
-            // rather than parallel to the view direction, matching the reference's wall-like hull plane.
-            var hull = new GameObject("right GF-731 hull plane context");
-            hull.transform.SetParent(root.transform, false);
-            hull.transform.position = new Vector3(3.12f, 2.18f, 8.35f);
-            hull.transform.rotation = Quaternion.Euler(0f, -18f, 0f);
-            var hullWall = MakeBox(hull, "ivory hull pressure wall", Vector3.zero, new Vector3(0.18f, 4.9f, 12.5f), new Color(0.64f, 0.62f, 0.55f, 1f), 0.08f, 0.40f);
-            hullWall.GetComponent<MeshRenderer>().sharedMaterial = MakeUnlitMaterial("sunlit ivory hull composition", new Color(0.50f, 0.49f, 0.43f, 1f));
-            var hullBand = MakeBox(hull, "oxidized yellow hull identity band", new Vector3(-0.105f, 0.52f, -0.45f), new Vector3(0.035f, 0.78f, 10.4f), new Color(0.73f, 0.41f, 0.055f, 1f), 0.05f, 0.50f);
-            hullBand.GetComponent<MeshRenderer>().sharedMaterial = MakeUnlitMaterial("oxidized yellow hull band composition", new Color(0.62f, 0.31f, 0.035f, 1f));
-            MakeBox(hull, "lower hull longitudinal seam", new Vector3(-0.108f, -1.18f, 0.0f), new Vector3(0.028f, 0.055f, 11.7f), new Color(0.12f, 0.13f, 0.13f, 1f), 0.65f, 0.34f);
-            MakeBox(hull, "upper hull longitudinal seam", new Vector3(-0.108f, 1.55f, 0.0f), new Vector3(0.028f, 0.045f, 11.7f), new Color(0.15f, 0.15f, 0.14f, 1f), 0.65f, 0.34f);
-            for (int i = -2; i <= 2; i++)
-            {
-                MakeBox(hull, "hull vertical panel seam " + i, new Vector3(-0.109f, -0.20f, i * 2.25f), new Vector3(0.026f, 3.9f, 0.050f), new Color(0.15f, 0.15f, 0.14f, 1f), 0.65f, 0.34f);
-            }
-
-            // Large block-stencil GF-731 identification. These are shallow physical dark bars
-            // in the hull plane, avoiding texture/font dependencies while preserving the reference's
-            // high-level painted fleet-identifier composition.
-            MakeStencilText(hull, "GF-731", new Vector3(-0.220f, 0.53f, -0.80f), 0.085f, 0.040f);
+            // Production GF-731 service wall at frame right. In the source asset the visible
+            // exterior face is -Y; after import it faces local Unity +Z. The -108 degree yaw
+            // turns that detailed face inward toward the cockpit/tunnel and angles the wall
+            // downstream like the large hull plane in the reference. Its length is physical
+            // hull-panel geometry rather than a flat primitive backdrop.
+            var hullWall = ValidationUtility.InstantiateAsset(
+                hullWallPrefab,
+                root,
+                "production GF-731 right hull service wall",
+                new Vector3(3.15f, 2.10f, 6.70f));
+            hullWall.transform.rotation = Quaternion.Euler(0f, -108f, 0f);
 
             // Floating cargo and the local ring/spine fragment establish the exterior scale cues
             // visible through the left canopy in the reference.
@@ -155,13 +134,15 @@ namespace DeepOrbitValidation
                 0.0f,
                 0.18f);
 
-            // Far-end construction mass and small practical slits keep the tunnel from reading as
-            // a pure black hole in the seated composition. These are simple composition blocks,
-            // not new production assets.
-            MakeBox(root, "far tunnel end construction mass", new Vector3(0f, 1.30f, 21.00f), new Vector3(4.6f, 4.6f, 0.12f), new Color(0.055f, 0.065f, 0.068f, 1f), 0.62f, 0.32f);
-            MakeBox(root, "far tunnel amber doorway slit", new Vector3(0f, 0.62f, 20.92f), new Vector3(0.12f, 0.72f, 0.035f), new Color(1.0f, 0.34f, 0.055f, 1f), 0.0f, 0.2f).GetComponent<MeshRenderer>().sharedMaterial = MakeUnlitMaterial("far amber slit unlit", new Color(1.0f, 0.30f, 0.045f, 1f));
-            MakeBox(root, "far tunnel cool service slit left", new Vector3(-1.15f, 1.88f, 20.91f), new Vector3(0.48f, 0.055f, 0.035f), new Color(0.45f, 0.75f, 1.0f, 1f), 0.0f, 0.2f).GetComponent<MeshRenderer>().sharedMaterial = MakeUnlitMaterial("far cool slit unlit", new Color(0.40f, 0.72f, 1.0f, 1f));
-            MakeBox(root, "far tunnel warm service slit right", new Vector3(1.15f, 1.88f, 20.91f), new Vector3(0.48f, 0.055f, 0.035f), new Color(1.0f, 0.55f, 0.16f, 1f), 0.0f, 0.2f).GetComponent<MeshRenderer>().sharedMaterial = MakeUnlitMaterial("far warm slit unlit", new Color(1.0f, 0.48f, 0.10f, 1f));
+            // Production far-end transfer gate. Its front face uses the same source-axis
+            // conversion as the mouth collar, so it is yawed 180 degrees toward the camera.
+            // The rectangular throat stays open and replaces the earlier primitive black cap.
+            var farGate = ValidationUtility.InstantiateAsset(
+                farGatePrefab,
+                root,
+                "production far-end tunnel gate",
+                new Vector3(0f, 1.30f, 21.04f));
+            farGate.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
             // Strong exterior sun and subdued cockpit practicals. The foreground remains much darker
             // than the exterior, while amber console lights preserve the reference's warm instrument accents.
@@ -185,6 +166,18 @@ namespace DeepOrbitValidation
             fill.shadows = LightShadows.None;
             fillGo.transform.rotation = Quaternion.Euler(18f, 128f, 0f);
 
+            // Soft validation-only hull key: the production wall's inward face is otherwise
+            // nearly edge-on to the exterior sun. This light exists only to expose the physical
+            // seams/text in the validation composition; final cinematic lighting is downstream.
+            var hullFillGo = new GameObject("right hull validation soft key");
+            hullFillGo.transform.SetParent(root.transform, false);
+            var hullFill = hullFillGo.AddComponent<Light>();
+            hullFill.type = LightType.Directional;
+            hullFill.color = new Color(1.0f, 0.82f, 0.58f, 1.0f);
+            hullFill.intensity = 0.48f;
+            hullFill.shadows = LightShadows.None;
+            hullFillGo.transform.rotation = Quaternion.Euler(14f, 72f, 0f);
+
             ValidationUtility.AddPointLight(root, "left console amber practical", new Vector3(-0.50f, 0.95f, 0.08f), 1.25f, 1.35f, new Color(1.0f, 0.39f, 0.08f));
             ValidationUtility.AddPointLight(root, "right console amber practical", new Vector3(0.50f, 0.95f, 0.08f), 1.25f, 1.15f, new Color(1.0f, 0.39f, 0.08f));
             ValidationUtility.AddPointLight(root, "central screen green spill", new Vector3(0f, 1.02f, 0.15f), 0.85f, 0.65f, new Color(0.05f, 0.65f, 0.28f));
@@ -194,8 +187,8 @@ namespace DeepOrbitValidation
             string validationRoot = Directory.GetParent(projectRoot).FullName;
             string screenshotDir = Path.Combine(validationRoot, "screenshots");
             Directory.CreateDirectory(screenshotDir);
-            RenderCameraVariant(camera, screenshotDir, "reference02_same_angle", new Vector3(0f, 1.240f, -0.700f), new Vector3(0f, 1.150f, 7.4f), 66f);
-            RenderCameraVariant(camera, screenshotDir, "reference02_test_lower_same_exterior", new Vector3(0f, 1.180f, -0.720f), new Vector3(0f, 1.120f, 7.4f), 67f);
+            RenderCameraVariant(camera, screenshotDir, "reference02_same_angle", new Vector3(0f, 1.160f, -0.700f), new Vector3(0f, 1.130f, 7.4f), 66f);
+            RenderCameraVariant(camera, screenshotDir, "reference02_test_lower_same_exterior", new Vector3(0f, 1.160f, -0.350f), new Vector3(0f, 1.130f, 7.4f), 66f);
             Debug.Log("Reference02 camera variant shots written under " + screenshotDir);
 
             Directory.CreateDirectory("Assets/ValidationScenes");

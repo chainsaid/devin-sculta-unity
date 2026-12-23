@@ -79,7 +79,7 @@ rear_pressure_collar = pipe(3.08,liner_iface_r,0.24,segs=48)
 front_backing_ring = pipe(3.035,2.485,0.22,segs=48)
   | rot(90,0,0)
   | move(0,-0.170,0)
-  | mat("mouth_backing_worn_steel",color=worn_steel,metallic=0.82,roughness=0.34)
+  | mat("mouth_backing_worn_steel",color=(0.16,0.17,0.165),metallic=0.82,roughness=0.34)
   | group("mouth_collar/pressure_structure")
 
 outer_pressure_rim = pipe(outer_rim_r,3.035,0.57,segs=48)
@@ -108,7 +108,7 @@ rear_interface_flange = pipe(3.02,2.68,0.12,segs=48)
 
 front_outer_lip = pipe(3.15,2.94,0.105,segs=48)
   | rot(90,0,0)
-  | move(0,-0.360,0)
+  | move(0,-0.275,0)
   | mat("mouth_front_lip_dark",color=(0.15,0.16,0.155),metallic=0.84,roughness=0.31)
   | group("mouth_collar/pressure_structure")
 
@@ -180,6 +180,25 @@ radial_panel_seams = inst(_radial_seam_proto,
   rot=[(0,10+20*i,0) for i in range(18)],
   name="mouth_radial_panel_seam",group="mouth_collar/panel_bedding")
 
+# Shallow raised center ribs on each intact outer/inner plate. Their overlap with the
+# curved cladding is intentional welded construction; they keep the large segmented
+# plates from reading as single smooth crescent blocks at validation distance.
+_outer_panel_rib_proto = radial_beam(2.805,3.035,0,-0.356,0.034,0.052)
+  | bevel(all,0.004,segs=1)
+  | mat("mouth_panel_rib_darkened_steel",color=(0.18,0.18,0.165),metallic=0.72,roughness=0.38)
+outer_panel_center_ribs = inst(_outer_panel_rib_proto,
+  at=[(0,0,0) for a in ochre_angles + ivory_angles],
+  rot=[(0,a,0) for a in ochre_angles + ivory_angles],
+  name="outer_panel_center_rib",group="mouth_collar/cladding/raised_ribs")
+
+_inner_panel_rib_proto = radial_beam(2.545,2.735,0,-0.344,0.030,0.044)
+  | bevel(all,0.004,segs=1)
+  | mat("mouth_panel_rib_darkened_steel",color=(0.18,0.18,0.165),metallic=0.72,roughness=0.38)
+inner_panel_center_ribs = inst(_inner_panel_rib_proto,
+  at=[(0,0,0) for a in ochre_angles + ivory_angles],
+  rot=[(0,a,0) for a in ochre_angles + ivory_angles],
+  name="inner_panel_center_rib",group="mouth_collar/cladding/raised_ribs")
+
 # Two incomplete/dented edge plates flanking the missing sector. Their free edges are
 # irregular and curled forward, exposing thickness and bright fracture metal.
 damaged_panel_edge_low = torn_ring_sheet(12.0,27.0,2.545,3.035,-0.330,-0.060,4.0,0.016)
@@ -234,7 +253,7 @@ damage_hanging_insulation_tongue = sheet([
   [(1.44,-0.555,2.08),(1.59,-0.575,2.13),(1.72,-0.552,2.08),(1.84,-0.570,2.02),(1.91,-0.548,1.96)],
   [(1.50,-0.505,1.70),(1.62,-0.535,1.76),(1.73,-0.500,1.68),(1.82,-0.525,1.60),(1.88,-0.492,1.54)]
 ],t=0.014)
-  | mat("mouth_hanging_insulation_ivory_gold",color=(0.62,0.42,0.16),metallic=0.34,roughness=0.58)
+  | mat("mouth_hanging_insulation_ivory_gold",color=(0.55,0.49,0.34),metallic=0.16,roughness=0.70)
   | mat("mouth_insulation_scorched_edge",color=scorch_black,metallic=0.20,roughness=0.76,faces=rim)
   | group("mouth_collar/damage/insulation")
 

@@ -1912,6 +1912,23 @@ namespace DeepOrbitValidation
                 {
                     new DetailSpec("docking_clamp_closeup", new[] { "docking_clamp_0", "docking_clamp_jaw_0", "docking_hydraulic_barrel_0", "docking_hydraulic_rod_0" }, new Vector3(-0.9f, 0.45f, 0.65f), 1.55f, false, false, "clamp jaw, pin and hydraulic contact-shadow inspection")
                 },
+                ["docking_mouth_armor_collar"] = new[]
+                {
+                    new DetailSpec("armor_panel_closeup", new[] { "outer_ochre_armor_panel_5", "outer_panel_center_rib_5", "mouth_armor_fastener_set_5", "mouth_strip_light_lens_8" }, new Vector3(0.28f, 0.16f, 1f), 1.75f, false, false, "one segmented ochre armor sector with raised center rib, strip-light fixture and paired screw hardware"),
+                    new DetailSpec("damage_cavity_closeup", new[] { "damage_hanging_insulation_tongue", "damage_hanging_black_cable", "damage_inner_hoop_exposed", "damage_pipe_tail" }, new Vector3(0.34f, 0.20f, 1f), 1.48f, false, false, "missing cladding sector with exposed pressure hoop, hanging cables, pipe tails and torn insulation"),
+                    new DetailSpec("service_port_closeup", new[] { "mouth_collar_service_port_0", "mouth_service_port_cover_0" }, new Vector3(-0.28f, 0.16f, 1f), 1.75f, false, false, "one bolted mouth service port and cover against layered inner/outer ring construction")
+                },
+                ["docking_tunnel_far_end_gate"] = new[]
+                {
+                    new DetailSpec("throat_depth_closeup", new[] { "rear_gate", "throat_floor", "far_gate_light_lens", "gate_inner_liner" }, new Vector3(0.25f, 0.14f, 1f), 1.42f, false, false, "open rectangular throat, rear frame, guide rails, inner liners and service lights"),
+                    new DetailSpec("machinery_pipe_closeup", new[] { "gate_right_valve_body", "gate_right_valve_cap", "gate_upper_machine_body" }, new Vector3(0.32f, 0.18f, 1f), 1.55f, false, false, "right-side end-gate valve body/cap, upper machine housing and adjacent pipe hardware in context")
+                },
+                ["gf731_hull_service_wall"] = new[]
+                {
+                    new DetailSpec("identity_band_closeup", new[] { "gf731_hull_text", "hull_warning_triangle" }, new Vector3(0.24f, 0.12f, 1f), 1.30f, false, false, "raised GF-731 hull text and warning mark against the segmented yellow identity band"),
+                    new DetailSpec("service_cavity_closeup", new[] { "service_cavity", "cavity_inverter", "cavity_accumulator", "service_cover_open" }, new Vector3(0.34f, 0.16f, 1f), 1.40f, false, false, "open hinged cover, real recessed maintenance cavity, equipment, connectors and pipework"),
+                    new DetailSpec("vent_pipe_closeup", new[] { "vent_left_frame", "left_vent_louver_0" }, new Vector3(0.26f, 0.14f, 1f), 1.42f, false, false, "angled vent louvers and raised frame in hull-panel context")
+                },
                 ["hull_breach_fragment_kit"] = new[]
                 {
                     new DetailSpec("rim_doubler_closeup", new[] { "rim_doubler_plate_0" }, new Vector3(-1f, 0.18f, 0.25f), 1.65f, false, true, "bolted doubler on curled petal; z-fighting/contact inspection"),

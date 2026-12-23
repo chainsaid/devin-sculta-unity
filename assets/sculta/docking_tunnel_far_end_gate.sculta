@@ -1,0 +1,276 @@
+# Deep Orbit — docking-tunnel far-end construction gate
+# Meters, Z-up. Tunnel axis is Y; the approach-visible face is negative Y.
+# This is a distant constructed termination/transfer gate for reference 02, not a flat
+# black end cap: circular tunnel interface, rectangular pressure frame, recessed throat,
+# inner utility lighting, machinery boxes, braces, rails and visible fasteners.
+
+units("m")
+
+ivory = (0.58,0.58,0.52)
+old_ivory = (0.43,0.44,0.40)
+dark_steel = (0.09,0.105,0.105)
+worn_steel = (0.29,0.31,0.30)
+bright_steel = (0.50,0.52,0.50)
+rubber_black = (0.020,0.025,0.027)
+oxidized_yellow = (0.72,0.39,0.050)
+copper = (0.66,0.22,0.050)
+cable_red = (0.38,0.030,0.016)
+warm_white = (1.0,0.66,0.30)
+cold_white = (0.68,0.86,1.0)
+amber = (1.0,0.34,0.035)
+
+# Circular interface with the repeated tunnel modules. The rectangular working gate is
+# built inside this pressure ring rather than replacing the circular tunnel geometry.
+far_interface_ring = pipe(2.56,2.32,0.34,segs=48)
+  | rot(90,0,0)
+  | mat("far_gate_interface_ivory",color=ivory,metallic=0.30,roughness=0.52)
+  | group("far_end_gate/circular_interface")
+far_inner_compression_gasket = pipe(2.39,2.30,0.38,segs=48)
+  | rot(90,0,0)
+  | move(0,-0.015,0)
+  | mat("far_gate_gasket_rubber",color=rubber_black,metallic=0.0,roughness=0.82)
+  | group("far_end_gate/circular_interface")
+far_rear_splice_flange = pipe(2.58,2.46,0.11,segs=48)
+  | rot(90,0,0)
+  | move(0,0.225,0)
+  | mat("far_gate_rear_flange_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("far_end_gate/circular_interface")
+
+# Circular-interface bolted splice evidence.
+_far_ring_bolt = cyl(0.023,0.034,segs=6,axis=y)
+  | mat("far_gate_bolt_dark",color=(0.075,0.082,0.082),metallic=0.90,roughness=0.25)
+far_ring_front_bolts = inst(_far_ring_bolt,
+  at=[(2.43*cos(2*pi*i/20),-0.195,2.43*sin(2*pi*i/20)) for i in range(20)],
+  name="far_ring_front_bolt",group="far_end_gate/circular_interface/fasteners")
+
+# Segmented outer ring cover plates. They break the interface into manufactured cladding
+# instead of leaving a clean toy torus visible at the end of the tunnel.
+def far_ring_panel(a0,a1,r0,r1,y,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos((a0+(a1-a0)*j/4)*pi/180), y, (r0+(r1-r0)*i/2)*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
+_far_cover_panel = far_ring_panel(-7.5,7.5,2.41,2.54,-0.190,0.040)
+  | mat("far_gate_cover_ivory",color=old_ivory,metallic=0.34,roughness=0.50)
+  | mat("far_gate_cover_edge",color=(0.17,0.18,0.17),metallic=0.70,roughness=0.38,faces=rim)
+far_ring_cover_panels = inst(_far_cover_panel,
+  at=[(0,0,0) for i in range(12)],
+  rot=[(0,15+30*i,0) for i in range(12)],
+  name="far_ring_cover_panel",group="far_end_gate/circular_interface/cladding")
+
+# -----------------------------------------------------------------------------
+# Rectangular pressure-gate frame. Posts, lintels and corner gussets are separate thick
+# members; the central opening remains physically open into a recessed throat.
+# -----------------------------------------------------------------------------
+gate_post_left = box(0.34,0.43,3.16,at=(-0.92,-0.030,0))
+  | bevel(all,0.012,segs=1)
+  | mat("far_gate_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("far_end_gate/rectangular_frame")
+gate_post_right = box(0.34,0.43,3.16,at=(0.92,-0.030,0))
+  | bevel(all,0.012,segs=1)
+  | mat("far_gate_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("far_end_gate/rectangular_frame")
+gate_lintel_top = box(2.18,0.43,0.34,at=(0,-0.030,1.49))
+  | bevel(all,0.012,segs=1)
+  | mat("far_gate_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("far_end_gate/rectangular_frame")
+gate_sill_bottom = box(2.18,0.43,0.34,at=(0,-0.030,-1.49))
+  | bevel(all,0.012,segs=1)
+  | mat("far_gate_frame_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("far_end_gate/rectangular_frame")
+
+# Inner wear liners expose bright metal at the opening edges.
+gate_inner_liner_left = box(0.072,0.075,2.66,at=(-0.725,-0.265,0))
+  | mat("far_gate_inner_liner_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+  | group("far_end_gate/rectangular_frame/liners")
+gate_inner_liner_right = box(0.072,0.075,2.66,at=(0.725,-0.265,0))
+  | mat("far_gate_inner_liner_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+  | group("far_end_gate/rectangular_frame/liners")
+gate_inner_liner_top = box(1.50,0.055,0.050,at=(0,-0.265,1.295))
+  | mat("far_gate_inner_liner_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+  | group("far_end_gate/rectangular_frame/liners")
+gate_inner_liner_bottom = box(1.50,0.055,0.050,at=(0,-0.265,-1.295))
+  | mat("far_gate_inner_liner_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+  | group("far_end_gate/rectangular_frame/liners")
+
+# Diagonal bolted corner braces make the rectangle read as constructed machinery.
+_corner_brace_proto = box(0.52,0.12,0.095)
+  | bevel(all,0.008,segs=1)
+  | mat("far_gate_brace_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+gate_corner_braces = inst(_corner_brace_proto,
+  at=[(-0.82,-0.275,1.34),(0.82,-0.275,1.34),(-0.82,-0.275,-1.34),(0.82,-0.275,-1.34)],
+  rot=[(0,-38,0),(0,38,0),(0,38,0),(0,-38,0)],
+  name="far_gate_corner_brace",group="far_end_gate/rectangular_frame/braces")
+
+# Frame bolt rows along posts and lintels.
+_frame_bolt_proto = cyl(0.020,0.026,segs=6,axis=y)
+  | mat("far_gate_frame_bolt_bright",color=bright_steel,metallic=0.90,roughness=0.24)
+gate_frame_bolts = inst(_frame_bolt_proto,
+  at=[(-0.92,-0.262,-1.15),(-0.92,-0.262,-0.58),(-0.92,-0.262,0.0),(-0.92,-0.262,0.58),(-0.92,-0.262,1.15),
+      (0.92,-0.262,-1.15),(0.92,-0.262,-0.58),(0.92,-0.262,0.0),(0.92,-0.262,0.58),(0.92,-0.262,1.15),
+      (-0.48,-0.262,1.49),(0.0,-0.262,1.49),(0.48,-0.262,1.49),
+      (-0.48,-0.262,-1.49),(0.0,-0.262,-1.49),(0.48,-0.262,-1.49)],
+  name="far_gate_frame_bolt",group="far_end_gate/rectangular_frame/fasteners")
+
+# -----------------------------------------------------------------------------
+# Recessed rectangular throat. Its side/top/bottom liners step downstream in source +Y,
+# so the end of the tunnel has parallax depth instead of a single black planar rectangle.
+# -----------------------------------------------------------------------------
+throat_left_wall = box(0.090,0.82,2.58,at=(-0.755,0.43,0))
+  | mat("far_gate_throat_dark",color=(0.035,0.043,0.043),metallic=0.64,roughness=0.44)
+  | group("far_end_gate/throat")
+throat_right_wall = box(0.090,0.82,2.58,at=(0.755,0.43,0))
+  | mat("far_gate_throat_dark",color=(0.035,0.043,0.043),metallic=0.64,roughness=0.44)
+  | group("far_end_gate/throat")
+throat_top_wall = box(1.60,0.82,0.090,at=(0,0.43,1.285))
+  | mat("far_gate_throat_dark",color=(0.035,0.043,0.043),metallic=0.64,roughness=0.44)
+  | group("far_end_gate/throat")
+throat_bottom_wall = box(1.60,0.82,0.090,at=(0,0.43,-1.285))
+  | mat("far_gate_throat_dark",color=(0.035,0.043,0.043),metallic=0.64,roughness=0.44)
+  | group("far_end_gate/throat")
+
+# Rear smaller gate frame inside the throat. The center is deliberately open; darkness
+# beyond is space/continuation rather than a solid cap primitive.
+rear_gate_post_left = box(0.20,0.20,2.08,at=(-0.60,0.88,0))
+  | mat("far_gate_rear_frame_steel",color=(0.13,0.15,0.15),metallic=0.82,roughness=0.32)
+  | group("far_end_gate/throat/rear_frame")
+rear_gate_post_right = box(0.20,0.20,2.08,at=(0.60,0.88,0))
+  | mat("far_gate_rear_frame_steel",color=(0.13,0.15,0.15),metallic=0.82,roughness=0.32)
+  | group("far_end_gate/throat/rear_frame")
+rear_gate_lintel = box(1.40,0.20,0.20,at=(0,0.88,1.04))
+  | mat("far_gate_rear_frame_steel",color=(0.13,0.15,0.15),metallic=0.82,roughness=0.32)
+  | group("far_end_gate/throat/rear_frame")
+rear_gate_sill = box(1.40,0.20,0.20,at=(0,0.88,-1.04))
+  | mat("far_gate_rear_frame_steel",color=(0.13,0.15,0.15),metallic=0.82,roughness=0.32)
+  | group("far_end_gate/throat/rear_frame")
+
+# Recessed throat ribs and guide rails continue the tunnel floor logic into the gate.
+_throat_side_rib = box(0.055,0.70,0.070)
+  | mat("far_gate_throat_rib_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+throat_side_ribs = inst(_throat_side_rib,
+  at=[(-0.690,0.43,-0.86),(-0.690,0.43,0.0),(-0.690,0.43,0.86),(0.690,0.43,-0.86),(0.690,0.43,0.0),(0.690,0.43,0.86)],
+  name="far_gate_throat_side_rib",group="far_end_gate/throat/ribs")
+_throat_floor_rail = cyl(0.024,0.78,segs=16,axis=y)
+  | mat("far_gate_floor_rail_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.42)
+throat_floor_guide_rails = inst(_throat_floor_rail,
+  at=[(-0.25,0.40,-1.20),(0.25,0.40,-1.20)],
+  name="far_gate_floor_guide_rail",group="far_end_gate/throat/guide_rails")
+throat_floor_grate = union([
+  box(0.70,0.70,0.045,at=(0,0.40,-1.245)),
+  box(0.050,0.72,0.075,at=(-0.37,0.40,-1.22)),
+  box(0.050,0.72,0.075,at=(0.37,0.40,-1.22))
+])
+  | mat("far_gate_floor_grate_dark",color=(0.10,0.12,0.12),metallic=0.78,roughness=0.38)
+  | group("far_end_gate/throat/guide_rails")
+
+# -----------------------------------------------------------------------------
+# Utility lighting. Small emissive lenses sit inside separate housings and are arranged
+# asymmetrically enough to read as service lighting rather than decorative neon.
+# -----------------------------------------------------------------------------
+_gate_light_housing = box(0.070,0.055,0.24)
+  | bevel(all,0.006,segs=1)
+  | mat("far_gate_light_housing_dark",color=(0.055,0.062,0.062),metallic=0.76,roughness=0.32)
+gate_light_housings = inst(_gate_light_housing,
+  at=[(-0.69,-0.295,-0.72),(-0.69,-0.295,0.72),(0.69,-0.295,-0.72),(0.69,-0.295,0.72),(0,-0.295,1.26)],
+  rot=[(0,0,0),(0,0,0),(0,0,0),(0,0,0),(0,90,0)],
+  name="far_gate_light_housing",group="far_end_gate/lighting")
+_gate_light_lens = box(0.040,0.020,0.18)
+  | mat("far_gate_light_lens_warm",color=warm_white,metallic=0.0,roughness=0.16,emissive=(1.0,0.38,0.055),emissive_strength=2.2)
+gate_light_lenses = inst(_gate_light_lens,
+  at=[(-0.69,-0.328,-0.72),(-0.69,-0.328,0.72),(0.69,-0.328,-0.72),(0.69,-0.328,0.72),(0,-0.328,1.26)],
+  rot=[(0,0,0),(0,0,0),(0,0,0),(0,0,0),(0,90,0)],
+  name="far_gate_light_lens",group="far_end_gate/lighting")
+
+# Tiny rear throat status lights provide depth cues inside the opening.
+_rear_status_lens = cyl(0.025,0.018,segs=18,axis=y)
+  | mat("far_gate_rear_status_amber",color=amber,metallic=0.0,roughness=0.18,emissive=(1.0,0.12,0.005),emissive_strength=2.0)
+rear_throat_status_lenses = inst(_rear_status_lens,
+  at=[(-0.48,0.75,0.72),(0.48,0.75,-0.72)],
+  name="far_gate_rear_status_lens",group="far_end_gate/throat/lighting")
+
+# Larger warm rear-throat strips. At the reference-02 validation distance these are the
+# small depth cues that keep the open gate center from collapsing into one flat black shape.
+rear_throat_upper_light_housing = box(0.62,0.045,0.075,at=(0,0.755,0.83))
+  | mat("far_gate_light_housing_dark",color=(0.055,0.062,0.062),metallic=0.76,roughness=0.32)
+  | group("far_end_gate/throat/lighting")
+rear_throat_upper_light_lens = box(0.54,0.018,0.038,at=(0,0.728,0.83))
+  | mat("far_gate_rear_strip_warm",color=warm_white,metallic=0.0,roughness=0.16,emissive=(1.0,0.30,0.035),emissive_strength=2.4)
+  | group("far_end_gate/throat/lighting")
+rear_throat_side_light_housings = inst(_gate_light_housing,
+  at=[(-0.48,0.745,-0.32),(0.48,0.745,0.32)],
+  name="far_gate_rear_side_light_housing",group="far_end_gate/throat/lighting")
+rear_throat_side_light_lenses = inst(_gate_light_lens,
+  at=[(-0.48,0.710,-0.32),(0.48,0.710,0.32)],
+  name="far_gate_rear_side_light_lens",group="far_end_gate/throat/lighting")
+
+# -----------------------------------------------------------------------------
+# Machinery, pipework and maintenance hardware attached to the end frame.
+# -----------------------------------------------------------------------------
+# Upper service cabinet and separate bolted cover.
+gate_upper_machine_body = box(0.74,0.24,0.42,at=(0,-0.285,1.83))
+  | bevel(all,0.010,segs=1)
+  | mat("far_gate_machine_dark",color=(0.12,0.14,0.14),metallic=0.78,roughness=0.34)
+  | group("far_end_gate/machinery")
+gate_upper_machine_cover = box(0.65,0.040,0.34,at=(0,-0.425,1.83))
+  | bevel(all,0.006,segs=1)
+  | mat("far_gate_machine_cover_ivory",color=old_ivory,metallic=0.36,roughness=0.48)
+  | pivot((-0.30,-0.425,1.83))
+  | group("far_end_gate/machinery")
+
+# Side equipment boxes make the end silhouette asymmetric but attached/manufactured.
+gate_left_equipment_box = box(0.42,0.25,0.64,at=(-1.48,-0.230,-0.72))
+  | bevel(all,0.010,segs=1)
+  | mat("far_gate_equipment_dark",color=(0.11,0.13,0.13),metallic=0.78,roughness=0.34)
+  | group("far_end_gate/machinery")
+gate_left_equipment_cover = box(0.34,0.035,0.54,at=(-1.48,-0.375,-0.72))
+  | bevel(all,0.005,segs=1)
+  | mat("far_gate_machine_cover_ivory",color=old_ivory,metallic=0.36,roughness=0.48)
+  | pivot((-1.63,-0.375,-0.72))
+  | group("far_end_gate/machinery")
+gate_right_valve_body = cyl(0.14,0.18,segs=24,axis=y,at=(1.46,-0.285,0.76))
+  | mat("far_gate_valve_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+  | group("far_end_gate/machinery")
+gate_right_valve_cap = cyl(0.17,0.055,segs=24,axis=y,at=(1.46,-0.405,0.76))
+  | mat("far_gate_valve_cap_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("far_end_gate/machinery")
+
+# Rigid pipe/cable runs following the frame edges. These overlap their clamp straps as
+# intentional construction rather than floating decorative curves.
+far_red_pipe = tube([(-1.80,-0.310,-1.52),(-1.80,-0.310,0.35),(-1.18,-0.310,0.35),(-1.18,-0.310,1.70)],r=0.022)
+  | mat("far_gate_pipe_red",color=cable_red,metallic=0.08,roughness=0.66)
+  | group("far_end_gate/services/pipes")
+far_copper_pipe = tube([(1.78,-0.315,-1.55),(1.78,-0.315,1.58),(1.20,-0.315,1.58),(1.20,-0.315,1.82)],r=0.020)
+  | mat("far_gate_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("far_end_gate/services/pipes")
+far_black_cable = tube([(-1.62,-0.335,1.78),(-0.70,-0.335,1.78),(0.0,-0.335,1.62),(0.72,-0.335,1.78),(1.62,-0.335,1.78)],r=0.018)
+  | mat("far_gate_cable_black",color=rubber_black,metallic=0.03,roughness=0.80)
+  | group("far_end_gate/services/cables")
+
+_far_pipe_clamp = box(0.055,0.030,0.14)
+  | bevel(all,0.004,segs=1)
+  | mat("far_gate_clamp_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+far_pipe_clamps = inst(_far_pipe_clamp,
+  at=[(-1.80,-0.342,-0.80),(-1.80,-0.342,0.28),(-1.18,-0.342,0.92),(1.78,-0.342,-0.80),(1.78,-0.342,0.55),(1.48,-0.342,1.58)],
+  name="far_pipe_clamp",group="far_end_gate/services/clamps")
+
+# Small physical data plate and striped caution blocks at the sill.
+far_gate_data_plate = box(0.40,0.024,0.15,at=(0,-0.285,-1.82))
+  | bevel(all,0.004,segs=1)
+  | mat("far_gate_data_plate_ivory",color=(0.65,0.64,0.57),metallic=0.18,roughness=0.56)
+  | group("far_end_gate/trim")
+far_gate_data_text = text3d("GATE",height=0.060,depth=0.005)
+  | rot(90,0,0)
+  | move(0,-0.303,-1.82)
+  | mat("far_gate_black_paint",color=(0.018,0.021,0.021),metallic=0.10,roughness=0.58)
+  | group("far_end_gate/trim")
+_caution_block = box(0.16,0.028,0.050)
+  | mat("far_gate_caution_yellow",color=oxidized_yellow,metallic=0.18,roughness=0.56)
+far_gate_caution_blocks = inst(_caution_block,
+  at=[(-0.55,-0.290,-1.82),(-0.30,-0.290,-1.82),(0.30,-0.290,-1.82),(0.55,-0.290,-1.82)],
+  name="far_gate_caution_block",group="far_end_gate/trim")
+
+# Deterministic validation evidence.
+section(gate_post_left,0.0)
+clearance(throat_left_wall,far_red_pipe)
+clearance(far_red_pipe,far_copper_pipe)

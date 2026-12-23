@@ -35,7 +35,7 @@ namespace DeepOrbitValidation
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.014f, 0.020f, 0.036f, 1.0f);
+            RenderSettings.ambientLight = new Color(0.011f, 0.016f, 0.030f, 1.0f);
             RenderSettings.fog = false;
 
             var cockpitPrefab = LoadPrefab("cockpit_console_canopy");
@@ -313,7 +313,8 @@ namespace DeepOrbitValidation
             hullFill.type = LightType.Directional;
             hullFill.color = new Color(1.0f, 0.88f, 0.72f, 1.0f);
             hullFill.intensity = 0.36f;
-            hullFill.shadows = LightShadows.None;
+            hullFill.shadows = LightShadows.Soft;
+            hullFill.shadowStrength = 0.35f;
             hullFillGo.transform.rotation = Quaternion.Euler(14f, 72f, 0f);
 
             hullFill.cullingMask = ~((1 << 8) | (1 << 9) | (1 << 10));
@@ -323,9 +324,10 @@ namespace DeepOrbitValidation
             var pilotKey = pilotKeyGo.AddComponent<Light>();
             pilotKey.type = LightType.Directional;
             pilotKey.color = new Color(1.0f, 0.72f, 0.50f, 1.0f);
-            pilotKey.intensity = 0.26f;
-            pilotKey.shadows = LightShadows.None;
-            pilotKeyGo.transform.rotation = Quaternion.Euler(24f, -8f, 0f);
+            pilotKey.intensity = 0.30f;
+            pilotKey.shadows = LightShadows.Soft;
+            pilotKey.shadowStrength = 0.62f;
+            pilotKeyGo.transform.rotation = Quaternion.Euler(28f, -32f, 8f);
             pilotKey.cullingMask = 1 << 9;
 
             var tunnelKeyGo = new GameObject("tunnel non-chrome validation soft key");
@@ -334,7 +336,8 @@ namespace DeepOrbitValidation
             tunnelKey.type = LightType.Directional;
             tunnelKey.color = new Color(1.0f, 0.90f, 0.75f, 1.0f);
             tunnelKey.intensity = 0.38f;
-            tunnelKey.shadows = LightShadows.None;
+            tunnelKey.shadows = LightShadows.Soft;
+            tunnelKey.shadowStrength = 0.48f;
             tunnelKeyGo.transform.rotation = Quaternion.Euler(24f, -38f, 0f);
             tunnelKey.cullingMask = 1 << 10;
 
@@ -365,8 +368,8 @@ namespace DeepOrbitValidation
             camera.transform.LookAt(new Vector3(0f, 1.120f, 7.4f));
             LogProjectedBounds(camera, cockpit, "glareshield_slab", new[] { "glareshield_slab" });
             LogProjectedBounds(camera, cockpit, "left_column_grip", new[] { "left_column_grip" });
-            LogProjectedBounds(camera, pilotCrew, "left glove parts", new[] { "left_palm_shell", "left_index_finger", "glove_dorsal_armor" });
-            LogProjectedBounds(camera, pilotCrew, "right glove parts", new[] { "right_palm_shell", "right_index_finger", "glove_dorsal_armor" });
+            LogProjectedBounds(camera, pilotCrew, "left glove parts", new[] { "left_palm_shell", "left_knuckle_pad", "left_index_finger", "left_thumb" });
+            LogProjectedBounds(camera, pilotCrew, "right glove parts", new[] { "right_palm_shell", "right_knuckle_pad", "right_index_finger", "right_thumb" });
 
             string projectRoot = Directory.GetParent(Application.dataPath).FullName;
             string validationRoot = Directory.GetParent(projectRoot).FullName;
@@ -482,7 +485,7 @@ namespace DeepOrbitValidation
                     else if (hullPart)
                     {
                         saturationScale = 0.62f;
-                        valueScale = 0.86f;
+                        valueScale = 0.82f;
                         metallicCap = 0.16f;
                         smoothnessCap = 0.16f;
                     }
@@ -518,7 +521,7 @@ namespace DeepOrbitValidation
                         if (tunnelPart && warmAccent)
                         {
                             localSaturationScale = saturationScale * 0.70f;
-                            localValueScale = 0.62f;
+                            localValueScale = 0.56f;
                         }
                         bool exteriorIvory =
                             (materialName.Contains("mouth_") && materialName.Contains("ivory")) ||
@@ -531,8 +534,8 @@ namespace DeepOrbitValidation
                         }
                         if (cockpitPart && (materialName.Contains("sidewall") || materialName.Contains("console_edge") || materialName.Contains("pedestal_skin")))
                         {
-                            localSaturationScale *= 0.76f;
-                            localValueScale *= 0.76f;
+                            localSaturationScale *= 0.66f;
+                            localValueScale *= 0.64f;
                         }
                         bool palePressureFabric =
                             materialName.Contains("glove_finger_fabric") ||
@@ -603,8 +606,17 @@ namespace DeepOrbitValidation
                     var copy = new Material(source);
                     Color color = GetValidationBaseColor(copy);
                     Color.RGBToHSV(color, out float hue, out float saturation, out float value);
-                    float valueVariation = Mathf.Lerp(0.86f, 1.10f, hash);
-                    float saturationVariation = Mathf.Lerp(0.88f, 1.04f, StableHash01(path + "/sat" + i));
+                    bool pressureFabric =
+                        materialName.Contains("glove_") ||
+                        materialName.Contains("suit_fabric") ||
+                        materialName.Contains("suit_armor") ||
+                        materialName.Contains("wrist_");
+                    float valueVariation = pressureFabric
+                        ? Mathf.Lerp(0.95f, 1.045f, hash)
+                        : Mathf.Lerp(0.82f, 1.10f, hash);
+                    float saturationVariation = pressureFabric
+                        ? Mathf.Lerp(0.96f, 1.02f, StableHash01(path + "/sat" + i))
+                        : Mathf.Lerp(0.84f, 1.04f, StableHash01(path + "/sat" + i));
                     Color varied = Color.HSVToRGB(hue, saturation * saturationVariation, value * valueVariation);
                     varied.a = color.a;
                     SetValidationBaseColor(copy, varied);

@@ -43,6 +43,8 @@ Completed locally:
 33. Fourth rendered Unity static-breadth/service-detail validation pass: `production/unity-validation-004.md`.
 34. EVA tether winch, floating cargo canisters, drone workbench kit and ghost-ring exterior segment: `production/asset-review-024.md`.
 35. Fifth rendered Unity hero-static-asset validation pass: `production/unity-validation-005.md`.
+36. Reference-02 cockpit console/canopy master plus companion canopy service kit: `production/asset-review-025.md`.
+37. Sixth rendered Unity cockpit/canopy validation pass: `production/unity-validation-006.md`.
 
 Current Sculta masters:
 
@@ -54,6 +56,8 @@ Current Sculta masters:
 - `assets/sculta/tunnel_corridor_transition_adapter.sculta`
 - `assets/sculta/airlock_pressure_door.sculta`
 - `assets/sculta/cargo_canister.sculta`
+- `assets/sculta/cockpit_console_canopy.sculta`
+- `assets/sculta/cockpit_canopy_service_kit.sculta`
 - `assets/sculta/cryo_pod.sculta`
 - `assets/sculta/data_core_rack.sculta`
 - `assets/sculta/data_core_lock_variants.sculta`
@@ -86,7 +90,9 @@ The third rendered validation pass is documented in `production/unity-validation
 
 The fourth rendered validation pass is documented in `production/unity-validation-004.md`. It integrates the plain/damaged corridor variants, hull-breach tear presets and cryo static service-detail pass. Key results: all 21 current GLBs copy/import successfully, 30 scenes and 118 final screenshots complete, 57 measurements and 15 articulation records are written, mixed normal/plain/damaged corridor modules retain exact `1.20 m` pitch and `1.24 × 2.10 m` clear openings, and exact vertex-bound import checks leave zero axis warnings. The pass also corrects detail-shot composition so the plain service hardware, damaged bay/window/lighting/grate evidence, three hull preset scales and cryo gauge/valve/connector/latch details are all separately readable.
 
-The fifth rendered validation pass is documented in `production/unity-validation-005.md`. It integrates the EVA tether winch, medium/small cargo canisters, drone workbench kit and ghost-ring exterior segment. Key results: all 25 current GLBs copy/import successfully, 34 scenes and 139 final screenshots complete with zero scene errors, 57 measurements and 15 articulation records are written, and exact vertex-bound import checks leave zero axis warnings. Reference coverage now includes the reference-07 hand/deck winch and floating cargo hardware, reference-02 floating cargo scale cues, the reference-08 dense workbench prop layer, and a reference-01 local ring/spine construction segment. The cockpit console/canopy frame remains the largest missing static reference-02 asset.
+The fifth rendered validation pass is documented in `production/unity-validation-005.md`. It integrates the EVA tether winch, medium/small cargo canisters, drone workbench kit and ghost-ring exterior segment. Key results: all 25 then-current GLBs copy/import successfully, 34 scenes and 139 final screenshots complete with zero scene errors, 57 measurements and 15 articulation records are written, and exact vertex-bound import checks leave zero axis warnings. Reference coverage after that pass included the reference-07 hand/deck winch and floating cargo hardware, reference-02 floating cargo scale cues, the reference-08 dense workbench prop layer, and a reference-01 local ring/spine construction segment.
+
+The sixth rendered validation pass is documented in `production/unity-validation-006.md`. It integrates the reference-02 cockpit console/canopy master and companion canopy service kit. Key results: all 27 current GLBs copy/import successfully, 36 scenes and 151 final screenshots complete with zero scene errors, 57 measurements and 15 articulation records are written, and exact vertex-bound import checks leave zero axis warnings. The cockpit now has validated angular canopy frame/glazing/seal geometry, dense physical console controls, dual control columns, HUD combiner/projector hardware, underside service routing and companion maintenance-kit evidence. Remaining reference-02 work is integration/material/contextual rather than another missing isolated static console module.
 
 Windows player/gameplay acceptance remains a later optional phase and cannot be claimed from macOS editor work alone. Unity visual/import validation likewise does not replace later collision, articulation, lighting or interactive grazing-angle checks.
 
@@ -94,7 +100,7 @@ Windows player/gameplay acceptance remains a later optional phase and cannot be 
 
 These can continue without blocking on further engine setup:
 
-1. Cockpit static breadth: build the reference-02 cockpit console/canopy-frame module as the strongest next-round asset; include physical switches, labels, yokes/control columns, canopy ribs and glass-frame separation without relying on HUD shortcuts.
+1. Cockpit integration follow-up: place the validated cockpit module into a GF-731 nose/hull or docking-approach layout; treat final material wear, pilot hands/seat details and any HUD symbology shader as downstream integration work rather than changes required for the static master.
 2. Ring follow-up: extend the ghost-ring segment into adjacent segment interfaces or a larger partial arc, then add exterior tanks/antennae and denser interior deck/city layers only after the local construction language remains readable.
 3. EVA/cargo follow-up: optional hand-authored sagging tether variants, cargo interior/latch-open states, or drone-grab contact staging; dynamic cable/constraint behavior remains outside the static Sculta masters.
 4. Workbench follow-up: optional tool-wall/pegboard, viewport bulkhead, cloth rag or additional drone-open-shell staging around the existing bench kit; organic cloth/wire dynamics remain downstream.
@@ -104,7 +110,7 @@ These can continue without blocking on further engine setup:
 8. Wayfinding follow-up: optional continuous-stroke block-letter library or radius variants if hero placement requires them; current segmented text is validated as readable and correctly oriented.
 9. Cryo follow-up: single-pod export/layout if needed plus production canopy lift-strut/latch kinematics; static gauge/valve/connector/latch detail is already present.
 10. Docking/airlock follow-up: optional damage states for other modules or additional selective damage/collision treatment; plain/no-window and damaged/light-out corridor variants are already closed.
-11. Perform collision/traversability validation separately; Unity validation 005 was visual/import/hierarchy validation, not gameplay collision validation.
+11. Perform collision/traversability validation separately; Unity validation 006 was visual/import/hierarchy validation, not gameplay collision validation.
 12. Optional interactive/video grazing-angle pass for adapter interfaces, damaged corridors, hull tear presets or the ring segment if any become hero camera routes.
 
 ## Validation habit
@@ -115,7 +121,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-024.md`; the Unity close-up, interface, articulation, grazing-angle, adapter-closure, static-variant and hero-static-asset interpretations are in `production/unity-validation-001.md` through `production/unity-validation-005.md`.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-025.md`; the Unity close-up, interface, articulation, grazing-angle, adapter-closure, static-variant and hero-static-asset interpretations are in `production/unity-validation-001.md` through `production/unity-validation-006.md`.
 
 ## Important interaction rule
 

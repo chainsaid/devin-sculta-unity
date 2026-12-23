@@ -270,8 +270,8 @@ namespace DeepOrbitValidation
             hullFillGo.transform.SetParent(root.transform, false);
             var hullFill = hullFillGo.AddComponent<Light>();
             hullFill.type = LightType.Directional;
-            hullFill.color = new Color(1.0f, 0.76f, 0.54f, 1.0f);
-            hullFill.intensity = 0.24f;
+            hullFill.color = new Color(1.0f, 0.88f, 0.72f, 1.0f);
+            hullFill.intensity = 0.36f;
             hullFill.shadows = LightShadows.None;
             hullFillGo.transform.rotation = Quaternion.Euler(14f, 72f, 0f);
 
@@ -291,8 +291,8 @@ namespace DeepOrbitValidation
             tunnelKeyGo.transform.SetParent(root.transform, false);
             var tunnelKey = tunnelKeyGo.AddComponent<Light>();
             tunnelKey.type = LightType.Directional;
-            tunnelKey.color = new Color(1.0f, 0.70f, 0.46f, 1.0f);
-            tunnelKey.intensity = 0.28f;
+            tunnelKey.color = new Color(1.0f, 0.90f, 0.75f, 1.0f);
+            tunnelKey.intensity = 0.38f;
             tunnelKey.shadows = LightShadows.None;
             tunnelKeyGo.transform.rotation = Quaternion.Euler(24f, -38f, 0f);
             tunnelKey.cullingMask = 1 << 10;
@@ -440,15 +440,15 @@ namespace DeepOrbitValidation
                     }
                     else if (hullPart)
                     {
-                        saturationScale = 0.66f;
-                        valueScale = 0.70f;
+                        saturationScale = 0.62f;
+                        valueScale = 0.86f;
                         metallicCap = 0.16f;
                         smoothnessCap = 0.16f;
                     }
                     else if (exteriorPart)
                     {
-                        saturationScale = 0.70f;
-                        valueScale = 0.62f;
+                        saturationScale = 0.68f;
+                        valueScale = 0.72f;
                         metallicCap = 0.10f;
                         smoothnessCap = 0.13f;
                     }
@@ -474,6 +474,20 @@ namespace DeepOrbitValidation
                         float localValueScale = warmAccent ? Mathf.Max(valueScale, 0.50f) : valueScale;
                         if (ochrePaint)
                             hue += 0.018f;
+                        if (tunnelPart && warmAccent)
+                        {
+                            localSaturationScale = saturationScale * 0.70f;
+                            localValueScale = 0.62f;
+                        }
+                        bool exteriorIvory =
+                            (materialName.Contains("mouth_") && materialName.Contains("ivory")) ||
+                            materialName.Contains("tunnel_shell_ivory") ||
+                            materialName.Contains("service_hatch_ivory");
+                        if (tunnelPart && exteriorIvory)
+                        {
+                            localSaturationScale *= 0.82f;
+                            localValueScale = 0.74f;
+                        }
                         if (cockpitPart && (materialName.Contains("sidewall") || materialName.Contains("console_edge") || materialName.Contains("pedestal_skin")))
                         {
                             localSaturationScale *= 0.76f;

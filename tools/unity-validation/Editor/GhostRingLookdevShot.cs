@@ -115,6 +115,15 @@ namespace DeepOrbitValidation
                 32f,
                 Path.Combine(outRoot, "ghost_ring_unity_habitat_arc.png"));
 
+            Vector3 serviceTarget = bounds.center + new Vector3(27f, -47f, 47f);
+            RenderShot(
+                root,
+                "ghost_ring_unity_service_detail.png",
+                serviceTarget + new Vector3(28f, 28f, 45f),
+                serviceTarget,
+                30f,
+                Path.Combine(outRoot, "ghost_ring_unity_service_detail.png"));
+
             Vector3 tankTarget = bounds.center + new Vector3(0f, 52f, 0f);
             RenderShot(
                 root,

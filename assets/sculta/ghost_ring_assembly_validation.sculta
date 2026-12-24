@@ -61,30 +61,55 @@ def arc_pipe(radius,y,a0,a1,r) = tube([
 _front_panel_proto = ring_panel(ring_ri+0.30,ring_ro-0.30,-14.86,14.86,front_y,0.30)
   | mat("assembly_ring_front_ivory",color=ivory,metallic=0.28,roughness=0.56)
   | mat("assembly_ring_panel_edge",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
-# Three rotating module families prevent the validation ring from becoming a purely
-# mechanical stamp while preserving exactly the same interface geometry.
-assembly_front_panels_base = inst(_front_panel_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/4),0) for i in range(12)],
-  rot=[(0,-90*(i%4)+10*floor(i/4),0) for i in range(12)],
-  name="assembly_front_panel_base",group="ghost_ring_assembly/rings/front_skin")
+# Three module types preserve exactly the same interface geometry but are assigned
+# in irregular per-ring patterns. Open modules form contiguous 90 degree habitat arcs
+# plus one isolated open module per ring, instead of a perfectly alternating stamp.
+assembly_front_panels_base_r0 = inst(_front_panel_proto,
+  at=[(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0)],
+  rot=[(0,-120,0),(0,-180,0),(0,-210,0),(0,-300,0),(0,-330,0)],
+  name="assembly_front_panel_base_r0",group="ghost_ring_assembly/rings/front_skin")
+assembly_front_panels_base_r1 = inst(_front_panel_proto,
+  at=[(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0)],
+  rot=[(0,10,0),(0,-50,0),(0,-80,0),(0,-230,0),(0,-260,0)],
+  name="assembly_front_panel_base_r1",group="ghost_ring_assembly/rings/front_skin")
+assembly_front_panels_base_r2 = inst(_front_panel_proto,
+  at=[(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0)],
+  rot=[(0,-10,0),(0,-70,0),(0,-130,0),(0,-160,0),(0,-310,0)],
+  name="assembly_front_panel_base_r2",group="ghost_ring_assembly/rings/front_skin")
 
 _front_panel_open_proto = ring_panel(ring_ri+0.30,ring_ro-0.30,-14.86,14.86,front_y,0.30)
   | cut(box(7.60,1.20,18.40,at=(ring_rm,front_y,0)))
   | mat("assembly_ring_front_open_worn",color=ivory_worn,metallic=0.30,roughness=0.60)
   | mat("assembly_ring_cut_edge_bright",color=bright_steel,metallic=0.90,roughness=0.25,faces=rim)
-assembly_front_panels_open = inst(_front_panel_open_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/4),0) for i in range(12)],
-  rot=[(0,-30-90*(i%4)+10*floor(i/4),0) for i in range(12)],
-  name="assembly_front_panel_open",group="ghost_ring_assembly/rings/front_skin")
+assembly_front_panels_open_r0 = inst(_front_panel_open_proto,
+  at=[(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0)],
+  rot=[(0,-30,0),(0,-60,0),(0,-90,0),(0,-240,0)],
+  name="assembly_front_panel_open_r0",group="ghost_ring_assembly/rings/front_skin")
+assembly_front_panels_open_r1 = inst(_front_panel_open_proto,
+  at=[(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0)],
+  rot=[(0,-110,0),(0,-140,0),(0,-170,0),(0,-290,0)],
+  name="assembly_front_panel_open_r1",group="ghost_ring_assembly/rings/front_skin")
+assembly_front_panels_open_r2 = inst(_front_panel_open_proto,
+  at=[(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0)],
+  rot=[(0,-190,0),(0,-220,0),(0,-250,0),(0,-40,0)],
+  name="assembly_front_panel_open_r2",group="ghost_ring_assembly/rings/front_skin")
 
 _front_panel_bay_proto = ring_panel(ring_ri+0.30,ring_ro-0.30,-14.86,14.86,front_y,0.30)
   | cut(box(3.40,1.20,2.55,at=(ring_rm,front_y,0)))
   | mat("assembly_ring_front_bay_ivory",color=(0.52,0.52,0.48),metallic=0.30,roughness=0.58)
   | mat("assembly_ring_cut_edge_bright",color=bright_steel,metallic=0.90,roughness=0.25,faces=rim)
-assembly_front_panels_bay = inst(_front_panel_bay_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/4),0) for i in range(12)],
-  rot=[(0,-60-90*(i%4)+10*floor(i/4),0) for i in range(12)],
-  name="assembly_front_panel_bay",group="ghost_ring_assembly/rings/front_skin")
+assembly_front_panels_bay_r0 = inst(_front_panel_bay_proto,
+  at=[(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0)],
+  rot=[(0,0,0),(0,-150,0),(0,-270,0)],
+  name="assembly_front_panel_bay_r0",group="ghost_ring_assembly/rings/front_skin")
+assembly_front_panels_bay_r1 = inst(_front_panel_bay_proto,
+  at=[(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0)],
+  rot=[(0,-20,0),(0,-200,0),(0,-320,0)],
+  name="assembly_front_panel_bay_r1",group="ghost_ring_assembly/rings/front_skin")
+assembly_front_panels_bay_r2 = inst(_front_panel_bay_proto,
+  at=[(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0)],
+  rot=[(0,20,0),(0,-100,0),(0,-280,0)],
+  name="assembly_front_panel_bay_r2",group="ghost_ring_assembly/rings/front_skin")
 
 _rear_panel_proto = ring_panel(ring_ri+0.30,ring_ro-0.30,-14.86,14.86,rear_y,0.26)
   | mat("assembly_ring_rear_worn",color=ivory_worn,metallic=0.32,roughness=0.60)
@@ -162,42 +187,90 @@ assembly_dark_windows = inst(_window_dark_proto,
 # at assembly scale without duplicating the committed detailed insert master.
 _open_mid_hoop_proto = arc_pipe(54.00,front_y+0.74,-13.80,13.80,0.18)
   | mat("assembly_open_hoop_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+_open_angle_ats = [(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0),
+  (0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),
+  (0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0)]
+_open_angle_rots = [(0,-30,0),(0,-60,0),(0,-90,0),(0,-240,0),
+  (0,-110,0),(0,-140,0),(0,-170,0),(0,-290,0),
+  (0,-190,0),(0,-220,0),(0,-250,0),(0,-40,0)]
 assembly_open_mid_hoops = inst(_open_mid_hoop_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/4),0) for i in range(12)],
-  rot=[(0,-30-90*(i%4)+10*floor(i/4),0) for i in range(12)],
+  at=_open_angle_ats,
+  rot=_open_angle_rots,
   name="assembly_open_mid_hoop",group="ghost_ring_assembly/rings/open_habitat/hoops")
 _open_inner_hoop_proto = arc_pipe(51.25,front_y+0.82,-13.80,13.80,0.15)
   | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
 assembly_open_red_service_lines = inst(_open_inner_hoop_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/4),0) for i in range(12)],
-  rot=[(0,-30-90*(i%4)+10*floor(i/4),0) for i in range(12)],
+  at=_open_angle_ats,
+  rot=_open_angle_rots,
   name="assembly_open_red_service_line",group="ghost_ring_assembly/rings/open_habitat/services")
 _open_outer_hoop_proto = arc_pipe(56.75,front_y+0.82,-13.80,13.80,0.15)
   | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
 assembly_open_copper_service_lines = inst(_open_outer_hoop_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/4),0) for i in range(12)],
-  rot=[(0,-30-90*(i%4)+10*floor(i/4),0) for i in range(12)],
+  at=_open_angle_ats,
+  rot=_open_angle_rots,
   name="assembly_open_copper_service_line",group="ghost_ring_assembly/rings/open_habitat/services")
 
 _open_radial_rib_proto = box(7.35,0.28,0.24,at=(ring_rm,front_y+0.68,0))
   | bevel(all,0.035,segs=1)
   | mat("assembly_open_rib_steel",color=worn_steel,metallic=0.86,roughness=0.30)
-assembly_open_radial_ribs = inst(_open_radial_rib_proto,
-  at=[(0,ring_y0+ring_spacing*floor(floor(j/5)/4),0) for j in range(60)],
-  rot=[(0,-30-90*(floor(j/5)%4)+10*floor(floor(j/5)/4)-9+4.5*(j%5),0) for j in range(60)],
-  name="assembly_open_radial_rib",group="ghost_ring_assembly/rings/open_habitat/radial_ribs")
+assembly_open_radial_ribs_r0_contig = inst(_open_radial_rib_proto,
+  at=[(0,ring_y0,0) for j in range(15)],
+  rot=[(0,-30-30*floor(j/5)-9+4.5*(j%5),0) for j in range(15)],
+  name="assembly_open_radial_rib_r0_contig",group="ghost_ring_assembly/rings/open_habitat/radial_ribs")
+assembly_open_radial_ribs_r0_iso = inst(_open_radial_rib_proto,
+  at=[(0,ring_y0,0) for j in range(5)],
+  rot=[(0,-240-9+4.5*j,0) for j in range(5)],
+  name="assembly_open_radial_rib_r0_iso",group="ghost_ring_assembly/rings/open_habitat/radial_ribs")
+assembly_open_radial_ribs_r1_contig = inst(_open_radial_rib_proto,
+  at=[(0,ring_y0+ring_spacing,0) for j in range(15)],
+  rot=[(0,-110-30*floor(j/5)-9+4.5*(j%5),0) for j in range(15)],
+  name="assembly_open_radial_rib_r1_contig",group="ghost_ring_assembly/rings/open_habitat/radial_ribs")
+assembly_open_radial_ribs_r1_iso = inst(_open_radial_rib_proto,
+  at=[(0,ring_y0+ring_spacing,0) for j in range(5)],
+  rot=[(0,-290-9+4.5*j,0) for j in range(5)],
+  name="assembly_open_radial_rib_r1_iso",group="ghost_ring_assembly/rings/open_habitat/radial_ribs")
+assembly_open_radial_ribs_r2_contig = inst(_open_radial_rib_proto,
+  at=[(0,ring_y0+2*ring_spacing,0) for j in range(15)],
+  rot=[(0,-190-30*floor(j/5)-9+4.5*(j%5),0) for j in range(15)],
+  name="assembly_open_radial_rib_r2_contig",group="ghost_ring_assembly/rings/open_habitat/radial_ribs")
+assembly_open_radial_ribs_r2_iso = inst(_open_radial_rib_proto,
+  at=[(0,ring_y0+2*ring_spacing,0) for j in range(5)],
+  rot=[(0,-40-9+4.5*j,0) for j in range(5)],
+  name="assembly_open_radial_rib_r2_iso",group="ghost_ring_assembly/rings/open_habitat/radial_ribs")
 
 _open_window_proto = box(0.48,0.07,0.26,at=(52.40,front_y+0.52,0))
   | mat("assembly_open_window_warm",color=warm_window,metallic=0.0,roughness=0.22,emissive=(1.0,0.22,0.025),emissive_strength=1.7)
-assembly_open_lit_windows = inst(_open_window_proto,
-  at=[(0,ring_y0+ring_spacing*floor(floor(j/4)/4),0) for j in range(48)],
-  rot=[(0,-30-90*(floor(j/4)%4)+10*floor(floor(j/4)/4)-6.75+4.5*(j%4),0) for j in range(48)],
-  name="assembly_open_lit_window",group="ghost_ring_assembly/rings/open_habitat/windows")
+assembly_open_lit_windows_r0_contig = inst(_open_window_proto,
+  at=[(0,ring_y0,0) for j in range(12)],
+  rot=[(0,-30-30*floor(j/4)-6.75+4.5*(j%4),0) for j in range(12)],
+  name="assembly_open_lit_window_r0_contig",group="ghost_ring_assembly/rings/open_habitat/windows")
+assembly_open_lit_windows_r0_iso = inst(_open_window_proto,
+  at=[(0,ring_y0,0) for j in range(4)],
+  rot=[(0,-240-6.75+4.5*j,0) for j in range(4)],
+  name="assembly_open_lit_window_r0_iso",group="ghost_ring_assembly/rings/open_habitat/windows")
+assembly_open_lit_windows_r1_contig = inst(_open_window_proto,
+  at=[(0,ring_y0+ring_spacing,0) for j in range(12)],
+  rot=[(0,-110-30*floor(j/4)-6.75+4.5*(j%4),0) for j in range(12)],
+  name="assembly_open_lit_window_r1_contig",group="ghost_ring_assembly/rings/open_habitat/windows")
+assembly_open_lit_windows_r1_iso = inst(_open_window_proto,
+  at=[(0,ring_y0+ring_spacing,0) for j in range(4)],
+  rot=[(0,-290-6.75+4.5*j,0) for j in range(4)],
+  name="assembly_open_lit_window_r1_iso",group="ghost_ring_assembly/rings/open_habitat/windows")
+assembly_open_lit_windows_r2_contig = inst(_open_window_proto,
+  at=[(0,ring_y0+2*ring_spacing,0) for j in range(12)],
+  rot=[(0,-190-30*floor(j/4)-6.75+4.5*(j%4),0) for j in range(12)],
+  name="assembly_open_lit_window_r2_contig",group="ghost_ring_assembly/rings/open_habitat/windows")
+assembly_open_lit_windows_r2_iso = inst(_open_window_proto,
+  at=[(0,ring_y0+2*ring_spacing,0) for j in range(4)],
+  rot=[(0,-40-6.75+4.5*j,0) for j in range(4)],
+  name="assembly_open_lit_window_r2_iso",group="ghost_ring_assembly/rings/open_habitat/windows")
 _open_green_panel_proto = box(0.72,0.07,0.38,at=(55.20,front_y+0.50,0))
   | mat("assembly_open_habitat_green",color=(0.09,0.26,0.20),metallic=0.06,roughness=0.28,emissive=(0.015,0.09,0.045),emissive_strength=0.7)
 assembly_open_green_panels = inst(_open_green_panel_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/4),0) for i in range(12)],
-  rot=[(0,-30-90*(i%4)+10*floor(i/4)+3.0,0) for i in range(12)],
+  at=_open_angle_ats,
+  rot=[(0,-27,0),(0,-57,0),(0,-87,0),(0,-237,0),
+       (0,-107,0),(0,-137,0),(0,-167,0),(0,-287,0),
+       (0,-187,0),(0,-217,0),(0,-247,0),(0,-37,0)],
   name="assembly_open_green_panel",group="ghost_ring_assembly/rings/open_habitat/windows")
 
 # Simplified node geometry at each ring station: pressure core, collar and spine flanges.

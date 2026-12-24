@@ -37,7 +37,7 @@ namespace DeepOrbitValidation
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.062f, 0.072f, 0.098f, 1.0f);
+            RenderSettings.ambientLight = new Color(0.085f, 0.096f, 0.126f, 1.0f);
             RenderSettings.fog = false;
             QualitySettings.shadowDistance = 420f;
 
@@ -609,7 +609,7 @@ namespace DeepOrbitValidation
 
             var colorAdjustments = profile.Add<ColorAdjustments>(true);
             colorAdjustments.postExposure.value = 0.26f;
-            colorAdjustments.contrast.value = 24f;
+            colorAdjustments.contrast.value = 18f;
             colorAdjustments.saturation.value = -8f;
 
             var bloom = profile.Add<Bloom>(true);

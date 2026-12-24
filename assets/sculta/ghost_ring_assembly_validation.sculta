@@ -2139,7 +2139,7 @@ assembly_open_rear_trays_outer = inst(_open_rear_tray_outer_proto,
 # Irregular planter/vegetation masses sit just inward of the cylindrical deck surfaces.
 # They are deliberately chunky assembly-scale witnesses: final leaf/vegetation detail is
 # a Unity lookdev problem, but the green park-terrace silhouette belongs in the geometry.
-_open_garden_inner_proto = rim_panel(50.36,-4.35,4.35,-2.34,-0.68,0.30)
+_open_garden_inner_proto = rim_panel(50.36,-5.25,5.25,-3.35,0.20,0.30)
   | mat("assembly_open_garden_deep",color=(0.055,0.22,0.075),metallic=0.0,roughness=0.72)
 assembly_open_garden_inner = inst(_open_garden_inner_proto,
   at=_open_angle_ats,
@@ -2163,7 +2163,7 @@ assembly_open_garden_inner = inst(_open_garden_inner_proto,
        (0,-283.4,0),
        (0,-36.2,0)],
   name="assembly_open_garden_inner",group="ghost_ring_assembly/rings/open_habitat/vegetation")
-_open_garden_mid_proto = rim_panel(53.02,-4.80,4.80,0.30,2.16,0.30)
+_open_garden_mid_proto = rim_panel(53.02,-5.55,5.55,-0.45,3.05,0.30)
   | mat("assembly_open_garden_mid",color=(0.10,0.34,0.12),metallic=0.0,roughness=0.70)
 assembly_open_garden_mid = inst(_open_garden_mid_proto,
   at=_open_angle_ats,
@@ -2187,7 +2187,7 @@ assembly_open_garden_mid = inst(_open_garden_mid_proto,
        (0,-277.5,0),
        (0,-42.8,0)],
   name="assembly_open_garden_mid",group="ghost_ring_assembly/rings/open_habitat/vegetation")
-_open_garden_outer_proto = rim_panel(55.66,-4.05,4.05,-1.16,0.54,0.30)
+_open_garden_outer_proto = rim_panel(55.66,-5.00,5.00,-2.10,1.25,0.30)
   | mat("assembly_open_garden_light",color=(0.18,0.42,0.16),metallic=0.0,roughness=0.68)
 assembly_open_garden_outer = inst(_open_garden_outer_proto,
   at=_open_angle_ats,
@@ -2868,6 +2868,155 @@ assembly_hab_outer_tower_rooftops = inst(_hab_outer_tower_rooftop_proto,
   at=_open_angle_ats,
   rot=_hab_outer_tower_rots,
   name="assembly_hab_outer_tower_rooftop",group="ghost_ring_assembly/rings/open_habitat/architecture/rooftops")
+
+
+# Internal non-emissive mullions subdivide the continuous floor-window strips into
+# smaller inhabited window bays. This keeps the warm strips from reading as neon tubes
+# while preserving enough emission to establish occupied scale.
+_hab_inner_tower_window_mullion_innerface_0_proto = box(0.070,1.30,0.052,at=(48.43,1.55,-0.96))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_inner_tower_window_mullion_innerface_0 = inst(_hab_inner_tower_window_mullion_innerface_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_window_mullion_innerface_0",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_inner_tower_window_mullion_innerface_1_proto = box(0.070,1.30,0.052,at=(48.43,1.55,-0.56))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_inner_tower_window_mullion_innerface_1 = inst(_hab_inner_tower_window_mullion_innerface_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_window_mullion_innerface_1",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_inner_tower_window_mullion_innerface_2_proto = box(0.070,1.30,0.052,at=(48.43,1.55,-0.16))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_inner_tower_window_mullion_innerface_2 = inst(_hab_inner_tower_window_mullion_innerface_2_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_window_mullion_innerface_2",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_inner_tower_window_mullion_innerface_3_proto = box(0.070,1.30,0.052,at=(48.43,1.55,0.24))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_inner_tower_window_mullion_innerface_3 = inst(_hab_inner_tower_window_mullion_innerface_3_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_window_mullion_innerface_3",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_inner_tower_window_mullion_outerface_0_proto = box(0.070,1.30,0.052,at=(51.03,1.55,-0.96))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_inner_tower_window_mullion_outerface_0 = inst(_hab_inner_tower_window_mullion_outerface_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_window_mullion_outerface_0",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_inner_tower_window_mullion_outerface_1_proto = box(0.070,1.30,0.052,at=(51.03,1.55,-0.56))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_inner_tower_window_mullion_outerface_1 = inst(_hab_inner_tower_window_mullion_outerface_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_window_mullion_outerface_1",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_inner_tower_window_mullion_outerface_2_proto = box(0.070,1.30,0.052,at=(51.03,1.55,-0.16))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_inner_tower_window_mullion_outerface_2 = inst(_hab_inner_tower_window_mullion_outerface_2_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_window_mullion_outerface_2",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_inner_tower_window_mullion_outerface_3_proto = box(0.070,1.30,0.052,at=(51.03,1.55,0.24))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_inner_tower_window_mullion_outerface_3 = inst(_hab_inner_tower_window_mullion_outerface_3_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_window_mullion_outerface_3",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_mid_tower_window_mullion_innerface_0_proto = box(0.070,1.58,0.052,at=(50.88,2.01,-1.10))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_mid_tower_window_mullion_innerface_0 = inst(_hab_mid_tower_window_mullion_innerface_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_window_mullion_innerface_0",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_mid_tower_window_mullion_innerface_1_proto = box(0.070,1.58,0.052,at=(50.88,2.01,-0.70))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_mid_tower_window_mullion_innerface_1 = inst(_hab_mid_tower_window_mullion_innerface_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_window_mullion_innerface_1",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_mid_tower_window_mullion_innerface_2_proto = box(0.070,1.58,0.052,at=(50.88,2.01,-0.30))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_mid_tower_window_mullion_innerface_2 = inst(_hab_mid_tower_window_mullion_innerface_2_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_window_mullion_innerface_2",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_mid_tower_window_mullion_innerface_3_proto = box(0.070,1.58,0.052,at=(50.88,2.01,0.10))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_mid_tower_window_mullion_innerface_3 = inst(_hab_mid_tower_window_mullion_innerface_3_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_window_mullion_innerface_3",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_mid_tower_window_mullion_outerface_0_proto = box(0.070,1.58,0.052,at=(53.76,2.01,-1.10))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_mid_tower_window_mullion_outerface_0 = inst(_hab_mid_tower_window_mullion_outerface_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_window_mullion_outerface_0",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_mid_tower_window_mullion_outerface_1_proto = box(0.070,1.58,0.052,at=(53.76,2.01,-0.70))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_mid_tower_window_mullion_outerface_1 = inst(_hab_mid_tower_window_mullion_outerface_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_window_mullion_outerface_1",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_mid_tower_window_mullion_outerface_2_proto = box(0.070,1.58,0.052,at=(53.76,2.01,-0.30))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_mid_tower_window_mullion_outerface_2 = inst(_hab_mid_tower_window_mullion_outerface_2_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_window_mullion_outerface_2",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_mid_tower_window_mullion_outerface_3_proto = box(0.070,1.58,0.052,at=(53.76,2.01,0.10))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_mid_tower_window_mullion_outerface_3 = inst(_hab_mid_tower_window_mullion_outerface_3_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_window_mullion_outerface_3",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_outer_tower_window_mullion_innerface_0_proto = box(0.070,1.36,0.052,at=(53.68,0.98,-1.00))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_outer_tower_window_mullion_innerface_0 = inst(_hab_outer_tower_window_mullion_innerface_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_window_mullion_innerface_0",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_outer_tower_window_mullion_innerface_1_proto = box(0.070,1.36,0.052,at=(53.68,0.98,-0.65))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_outer_tower_window_mullion_innerface_1 = inst(_hab_outer_tower_window_mullion_innerface_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_window_mullion_innerface_1",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_outer_tower_window_mullion_innerface_2_proto = box(0.070,1.36,0.052,at=(53.68,0.98,-0.30))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_outer_tower_window_mullion_innerface_2 = inst(_hab_outer_tower_window_mullion_innerface_2_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_window_mullion_innerface_2",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_outer_tower_window_mullion_innerface_3_proto = box(0.070,1.36,0.052,at=(53.68,0.98,0.05))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_outer_tower_window_mullion_innerface_3 = inst(_hab_outer_tower_window_mullion_innerface_3_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_window_mullion_innerface_3",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_outer_tower_window_mullion_outerface_0_proto = box(0.070,1.36,0.052,at=(56.38,0.98,-1.00))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_outer_tower_window_mullion_outerface_0 = inst(_hab_outer_tower_window_mullion_outerface_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_window_mullion_outerface_0",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_outer_tower_window_mullion_outerface_1_proto = box(0.070,1.36,0.052,at=(56.38,0.98,-0.65))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_outer_tower_window_mullion_outerface_1 = inst(_hab_outer_tower_window_mullion_outerface_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_window_mullion_outerface_1",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_outer_tower_window_mullion_outerface_2_proto = box(0.070,1.36,0.052,at=(56.38,0.98,-0.30))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_outer_tower_window_mullion_outerface_2 = inst(_hab_outer_tower_window_mullion_outerface_2_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_window_mullion_outerface_2",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
+_hab_outer_tower_window_mullion_outerface_3_proto = box(0.070,1.36,0.052,at=(56.38,0.98,0.05))
+  | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48)
+assembly_hab_outer_tower_window_mullion_outerface_3 = inst(_hab_outer_tower_window_mullion_outerface_3_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_window_mullion_outerface_3",group="ghost_ring_assembly/rings/open_habitat/architecture/window_mullions")
 
 # Larger contiguous habitat clusters bridge several small blocks into urban masses.
 # They overlap slightly before union so each cluster is one watertight hard-surface

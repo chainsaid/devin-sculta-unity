@@ -8322,7 +8322,11 @@ _ring_tank_support_frame_proto = union([
   tube([(58.92,-4.50,-1.62),(59.05,-2.10,0),(58.92,-4.50,1.62)],r=0.13),
   tube([(58.92,4.50,-1.62),(59.05,2.10,0),(58.92,4.50,1.62)],r=0.13),
   tube([(62.72,-4.50,-1.62),(62.58,-2.10,0),(62.72,-4.50,1.62)],r=0.11),
-  tube([(62.72,4.50,-1.62),(62.58,2.10,0),(62.72,4.50,1.62)],r=0.11)
+  tube([(62.72,4.50,-1.62),(62.58,2.10,0),(62.72,4.50,1.62)],r=0.11),
+  tube([(62.76,-4.48,-1.62),(62.76,4.48,1.62)],r=0.095),
+  tube([(62.76,-4.48,1.62),(62.76,4.48,-1.62)],r=0.095),
+  tube([(59.02,-4.48,-1.62),(59.02,4.48,1.62)],r=0.105),
+  tube([(59.02,-4.48,1.62),(59.02,4.48,-1.62)],r=0.105)
 ])
   | mat("assembly_ring_tank_support_steel",color=worn_steel,metallic=0.84,roughness=0.33)
 assembly_ring_tank_support_frames = inst(_ring_tank_support_frame_proto,
@@ -8417,6 +8421,111 @@ assembly_ring_tank_aux_manifold_pipes = inst(_ring_tank_aux_manifold_pipe_proto,
        (0,-72,0),(0,-218,0),
        (0,-21,0),(0,-262,0)],
   name="assembly_ring_tank_aux_manifold_pipe",group="ghost_ring_assembly/rings/exterior_equipment/tanks/auxiliary/pipes")
+
+
+# Additional pressure-vessel validation detail: end valve necks, side access plates,
+# uneven hoop bands and a small opposite-side bottle cluster. These additions target
+# the readable silhouette of the tank farm rather than final production plumbing.
+_ring_tank_end_valve_proto = union([
+  cyl(0.34,0.62,segs=16,axis=y,at=(61.00,5.82,0)),
+  cyl(0.22,0.54,segs=12,axis=y,at=(61.00,6.36,0)),
+  cyl(0.34,0.62,segs=16,axis=y,at=(61.00,-5.82,0)),
+  cyl(0.22,0.54,segs=12,axis=y,at=(61.00,-6.36,0)),
+  tube([(61.00,6.48,0),(61.32,6.55,0.32),(61.78,6.18,0.62)],r=0.105),
+  tube([(61.00,-6.48,0),(61.28,-6.55,-0.30),(61.72,-6.20,-0.58)],r=0.095),
+  cyl(0.09,12.35,segs=10,axis=y,at=(61.00,0,0)),
+  box(0.42,0.24,0.36,at=(61.78,6.18,0.62)),
+  box(0.38,0.22,0.34,at=(61.72,-6.20,-0.58))
+])
+  | mat("assembly_ring_tank_valve_bronze",color=(0.27,0.18,0.07),metallic=0.56,roughness=0.43)
+assembly_ring_tank_end_valves = inst(_ring_tank_end_valve_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_end_valve",group="ghost_ring_assembly/rings/exterior_equipment/tanks/valves")
+
+_ring_tank_access_proto = union([
+  cyl(0.30,0.105,segs=16,axis=x,at=(62.43,-2.55,0.20)),
+  cyl(0.24,0.105,segs=14,axis=x,at=(62.43,0.15,-0.34)),
+  cyl(0.34,0.105,segs=16,axis=x,at=(62.43,2.65,0.28)),
+  box(0.12,0.72,0.52,at=(62.46,1.20,0.58)),
+  box(0.11,0.46,0.38,at=(62.46,-1.15,-0.52)),
+  box(0.14,6.10,1.40,at=(62.37,0,0))
+])
+  | mat("assembly_ring_tank_access_dark",color=(0.18,0.13,0.055),metallic=0.50,roughness=0.48)
+assembly_ring_tank_access_plates = inst(_ring_tank_access_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_access_plate",group="ghost_ring_assembly/rings/exterior_equipment/tanks/access")
+
+_ring_tank_end_hoops_proto = union([
+  pipe(1.54,1.43,0.13,segs=28) | rot(90,0,0) | move(61.00,4.58,0),
+  pipe(1.54,1.43,0.13,segs=28) | rot(90,0,0) | move(61.00,-4.58,0),
+  pipe(1.50,1.43,0.10,segs=28) | rot(90,0,0) | move(61.00,1.15,0),
+  tube([(62.49,-4.58,0),(62.49,4.58,0)],r=0.072),
+  tube([(59.51,-4.58,0),(59.51,4.58,0)],r=0.066)
+])
+  | mat("assembly_ring_tank_hoop_dark",color=(0.25,0.17,0.065),metallic=0.54,roughness=0.43)
+assembly_ring_tank_end_hoops = inst(_ring_tank_end_hoops_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_end_hoop",group="ghost_ring_assembly/rings/exterior_equipment/tanks/racks")
+
+_ring_tank_micro_cluster_proto = union([
+  cyl(0.72,5.80,segs=24,axis=y,at=(60.48,-0.10,-2.12)),
+  sphere(0.72,segs=18) | scale(1.0,0.34,1.0) | move(60.48,2.88,-2.12),
+  sphere(0.72,segs=18) | scale(1.0,0.34,1.0) | move(60.48,-3.08,-2.12),
+  pipe(0.80,0.71,0.14,segs=20) | rot(90,0,0) | move(60.48,-0.95,-2.12),
+  pipe(0.80,0.71,0.14,segs=20) | rot(90,0,0) | move(60.48,1.55,-2.12),
+  tube([(59.65,-2.55,-1.62),(59.96,-0.60,-1.82),(60.48,2.45,-2.12)],r=0.085),
+  cyl(0.18,0.46,segs=12,axis=y,at=(60.48,3.30,-2.12))
+])
+  | mat("assembly_ring_tank_micro_ochre",color=(0.38,0.30,0.17),metallic=0.42,roughness=0.48)
+assembly_ring_tank_micro_clusters = inst(_ring_tank_micro_cluster_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-158,0),
+       (0,-72,0),(0,-218,0),
+       (0,-21,0),(0,-262,0)],
+  name="assembly_ring_tank_micro_cluster",group="ghost_ring_assembly/rings/exterior_equipment/tanks/auxiliary/micro_clusters")
+
+_ring_tank_valve_wheel_proto = union([
+  cyl(0.060,0.46,segs=10,axis=x,at=(61.91,5.88,0.62)),
+  box(0.075,0.64,0.085,at=(62.15,5.88,0.74)),
+  box(0.075,0.085,0.64,at=(62.15,5.88,0.74)),
+  cyl(0.11,0.12,segs=12,axis=x,at=(62.15,5.88,0.74))
+])
+  | mat("assembly_ring_tank_valve_wheel_dark",color=(0.12,0.095,0.055),metallic=0.62,roughness=0.40)
+assembly_ring_tank_valve_wheels = inst(_ring_tank_valve_wheel_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_valve_wheel",group="ghost_ring_assembly/rings/exterior_equipment/tanks/valves")
 
 # Dark radiator/panel wings along two spine bays, matching Reference-01's black rectangular arrays.
 _radiator_panel_proto = box(7.8,12.0,0.18,at=(0,0,0))

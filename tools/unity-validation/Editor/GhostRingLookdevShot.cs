@@ -455,9 +455,10 @@ namespace DeepOrbitValidation
             bool copper = n.Contains("copper") || n.Contains("pipe_red") || n.Contains("cable_red");
             bool tankCap = n.Contains("ring_tank_dome") || n.Contains("ring_tank_aux_cap");
             bool tankEquipment = n.Contains("tank_ochre") || n.Contains("ring_tank_aux_ochre") ||
-                n.Contains("cargo_canister_ochre") || n.Contains("open_equipment_ochre") || n.Contains("tank_dome_ochre");
+                n.Contains("ring_tank_micro_ochre") || n.Contains("cargo_canister_ochre") ||
+                n.Contains("open_equipment_ochre") || n.Contains("tank_dome_ochre");
             bool tankHardware = n.Contains("tank_band") || n.Contains("tank_collar") ||
-                n.Contains("tank_hoop") || n.Contains("tank_manifold");
+                n.Contains("tank_hoop") || n.Contains("tank_manifold") || n.Contains("tank_valve");
             bool habitatArchitecture = n.Contains("assembly_hab_");
             bool vegetation = n.Contains("vegetation") || n.Contains("park") || n.Contains("green_glass") || n.Contains("_veg_") || n.Contains("_garden");
             bool rubber = n.Contains("rubber") || n.Contains("black");
@@ -552,12 +553,12 @@ namespace DeepOrbitValidation
             else if (tankEquipment)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.94f, 1.06f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.96f, 1.08f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(1.02f, 1.16f, hash)),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(1.04f, 1.18f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.98f, 1.10f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.72f, 0.90f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.18f, 0.32f, hash));
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.44f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.20f, 0.34f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.32f, 0.46f, hash));
             }
             else if (copper)
             {

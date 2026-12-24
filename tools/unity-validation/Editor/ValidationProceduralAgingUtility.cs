@@ -117,6 +117,50 @@ namespace DeepOrbitValidation
             return texture;
         }
 
+
+        public static Texture2D CreateValidationEarthTexture()
+        {
+            const int width = 1024;
+            const int height = 512;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false, false)
+            {
+                name = "validation procedural earth ocean cloud texture",
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear,
+                anisoLevel = 4
+            };
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                float v = y / (float)height;
+                for (int x = 0; x < width; x++)
+                {
+                    float u = x / (float)width;
+                    float warpU = (Fbm01(u, v, 9103) - 0.5f) * 0.14f;
+                    float warpV = (Fbm01(u, v, 9171) - 0.5f) * 0.10f;
+                    float oceanNoise = Fbm01(u + warpU * 0.35f, v + warpV * 0.35f, 4013);
+                    float cloudNoise = Fbm01(u + 0.17f + warpU, v * 0.82f + warpV, 8111);
+                    float cloudBand = TileableNoise((u + warpU) * 4f, (v + warpV) * 8f, 4, 8, 8827);
+                    float cloudDetail = TileableNoise((u + warpU) * 18f, (v + warpV) * 36f, 18, 36, 9101);
+                    float cloudFine = TileableNoise((u + warpU) * 54f, (v + warpV) * 108f, 54, 108, 9287);
+                    float cloudBase = cloudNoise * 0.70f + cloudBand * 0.30f;
+                    float cloudMask = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((cloudBase - 0.45f) / 0.25f));
+                    cloudMask = Mathf.Clamp01(cloudMask + (cloudDetail - 0.5f) * 0.34f * cloudMask + (cloudFine - 0.5f) * 0.18f * cloudMask);
+                    float latitudeShade = Mathf.Lerp(0.80f, 1.08f, Mathf.Clamp01(1.0f - Mathf.Abs(v - 0.46f) * 1.35f));
+                    Color oceanDeep = new Color(0.015f, 0.085f, 0.220f, 1f);
+                    Color oceanLight = new Color(0.030f, 0.230f, 0.500f, 1f);
+                    Color ocean = Color.Lerp(oceanDeep, oceanLight, oceanNoise) * latitudeShade;
+                    float cloudShade = Mathf.Lerp(0.74f, 1.0f, cloudDetail);
+                    Color cloud = new Color(0.74f * cloudShade, 0.84f * cloudShade, 0.94f * cloudShade, 1f);
+                    Color final = Color.Lerp(ocean, cloud, cloudMask * 0.72f);
+                    pixels[y * width + x] = final;
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            return texture;
+        }
+
         private static float Fbm01(float u, float v, int seed)
         {
             float sum =

@@ -55,6 +55,7 @@ namespace DeepOrbitValidation
                 throw new InvalidDataException("ghost ring assembly has no mesh bounds");
             Debug.Log("GhostRingLookdev bounds center=" + Vec(bounds.center) + " size=" + Vec(bounds.size));
 
+            CreateEarthBackdrop(root);
             SetupLighting(root, bounds);
             CreatePostVolume(root);
 
@@ -115,6 +116,86 @@ namespace DeepOrbitValidation
                 Path.Combine(outRoot, "ghost_ring_unity_tank_close.png"));
 
             AssetDatabase.SaveAssets();
+        }
+
+
+        private static void CreateEarthBackdrop(GameObject root)
+        {
+            var earth = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            earth.name = "ghost ring validation curved earth backdrop";
+            earth.transform.SetParent(root.transform, false);
+            earth.transform.position = new Vector3(0f, -685f, 0f);
+            earth.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            earth.transform.localScale = Vector3.one * 1200f;
+            var earthCollider = earth.GetComponent<Collider>();
+            if (earthCollider != null)
+                UnityEngine.Object.DestroyImmediate(earthCollider);
+            var earthRenderer = earth.GetComponent<MeshRenderer>();
+            earthRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            earthRenderer.receiveShadows = false;
+
+            Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (unlit == null)
+                unlit = Shader.Find("Unlit/Texture");
+            var earthMaterial = new Material(unlit) { name = "ghost ring validation earth material" };
+            if (earthMaterial.HasProperty("_BaseColor"))
+                earthMaterial.SetColor("_BaseColor", Color.white);
+            if (earthMaterial.HasProperty("_Color"))
+                earthMaterial.SetColor("_Color", Color.white);
+            Texture2D earthTexture = ValidationProceduralAgingUtility.CreateValidationEarthTexture();
+            if (earthMaterial.HasProperty("_BaseMap"))
+                earthMaterial.SetTexture("_BaseMap", earthTexture);
+            if (earthMaterial.HasProperty("_MainTex"))
+                earthMaterial.SetTexture("_MainTex", earthTexture);
+            if (earthMaterial.HasProperty("_BaseMap_ST"))
+                earthMaterial.SetVector("_BaseMap_ST", new Vector4(5.0f, 3.0f, 0.05f, 0.12f));
+            if (earthMaterial.HasProperty("_MainTex_ST"))
+                earthMaterial.SetVector("_MainTex_ST", new Vector4(5.0f, 3.0f, 0.05f, 0.12f));
+            earthRenderer.sharedMaterial = earthMaterial;
+
+            var atmosphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            atmosphere.name = "ghost ring validation thin atmosphere shell";
+            atmosphere.transform.SetParent(root.transform, false);
+            atmosphere.transform.position = earth.transform.position;
+            atmosphere.transform.localScale = Vector3.one * 1220f;
+            var atmosphereCollider = atmosphere.GetComponent<Collider>();
+            if (atmosphereCollider != null)
+                UnityEngine.Object.DestroyImmediate(atmosphereCollider);
+            var atmosphereRenderer = atmosphere.GetComponent<MeshRenderer>();
+            atmosphereRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            atmosphereRenderer.receiveShadows = false;
+            atmosphereRenderer.sharedMaterial = MakeTransparentUnlitValidationMaterial(
+                "ghost ring validation atmosphere material",
+                new Color(0.15f, 0.45f, 1.0f, 0.115f));
+        }
+
+        private static Material MakeTransparentUnlitValidationMaterial(string name, Color color)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null)
+                shader = Shader.Find("Unlit/Transparent");
+            var material = new Material(shader) { name = name };
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", color);
+            if (material.HasProperty("_Color"))
+                material.SetColor("_Color", color);
+            if (material.HasProperty("_Surface"))
+                material.SetFloat("_Surface", 1.0f);
+            if (material.HasProperty("_Blend"))
+                material.SetFloat("_Blend", 0.0f);
+            if (material.HasProperty("_SrcBlend"))
+                material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            if (material.HasProperty("_DstBlend"))
+                material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            if (material.HasProperty("_SrcBlendAlpha"))
+                material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            if (material.HasProperty("_DstBlendAlpha"))
+                material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            if (material.HasProperty("_ZWrite"))
+                material.SetFloat("_ZWrite", 0.0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            return material;
         }
 
         private static void SetupLighting(GameObject root, Bounds bounds)

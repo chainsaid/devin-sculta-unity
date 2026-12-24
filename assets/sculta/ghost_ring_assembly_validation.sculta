@@ -5442,6 +5442,71 @@ assembly_bay_flanges = inst(_bay_flange_proto,
   at=[(0,-82.48,0),(0,-47.12,0),(0,-39.28,0),(0,-3.92,0),(0,3.92,0),(0,39.28,0),(0,47.12,0),(0,82.48,0)],
   name="assembly_bay_flange",group="ghost_ring_assembly/spine/flanges")
 
+
+# Ring-intersection manifold clusters. Unlike the evenly spaced small casing greebles,
+# these are grouped close to ring/spine junctions where fluid/power distribution would
+# naturally concentrate. The U-shaped bypasses project farther from the casing than the
+# existing straight service lines and are a key assembly-scale industrial cue.
+_spine_manifold_block_proto = union([
+  box(0.78,2.35,1.16,at=(5.55,0,0)),
+  box(0.46,1.20,1.62,at=(5.92,0.18,0))
+])
+  | bevel(all,0.055,segs=1)
+  | mat("assembly_spine_manifold_dark",color=(0.16,0.15,0.13),metallic=0.72,roughness=0.40)
+  | mat("assembly_spine_manifold_edge",color=bright_steel,metallic=0.86,roughness=0.29,faces=rim)
+assembly_spine_manifold_blocks = inst(_spine_manifold_block_proto,
+  at=[(0,-53.35,0),(0,-51.65,0),(0,-36.65,0),(0,-34.95,0),(0,-9.35,0),(0,-7.65,0),(0,7.65,0),(0,9.35,0),(0,34.95,0),(0,36.65,0),(0,51.65,0),(0,53.35,0)],
+  rot=[(0,42,0),(0,162,0),(0,96,0),(0,216,0),(0,18,0),(0,138,0),(0,66,0),(0,186,0),(0,30,0),(0,150,0),(0,108,0),(0,228,0)],
+  name="assembly_spine_manifold_block",group="ghost_ring_assembly/spine/hull_casing/manifolds")
+_spine_bypass_pipe_main_proto = tube([(5.22,-2.75,0.00),(5.72,-1.55,0.34),(5.82,0.00,0.42),(5.72,1.55,0.34),(5.22,2.75,0.00)],r=0.135)
+  | mat("assembly_spine_bypass_copper",color=copper,metallic=0.72,roughness=0.36)
+_spine_bypass_pipe_positions = [(0,-52.50,0),(0,-52.50,0),(0,-52.50,0),(0,-35.80,0),(0,-35.80,0),(0,-35.80,0),(0,-8.50,0),(0,-8.50,0),(0,-8.50,0),(0,8.50,0),(0,8.50,0),(0,8.50,0),(0,35.80,0),(0,35.80,0),(0,35.80,0),(0,52.50,0),(0,52.50,0),(0,52.50,0)]
+_spine_bypass_pipe_rotations = [(0,42,0),(0,162,0),(0,282,0),(0,96,0),(0,216,0),(0,336,0),(0,18,0),(0,138,0),(0,258,0),(0,66,0),(0,186,0),(0,306,0),(0,30,0),(0,150,0),(0,270,0),(0,108,0),(0,228,0),(0,348,0)]
+assembly_spine_bypass_pipes_main = inst(_spine_bypass_pipe_main_proto,
+  at=_spine_bypass_pipe_positions,
+  rot=_spine_bypass_pipe_rotations,
+  name="assembly_spine_bypass_pipe_main",group="ghost_ring_assembly/spine/hull_casing/manifolds/bypasses")
+_spine_bypass_pipe_aux_proto = tube([(5.24,-2.35,-0.32),(5.62,-1.20,-0.58),(5.62,1.20,-0.58),(5.24,2.35,-0.32)],r=0.095)
+  | mat("assembly_spine_bypass_copper",color=copper,metallic=0.72,roughness=0.36)
+assembly_spine_bypass_pipes_aux = inst(_spine_bypass_pipe_aux_proto,
+  at=_spine_bypass_pipe_positions,
+  rot=_spine_bypass_pipe_rotations,
+  name="assembly_spine_bypass_pipe_aux",group="ghost_ring_assembly/spine/hull_casing/manifolds/bypasses")
+
+# End-taper equipment packs break the remaining smooth loudspeaker-cone silhouette.
+# Three radius-matched prototype families follow the taper stations instead of floating
+# cylindrical-casing hardware in empty space.
+_taper_pack_inner_proto = union([
+  box(0.54,1.65,0.88,at=(4.63,0,0)),
+  cyl(0.28,0.92,segs=16,axis=x,at=(4.88,0.36,0))
+])
+  | bevel(all,0.045,segs=1)
+  | mat("assembly_taper_pack_worn",color=(0.38,0.38,0.34),metallic=0.50,roughness=0.53)
+  | mat("assembly_taper_pack_edge",color=bright_steel,metallic=0.84,roughness=0.30,faces=rim)
+assembly_taper_packs_inner = inst(_taper_pack_inner_proto,
+  at=[(0,-85.25,0),(0,-85.25,0),(0,-85.25,0),(0,85.25,0),(0,85.25,0),(0,85.25,0)],
+  rot=[(0,52,0),(0,172,0),(0,292,0),(0,28,0),(0,148,0),(0,268,0)],
+  name="assembly_taper_pack_inner",group="ghost_ring_assembly/spine/end_extensions/equipment")
+_taper_pack_mid_proto = union([
+  box(0.50,1.48,0.82,at=(3.91,0,0)),
+  cyl(0.25,0.82,segs=16,axis=x,at=(4.13,-0.30,0))
+])
+  | bevel(all,0.040,segs=1)
+  | mat("assembly_taper_pack_dark",color=(0.18,0.18,0.16),metallic=0.68,roughness=0.43)
+  | mat("assembly_taper_pack_edge",color=bright_steel,metallic=0.84,roughness=0.30,faces=rim)
+assembly_taper_packs_mid = inst(_taper_pack_mid_proto,
+  at=[(0,-89.35,0),(0,-89.35,0),(0,89.35,0),(0,89.35,0)],
+  rot=[(0,96,0),(0,256,0),(0,76,0),(0,236,0)],
+  name="assembly_taper_pack_mid",group="ghost_ring_assembly/spine/end_extensions/equipment")
+_taper_pack_outer_proto = box(0.44,1.22,0.70,at=(3.18,0,0))
+  | bevel(all,0.038,segs=1)
+  | mat("assembly_taper_pack_worn",color=(0.38,0.38,0.34),metallic=0.50,roughness=0.53)
+  | mat("assembly_taper_pack_edge",color=bright_steel,metallic=0.84,roughness=0.30,faces=rim)
+assembly_taper_packs_outer = inst(_taper_pack_outer_proto,
+  at=[(0,-92.75,0),(0,-92.75,0),(0,92.75,0),(0,92.75,0)],
+  rot=[(0,38,0),(0,218,0),(0,118,0),(0,298,0)],
+  name="assembly_taper_pack_outer",group="ghost_ring_assembly/spine/end_extensions/equipment")
+
 # Exterior-facility witness geometry: simplified ochre tank clusters along the spine.
 # These are not replacements for the detailed tank master; they validate scale and placement.
 _tank_body_proto = cyl(1.45,8.60,segs=32,axis=y)

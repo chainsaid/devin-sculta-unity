@@ -2185,10 +2185,10 @@ assembly_open_garden_outer = inst(_open_garden_outer_proto,
 # planted masses. They remain chunky assembly-scale witnesses; final leaf translucency
 # and species variation belong to downstream material/lookdev rather than this proxy.
 _veg_inner_dark_proto = union([
-  box(1.50,1.08,1.61,at=(50.08,-1.98,-1.67)),
-  box(1.12,1.36,1.57,at=(49.90,-1.47,-0.55)),
-  box(1.29,0.91,1.75,at=(50.18,-1.21,0.64)),
-  box(0.91,1.16,1.40,at=(49.86,-0.94,1.62))
+  sphere(1.0,segs=12,rings=8) | scale(1.15,0.95,1.375) | move(50.08,-1.98,-1.67),
+  sphere(1.0,segs=12,rings=8) | scale(0.95,1.137,1.275) | move(49.90,-1.47,-0.55),
+  sphere(1.0,segs=12,rings=8) | scale(1.05,0.838,1.425) | move(50.18,-1.21,0.64),
+  sphere(1.0,segs=12,rings=8) | scale(0.8,0.975,1.175) | move(49.86,-0.94,1.62)
 ])
   | mat("assembly_veg_inner_deep",color=(0.035,0.16,0.045),metallic=0.0,roughness=0.76)
 assembly_veg_inner_dark_clumps = inst(_veg_inner_dark_proto,
@@ -2214,9 +2214,9 @@ assembly_veg_inner_dark_clumps = inst(_veg_inner_dark_proto,
        (0,-39.20,0)],
   name="assembly_veg_inner_dark_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 _veg_inner_light_proto = union([
-  box(1.26,0.95,1.43,at=(50.02,-0.63,-1.30)),
-  box(1.01,1.26,1.40,at=(49.82,-0.21,-0.26)),
-  box(1.16,0.84,1.75,at=(50.12,-0.06,0.87))
+  sphere(1.0,segs=12,rings=8) | scale(1,0.825,1.225) | move(50.02,-0.63,-1.30),
+  sphere(1.0,segs=12,rings=8) | scale(0.875,1.025,1.175) | move(49.82,-0.21,-0.26),
+  sphere(1.0,segs=12,rings=8) | scale(0.975,0.725,1.35) | move(50.12,-0.06,0.87)
 ])
   | mat("assembly_veg_inner_light",color=(0.12,0.34,0.10),metallic=0.0,roughness=0.76)
 assembly_veg_inner_light_clumps = inst(_veg_inner_light_proto,
@@ -2242,10 +2242,10 @@ assembly_veg_inner_light_clumps = inst(_veg_inner_light_proto,
        (0,-42.00,0)],
   name="assembly_veg_inner_light_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 _veg_mid_dark_proto = union([
-  box(1.71,1.22,1.84,at=(52.72,0.60,-2.06)),
-  box(1.36,1.57,1.75,at=(52.50,1.06,-0.61)),
-  box(1.54,1.08,1.93,at=(52.82,1.47,0.90)),
-  box(1.05,1.29,1.57,at=(52.46,1.86,2.15))
+  sphere(1.0,segs=12,rings=8) | scale(1.275,1.025,1.5) | move(52.72,0.60,-2.06),
+  sphere(1.0,segs=12,rings=8) | scale(1.075,1.275,1.4) | move(52.50,1.06,-0.61),
+  sphere(1.0,segs=12,rings=8) | scale(1.175,0.925,1.55) | move(52.82,1.47,0.90),
+  sphere(1.0,segs=12,rings=8) | scale(0.9,1.075,1.275) | move(52.46,1.86,2.15)
 ])
   | mat("assembly_veg_mid_deep",color=(0.045,0.20,0.055),metallic=0.0,roughness=0.76)
 assembly_veg_mid_dark_clumps = inst(_veg_mid_dark_proto,
@@ -2271,9 +2271,9 @@ assembly_veg_mid_dark_clumps = inst(_veg_mid_dark_proto,
        (0,-35.70,0)],
   name="assembly_veg_mid_dark_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 _veg_mid_light_proto = union([
-  box(1.50,1.01,1.61,at=(52.66,1.75,-1.52)),
-  box(1.19,1.43,1.57,at=(52.44,2.09,-0.26)),
-  box(1.33,0.91,1.75,at=(52.88,2.32,0.99))
+  sphere(1.0,segs=12,rings=8) | scale(1.175,0.875,1.325) | move(52.66,1.75,-1.52),
+  sphere(1.0,segs=12,rings=8) | scale(1,1.15,1.275) | move(52.44,2.09,-0.26),
+  sphere(1.0,segs=12,rings=8) | scale(1.075,0.775,1.4) | move(52.88,2.32,0.99)
 ])
   | mat("assembly_veg_mid_light",color=(0.16,0.40,0.13),metallic=0.0,roughness=0.76)
 assembly_veg_mid_light_clumps = inst(_veg_mid_light_proto,
@@ -2299,10 +2299,10 @@ assembly_veg_mid_light_clumps = inst(_veg_mid_light_proto,
        (0,-39.30,0)],
   name="assembly_veg_mid_light_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 _veg_outer_dark_proto = union([
-  box(1.43,1.05,1.57,at=(55.40,-1.06,-1.59)),
-  box(1.08,1.36,1.57,at=(55.18,-0.60,-0.46)),
-  box(1.26,0.88,1.75,at=(55.48,-0.25,0.80)),
-  box(0.88,1.12,1.40,at=(55.16,0.09,1.77))
+  sphere(1.0,segs=12,rings=8) | scale(1.125,0.925,1.325) | move(55.40,-1.06,-1.59),
+  sphere(1.0,segs=12,rings=8) | scale(0.925,1.125,1.275) | move(55.18,-0.60,-0.46),
+  sphere(1.0,segs=12,rings=8) | scale(1.025,0.8,1.4) | move(55.48,-0.25,0.80),
+  sphere(1.0,segs=12,rings=8) | scale(0.775,0.95,1.175) | move(55.16,0.09,1.77)
 ])
   | mat("assembly_veg_outer_deep",color=(0.05,0.22,0.06),metallic=0.0,roughness=0.76)
 assembly_veg_outer_dark_clumps = inst(_veg_outer_dark_proto,
@@ -2328,9 +2328,9 @@ assembly_veg_outer_dark_clumps = inst(_veg_outer_dark_proto,
        (0,-37.70,0)],
   name="assembly_veg_outer_dark_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 _veg_outer_light_proto = union([
-  box(1.22,0.95,1.36,at=(55.34,0.23,-1.19)),
-  box(0.98,1.22,1.40,at=(55.12,0.55,-0.12)),
-  box(1.12,0.81,1.57,at=(55.44,0.83,1.01))
+  sphere(1.0,segs=12,rings=8) | scale(1,0.825,1.175) | move(55.34,0.23,-1.19),
+  sphere(1.0,segs=12,rings=8) | scale(0.85,1,1.2) | move(55.12,0.55,-0.12),
+  sphere(1.0,segs=12,rings=8) | scale(0.95,0.725,1.3) | move(55.44,0.83,1.01)
 ])
   | mat("assembly_veg_outer_light",color=(0.20,0.43,0.16),metallic=0.0,roughness=0.76)
 assembly_veg_outer_light_clumps = inst(_veg_outer_light_proto,
@@ -2434,6 +2434,63 @@ assembly_open_equipment_ochre = inst(_open_equipment_ochre_proto,
 # inward side of the cylindrical decks and are intentionally irregular in angle, size
 # and depth. They represent the dense multi-story inhabited fabric visible inside the
 # Reference-01 rings without pretending to be final architectural detail.
+_hab_inner_tower_rots = [
+       (0,-25.49,0),
+       (0,-63.01,0),
+       (0,-83.98,0),
+       (0,-121.50,0),
+       (0,-237.37,0),
+       (0,-275.26,0),
+       (0,-84.14,0),
+       (0,-106.62,0),
+       (0,-145.83,0),
+       (0,-168.31,0),
+       (0,-202.44,0),
+       (0,-285.11,0),
+       (0,-154.36,0),
+       (0,-194.51,0),
+       (0,-217.93,0),
+       (0,-254.70,0),
+       (0,-276.80,0),
+       (0,-43.57,0)]
+_hab_mid_tower_rots = [
+       (0,-27.22,0),
+       (0,-61.86,0),
+       (0,-86.29,0),
+       (0,-120.93,0),
+       (0,-238.38,0),
+       (0,-273.25,0),
+       (0,-82.55,0),
+       (0,-107.91,0),
+       (0,-143.60,0),
+       (0,-168.96,0),
+       (0,-201.51,0),
+       (0,-286.98,0),
+       (0,-156.52,0),
+       (0,-192.78,0),
+       (0,-218.72,0),
+       (0,-252.90,0),
+       (0,-278.03,0),
+       (0,-42.20,0)]
+_hab_outer_tower_rots = [
+       (0,-24.14,0),
+       (0,-63.90,0),
+       (0,-82.19,0),
+       (0,-121.95,0),
+       (0,-236.58,0),
+       (0,-276.83,0),
+       (0,-85.37,0),
+       (0,-105.61,0),
+       (0,-147.56,0),
+       (0,-167.80,0),
+       (0,-203.17,0),
+       (0,-283.66,0),
+       (0,-152.68,0),
+       (0,-195.86,0),
+       (0,-217.32,0),
+       (0,-256.10,0),
+       (0,-275.85,0),
+       (0,-44.64,0)]
 _hab_inner_low_proto = box(1.84,2.01,2.89,at=(49.94,-2.47,0.22))
   | bevel(all,0.055,segs=1)
   | mat("assembly_hab_block_ivory",color=(0.58,0.57,0.51),metallic=0.34,roughness=0.58)
@@ -2464,25 +2521,7 @@ _hab_inner_tower_proto = box(2.54,1.84,2.01,at=(49.72,1.55,-0.36))
   | mat("assembly_hab_tower_worn",color=(0.43,0.44,0.40),metallic=0.42,roughness=0.56)
 assembly_hab_inner_towers = inst(_hab_inner_tower_proto,
   at=_open_angle_ats,
-  rot=[
-       (0,-25.49,0),
-       (0,-63.01,0),
-       (0,-83.98,0),
-       (0,-121.50,0),
-       (0,-237.37,0),
-       (0,-275.26,0),
-       (0,-84.14,0),
-       (0,-106.62,0),
-       (0,-145.83,0),
-       (0,-168.31,0),
-       (0,-202.44,0),
-       (0,-285.11,0),
-       (0,-154.36,0),
-       (0,-194.51,0),
-       (0,-217.93,0),
-       (0,-254.70,0),
-       (0,-276.80,0),
-       (0,-43.57,0)],
+  rot=_hab_inner_tower_rots,
   name="assembly_hab_inner_tower",group="ghost_ring_assembly/rings/open_habitat/architecture")
 _hab_mid_low_proto = box(1.93,3.06,3.68,at=(52.55,0.17,0.51))
   | bevel(all,0.060,segs=1)
@@ -2514,25 +2553,7 @@ _hab_mid_tower_proto = box(2.89,2.27,2.36,at=(52.27,2.01,-0.58))
   | mat("assembly_hab_tower_light",color=(0.65,0.63,0.56),metallic=0.30,roughness=0.58)
 assembly_hab_mid_towers = inst(_hab_mid_tower_proto,
   at=_open_angle_ats,
-  rot=[
-       (0,-27.22,0),
-       (0,-61.86,0),
-       (0,-86.29,0),
-       (0,-120.93,0),
-       (0,-238.38,0),
-       (0,-273.25,0),
-       (0,-82.55,0),
-       (0,-107.91,0),
-       (0,-143.60,0),
-       (0,-168.96,0),
-       (0,-201.51,0),
-       (0,-286.98,0),
-       (0,-156.52,0),
-       (0,-192.78,0),
-       (0,-218.72,0),
-       (0,-252.90,0),
-       (0,-278.03,0),
-       (0,-42.20,0)],
+  rot=_hab_mid_tower_rots,
   name="assembly_hab_mid_tower",group="ghost_ring_assembly/rings/open_habitat/architecture")
 _hab_outer_low_proto = box(1.84,2.54,3.24,at=(55.23,-1.55,0.36))
   | bevel(all,0.055,segs=1)
@@ -2564,26 +2585,115 @@ _hab_outer_tower_proto = box(2.71,1.93,2.19,at=(54.98,0.98,-0.51))
   | mat("assembly_hab_tower_worn",color=(0.43,0.44,0.40),metallic=0.42,roughness=0.56)
 assembly_hab_outer_towers = inst(_hab_outer_tower_proto,
   at=_open_angle_ats,
-  rot=[
-       (0,-24.14,0),
-       (0,-63.90,0),
-       (0,-82.19,0),
-       (0,-121.95,0),
-       (0,-236.58,0),
-       (0,-276.83,0),
-       (0,-85.37,0),
-       (0,-105.61,0),
-       (0,-147.56,0),
-       (0,-167.80,0),
-       (0,-203.17,0),
-       (0,-283.66,0),
-       (0,-152.68,0),
-       (0,-195.86,0),
-       (0,-217.32,0),
-       (0,-256.10,0),
-       (0,-275.85,0),
-       (0,-44.64,0)],
+  rot=_hab_outer_tower_rots,
   name="assembly_hab_outer_tower",group="ghost_ring_assembly/rings/open_habitat/architecture")
+
+
+# Thin warm floor-window strips on the inner radial faces of the larger habitat towers.
+# The tower masses previously read as blank boxes at assembly distance. These are still
+# simplified validation windows, but their scale follows floor spacing rather than the
+# continuous LED-like backing plates rejected in earlier passes.
+_hab_inner_tower_window_0_proto = box(0.075,0.115,1.52,at=(48.43,1.05,-0.36))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_inner_tower_windows_0 = inst(_hab_inner_tower_window_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_window_0",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_inner_tower_window_1_proto = box(0.075,0.115,1.52,at=(48.43,1.55,-0.36))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_inner_tower_windows_1 = inst(_hab_inner_tower_window_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_window_1",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_inner_tower_window_2_proto = box(0.075,0.115,1.52,at=(48.43,2.05,-0.36))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_inner_tower_windows_2 = inst(_hab_inner_tower_window_2_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_window_2",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_mid_tower_window_0_proto = box(0.075,0.115,1.82,at=(50.80,1.25,-0.58))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_mid_tower_windows_0 = inst(_hab_mid_tower_window_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_window_0",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_mid_tower_window_1_proto = box(0.075,0.115,1.82,at=(50.80,1.85,-0.58))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_mid_tower_windows_1 = inst(_hab_mid_tower_window_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_window_1",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_mid_tower_window_2_proto = box(0.075,0.115,1.82,at=(50.80,2.45,-0.58))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_mid_tower_windows_2 = inst(_hab_mid_tower_window_2_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_window_2",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_outer_tower_window_0_proto = box(0.075,0.115,1.58,at=(53.60,0.55,-0.51))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_outer_tower_windows_0 = inst(_hab_outer_tower_window_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_window_0",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_outer_tower_window_1_proto = box(0.075,0.115,1.58,at=(53.60,1.15,-0.51))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_outer_tower_windows_1 = inst(_hab_outer_tower_window_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_window_1",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+
+
+# Matching outer radial tower window strips. The inward radial set alone is often hidden
+# from exterior validation cameras; paired faces let the towers read as inhabited from both
+# sides of the open cage while preserving separate small floor windows rather than slabs.
+_hab_inner_tower_outer_window_0_proto = box(0.075,0.115,1.52,at=(50.99,1.05,-0.36))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_inner_tower_outer_windows_0 = inst(_hab_inner_tower_outer_window_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_outer_window_0",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_inner_tower_outer_window_1_proto = box(0.075,0.115,1.52,at=(50.99,1.55,-0.36))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_inner_tower_outer_windows_1 = inst(_hab_inner_tower_outer_window_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_outer_window_1",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_inner_tower_outer_window_2_proto = box(0.075,0.115,1.52,at=(50.99,2.05,-0.36))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_inner_tower_outer_windows_2 = inst(_hab_inner_tower_outer_window_2_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_outer_window_2",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_mid_tower_outer_window_0_proto = box(0.075,0.115,1.82,at=(53.72,1.25,-0.58))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_mid_tower_outer_windows_0 = inst(_hab_mid_tower_outer_window_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_outer_window_0",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_mid_tower_outer_window_1_proto = box(0.075,0.115,1.82,at=(53.72,1.85,-0.58))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_mid_tower_outer_windows_1 = inst(_hab_mid_tower_outer_window_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_outer_window_1",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_mid_tower_outer_window_2_proto = box(0.075,0.115,1.82,at=(53.72,2.45,-0.58))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_mid_tower_outer_windows_2 = inst(_hab_mid_tower_outer_window_2_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_outer_window_2",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_outer_tower_outer_window_0_proto = box(0.075,0.115,1.58,at=(56.34,0.55,-0.51))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_outer_tower_outer_windows_0 = inst(_hab_outer_tower_outer_window_0_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_outer_window_0",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+_hab_outer_tower_outer_window_1_proto = box(0.075,0.115,1.58,at=(56.34,1.15,-0.51))
+  | mat("assembly_hab_tower_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.24,emissive=(0.50,0.090,0.006),emissive_strength=0.9)
+assembly_hab_outer_tower_outer_windows_1 = inst(_hab_outer_tower_outer_window_1_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_outer_window_1",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
 
 # Larger contiguous habitat clusters bridge several small blocks into urban masses.
 # They overlap slightly before union so each cluster is one watertight hard-surface
@@ -3808,73 +3918,19 @@ _hab_inner_window_proto = box(0.055,0.46,0.70,at=(48.98,1.35,-0.25))
   | mat("assembly_hab_window_warm",color=warm_window,metallic=0.0,roughness=0.25,emissive=(1.0,0.20,0.025),emissive_strength=1.45)
 assembly_hab_inner_window_strips = inst(_hab_inner_window_proto,
   at=_open_angle_ats,
-  rot=[
-       (0,-25.49,0),
-       (0,-63.01,0),
-       (0,-83.98,0),
-       (0,-121.50,0),
-       (0,-237.37,0),
-       (0,-275.26,0),
-       (0,-84.14,0),
-       (0,-106.62,0),
-       (0,-145.83,0),
-       (0,-168.31,0),
-       (0,-202.44,0),
-       (0,-285.11,0),
-       (0,-154.36,0),
-       (0,-194.51,0),
-       (0,-217.93,0),
-       (0,-254.70,0),
-       (0,-276.80,0),
-       (0,-43.57,0)],
+  rot=_hab_inner_tower_rots,
   name="assembly_hab_inner_window_strip",group="ghost_ring_assembly/rings/open_habitat/architecture/windows")
 _hab_mid_window_proto = box(0.055,0.52,0.82,at=(51.435,1.75,-0.40))
   | mat("assembly_hab_window_warm",color=warm_window,metallic=0.0,roughness=0.25,emissive=(1.0,0.20,0.025),emissive_strength=1.45)
 assembly_hab_mid_window_strips = inst(_hab_mid_window_proto,
   at=_open_angle_ats,
-  rot=[
-       (0,-27.22,0),
-       (0,-61.86,0),
-       (0,-86.29,0),
-       (0,-120.93,0),
-       (0,-238.38,0),
-       (0,-273.25,0),
-       (0,-82.55,0),
-       (0,-107.91,0),
-       (0,-143.60,0),
-       (0,-168.96,0),
-       (0,-201.51,0),
-       (0,-286.98,0),
-       (0,-156.52,0),
-       (0,-192.78,0),
-       (0,-218.72,0),
-       (0,-252.90,0),
-       (0,-278.03,0),
-       (0,-42.20,0)],
+  rot=_hab_mid_tower_rots,
   name="assembly_hab_mid_window_strip",group="ghost_ring_assembly/rings/open_habitat/architecture/windows")
 _hab_outer_window_proto = box(0.055,0.44,0.72,at=(54.185,0.85,-0.35))
   | mat("assembly_hab_window_dim",color=(0.55,0.16,0.035),metallic=0.0,roughness=0.30,emissive=(0.55,0.055,0.010),emissive_strength=0.85)
 assembly_hab_outer_window_strips = inst(_hab_outer_window_proto,
   at=_open_angle_ats,
-  rot=[
-       (0,-24.14,0),
-       (0,-63.90,0),
-       (0,-82.19,0),
-       (0,-121.95,0),
-       (0,-236.58,0),
-       (0,-276.83,0),
-       (0,-85.37,0),
-       (0,-105.61,0),
-       (0,-147.56,0),
-       (0,-167.80,0),
-       (0,-203.17,0),
-       (0,-283.66,0),
-       (0,-152.68,0),
-       (0,-195.86,0),
-       (0,-217.32,0),
-       (0,-256.10,0),
-       (0,-275.85,0),
-       (0,-44.64,0)],
+  rot=_hab_outer_tower_rots,
   name="assembly_hab_outer_window_strip",group="ghost_ring_assembly/rings/open_habitat/architecture/windows")
 
 # Curved inhabited window rows. They are wider arcs than the individual tower strips,

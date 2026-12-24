@@ -51,20 +51,21 @@ namespace DeepOrbitValidation
                     float large = Fbm01(warpedU, warpedV, seed);
                     float medium = Fbm01(warpedU * 2f, warpedV * 2f, seed + 67);
                     float fine = TileableNoise(warpedU * 32f, warpedV * 32f, 32, 32, seed + 17);
-                    float streakX = TileableNoise(warpedU * 5f, warpedV * 13f, 5, 13, seed + 31);
-                    float streakY = TileableNoise(warpedU * 13f, warpedV * 5f, 13, 5, seed + 47);
-                    float streakMaskX = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.56f) / 0.32f));
-                    float streakMaskY = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.56f) / 0.32f));
+                    float streakX = TileableNoise(warpedU * 4f, warpedV * 22f, 4, 22, seed + 31);
+                    float streakY = TileableNoise(warpedU * 22f, warpedV * 4f, 22, 4, seed + 47);
+                    float streakMaskX = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.66f) / 0.24f));
+                    float streakMaskY = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.66f) / 0.24f));
                     float multidirectionalStain = (streakMaskX + streakMaskY) * 0.5f;
-                    float blotch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.25f) / 0.55f));
-                    float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.58f) / 0.25f));
-                    float dirt = blotch * 0.34f + patch * 0.16f + multidirectionalStain * 0.42f + fine * 0.08f;
-                    float scratch = fine > 0.978f ? 0.025f : 0.0f;
+                    float blotch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.50f) / 0.35f));
+                    float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.66f) / 0.22f));
+                    float dirt = Mathf.Clamp01(blotch * 0.30f + patch * 0.16f + multidirectionalStain * 0.56f + fine * 0.015f);
+                    float scratch = fine > 0.988f ? 0.012f : 0.0f;
                     float value = Mathf.Clamp01(1.0f - amplitude * (dirt * 0.90f + scratch));
-                    float warm = 1.0f + (large - 0.5f) * 0.025f;
+                    float rust = Mathf.Clamp01(multidirectionalStain * dirt * 1.35f);
+                    float warm = 1.0f + (large - 0.5f) * 0.025f + rust * 0.12f;
                     byte r = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * warm), 0, 255);
-                    byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value), 0, 255);
-                    byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * (2.0f - warm)), 0, 255);
+                    byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * (1.0f - rust * 0.035f)), 0, 255);
+                    byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * (2.0f - warm) * (1.0f - rust * 0.16f)), 0, 255);
                     pixels[y * size + x] = new Color32(r, g, b, 255);
                 }
             }
@@ -97,13 +98,13 @@ namespace DeepOrbitValidation
                     float large = Fbm01(warpedU, warpedV, seed);
                     float medium = Fbm01(warpedU * 2f, warpedV * 2f, seed + 67);
                     float fine = TileableNoise(warpedU * 32f, warpedV * 32f, 32, 32, seed + 17);
-                    float streakX = TileableNoise(warpedU * 5f, warpedV * 13f, 5, 13, seed + 31);
-                    float streakY = TileableNoise(warpedU * 13f, warpedV * 5f, 13, 5, seed + 47);
-                    float multidirectionalStain = (Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.56f) / 0.32f)) +
-                        Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.56f) / 0.32f))) * 0.5f;
-                    float blotch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.25f) / 0.55f));
-                    float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.58f) / 0.25f));
-                    float dirt = Mathf.Clamp01(blotch * 0.34f + patch * 0.16f + multidirectionalStain * 0.42f + fine * 0.08f);
+                    float streakX = TileableNoise(warpedU * 4f, warpedV * 22f, 4, 22, seed + 31);
+                    float streakY = TileableNoise(warpedU * 22f, warpedV * 4f, 22, 4, seed + 47);
+                    float multidirectionalStain = (Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.66f) / 0.24f)) +
+                        Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.66f) / 0.24f))) * 0.5f;
+                    float blotch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.50f) / 0.35f));
+                    float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.66f) / 0.22f));
+                    float dirt = Mathf.Clamp01(blotch * 0.30f + patch * 0.16f + multidirectionalStain * 0.56f + fine * 0.015f);
                     float roughness = Mathf.Clamp01(Mathf.Lerp(0.68f, 1.0f, dirt * amplitude * 5.0f));
                     float metallic = Mathf.Clamp01(Mathf.Lerp(1.0f, 0.72f, dirt * amplitude * 4.0f));
                     byte r = 255;

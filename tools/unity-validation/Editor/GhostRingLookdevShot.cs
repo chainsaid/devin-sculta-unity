@@ -37,7 +37,7 @@ namespace DeepOrbitValidation
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.052f, 0.050f, 0.046f, 1.0f);
+            RenderSettings.ambientLight = new Color(0.062f, 0.072f, 0.098f, 1.0f);
             RenderSettings.fog = false;
             QualitySettings.shadowDistance = 420f;
 
@@ -213,6 +213,15 @@ namespace DeepOrbitValidation
             keyGo.transform.rotation = Quaternion.Euler(38f, 138f, 8f);
             RenderSettings.sun = key;
 
+            var earthshineGo = new GameObject("ghost ring earthshine uplight");
+            earthshineGo.transform.SetParent(root.transform, false);
+            var earthshine = earthshineGo.AddComponent<Light>();
+            earthshine.type = LightType.Directional;
+            earthshine.color = new Color(0.22f, 0.42f, 0.72f, 1.0f);
+            earthshine.intensity = 0.32f;
+            earthshine.shadows = LightShadows.None;
+            earthshineGo.transform.rotation = Quaternion.Euler(-68f, 24f, -6f);
+
             var rimGo = new GameObject("ghost ring opposite bounce fill");
             rimGo.transform.SetParent(root.transform, false);
             var rim = rimGo.AddComponent<Light>();
@@ -262,8 +271,8 @@ namespace DeepOrbitValidation
             var cache = new Dictionary<string, Material>();
             var agingTextures = new AgingTextures
             {
-                Heavy = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation heavy hull grime", 2311, 0.19f),
-                HeavyMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation heavy hull roughness", 2311, 0.19f),
+                Heavy = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation heavy hull grime", 2311, 0.32f),
+                HeavyMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation heavy hull roughness", 2311, 0.32f),
                 Medium = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation medium industrial grime", 7331, 0.12f),
                 MediumMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation medium industrial roughness", 7331, 0.12f),
                 Subtle = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation subtle metal grime", 9173, 0.08f),
@@ -324,25 +333,25 @@ namespace DeepOrbitValidation
                     {
                         bool hasAuthoredUv = filter.sharedMesh.uv != null && filter.sharedMesh.uv.Length == filter.sharedMesh.vertexCount;
                         if (hasAuthoredUv)
-                        {
                             authoredUvMeshes++;
-                        }
-                        else
+                        // Authored Sculta UVs prove that the export path can carry TEXCOORD_0,
+                        // but their per-island texel density is still inconsistent. For this
+                        // assembly-scale aging preview use world-scale planar UV clones even
+                        // when authored UVs exist; otherwise the same grime texture compresses
+                        // into noisy speckle on some armor tiles and broad blotches on others.
+                        int scaleKey = Mathf.RoundToInt(rendererUvScale * 100f);
+                        string meshKey = filter.sharedMesh.GetEntityId() + ":" + scaleKey;
+                        if (!agedUvMeshes.TryGetValue(meshKey, out Mesh uvMesh))
                         {
-                            int scaleKey = Mathf.RoundToInt(rendererUvScale * 100f);
-                            string meshKey = filter.sharedMesh.GetEntityId() + ":" + scaleKey;
-                            if (!agedUvMeshes.TryGetValue(meshKey, out Mesh uvMesh))
-                            {
-                                uvMesh = ValidationProceduralAgingUtility.CreatePlanarUvMesh(filter.sharedMesh, rendererUvScale);
-                                agedUvMeshes[meshKey] = uvMesh;
-                            }
-                            filter.sharedMesh = uvMesh;
-                            agedMeshes++;
+                            uvMesh = ValidationProceduralAgingUtility.CreatePlanarUvMesh(filter.sharedMesh, rendererUvScale);
+                            agedUvMeshes[meshKey] = uvMesh;
                         }
+                        filter.sharedMesh = uvMesh;
+                        agedMeshes++;
                     }
                 }
             }
-            Debug.Log("GhostRingLookdev tuned renderers=" + renderers.Length + " slots=" + tunedSlots + " material variants=" + cache.Count + " aged meshes=" + agedMeshes + " authored uv meshes=" + authoredUvMeshes);
+            Debug.Log("GhostRingLookdev tuned renderers=" + renderers.Length + " slots=" + tunedSlots + " material variants=" + cache.Count + " aged meshes=" + agedMeshes + " authored uv source meshes=" + authoredUvMeshes + " (planar aging override)");
         }
 
         private static bool TryGetAgingProfile(string materialName, out float uvScale, out Texture2D texture, out Texture2D mrTexture, AgingTextures textures)
@@ -408,10 +417,11 @@ namespace DeepOrbitValidation
             bool tankCap = n.Contains("ring_tank_dome") || n.Contains("ring_tank_aux_cap");
             bool tankEquipment = n.Contains("tank_ochre") || n.Contains("ring_tank_aux_ochre") ||
                 n.Contains("cargo_canister_ochre") || n.Contains("open_equipment_ochre");
-            bool vegetation = n.Contains("vegetation") || n.Contains("park") || n.Contains("green_glass");
+            bool habitatArchitecture = n.Contains("assembly_hab_");
+            bool vegetation = n.Contains("vegetation") || n.Contains("park") || n.Contains("green_glass") || n.Contains("_veg_");
             bool rubber = n.Contains("rubber") || n.Contains("black");
 
-            float valueJitter = Mathf.Lerp(0.76f, 1.13f, hash);
+            float valueJitter = Mathf.Lerp(0.86f, 1.08f, hash);
             float hueWarmth = Mathf.Lerp(-0.035f, 0.035f, StableHash01(source.name + "warm" + bucket));
             Color tuned = baseColor;
 
@@ -434,6 +444,17 @@ namespace DeepOrbitValidation
                     baseColor.a);
                 SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.08f, 0.24f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.26f, 0.43f, 1f - hash));
+            }
+            else if (habitatArchitecture)
+            {
+                float lift = Mathf.Lerp(1.12f, 1.36f, hash);
+                tuned = new Color(
+                    Mathf.Clamp01(baseColor.r * lift * (1.00f + hueWarmth * 0.20f)),
+                    Mathf.Clamp01(baseColor.g * lift),
+                    Mathf.Clamp01(baseColor.b * lift * (0.98f - hueWarmth * 0.10f)),
+                    baseColor.a);
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.14f, 0.30f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.38f, 0.52f, hash));
             }
             else if (primaryStructure)
             {
@@ -489,13 +510,14 @@ namespace DeepOrbitValidation
             }
             else if (vegetation)
             {
+                float canopyLift = Mathf.Lerp(0.82f, 1.18f, hash);
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.92f, 1.12f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(1.18f, 1.48f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.88f, 1.04f, hash)),
+                    Mathf.Clamp01(baseColor.r * 1.25f + 0.020f * canopyLift),
+                    Mathf.Clamp01(baseColor.g * 1.65f + 0.050f * canopyLift),
+                    Mathf.Clamp01(baseColor.b * 1.10f + 0.014f * canopyLift),
                     baseColor.a);
                 SetFloatIfPresent(material, "_Metallic", 0.0f);
-                SetFloatIfPresent(material, "_Smoothness", 0.34f);
+                SetFloatIfPresent(material, "_Smoothness", 0.30f);
             }
             else if (rubber)
             {
@@ -604,7 +626,7 @@ namespace DeepOrbitValidation
 
             var grain = profile.Add<FilmGrain>(true);
             grain.type.value = FilmGrainLookup.Thin1;
-            grain.intensity.value = 0.055f;
+            grain.intensity.value = 0.026f;
             grain.response.value = 0.86f;
         }
 

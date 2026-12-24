@@ -198,13 +198,13 @@ assembly_rear_panels_closed_bay = inst(_rear_panel_proto,
 # Raised panel subdivision witnesses on closed and service-bay armor. They are
 # intentionally attached only where continuous front armor exists; open habitat arcs
 # use lattice/deck structure instead.
-_panel_hoop_seam_inner_proto = arc_pipe(51.30,front_y-0.20,-13.55,13.55,0.075)
+_panel_hoop_seam_inner_proto = arc_pipe(51.30,front_y-0.20,-13.55,13.55,0.038)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
 assembly_panel_hoop_seams_inner = inst(_panel_hoop_seam_inner_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
   name="assembly_panel_hoop_seam_inner",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
-_panel_hoop_seam_outer_proto = arc_pipe(56.70,front_y-0.20,-13.55,13.55,0.075)
+_panel_hoop_seam_outer_proto = arc_pipe(56.70,front_y-0.20,-13.55,13.55,0.038)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
 assembly_panel_hoop_seams_outer = inst(_panel_hoop_seam_outer_proto,
   at=_closed_bay_ats,
@@ -796,21 +796,21 @@ _closed_bay_radial_rots = [(0,-185.5,0),
        (0,25.5,0),
        (0,-105.5,0),
        (0,-94.5,0)]
-_panel_radial_seam_inner_proto = box(3.25,0.16,0.15,at=(50.75,front_y-0.22,0))
+_panel_radial_seam_inner_proto = box(3.25,0.09,0.075,at=(50.75,front_y-0.22,0))
   | bevel(all,0.025,segs=1)
   | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
 assembly_panel_radial_seams_inner = inst(_panel_radial_seam_inner_proto,
   at=_closed_bay_radial_ats,
   rot=_closed_bay_radial_rots,
   name="assembly_panel_radial_seam_inner",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
-_panel_radial_seam_mid_proto = box(3.25,0.16,0.15,at=(54.00,front_y-0.22,0))
+_panel_radial_seam_mid_proto = box(3.25,0.09,0.075,at=(54.00,front_y-0.22,0))
   | bevel(all,0.025,segs=1)
   | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
 assembly_panel_radial_seams_mid = inst(_panel_radial_seam_mid_proto,
   at=_closed_bay_radial_ats,
   rot=_closed_bay_radial_rots,
   name="assembly_panel_radial_seam_mid",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
-_panel_radial_seam_outer_proto = box(3.25,0.16,0.15,at=(57.25,front_y-0.22,0))
+_panel_radial_seam_outer_proto = box(3.25,0.09,0.075,at=(57.25,front_y-0.22,0))
   | bevel(all,0.025,segs=1)
   | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
 assembly_panel_radial_seams_outer = inst(_panel_radial_seam_outer_proto,
@@ -853,19 +853,19 @@ assembly_panel_radial_seams_outer_extra = inst(_panel_radial_seam_outer_proto,
 # Rear armor receives the same manufacturing logic as the front skin. Earlier passes
 # detailed only the front annular face, but exterior cameras see both sides of the ring;
 # the resulting blank rear shells were one of the largest remaining toy-like artifacts.
-_rear_panel_hoop_inner_proto = arc_pipe(51.30,rear_y+0.20,-13.55,13.55,0.075)
+_rear_panel_hoop_inner_proto = arc_pipe(51.30,rear_y+0.20,-13.55,13.55,0.038)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
 assembly_rear_panel_hoop_seams_inner = inst(_rear_panel_hoop_inner_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
   name="assembly_rear_panel_hoop_seam_inner",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
-_rear_panel_hoop_mid_proto = arc_pipe(54.00,rear_y+0.20,-13.55,13.55,0.070)
+_rear_panel_hoop_mid_proto = arc_pipe(54.00,rear_y+0.20,-13.55,13.55,0.034)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
 assembly_rear_panel_hoop_seams_mid = inst(_rear_panel_hoop_mid_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
   name="assembly_rear_panel_hoop_seam_mid",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
-_rear_panel_hoop_outer_proto = arc_pipe(56.70,rear_y+0.20,-13.55,13.55,0.075)
+_rear_panel_hoop_outer_proto = arc_pipe(56.70,rear_y+0.20,-13.55,13.55,0.038)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
 assembly_rear_panel_hoop_seams_outer = inst(_rear_panel_hoop_outer_proto,
   at=_closed_bay_ats,
@@ -921,21 +921,21 @@ assembly_rear_armor_patches_dark = inst(_rear_armor_patch_dark_proto,
        (0,-103.0,0)],
   name="assembly_rear_armor_patch_dark",group="ghost_ring_assembly/rings/rear_armor_paneling/patches")
 
-_rear_panel_radial_seam_inner_proto = box(3.25,0.16,0.15,at=(50.75,rear_y+0.20,0))
+_rear_panel_radial_seam_inner_proto = box(3.25,0.09,0.075,at=(50.75,rear_y+0.20,0))
   | bevel(all,0.025,segs=1)
   | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
 assembly_rear_panel_radial_seams_inner = inst(_rear_panel_radial_seam_inner_proto,
   at=_closed_bay_radial_ats,
   rot=_closed_bay_radial_rots,
   name="assembly_rear_panel_radial_seam_inner",group="ghost_ring_assembly/rings/rear_armor_paneling/radial_seams")
-_rear_panel_radial_seam_mid_proto = box(3.25,0.16,0.15,at=(54.00,rear_y+0.20,0))
+_rear_panel_radial_seam_mid_proto = box(3.25,0.09,0.075,at=(54.00,rear_y+0.20,0))
   | bevel(all,0.025,segs=1)
   | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
 assembly_rear_panel_radial_seams_mid = inst(_rear_panel_radial_seam_mid_proto,
   at=_closed_bay_radial_ats,
   rot=_closed_bay_radial_rots,
   name="assembly_rear_panel_radial_seam_mid",group="ghost_ring_assembly/rings/rear_armor_paneling/radial_seams")
-_rear_panel_radial_seam_outer_proto = box(3.25,0.16,0.15,at=(57.25,rear_y+0.20,0))
+_rear_panel_radial_seam_outer_proto = box(3.25,0.09,0.075,at=(57.25,rear_y+0.20,0))
   | bevel(all,0.025,segs=1)
   | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
 assembly_rear_panel_radial_seams_outer = inst(_rear_panel_radial_seam_outer_proto,
@@ -1611,18 +1611,18 @@ assembly_open_mid_hoops = inst(_open_mid_hoop_proto,
   rot=_open_angle_rots,
   name="assembly_open_mid_hoop",group="ghost_ring_assembly/rings/open_habitat/hoops")
 _open_inner_hoop_proto = union([
-  arc_pipe(51.25,front_y+0.82,-13.80,-7.40,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
-  arc_pipe(51.25,front_y+0.82,-6.60,-0.60,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
-  arc_pipe(51.25,front_y+0.82,0.20,6.60,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
-  arc_pipe(51.25,front_y+0.82,7.40,13.80,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
-  arc_pipe(51.25,front_y+0.82,-13.20,-12.45,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
-  arc_pipe(51.25,front_y+0.82,-8.00,-7.25,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
-  arc_pipe(51.25,front_y+0.82,-6.25,-5.50,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
-  arc_pipe(51.25,front_y+0.82,-1.25,-0.50,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
-  arc_pipe(51.25,front_y+0.82,0.55,1.30,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
-  arc_pipe(51.25,front_y+0.82,5.95,6.70,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
-  arc_pipe(51.25,front_y+0.82,7.75,8.50,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
-  arc_pipe(51.25,front_y+0.82,12.55,13.30,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40)
+  arc_pipe(51.25,front_y+0.82,-13.80,-9.05,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
+  arc_pipe(51.25,front_y+0.82,-7.15,-1.05,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
+  arc_pipe(51.25,front_y+0.82,1.05,4.90,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
+  arc_pipe(51.25,front_y+0.82,7.65,13.80,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
+  arc_pipe(51.25,front_y+0.82,-13.35,-12.55,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,-9.35,-8.55,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,-5.85,-4.65,0.170) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,-1.45,-0.65,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,1.65,2.45,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,4.35,5.15,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,8.20,9.40,0.170) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,12.15,12.95,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40)
 ])
 
 assembly_open_red_service_lines = inst(_open_inner_hoop_proto,
@@ -1630,15 +1630,16 @@ assembly_open_red_service_lines = inst(_open_inner_hoop_proto,
   rot=_open_angle_rots,
   name="assembly_open_red_service_line",group="ghost_ring_assembly/rings/open_habitat/services")
 _open_outer_hoop_proto = union([
-  arc_pipe(56.75,front_y+0.82,-13.80,-5.40,0.115) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30),
-  arc_pipe(56.75,front_y+0.82,-4.60,4.60,0.115) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30),
-  arc_pipe(56.75,front_y+0.82,5.40,13.80,0.115) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30),
+  arc_pipe(56.75,front_y+0.82,-13.80,-6.15,0.115) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30),
+  arc_pipe(56.75,front_y+0.82,-4.35,3.55,0.115) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30),
+  arc_pipe(56.75,front_y+0.82,5.85,13.80,0.115) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30),
   arc_pipe(56.75,front_y+0.82,-13.30,-12.45,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
-  arc_pipe(56.75,front_y+0.82,-6.05,-5.20,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
-  arc_pipe(56.75,front_y+0.82,-4.25,-3.40,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
-  arc_pipe(56.75,front_y+0.82,3.40,4.25,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
-  arc_pipe(56.75,front_y+0.82,5.20,6.05,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
-  arc_pipe(56.75,front_y+0.82,12.45,13.30,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36)
+  arc_pipe(56.75,front_y+0.82,-8.45,-7.60,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
+  arc_pipe(56.75,front_y+0.82,-5.95,-4.75,0.180) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
+  arc_pipe(56.75,front_y+0.82,-1.70,-0.50,0.180) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
+  arc_pipe(56.75,front_y+0.82,3.20,4.05,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
+  arc_pipe(56.75,front_y+0.82,6.45,7.65,0.180) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
+  arc_pipe(56.75,front_y+0.82,12.35,13.20,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36)
 ])
 
 assembly_open_copper_service_lines = inst(_open_outer_hoop_proto,

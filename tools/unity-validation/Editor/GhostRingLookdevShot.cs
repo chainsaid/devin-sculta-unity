@@ -465,6 +465,16 @@ namespace DeepOrbitValidation
                     Mathf.Clamp01(baseColor.g * valueJitter * (0.99f + hueWarmth * 0.2f)),
                     Mathf.Clamp01(baseColor.b * valueJitter * (0.96f - hueWarmth * 0.1f)),
                     baseColor.a);
+                if (n.Contains("armor_patch"))
+                {
+                    Color patchMid = new Color(0.50f, 0.49f, 0.44f, baseColor.a);
+                    tuned = Color.Lerp(tuned, patchMid, 0.30f);
+                }
+                if (n.Contains("armor_tile_edge") || n.Contains("panel_seam"))
+                {
+                    Color seamLift = new Color(0.38f, 0.37f, 0.32f, baseColor.a);
+                    tuned = Color.Lerp(tuned, seamLift, 0.34f);
+                }
                 SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.08f, 0.24f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.26f, 0.43f, 1f - hash));
             }
@@ -534,12 +544,12 @@ namespace DeepOrbitValidation
             else if (copper)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.72f, 1.02f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.52f, 0.84f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.44f, 0.74f, hash)),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.62f, 0.88f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.58f, 0.86f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.50f, 0.76f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", 0.48f);
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.24f, 0.38f, hash));
+                SetFloatIfPresent(material, "_Metallic", 0.42f);
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.24f, 0.36f, hash));
             }
             else if (vegetation)
             {

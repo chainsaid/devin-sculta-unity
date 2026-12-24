@@ -95,14 +95,14 @@ namespace DeepOrbitValidation
                     float warpV = (Fbm01(u, v, seed + 149) - 0.5f) * 0.20f;
                     float warpedU = u + warpU;
                     float warpedV = v + warpV;
-                    float large = Fbm01(warpedU, warpedV, seed);
-                    float medium = Fbm01(warpedU * 2f, warpedV * 2f, seed + 67);
+                    float large = FbmLow01(warpedU, warpedV, seed);
+                    float medium = FbmLow01(warpedU * 2f, warpedV * 2f, seed + 67);
                     float fine = TileableNoise(warpedU * 32f, warpedV * 32f, 32, 32, seed + 17);
                     float axialStreak = TileableNoise(warpedU * 5f, warpedV * 18f, 5, 18, seed + 31);
-                    float oxidation = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.60f) / 0.26f)) * 0.72f +
-                        Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.70f) / 0.20f)) * 0.28f;
+                    float oxidation = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.56f) / 0.28f)) * 0.86f +
+                        Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.70f) / 0.20f)) * 0.14f;
                     float streak = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((axialStreak - 0.72f) / 0.20f));
-                    float scratch = fine > 0.986f ? 0.018f : 0.0f;
+                    float scratch = fine > 0.992f ? 0.012f : 0.0f;
                     float value = Mathf.Clamp01(1.0f - amplitude * (oxidation * 0.42f + streak * 0.30f + scratch));
                     float redFactor = Mathf.Clamp01(1.0f - oxidation * 0.26f - streak * 0.08f);
                     float greenFactor = Mathf.Clamp01(1.0f - oxidation * 0.10f - streak * 0.025f);
@@ -204,6 +204,14 @@ namespace DeepOrbitValidation
             texture.SetPixels32(pixels);
             texture.Apply(true, false);
             return texture;
+        }
+
+        private static float FbmLow01(float u, float v, int seed)
+        {
+            float sum =
+                TileableNoise(u * 3f, v * 3f, 3, 3, seed) * 0.68f +
+                TileableNoise(u * 6f, v * 6f, 6, 6, seed + 1) * 0.32f;
+            return Mathf.Clamp01(sum);
         }
 
         private static float Fbm01(float u, float v, int seed)

@@ -1,6 +1,6 @@
 # Deep Orbit continuation notes
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 ## Current production state
 
@@ -58,6 +58,7 @@ Completed locally:
 48. Eleventh rendered Unity lookdev-convergence validation pass: `production/unity-validation-011.md`.
 49. Reference-02 sixth-phase repetition/aging/hull/canopy/earth convergence: `production/asset-review-031.md`.
 50. Twelfth rendered Unity repetition/aging/hull/canopy/earth validation pass: `production/unity-validation-012.md`.
+51. Ghost-ring branch assembly-scale densification through tank cradle/manifold hardware, facade balcony depth, authored-UV hybrid validation and reference-axis lighting correction: `production/ghost-ring-review-022.md`.
 
 Current Sculta masters:
 
@@ -132,7 +133,7 @@ Windows player/gameplay acceptance remains a later optional phase and cannot be 
 These can continue without blocking on further engine setup:
 
 1. Reference-02 integration follow-up: production material wear/grime/decals, authored UV/roughness/normal/AO workflows, final lighting and atmosphere; more irregular tunnel dressing/damage variation beyond the current staggered validation masks; deeper downstream interior; exact canopy/camera refinement; higher-quality hand anatomy, finger-webbing/cloth compression or rigged gloves; real HUD/screen shaders and glass/reflection treatment; curved GF-731 fuselage context; denser exterior station/debris construction; and cloth/flexible-cable replacement or simulation. The main hard-surface mouth/hull/far-gate masses, first-pass cockpit crew, padded pressure-glove refinement, transfer-guide path, improved repetition/aging validation preview and low-alpha canopy experiment are now present, but the image is still not the reference's final cinematic industrial state.
-2. Ring follow-up: extend the ghost-ring segment into adjacent segment interfaces or a larger partial arc, then add exterior tanks/antennae and denser interior deck/city layers only after the local construction language remains readable.
+2. Ring follow-up: continue from `production/ghost-ring-review-022.md`; prioritize matte/oxidized tank finish and larger support silhouettes, architectural open-cage infill/irregular secondary framing, denser lit terrace interiors, selective authored-UV expansion, roughness/mask modulation, and breakage of the remaining thick continuous armor-rim language. The assembly now has dense modules, tanks, aging validation and corrected reference-axis lighting, but remains far below Reference-01 quality.
 3. EVA/cargo follow-up: optional hand-authored sagging tether variants, cargo interior/latch-open states, or drone-grab contact staging; dynamic cable/constraint behavior remains outside the static Sculta masters.
 4. Workbench follow-up: optional tool-wall/pegboard, viewport bulkhead, cloth rag or additional drone-open-shell staging around the existing bench kit; organic cloth/wire dynamics remain downstream.
 5. Articulation follow-up: encode production telescoping constraints for drone leg hydraulics and docking clamp barrel/rod/hose behavior; then prepare cryo lift-strut/latch constraints and data-core spring/connector motion.

@@ -300,12 +300,15 @@ assembly_armor_patches_dark = inst(_armor_patch_dark_proto,
 # remains underneath as structure, while these overlapping manufactured plates create
 # the irregular tiled construction visible in Reference-01 instead of smooth tire skin.
 _front_tile_inner_proto = ring_panel(48.95,52.05,-4.65,4.65,front_y-0.090,0.105)
+  | unwrap()
   | mat("assembly_front_armor_tile_inner",color=(0.58,0.57,0.52),metallic=0.28,roughness=0.62)
   | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
 _front_tile_mid_proto = ring_panel(51.95,55.35,-4.65,4.65,front_y-0.090,0.105)
+  | unwrap()
   | mat("assembly_front_armor_tile_mid",color=(0.49,0.49,0.45),metallic=0.34,roughness=0.61)
   | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
 _front_tile_outer_proto = ring_panel(55.25,58.80,-4.65,4.65,front_y-0.090,0.105)
+  | unwrap()
   | mat("assembly_front_armor_tile_outer",color=(0.42,0.43,0.39),metallic=0.40,roughness=0.60)
   | mat("assembly_front_armor_tile_edge_dark",color=(0.20,0.20,0.18),metallic=0.58,roughness=0.48,faces=rim)
 assembly_front_armor_tiles_inner_0 = inst(_front_tile_inner_proto,
@@ -510,12 +513,15 @@ assembly_front_armor_tiles_outer_2 = inst(_front_tile_outer_proto,
 # remains underneath as structure, while these overlapping manufactured plates create
 # the irregular tiled construction visible in Reference-01 instead of smooth tire skin.
 _rear_tile_inner_proto = ring_panel(48.95,52.05,-4.65,4.65,rear_y+0.090,0.105)
+  | unwrap()
   | mat("assembly_rear_armor_tile_inner",color=(0.58,0.57,0.52),metallic=0.28,roughness=0.62)
   | mat("assembly_rear_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
 _rear_tile_mid_proto = ring_panel(51.95,55.35,-4.65,4.65,rear_y+0.090,0.105)
+  | unwrap()
   | mat("assembly_rear_armor_tile_mid",color=(0.49,0.49,0.45),metallic=0.34,roughness=0.61)
   | mat("assembly_rear_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
 _rear_tile_outer_proto = ring_panel(55.25,58.80,-4.65,4.65,rear_y+0.090,0.105)
+  | unwrap()
   | mat("assembly_rear_armor_tile_outer",color=(0.42,0.43,0.39),metallic=0.40,roughness=0.60)
   | mat("assembly_rear_armor_tile_edge_dark",color=(0.20,0.20,0.18),metallic=0.58,roughness=0.48,faces=rim)
 assembly_rear_armor_tiles_inner_0 = inst(_rear_tile_inner_proto,
@@ -3017,6 +3023,172 @@ assembly_outer_terrace_facade_lattices = inst(_terrace_outer_terrace_lattice_pro
        (0,-41.50,0)],
   name="assembly_outer_terrace_facade_lattice",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/facade_lattice")
 
+
+# Small balcony slabs and edge rails break the flat terrace substrate into inhabited
+# facade depth without adding more large emissive surfaces.
+_terrace_inner_terrace_balcony_0_proto = union([
+  box(0.72,0.09,1.35,at=(48.78,-0.50,-1.12)),
+  box(0.08,0.42,1.35,at=(48.43,-0.26,-1.12))
+])
+  | mat("assembly_terrace_balcony_dark",color=(0.105,0.115,0.105),metallic=0.66,roughness=0.44)
+assembly_inner_terrace_balconies_0 = inst(_terrace_inner_terrace_balcony_0_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-36.00,0),
+       (0,-63.80,0),
+       (0,-96.90,0),
+       (0,-125.00,0),
+       (0,-245.70,0),
+       (0,-273.20,0),
+       (0,-82.40,0),
+       (0,-116.70,0),
+       (0,-141.40,0),
+       (0,-176.00,0),
+       (0,-203.40,0),
+       (0,-297.70,0),
+       (0,-166.60,0),
+       (0,-193.00,0),
+       (0,-225.20,0),
+       (0,-253.30,0),
+       (0,-285.80,0),
+       (0,-43.80,0)],
+  name="assembly_inner_terrace_balcony_0",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/balconies")
+_terrace_inner_terrace_balcony_1_proto = union([
+  box(0.72,0.09,1.18,at=(48.78,0.42,1.05)),
+  box(0.08,0.42,1.18,at=(48.43,0.66,1.05))
+])
+  | mat("assembly_terrace_balcony_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.44)
+assembly_inner_terrace_balconies_1 = inst(_terrace_inner_terrace_balcony_1_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-36.00,0),
+       (0,-63.80,0),
+       (0,-96.90,0),
+       (0,-125.00,0),
+       (0,-245.70,0),
+       (0,-273.20,0),
+       (0,-82.40,0),
+       (0,-116.70,0),
+       (0,-141.40,0),
+       (0,-176.00,0),
+       (0,-203.40,0),
+       (0,-297.70,0),
+       (0,-166.60,0),
+       (0,-193.00,0),
+       (0,-225.20,0),
+       (0,-253.30,0),
+       (0,-285.80,0),
+       (0,-43.80,0)],
+  name="assembly_inner_terrace_balcony_1",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/balconies")
+_terrace_mid_terrace_balcony_0_proto = union([
+  box(0.72,0.09,1.48,at=(50.93,-0.62,-1.42)),
+  box(0.08,0.42,1.48,at=(50.58,-0.38,-1.42))
+])
+  | mat("assembly_terrace_balcony_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.44)
+assembly_mid_terrace_balconies_0 = inst(_terrace_mid_terrace_balcony_0_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-28.80,0),
+       (0,-54.20,0),
+       (0,-89.10,0),
+       (0,-114.50,0),
+       (0,-237.70,0),
+       (0,-263.50,0),
+       (0,-75.10,0),
+       (0,-106.90,0),
+       (0,-133.80,0),
+       (0,-166.30,0),
+       (0,-195.60,0),
+       (0,-287.80,0),
+       (0,-159.20,0),
+       (0,-183.30,0),
+       (0,-217.30,0),
+       (0,-243.50,0),
+       (0,-278.40,0),
+       (0,-34.30,0)],
+  name="assembly_mid_terrace_balcony_0",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/balconies")
+_terrace_mid_terrace_balcony_1_proto = union([
+  box(0.72,0.09,1.30,at=(50.93,0.55,1.30)),
+  box(0.08,0.42,1.30,at=(50.58,0.79,1.30))
+])
+  | mat("assembly_terrace_balcony_dark",color=(0.105,0.115,0.105),metallic=0.66,roughness=0.44)
+assembly_mid_terrace_balconies_1 = inst(_terrace_mid_terrace_balcony_1_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-28.80,0),
+       (0,-54.20,0),
+       (0,-89.10,0),
+       (0,-114.50,0),
+       (0,-237.70,0),
+       (0,-263.50,0),
+       (0,-75.10,0),
+       (0,-106.90,0),
+       (0,-133.80,0),
+       (0,-166.30,0),
+       (0,-195.60,0),
+       (0,-287.80,0),
+       (0,-159.20,0),
+       (0,-183.30,0),
+       (0,-217.30,0),
+       (0,-243.50,0),
+       (0,-278.40,0),
+       (0,-34.30,0)],
+  name="assembly_mid_terrace_balcony_1",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/balconies")
+_terrace_outer_terrace_balcony_0_proto = union([
+  box(0.72,0.09,1.32,at=(53.75,-0.46,-1.22)),
+  box(0.08,0.42,1.32,at=(53.40,-0.22,-1.22))
+])
+  | mat("assembly_terrace_balcony_dark",color=(0.105,0.115,0.105),metallic=0.66,roughness=0.44)
+assembly_outer_terrace_balconies_0 = inst(_terrace_outer_terrace_balcony_0_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-34.30,0),
+       (0,-62.10,0),
+       (0,-94.50,0),
+       (0,-122.10,0),
+       (0,-243.20,0),
+       (0,-270.90,0),
+       (0,-80.40,0),
+       (0,-114.70,0),
+       (0,-139.30,0),
+       (0,-173.60,0),
+       (0,-201.00,0),
+       (0,-295.60,0),
+       (0,-164.90,0),
+       (0,-191.30,0),
+       (0,-222.90,0),
+       (0,-250.90,0),
+       (0,-283.10,0),
+       (0,-41.50,0)],
+  name="assembly_outer_terrace_balcony_0",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/balconies")
+_terrace_outer_terrace_balcony_1_proto = union([
+  box(0.72,0.09,1.16,at=(53.75,0.46,1.18)),
+  box(0.08,0.42,1.16,at=(53.40,0.70,1.18))
+])
+  | mat("assembly_terrace_balcony_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.44)
+assembly_outer_terrace_balconies_1 = inst(_terrace_outer_terrace_balcony_1_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-34.30,0),
+       (0,-62.10,0),
+       (0,-94.50,0),
+       (0,-122.10,0),
+       (0,-243.20,0),
+       (0,-270.90,0),
+       (0,-80.40,0),
+       (0,-114.70,0),
+       (0,-139.30,0),
+       (0,-173.60,0),
+       (0,-201.00,0),
+       (0,-295.60,0),
+       (0,-164.90,0),
+       (0,-191.30,0),
+       (0,-222.90,0),
+       (0,-250.90,0),
+       (0,-283.10,0),
+       (0,-41.50,0)],
+  name="assembly_outer_terrace_balcony_1",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/balconies")
+
 # Warm window strips are embedded slightly into the inward faces of the three tower
 # families. At assembly scale they sell inhabited depth without requiring individual
 # room windows or final emissive materials.
@@ -3949,6 +4121,7 @@ assembly_bay_core_tiles_d_5 = inst(_bay_core_tile_d_proto,
 # rather than a continuous smooth tube.
 _spine_casing_proto = cyl(5.15,11.8,segs=24,axis=y)
   | bevel(all,0.10,segs=1)
+  | unwrap()
   | mat("assembly_spine_casing_ivory",color=ivory,metallic=0.18,roughness=0.62)
 assembly_spine_casings = inst(_spine_casing_proto,
   at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
@@ -3956,6 +4129,7 @@ assembly_spine_casings = inst(_spine_casing_proto,
   name="assembly_spine_casing",group="ghost_ring_assembly/spine/hull_casing")
 _spine_casing_variant_proto = cyl(4.75,7.4,segs=20,axis=y)
   | bevel(all,0.09,segs=1)
+  | unwrap()
   | mat("assembly_spine_casing_worn",color=(0.46,0.46,0.42),metallic=0.44,roughness=0.57)
 assembly_spine_casing_variants = inst(_spine_casing_variant_proto,
   at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
@@ -4027,12 +4201,15 @@ assembly_spine_casing_patches_dark = inst(_spine_casing_patch_dark_proto,
 # manufactured plate coverage as the annular armor; sparse pipes alone cannot hide the
 # otherwise primitive-looking continuous cylinders in Reference-01 closeups.
 _spine_tile_front_proto = rim_panel(5.245,-30.0,30.0,-5.15,-1.82,0.105)
+  | unwrap()
   | mat("assembly_spine_tile_light",color=(0.60,0.59,0.53),metallic=0.30,roughness=0.61)
   | mat("assembly_spine_tile_edge",color=(0.25,0.25,0.23),metallic=0.58,roughness=0.47,faces=rim)
 _spine_tile_mid_proto = rim_panel(5.255,-30.0,30.0,-1.62,1.62,0.105)
+  | unwrap()
   | mat("assembly_spine_tile_mid",color=(0.50,0.50,0.46),metallic=0.36,roughness=0.60)
   | mat("assembly_spine_tile_edge",color=(0.25,0.25,0.23),metallic=0.58,roughness=0.47,faces=rim)
 _spine_tile_rear_proto = rim_panel(5.245,-30.0,30.0,1.82,5.15,0.105)
+  | unwrap()
   | mat("assembly_spine_tile_dark",color=(0.38,0.39,0.36),metallic=0.45,roughness=0.58)
   | mat("assembly_spine_tile_edge_dark",color=(0.15,0.15,0.14),metallic=0.64,roughness=0.45,faces=rim)
 assembly_spine_casing_tiles_front_0 = inst(_spine_tile_front_proto,
@@ -4705,6 +4882,7 @@ assembly_tank_supports_negative = inst(_tank_support_neg_proto,
 # tanks alone were too inconspicuous at assembly scale. These sit on the outer rim and
 # remain parallel to the spine axis, matching the exposed ring-depth service layer.
 _ring_tank_body_proto = cyl(1.45,10.40,segs=32,axis=y,at=(61.00,0,0))
+  | unwrap()
   | mat("assembly_ring_tank_ochre",color=tank_ochre,metallic=0.58,roughness=0.33)
 assembly_ring_tanks = inst(_ring_tank_body_proto,
   at=[
@@ -4776,6 +4954,7 @@ assembly_ring_tank_saddles = inst(_ring_tank_saddle_proto,
   name="assembly_ring_tank_saddle",group="ghost_ring_assembly/rings/exterior_equipment/tanks/supports")
 
 _ring_tank_aux_body_proto = cyl(1.06,7.80,segs=28,axis=y,at=(60.65,0.22,2.28))
+  | unwrap()
   | mat("assembly_ring_tank_aux_ochre",color=(0.50,0.24,0.055),metallic=0.58,roughness=0.36)
 assembly_ring_tank_aux_bodies = inst(_ring_tank_aux_body_proto,
   at=[
@@ -4841,6 +5020,164 @@ assembly_ring_tank_aux_pipes = inst(_ring_tank_aux_pipe_proto,
        (0,-72,0),(0,-218,0),
        (0,-21,0),(0,-262,0)],
   name="assembly_ring_tank_aux_pipe",group="ghost_ring_assembly/rings/exterior_equipment/tanks/auxiliary/pipes")
+
+# Cradle frames, hoop straps, manifolds and pipe bundles make the exposed ring tanks
+# read as mounted pressure-vessel equipment rather than loose capsules intersecting the rim.
+_ring_tank_cradle_rail_inner_proto = tube([(59.45,-5.35,-0.92),(59.58,-2.10,-1.04),(59.58,2.10,-1.04),(59.45,5.35,-0.92)],r=0.115)
+  | mat("assembly_ring_tank_cradle_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+assembly_ring_tank_cradle_rails_inner = inst(_ring_tank_cradle_rail_inner_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_cradle_rail_inner",group="ghost_ring_assembly/rings/exterior_equipment/tanks/cradle/rails")
+_ring_tank_cradle_rail_outer_proto = tube([(59.38,-4.70,1.08),(59.55,-1.85,1.16),(59.55,1.85,1.16),(59.38,4.70,1.08)],r=0.105)
+  | mat("assembly_ring_tank_cradle_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+assembly_ring_tank_cradle_rails_outer = inst(_ring_tank_cradle_rail_outer_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_cradle_rail_outer",group="ghost_ring_assembly/rings/exterior_equipment/tanks/cradle/rails")
+_ring_tank_cradle_cross_proto = tube([(58.82,-3.75,-0.92),(59.70,-3.75,-0.28),(60.20,-3.75,1.06)],r=0.13)
+  | mat("assembly_ring_tank_cradle_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+assembly_ring_tank_cradle_cross_a = inst(_ring_tank_cradle_cross_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_cradle_cross_a",group="ghost_ring_assembly/rings/exterior_equipment/tanks/cradle/crossmembers")
+_ring_tank_cradle_cross_pos_proto = tube([(58.82,3.75,-0.92),(59.70,3.75,-0.28),(60.20,3.75,1.06)],r=0.13)
+  | mat("assembly_ring_tank_cradle_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+assembly_ring_tank_cradle_cross_b = inst(_ring_tank_cradle_cross_pos_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_cradle_cross_b",group="ghost_ring_assembly/rings/exterior_equipment/tanks/cradle/crossmembers")
+_ring_tank_hoop_front_proto = pipe(1.58,1.43,0.16,segs=28)
+  | rot(90,0,0)
+  | move(61.00,2.85,0)
+  | mat("assembly_ring_tank_hoop_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+assembly_ring_tank_hoops_front = inst(_ring_tank_hoop_front_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_hoop_front",group="ghost_ring_assembly/rings/exterior_equipment/tanks/cradle/hoops")
+_ring_tank_hoop_rear_proto = pipe(1.58,1.43,0.16,segs=28)
+  | rot(90,0,0)
+  | move(61.00,-2.85,0)
+  | mat("assembly_ring_tank_hoop_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+assembly_ring_tank_hoops_rear = inst(_ring_tank_hoop_rear_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_hoop_rear",group="ghost_ring_assembly/rings/exterior_equipment/tanks/cradle/hoops")
+_ring_tank_manifold_proto = union([
+  box(0.72,0.82,0.82,at=(59.74,0.05,0.72)),
+  cyl(0.26,0.68,segs=16,axis=x,at=(59.74,0.05,0.72)),
+  sphere(0.22,segs=12) | move(59.74,0.56,0.72)
+])
+  | bevel(all,0.035,segs=1)
+  | mat("assembly_ring_tank_manifold_dark",color=(0.12,0.13,0.12),metallic=0.78,roughness=0.34)
+assembly_ring_tank_manifolds = inst(_ring_tank_manifold_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_manifold",group="ghost_ring_assembly/rings/exterior_equipment/tanks/manifolds")
+_ring_tank_manifold_pipe_proto = tube([(58.76,-4.35,-0.55),(59.20,-2.10,0.10),(59.74,-0.55,0.72),(60.42,1.85,0.82),(61.00,4.65,0.0)],r=0.095)
+  | mat("assembly_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+assembly_ring_tank_manifold_pipes = inst(_ring_tank_manifold_pipe_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_manifold_pipe",group="ghost_ring_assembly/rings/exterior_equipment/tanks/manifolds/pipes")
+_ring_tank_feed_pipe_proto = tube([(58.70,4.55,0.92),(59.18,2.60,0.98),(59.62,0.38,0.82)],r=0.070)
+  | mat("assembly_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+assembly_ring_tank_feed_pipes = inst(_ring_tank_feed_pipe_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_feed_pipe",group="ghost_ring_assembly/rings/exterior_equipment/tanks/manifolds/pipes")
+_ring_tank_aux_hoop_proto = pipe(1.17,1.05,0.15,segs=24)
+  | rot(90,0,0)
+  | move(60.65,1.75,2.28)
+  | mat("assembly_ring_tank_hoop_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+assembly_ring_tank_aux_hoops = inst(_ring_tank_aux_hoop_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-158,0),
+       (0,-72,0),(0,-218,0),
+       (0,-21,0),(0,-262,0)],
+  name="assembly_ring_tank_aux_hoop",group="ghost_ring_assembly/rings/exterior_equipment/tanks/auxiliary/cradle")
+_ring_tank_aux_cradle_proto = tube([(59.42,-3.55,1.52),(59.82,-1.10,1.82),(60.02,2.95,2.40)],r=0.10)
+  | mat("assembly_ring_tank_cradle_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+assembly_ring_tank_aux_cradles = inst(_ring_tank_aux_cradle_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-158,0),
+       (0,-72,0),(0,-218,0),
+       (0,-21,0),(0,-262,0)],
+  name="assembly_ring_tank_aux_cradle",group="ghost_ring_assembly/rings/exterior_equipment/tanks/auxiliary/cradle")
+_ring_tank_aux_manifold_pipe_proto = tube([(59.74,-0.15,0.72),(60.05,0.15,1.42),(60.65,1.95,2.28)],r=0.072)
+  | mat("assembly_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+assembly_ring_tank_aux_manifold_pipes = inst(_ring_tank_aux_manifold_pipe_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-158,0),
+       (0,-72,0),(0,-218,0),
+       (0,-21,0),(0,-262,0)],
+  name="assembly_ring_tank_aux_manifold_pipe",group="ghost_ring_assembly/rings/exterior_equipment/tanks/auxiliary/pipes")
 
 # Dark radiator/panel wings along two spine bays, matching Reference-01's black rectangular arrays.
 _radiator_panel_proto = box(7.8,12.0,0.18,at=(0,0,0))

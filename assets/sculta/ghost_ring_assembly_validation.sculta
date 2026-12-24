@@ -398,17 +398,85 @@ assembly_outer_rims = inst(_outer_rim_proto,
   at=[(0,ring_y0+ring_spacing*floor(i/12),0) for i in range(36)],
   rot=[(0,-30*(i%12)+10*floor(i/12),0) for i in range(36)],
   name="assembly_outer_rim",group="ghost_ring_assembly/rings/outer_rim")
+
+# The cylindrical outer rim is paneled as a manufactured pressure hull rather than a
+# smooth extruded tire sidewall. Thin dark hoop lines are raised/recessed witness seams;
+# short axial seam strips are segmented so they remain robust hard-surface geometry.
+_outer_hoop_seam_front_proto = arc_pipe(ring_ro+0.045,-2.35,-13.80,13.80,0.160)
+  | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
+assembly_outer_hoop_seams_front = inst(_outer_hoop_seam_front_proto,
+  at=[(0,ring_y0+ring_spacing*floor(i/12),0) for i in range(36)],
+  rot=[(0,-30*(i%12)+10*floor(i/12),0) for i in range(36)],
+  name="assembly_outer_hoop_seam_front",group="ghost_ring_assembly/rings/outer_rim/paneling")
+_outer_hoop_seam_mid_proto = arc_pipe(ring_ro+0.045,0.0,-13.80,13.80,0.160)
+  | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
+assembly_outer_hoop_seams_mid = inst(_outer_hoop_seam_mid_proto,
+  at=[(0,ring_y0+ring_spacing*floor(i/12),0) for i in range(36)],
+  rot=[(0,-30*(i%12)+10*floor(i/12),0) for i in range(36)],
+  name="assembly_outer_hoop_seam_mid",group="ghost_ring_assembly/rings/outer_rim/paneling")
+_outer_hoop_seam_rear_proto = arc_pipe(ring_ro+0.045,2.35,-13.80,13.80,0.160)
+  | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
+assembly_outer_hoop_seams_rear = inst(_outer_hoop_seam_rear_proto,
+  at=[(0,ring_y0+ring_spacing*floor(i/12),0) for i in range(36)],
+  rot=[(0,-30*(i%12)+10*floor(i/12),0) for i in range(36)],
+  name="assembly_outer_hoop_seam_rear",group="ghost_ring_assembly/rings/outer_rim/paneling")
+
+_outer_axial_seam_proto = box(0.11,2.65,0.46,at=(ring_ro+0.025,0,0))
+  | bevel(all,0.020,segs=1)
+  | mat("assembly_outer_axial_seam_steel",color=(0.20,0.21,0.20),metallic=0.76,roughness=0.40)
+assembly_outer_axial_seams_front = inst(_outer_axial_seam_proto,
+  at=[(0,ring_y0+ring_spacing*floor(i/12)-2.65,0) for i in range(36)],
+  rot=[(0,-30*(i%12)+10*floor(i/12),0) for i in range(36)],
+  name="assembly_outer_axial_seam_front",group="ghost_ring_assembly/rings/outer_rim/paneling")
+assembly_outer_axial_seams_mid = inst(_outer_axial_seam_proto,
+  at=[(0,ring_y0+ring_spacing*floor(i/12),0) for i in range(36)],
+  rot=[(0,-30*(i%12)+10*floor(i/12),0) for i in range(36)],
+  name="assembly_outer_axial_seam_mid",group="ghost_ring_assembly/rings/outer_rim/paneling")
+assembly_outer_axial_seams_rear = inst(_outer_axial_seam_proto,
+  at=[(0,ring_y0+ring_spacing*floor(i/12)+2.65,0) for i in range(36)],
+  rot=[(0,-30*(i%12)+10*floor(i/12),0) for i in range(36)],
+  name="assembly_outer_axial_seam_rear",group="ghost_ring_assembly/rings/outer_rim/paneling")
+
+# Curved maintenance-cover patches occur only over the remaining closed/bay arcs. Their
+# irregular ring-by-ring positions reuse the armor distribution instead of stamping a
+# perfectly even grid around the whole station.
+_outer_patch_light_proto = rim_panel(ring_ro+0.060,-2.15,2.15,-3.55,-1.75,0.11)
+  | mat("assembly_outer_patch_light",color=(0.66,0.65,0.59),metallic=0.34,roughness=0.58)
+assembly_outer_rim_patches_light = inst(_outer_patch_light_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_outer_rim_patch_light",group="ghost_ring_assembly/rings/outer_rim/patches")
+_outer_patch_dark_proto = rim_panel(ring_ro+0.065,-2.00,2.00,1.30,3.15,0.11)
+  | mat("assembly_outer_patch_dark",color=(0.37,0.38,0.35),metallic=0.44,roughness=0.56)
+assembly_outer_rim_patches_dark = inst(_outer_patch_dark_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_outer_rim_patch_dark",group="ghost_ring_assembly/rings/outer_rim/patches")
 _inner_rim_proto = rim_panel(ring_ri,-14.86,14.86,front_y,rear_y,0.26)
   | mat("assembly_inner_rim_dark",color=dark_steel,metallic=0.78,roughness=0.38)
 assembly_inner_rims = inst(_inner_rim_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/12),0) for i in range(36)],
-  rot=[(0,-30*(i%12)+10*floor(i/12),0) for i in range(36)],
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
   name="assembly_inner_rim",group="ghost_ring_assembly/rings/inner_rim")
+
+# Open-habitat arcs do not keep a solid inner cylindrical wall. Their inner rim becomes
+# a curved structural frame: axial edge bands plus three deep mullions. This exposes the
+# concentric deck cylinders to cameras near the ring plane, which is the dominant
+# Reference-01 viewing direction, instead of hiding them behind a tire-like inner skin.
+_open_inner_rim_frame_proto = union([
+  rim_panel(ring_ri,-14.70,14.70,front_y,front_y+0.72,0.27),
+  rim_panel(ring_ri,-14.70,14.70,rear_y-0.72,rear_y,0.27),
+  rim_panel(ring_ri+0.02,-9.35,-8.65,front_y+0.48,rear_y-0.48,0.25),
+  rim_panel(ring_ri+0.02,-0.35,0.35,front_y+0.48,rear_y-0.48,0.25),
+  rim_panel(ring_ri+0.02,8.65,9.35,front_y+0.48,rear_y-0.48,0.25)
+])
+  | mat("assembly_open_inner_frame_dark",color=dark_steel,metallic=0.82,roughness=0.34)
+  | mat("assembly_open_inner_frame_edge",color=bright_steel,metallic=0.88,roughness=0.28,faces=rim)
 
 # One structural bulkhead family at every module boundary. These are not duplicated
 # per neighboring module, which keeps the shared datum visible and inspectable.
 _endcap_proto = end_cap(15.0,ring_ri,ring_ro,front_y,rear_y,0.30)
-  | cut(box(8.35,6.35,1.00,at=(ring_rm,0,0)))
+  | cut(box(8.35,6.35,1.00,at=(ring_rm,0,0)) | rot(0,-15,0))
   | mat("assembly_endcap_dark",color=dark_steel,metallic=0.82,roughness=0.34)
   | mat("assembly_endcap_cut_edge",color=bright_steel,metallic=0.88,roughness=0.27,faces=rim)
 assembly_endcaps = inst(_endcap_proto,
@@ -498,6 +566,11 @@ _open_angle_rots = [(0,-30,0),
        (0,-250,0),
        (0,-280,0),
        (0,-40,0)]
+assembly_open_inner_rim_frames = inst(_open_inner_rim_frame_proto,
+  at=_open_angle_ats,
+  rot=_open_angle_rots,
+  name="assembly_open_inner_rim_frame",group="ghost_ring_assembly/rings/inner_rim/open_frames")
+
 assembly_open_mid_hoops = inst(_open_mid_hoop_proto,
   at=_open_angle_ats,
   rot=_open_angle_rots,

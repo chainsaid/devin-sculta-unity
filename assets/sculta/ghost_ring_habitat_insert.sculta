@@ -40,21 +40,39 @@ def arc_pipe(radius,y,a0,a1,r) = tube([
 _deck_inner_proto = rim_panel(50.15,-1.15,1.15,-3.75,3.75,0.18)
   | mat("habitat_deck_inner",color=ivory_worn,metallic=0.42,roughness=0.52)
 habitat_inner_decks = inst(_deck_inner_proto,
-  at=[(0,0,0) for i in range(10)],
-  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  at=[(0,0,0) for i in range(8)],
+  rot=[(0,-12.15,0),(0,-9.45,0),(0,-4.05,0),(0,-1.35,0),(0,1.35,0),(0,4.05,0),(0,9.45,0),(0,12.15,0)],
   name="habitat_inner_deck",group="ghost_ring_habitat_insert/decks/inner")
+_deck_inner_variant_proto = rim_panel(50.15,-1.15,1.15,-3.75,3.75,0.18)
+  | mat("habitat_deck_inner_variant",color=(0.22,0.25,0.22),metallic=0.50,roughness=0.58)
+habitat_inner_variant_decks = inst(_deck_inner_variant_proto,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,-6.75,0),(0,6.75,0)],
+  name="habitat_inner_variant_deck",group="ghost_ring_habitat_insert/decks/inner_variation")
 _deck_mid_proto = rim_panel(53.00,-1.15,1.15,-3.75,3.75,0.18)
   | mat("habitat_deck_mid",color=ivory_dark,metallic=0.46,roughness=0.50)
 habitat_mid_decks = inst(_deck_mid_proto,
-  at=[(0,0,0) for i in range(10)],
-  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  at=[(0,0,0) for i in range(8)],
+  rot=[(0,-12.15,0),(0,-4.05,0),(0,-1.35,0),(0,1.35,0),(0,6.75,0),(0,9.45,0),(0,12.15,0),(0,-6.75,0)],
   name="habitat_mid_deck",group="ghost_ring_habitat_insert/decks/mid")
+_deck_mid_variant_proto = rim_panel(53.00,-1.15,1.15,-3.75,3.75,0.18)
+  | mat("habitat_deck_mid_variant",color=(0.34,0.30,0.23),metallic=0.46,roughness=0.60)
+habitat_mid_variant_decks = inst(_deck_mid_variant_proto,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,-9.45,0),(0,4.05,0)],
+  name="habitat_mid_variant_deck",group="ghost_ring_habitat_insert/decks/mid_variation")
 _deck_outer_proto = rim_panel(55.85,-1.15,1.15,-3.75,3.75,0.18)
   | mat("habitat_deck_outer",color=ivory_worn,metallic=0.42,roughness=0.54)
 habitat_outer_decks = inst(_deck_outer_proto,
-  at=[(0,0,0) for i in range(10)],
-  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  at=[(0,0,0) for i in range(8)],
+  rot=[(0,-12.15,0),(0,-9.45,0),(0,-6.75,0),(0,-4.05,0),(0,1.35,0),(0,4.05,0),(0,6.75,0),(0,12.15,0)],
   name="habitat_outer_deck",group="ghost_ring_habitat_insert/decks/outer")
+_deck_outer_variant_proto = rim_panel(55.85,-1.15,1.15,-3.75,3.75,0.18)
+  | mat("habitat_deck_outer_variant",color=(0.20,0.23,0.24),metallic=0.52,roughness=0.56)
+habitat_outer_variant_decks = inst(_deck_outer_variant_proto,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,-1.35,0),(0,9.45,0)],
+  name="habitat_outer_variant_deck",group="ghost_ring_habitat_insert/decks/outer_variation")
 
 # Radial/axial bulkheads divide the decks into believable pressure cells. Half of them
 # carry a large central opening; the others remain plainer structural partitions.
@@ -164,6 +182,53 @@ habitat_eva_guides = inst(_eva_guide_proto,
   at=[(0,0,0) for i in range(10)],
   rot=[(0,-12.15+2.7*i,0) for i in range(10)],
   name="habitat_eva_guide",group="ghost_ring_habitat_insert/eva/guides")
+
+# Short segmented handrail/edge-rail runs clarify the deck layers at close range.
+# They are broken into manufactured bay-length pieces rather than continuous thin circles.
+_rail_inner_proto = arc_pipe(50.15,-3.58,-1.05,1.05,0.07)
+  | mat("habitat_rail_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+habitat_inner_front_rails = inst(_rail_inner_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_inner_front_rail",group="ghost_ring_habitat_insert/decks/edge_rails")
+_rail_inner_rear_proto = arc_pipe(50.15,3.58,-1.05,1.05,0.07)
+  | mat("habitat_rail_steel",color=bright_steel,metallic=0.88,roughness=0.28)
+habitat_inner_rear_rails = inst(_rail_inner_rear_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_inner_rear_rail",group="ghost_ring_habitat_insert/decks/edge_rails")
+_rail_mid_proto = arc_pipe(53.00,-3.58,-1.05,1.05,0.07)
+  | mat("habitat_rail_steel",color=bright_steel,metallic=0.88,roughness=0.28)
+habitat_mid_front_rails = inst(_rail_mid_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_mid_front_rail",group="ghost_ring_habitat_insert/decks/edge_rails")
+_rail_mid_rear_proto = arc_pipe(53.00,3.58,-1.05,1.05,0.07)
+  | mat("habitat_rail_steel",color=bright_steel,metallic=0.88,roughness=0.28)
+habitat_mid_rear_rails = inst(_rail_mid_rear_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_mid_rear_rail",group="ghost_ring_habitat_insert/decks/edge_rails")
+_rail_outer_proto = arc_pipe(55.85,-3.58,-1.05,1.05,0.07)
+  | mat("habitat_rail_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+habitat_outer_front_rails = inst(_rail_outer_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_outer_front_rail",group="ghost_ring_habitat_insert/decks/edge_rails")
+_rail_outer_rear_proto = arc_pipe(55.85,3.58,-1.05,1.05,0.07)
+  | mat("habitat_rail_steel",color=bright_steel,metallic=0.88,roughness=0.28)
+habitat_outer_rear_rails = inst(_rail_outer_rear_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_outer_rear_rail",group="ghost_ring_habitat_insert/decks/edge_rails")
+
+# A few half-shuttered/darkened window cells interrupt the regular light rows.
+_window_shutter_proto = box(0.64,0.075,0.13,at=(53.00,front_y+0.34,0))
+  | mat("habitat_shutter_dark",color=(0.055,0.065,0.060),metallic=0.62,roughness=0.38)
+habitat_window_shutters = inst(_window_shutter_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-8.8,0),(0,0.4,0),(0,9.6,0)],
+  name="habitat_window_shutter",group="ghost_ring_habitat_insert/windows/shutters")
 
 # Small equipment cabinets and status lights break up the cell walls without relying on texture.
 _cabinet_proto = box(0.48,0.72,0.34,at=(52.15,-3.38,0))

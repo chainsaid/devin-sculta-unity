@@ -1,0 +1,195 @@
+units("m")
+
+# Reference-01 open habitat ring module variant.
+# Unlike the closed armored outer segment, this module leaves the front annular face
+# largely open so the reusable habitat insert remains visible. Ring plane is XZ;
+# spine/ring axis is Y. Interfaces match the 30 degree full-size module standard.
+
+ring_ri = 48.0
+ring_ro = 60.0
+ring_rm = 54.0
+ring_depth = 9.6
+front_y = -ring_depth / 2
+rear_y = ring_depth / 2
+sector_end = 15.0
+
+ivory = (0.60,0.59,0.54)
+ivory_worn = (0.43,0.44,0.41)
+ivory_dark = (0.29,0.30,0.28)
+dark_steel = (0.075,0.090,0.090)
+worn_steel = (0.32,0.34,0.33)
+bright_steel = (0.56,0.58,0.56)
+copper = (0.55,0.18,0.055)
+cable_red = (0.40,0.030,0.018)
+rubber_black = (0.020,0.026,0.028)
+warm_window = (1.0,0.45,0.09)
+service_green = (0.05,0.45,0.18)
+oxidized_yellow = (0.72,0.42,0.055)
+
+def ring_panel(r0,r1,a0,a1,y,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos((a0+(a1-a0)*j/4)*pi/180), y, (r0+(r1-r0)*i/2)*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
+def rim_panel(radius,a0,a1,y0,y1,t) = sheet([
+  [
+    (radius*cos((a0+(a1-a0)*j/4)*pi/180), y0+(y1-y0)*i/2, radius*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
+def end_cap(angle,r0,r1,y0,y1,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos(angle*pi/180), y0+(y1-y0)*j/2, (r0+(r1-r0)*i/2)*sin(angle*pi/180)) for j in range(3)
+  ] for i in range(3)
+],t=t)
+
+def arc_pipe(radius,y,a0,a1,r) = tube([
+  (radius*cos((a0+(a1-a0)*i/20)*pi/180), y, radius*sin((a0+(a1-a0)*i/20)*pi/180)) for i in range(21)
+],r=r)
+
+def radial_beam(r0,r1,a,y,depth,width) = box(r1-r0,depth,width,at=((r0+r1)/2,0,0))
+  | rot(0,-a,0)
+  | move(0,y,0)
+
+# Inner/outer cylindrical rims remain continuous enough to preserve the ring silhouette.
+# They are segmented into the same 30 degree interface module as the closed variant.
+open_outer_rim = rim_panel(ring_ro,-14.86,14.86,front_y,rear_y,0.30)
+  | mat("open_outer_rim_ivory",color=(0.49,0.49,0.46),metallic=0.38,roughness=0.54)
+  | mat("open_rim_edge_dark",color=ivory_dark,metallic=0.50,roughness=0.42,faces=rim)
+  | group("ghost_ring_open_habitat_segment/shell/outer_rim")
+open_inner_rim = rim_panel(ring_ri,-14.86,14.86,front_y,rear_y,0.27)
+  | mat("open_inner_rim_dark",color=dark_steel,metallic=0.78,roughness=0.38)
+  | group("ghost_ring_open_habitat_segment/shell/inner_rim")
+
+# End interface bulkheads exactly match the closed module and assembly validation.
+open_endcap_negative = end_cap(-sector_end,ring_ri,ring_ro,front_y,rear_y,0.30)
+  | mat("open_endcap_dark",color=dark_steel,metallic=0.82,roughness=0.34)
+  | group("ghost_ring_open_habitat_segment/end_interfaces/negative")
+open_endcap_positive = end_cap(sector_end,ring_ri,ring_ro,front_y,rear_y,0.30)
+  | mat("open_endcap_dark",color=dark_steel,metallic=0.82,roughness=0.34)
+  | group("ghost_ring_open_habitat_segment/end_interfaces/positive")
+
+# Rear armor remains mostly closed. Front armor is reduced to inner/outer edge strips
+# and alternating small cover plates, deliberately exposing the radial habitat zone.
+open_rear_skin = ring_panel(ring_ri+0.28,ring_ro-0.30,-14.55,14.55,rear_y,0.28)
+  | mat("open_rear_skin_worn",color=ivory_worn,metallic=0.32,roughness=0.60)
+  | mat("open_panel_edge_dark",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
+  | group("ghost_ring_open_habitat_segment/shell/rear_skin")
+open_front_inner_armor = ring_panel(ring_ri+0.25,50.05,-14.55,14.55,front_y,0.30)
+  | mat("open_front_inner_armor",color=ivory_dark,metallic=0.36,roughness=0.56)
+  | group("ghost_ring_open_habitat_segment/shell/front_inner_armor")
+open_front_outer_armor = ring_panel(57.95,ring_ro-0.28,-14.55,14.55,front_y,0.30)
+  | mat("open_front_outer_armor",color=ivory,metallic=0.28,roughness=0.56)
+  | group("ghost_ring_open_habitat_segment/shell/front_outer_armor")
+
+# Alternating removable cover plates in the open middle zone. Inner and outer plates
+# occupy different radial bands instead of forming continuous full-width shutters, so
+# the central habitat/services band remains visibly recessed behind them.
+_cover_plate_inner_proto = ring_panel(50.25,53.30,-1.80,1.80,front_y-0.02,0.24)
+  | mat("open_cover_plate_worn",color=(0.36,0.37,0.34),metallic=0.42,roughness=0.52)
+open_inner_cover_plates = inst(_cover_plate_inner_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-10.4,0),(0,1.8,0),(0,11.2,0)],
+  name="open_inner_cover_plate",group="ghost_ring_open_habitat_segment/shell/cover_plates")
+_cover_plate_outer_proto = ring_panel(54.70,57.75,-1.80,1.80,front_y-0.02,0.24)
+  | mat("open_cover_plate_dark",color=(0.27,0.28,0.26),metallic=0.46,roughness=0.50)
+open_outer_cover_plates = inst(_cover_plate_outer_proto,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,-5.8,0),(0,6.2,0)],
+  name="open_outer_cover_plate",group="ghost_ring_open_habitat_segment/shell/cover_plates")
+
+# Radial front lattice ribs carry the shell load around the open habitat exposure.
+# They are chunky manufactured beams and intentionally intersect the rims/end bulkheads.
+_radial_rib_proto = radial_beam(48.35,59.65,0,front_y+0.34,0.46,0.30)
+  | bevel(all,0.045,segs=1)
+  | mat("open_radial_rib_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+open_front_radial_ribs = inst(_radial_rib_proto,
+  at=[(0,0,0) for i in range(7)],
+  rot=[(0,-13.5,0),(0,-9.0,0),(0,-4.5,0),(0,0,0),(0,4.5,0),(0,9.0,0),(0,13.5,0)],
+  name="open_front_radial_rib",group="ghost_ring_open_habitat_segment/open_face/radial_ribs")
+
+# Front hoop beams at three radii define the aperture structure.
+open_front_inner_hoop = arc_pipe(49.62,front_y+0.35,-14.55,14.55,0.18)
+  | mat("open_hoop_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_open_habitat_segment/open_face/hoops")
+open_front_mid_hoop = arc_pipe(54.10,front_y+0.36,-14.55,14.55,0.16)
+  | mat("open_hoop_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_open_habitat_segment/open_face/hoops")
+open_front_outer_hoop = arc_pipe(59.35,front_y+0.35,-14.55,14.55,0.18)
+  | mat("open_hoop_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_open_habitat_segment/open_face/hoops")
+
+# Rear hoop structure mirrors the closed module so the module remains rigid when open-fronted.
+open_rear_outer_hoop = arc_pipe(59.62,rear_y-0.42,-14.55,14.55,0.18)
+  | mat("open_hoop_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_open_habitat_segment/hoop_structure/rear")
+open_rear_inner_hoop = arc_pipe(48.43,rear_y-0.42,-14.55,14.55,0.16)
+  | mat("open_hoop_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_open_habitat_segment/hoop_structure/rear")
+
+# Interface ribs and fasteners remain compatible with the closed neighboring module.
+interface_rib_negative_low = radial_beam(48.35,59.65,-sector_end,-3.55,0.42,0.32)
+  | bevel(all,0.055,segs=1)
+  | mat("open_interface_rib_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+  | group("ghost_ring_open_habitat_segment/end_interfaces/negative/ribs")
+interface_rib_negative_high = radial_beam(48.35,59.65,-sector_end,3.55,0.42,0.32)
+  | bevel(all,0.055,segs=1)
+  | mat("open_interface_rib_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+  | group("ghost_ring_open_habitat_segment/end_interfaces/negative/ribs")
+interface_rib_positive_low = radial_beam(48.35,59.65,sector_end,-3.55,0.42,0.32)
+  | bevel(all,0.055,segs=1)
+  | mat("open_interface_rib_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+  | group("ghost_ring_open_habitat_segment/end_interfaces/positive/ribs")
+interface_rib_positive_high = radial_beam(48.35,59.65,sector_end,3.55,0.42,0.32)
+  | bevel(all,0.055,segs=1)
+  | mat("open_interface_rib_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+  | group("ghost_ring_open_habitat_segment/end_interfaces/positive/ribs")
+_interface_bolt = sphere(0.115,segs=16,rings=8)
+  | mat("open_interface_bolt_bright",color=bright_steel,metallic=0.92,roughness=0.24)
+open_interface_bolts = inst(_interface_bolt,
+  at=[(49.2,-3.55,0),(54.0,-3.55,0),(58.8,-3.55,0),(49.2,3.55,0),(54.0,3.55,0),(58.8,3.55,0)],
+  name="open_interface_bolt",group="ghost_ring_open_habitat_segment/end_interfaces/fasteners")
+
+# Spoke receiver sockets use the same positions as the closed outer segment.
+_spoke_socket = box(1.35,1.25,2.25,at=(47.72,0,0))
+  | bevel(all,0.10,segs=1)
+  | mat("open_spoke_socket_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+open_spoke_sockets = inst(_spoke_socket,
+  at=[(0,-3.05,0),(0,0,0),(0,3.05,0)],
+  name="open_spoke_socket",group="ghost_ring_open_habitat_segment/spoke_interfaces/sockets")
+_spoke_socket_cap = box(1.52,0.20,2.48,at=(47.55,0,0))
+  | bevel(all,0.08,segs=1)
+  | mat("open_spoke_socket_cap",color=worn_steel,metallic=0.86,roughness=0.31)
+open_spoke_socket_caps = inst(_spoke_socket_cap,
+  at=[(0,-3.05,0),(0,0,0),(0,3.05,0)],
+  name="open_spoke_socket_cap",group="ghost_ring_open_habitat_segment/spoke_interfaces/caps")
+
+# Exterior service lines and clamps follow the outer armor strip rather than crossing the open face.
+open_red_pipe = arc_pipe(59.35,front_y-0.40,-14.35,14.35,0.21)
+  | mat("open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+  | group("ghost_ring_open_habitat_segment/exterior_services/pipes")
+open_copper_pipe = arc_pipe(59.05,front_y-0.52,-14.35,14.35,0.21)
+  | mat("open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_open_habitat_segment/exterior_services/pipes")
+_pipe_clamp = box(0.26,0.15,0.48,at=(59.28,front_y-0.24,0))
+  | bevel(all,0.025,segs=1)
+  | mat("open_pipe_clamp_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+open_pipe_clamps = inst(_pipe_clamp,
+  at=[(0,0,0) for i in range(5)],
+  rot=[(0,-11.8,0),(0,-5.9,0),(0,0,0),(0,5.9,0),(0,11.8,0)],
+  name="open_pipe_clamp",group="ghost_ring_open_habitat_segment/exterior_services/clamps")
+
+# Lights and inspection marks on the aperture frame help read scale at distance.
+_aperture_light_proto = box(0.18,0.09,0.64,at=(49.68,front_y+0.05,0))
+  | mat("open_aperture_light_warm",color=warm_window,metallic=0.0,roughness=0.22,emissive=(1.0,0.22,0.025),emissive_strength=1.7)
+open_aperture_lights = inst(_aperture_light_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-10.8,0),(0,-3.6,0),(0,3.6,0),(0,10.8,0)],
+  name="open_aperture_light",group="ghost_ring_open_habitat_segment/open_face/lights")
+_warning_plate = box(0.62,0.08,0.24,at=(58.65,front_y-0.32,0))
+  | mat("open_warning_yellow",color=oxidized_yellow,metallic=0.20,roughness=0.50)
+  | group("ghost_ring_open_habitat_segment/markings/warnings")
+_status_light = box(0.16,0.10,0.24,at=(48.65,front_y-0.20,0.42))
+  | mat("open_status_green",color=service_green,metallic=0.0,roughness=0.24,emissive=(0.02,0.42,0.10),emissive_strength=1.6)
+  | group("ghost_ring_open_habitat_segment/open_face/lights")

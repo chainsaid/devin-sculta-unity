@@ -95,23 +95,24 @@ habitat_outer_ribs = inst(_axial_rib_outer,
   rot=[(0,-12.0+3.0*i,0) for i in range(9)],
   name="habitat_outer_rib",group="ghost_ring_habitat_insert/ribs/outer")
 
-# Dense but organized lit window rows on the front annular face. Three radial rows use
-# different sizes and irregular angular subsets rather than uniform repetition.
-_lit_inner_proto = box(0.56,0.085,0.28,at=(50.15,front_y-0.22,0))
+# Dense but organized lit window rows recessed behind the front shell plane. They are
+# interior habitat lights visible through openings/edges, not armor-surface decals.
+# Three radial rows use different sizes and irregular angular subsets rather than uniform repetition.
+_lit_inner_proto = box(0.56,0.085,0.28,at=(50.15,front_y+0.42,0))
   | bevel(all,0.025,segs=1)
   | mat("habitat_window_warm",color=warm_window,metallic=0.0,roughness=0.22,emissive=(1.0,0.24,0.025),emissive_strength=1.8)
 habitat_lit_inner_windows = inst(_lit_inner_proto,
   at=[(0,0,0) for i in range(8)],
   rot=[(0,-12.8+3.6*i,0) for i in range(8)],
   name="habitat_lit_inner_window",group="ghost_ring_habitat_insert/windows/lit")
-_lit_mid_proto = box(0.68,0.085,0.34,at=(53.00,front_y-0.22,0))
+_lit_mid_proto = box(0.68,0.085,0.34,at=(53.00,front_y+0.42,0))
   | bevel(all,0.028,segs=1)
   | mat("habitat_window_warm",color=warm_window,metallic=0.0,roughness=0.22,emissive=(1.0,0.24,0.025),emissive_strength=1.8)
 habitat_lit_mid_windows = inst(_lit_mid_proto,
   at=[(0,0,0) for i in range(7)],
   rot=[(0,-11.4+3.8*i,0) for i in range(7)],
   name="habitat_lit_mid_window",group="ghost_ring_habitat_insert/windows/lit")
-_lit_outer_proto = box(0.52,0.085,0.25,at=(55.85,front_y-0.22,0))
+_lit_outer_proto = box(0.52,0.085,0.25,at=(55.85,front_y+0.42,0))
   | bevel(all,0.022,segs=1)
   | mat("habitat_window_warm",color=warm_window,metallic=0.0,roughness=0.22,emissive=(1.0,0.24,0.025),emissive_strength=1.8)
 habitat_lit_outer_windows = inst(_lit_outer_proto,
@@ -120,14 +121,14 @@ habitat_lit_outer_windows = inst(_lit_outer_proto,
   name="habitat_lit_outer_window",group="ghost_ring_habitat_insert/windows/lit")
 
 # Unlit and greenish habitat glass panels add the colder inhabited-layer read visible in Reference-01.
-_dark_window_proto = box(0.62,0.075,0.32,at=(53.00,front_y-0.19,0))
+_dark_window_proto = box(0.62,0.075,0.32,at=(53.00,front_y+0.52,0))
   | bevel(all,0.025,segs=1)
   | mat("habitat_window_dark",color=dim_window,metallic=0.18,roughness=0.24)
 habitat_dark_windows = inst(_dark_window_proto,
   at=[(0,0,0) for i in range(6)],
   rot=[(0,-12.0+4.8*i,0) for i in range(6)],
   name="habitat_dark_window",group="ghost_ring_habitat_insert/windows/unlit")
-_green_glass_proto = box(0.92,0.080,0.46,at=(54.45,front_y-0.20,0))
+_green_glass_proto = box(0.92,0.080,0.46,at=(54.45,front_y+0.48,0))
   | bevel(all,0.035,segs=1)
   | mat("habitat_green_glass",color=habitat_green,metallic=0.06,roughness=0.28,emissive=(0.015,0.09,0.045),emissive_strength=0.7)
 habitat_green_glass_panels = inst(_green_glass_proto,

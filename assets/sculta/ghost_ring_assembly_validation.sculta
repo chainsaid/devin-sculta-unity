@@ -1005,16 +1005,48 @@ assembly_outer_rims = inst(_outer_rim_proto,
 
 # Open-habitat arcs also open the outer cylindrical pressure skin. What remains is a
 # structural outer cage: front/rear hoop edges, a narrow center hoop and three deep
-# mullions. This is essential to the Reference-01 cutaway/derelict read; otherwise the
-# continuous outer cylinder hides the inhabited terraces even when the annular faces
-# and inner rim are open.
+# trussed mullions. This is essential to the Reference-01 cutaway/derelict read;
+# otherwise the continuous outer cylinder hides the inhabited terraces even when the
+# annular faces and inner rim are open. The deep mullions are trusses rather than
+# solid radial plates so they do not become black slabs in close/oblique views.
+def frame_longeron(radius,a,zoff) = tube([
+  (radius*cos(a*pi/180)-sin(a*pi/180)*zoff,front_y+0.38,radius*sin(a*pi/180)+cos(a*pi/180)*zoff),
+  (radius*cos(a*pi/180)-sin(a*pi/180)*zoff,rear_y-0.38,radius*sin(a*pi/180)+cos(a*pi/180)*zoff)
+],r=0.105)
+
+def frame_rung(radius,a,y) = tube([
+  (radius*cos(a*pi/180)+sin(a*pi/180)*0.42,y,radius*sin(a*pi/180)-cos(a*pi/180)*0.42),
+  (radius*cos(a*pi/180)-sin(a*pi/180)*0.42,y,radius*sin(a*pi/180)+cos(a*pi/180)*0.42)
+],r=0.085)
+
+def frame_diag_pos(radius,a,y0,y1) = tube([
+  (radius*cos(a*pi/180)+sin(a*pi/180)*0.42,y0,radius*sin(a*pi/180)-cos(a*pi/180)*0.42),
+  (radius*cos(a*pi/180)-sin(a*pi/180)*0.42,y1,radius*sin(a*pi/180)+cos(a*pi/180)*0.42)
+],r=0.072)
+
+def frame_diag_neg(radius,a,y0,y1) = tube([
+  (radius*cos(a*pi/180)-sin(a*pi/180)*0.42,y0,radius*sin(a*pi/180)+cos(a*pi/180)*0.42),
+  (radius*cos(a*pi/180)+sin(a*pi/180)*0.42,y1,radius*sin(a*pi/180)-cos(a*pi/180)*0.42)
+],r=0.072)
+
+def radial_depth_truss(radius,a) = [
+  frame_longeron(radius,a,-0.42),
+  frame_longeron(radius,a,0.42),
+  frame_rung(radius,a,-2.10),
+  frame_rung(radius,a,0.00),
+  frame_rung(radius,a,2.10),
+  frame_diag_pos(radius,a,-4.20,0.00),
+  frame_diag_neg(radius,a,-4.20,0.00),
+  frame_diag_pos(radius,a,0.00,4.20),
+  frame_diag_neg(radius,a,0.00,4.20)
+]
 _open_outer_rim_frame_proto = union([
   rim_panel(ring_ro,-14.70,14.70,front_y,front_y+0.72,0.28),
   rim_panel(ring_ro,-14.70,14.70,rear_y-0.72,rear_y,0.28),
   rim_panel(ring_ro+0.01,-14.70,14.70,-0.32,0.32,0.25),
-  rim_panel(ring_ro+0.02,-9.35,-8.65,front_y+0.48,rear_y-0.48,0.26),
-  rim_panel(ring_ro+0.02,-0.35,0.35,front_y+0.48,rear_y-0.48,0.26),
-  rim_panel(ring_ro+0.02,8.65,9.35,front_y+0.48,rear_y-0.48,0.26)
+  union(radial_depth_truss(ring_ro+0.05,-9.00)),
+  union(radial_depth_truss(ring_ro+0.05,0.00)),
+  union(radial_depth_truss(ring_ro+0.05,9.00))
 ])
   | mat("assembly_open_outer_frame_worn",color=(0.40,0.41,0.37),metallic=0.58,roughness=0.48)
   | mat("assembly_open_outer_frame_edge",color=bright_steel,metallic=0.88,roughness=0.28,faces=rim)
@@ -1461,9 +1493,9 @@ assembly_inner_hull_tiles_rear_2 = inst(_inner_tile_rear_proto,
 _open_inner_rim_frame_proto = union([
   rim_panel(ring_ri,-14.70,14.70,front_y,front_y+0.72,0.27),
   rim_panel(ring_ri,-14.70,14.70,rear_y-0.72,rear_y,0.27),
-  rim_panel(ring_ri+0.02,-9.35,-8.65,front_y+0.48,rear_y-0.48,0.25),
-  rim_panel(ring_ri+0.02,-0.35,0.35,front_y+0.48,rear_y-0.48,0.25),
-  rim_panel(ring_ri+0.02,8.65,9.35,front_y+0.48,rear_y-0.48,0.25)
+  union(radial_depth_truss(ring_ri+0.04,-9.00)),
+  union(radial_depth_truss(ring_ri+0.04,0.00)),
+  union(radial_depth_truss(ring_ri+0.04,9.00))
 ])
   | mat("assembly_open_inner_frame_worn",color=(0.34,0.35,0.32),metallic=0.62,roughness=0.48)
   | mat("assembly_open_inner_frame_edge",color=bright_steel,metallic=0.88,roughness=0.28,faces=rim)
@@ -2356,6 +2388,74 @@ assembly_veg_outer_light_clumps = inst(_veg_outer_light_proto,
        (0,-40.10,0)],
   name="assembly_veg_outer_light_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 
+
+# Secondary offset canopy layers increase terrace continuity without enlarging any
+# individual clump into an artificial continuous hedge. Their sparse angular offsets
+# keep openings and variation while making the planted zones legible at hero distance.
+assembly_veg_inner_light_secondary_clumps = inst(_veg_inner_light_proto,
+  at=_open_angle_ats,
+  rot=[(0,-32.55,0),
+       (0,-62.85,0),
+       (0,-93.95,0),
+       (0,-123.75,0),
+       (0,-242.85,0),
+       (0,-272.05,0),
+       (0,-79.35,0),
+       (0,-115.55,0),
+       (0,-139.05,0),
+       (0,-175.35,0),
+       (0,-200.15,0),
+       (0,-296.35,0),
+       (0,-163.55,0),
+       (0,-193.65,0),
+       (0,-221.15,0),
+       (0,-253.15,0),
+       (0,-281.35,0),
+       (0,-43.85,0)],
+  name="assembly_veg_inner_light_secondary_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
+assembly_veg_mid_light_secondary_clumps = inst(_veg_mid_light_proto,
+  at=_open_angle_ats,
+  rot=[(0,-32.25,0),
+       (0,-62.05,0),
+       (0,-92.55,0),
+       (0,-122.25,0),
+       (0,-240.85,0),
+       (0,-272.05,0),
+       (0,-77.15,0),
+       (0,-115.45,0),
+       (0,-136.15,0),
+       (0,-174.85,0),
+       (0,-198.15,0),
+       (0,-294.95,0),
+       (0,-162.55,0),
+       (0,-191.15,0),
+       (0,-221.35,0),
+       (0,-250.95,0),
+       (0,-281.25,0),
+       (0,-41.15,0)],
+  name="assembly_veg_mid_light_secondary_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
+assembly_veg_outer_light_secondary_clumps = inst(_veg_outer_light_proto,
+  at=_open_angle_ats,
+  rot=[(0,-32.75,0),
+       (0,-62.55,0),
+       (0,-93.75,0),
+       (0,-123.05,0),
+       (0,-241.65,0),
+       (0,-271.15,0),
+       (0,-79.15,0),
+       (0,-115.55,0),
+       (0,-138.15,0),
+       (0,-174.35,0),
+       (0,-199.35,0),
+       (0,-297.15,0),
+       (0,-162.15,0),
+       (0,-192.65,0),
+       (0,-220.25,0),
+       (0,-252.75,0),
+       (0,-281.35,0),
+       (0,-41.95,0)],
+  name="assembly_veg_outer_light_secondary_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
+
 # Equipment masses occupy different deck depths and break the repetitive shelving read.
 _open_equipment_dark_proto = box(1.93,1.43,1.26,at=(52.05,-1.32,0.00))
   | bevel(all,0.055,segs=1)
@@ -2694,6 +2794,80 @@ assembly_hab_outer_tower_outer_windows_1 = inst(_hab_outer_tower_outer_window_1_
   at=_open_angle_ats,
   rot=_hab_outer_tower_rots,
   name="assembly_hab_outer_tower_outer_window_1",group="ghost_ring_assembly/rings/open_habitat/architecture/tower_windows")
+
+
+# Non-emissive architectural relief for the tower families. Window strips alone still leave
+# flat cube-like masses when seen in shadow. These fins and rooftop/service boxes are not
+# final architecture, but they establish facade depth and roof silhouette at assembly scale.
+_hab_inner_tower_facade_fin_a_proto = box(0.09,1.42,0.10,at=(51.03,1.55,-1.10))
+  | mat("assembly_hab_facade_fin_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+assembly_hab_inner_tower_facade_fins_a = inst(_hab_inner_tower_facade_fin_a_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_facade_fin_a",group="ghost_ring_assembly/rings/open_habitat/architecture/facade_relief")
+_hab_inner_tower_facade_fin_b_proto = box(0.09,1.42,0.10,at=(51.03,1.55,0.38))
+  | mat("assembly_hab_facade_fin_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+assembly_hab_inner_tower_facade_fins_b = inst(_hab_inner_tower_facade_fin_b_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_facade_fin_b",group="ghost_ring_assembly/rings/open_habitat/architecture/facade_relief")
+_hab_inner_tower_rooftop_proto = union([
+  box(0.30,0.56,0.64,at=(51.22,1.72,-0.46)),
+  box(0.22,0.38,0.42,at=(51.34,2.00,-0.22))
+])
+  | bevel(all,0.035,segs=1)
+  | mat("assembly_hab_rooftop_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+  | mat("assembly_hab_rooftop_edge",color=(0.54,0.53,0.47),metallic=0.58,roughness=0.42,faces=rim)
+assembly_hab_inner_tower_rooftops = inst(_hab_inner_tower_rooftop_proto,
+  at=_open_angle_ats,
+  rot=_hab_inner_tower_rots,
+  name="assembly_hab_inner_tower_rooftop",group="ghost_ring_assembly/rings/open_habitat/architecture/rooftops")
+_hab_mid_tower_facade_fin_a_proto = box(0.09,1.74,0.10,at=(53.76,2.01,-1.38))
+  | mat("assembly_hab_facade_fin_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+assembly_hab_mid_tower_facade_fins_a = inst(_hab_mid_tower_facade_fin_a_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_facade_fin_a",group="ghost_ring_assembly/rings/open_habitat/architecture/facade_relief")
+_hab_mid_tower_facade_fin_b_proto = box(0.09,1.74,0.10,at=(53.76,2.01,0.22))
+  | mat("assembly_hab_facade_fin_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+assembly_hab_mid_tower_facade_fins_b = inst(_hab_mid_tower_facade_fin_b_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_facade_fin_b",group="ghost_ring_assembly/rings/open_habitat/architecture/facade_relief")
+_hab_mid_tower_rooftop_proto = union([
+  box(0.30,0.56,0.64,at=(53.98,2.18,-0.64)),
+  box(0.22,0.38,0.42,at=(54.10,2.46,-0.40))
+])
+  | bevel(all,0.035,segs=1)
+  | mat("assembly_hab_rooftop_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+  | mat("assembly_hab_rooftop_edge",color=(0.54,0.53,0.47),metallic=0.58,roughness=0.42,faces=rim)
+assembly_hab_mid_tower_rooftops = inst(_hab_mid_tower_rooftop_proto,
+  at=_open_angle_ats,
+  rot=_hab_mid_tower_rots,
+  name="assembly_hab_mid_tower_rooftop",group="ghost_ring_assembly/rings/open_habitat/architecture/rooftops")
+_hab_outer_tower_facade_fin_a_proto = box(0.09,1.46,0.10,at=(56.38,0.98,-1.25))
+  | mat("assembly_hab_facade_fin_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+assembly_hab_outer_tower_facade_fins_a = inst(_hab_outer_tower_facade_fin_a_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_facade_fin_a",group="ghost_ring_assembly/rings/open_habitat/architecture/facade_relief")
+_hab_outer_tower_facade_fin_b_proto = box(0.09,1.46,0.10,at=(56.38,0.98,0.24))
+  | mat("assembly_hab_facade_fin_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+assembly_hab_outer_tower_facade_fins_b = inst(_hab_outer_tower_facade_fin_b_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_facade_fin_b",group="ghost_ring_assembly/rings/open_habitat/architecture/facade_relief")
+_hab_outer_tower_rooftop_proto = union([
+  box(0.30,0.56,0.64,at=(56.58,1.10,-0.56)),
+  box(0.22,0.38,0.42,at=(56.70,1.38,-0.32))
+])
+  | bevel(all,0.035,segs=1)
+  | mat("assembly_hab_rooftop_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+  | mat("assembly_hab_rooftop_edge",color=(0.54,0.53,0.47),metallic=0.58,roughness=0.42,faces=rim)
+assembly_hab_outer_tower_rooftops = inst(_hab_outer_tower_rooftop_proto,
+  at=_open_angle_ats,
+  rot=_hab_outer_tower_rots,
+  name="assembly_hab_outer_tower_rooftop",group="ghost_ring_assembly/rings/open_habitat/architecture/rooftops")
 
 # Larger contiguous habitat clusters bridge several small blocks into urban masses.
 # They overlap slightly before union so each cluster is one watertight hard-surface

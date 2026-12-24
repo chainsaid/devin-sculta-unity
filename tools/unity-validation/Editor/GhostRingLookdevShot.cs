@@ -418,7 +418,7 @@ namespace DeepOrbitValidation
             bool tankEquipment = n.Contains("tank_ochre") || n.Contains("ring_tank_aux_ochre") ||
                 n.Contains("cargo_canister_ochre") || n.Contains("open_equipment_ochre");
             bool habitatArchitecture = n.Contains("assembly_hab_");
-            bool vegetation = n.Contains("vegetation") || n.Contains("park") || n.Contains("green_glass") || n.Contains("_veg_");
+            bool vegetation = n.Contains("vegetation") || n.Contains("park") || n.Contains("green_glass") || n.Contains("_veg_") || n.Contains("_garden");
             bool rubber = n.Contains("rubber") || n.Contains("black");
 
             float valueJitter = Mathf.Lerp(0.86f, 1.08f, hash);

@@ -543,21 +543,21 @@ _outer_patch_mid_rots = [
 # Curved maintenance-cover patches occur only over the remaining closed/bay arcs. Their
 # angles are independently offset per module, so the outer pressure hull reads as a
 # repaired patchwork of manufactured plates rather than evenly stamped tire tread.
-_outer_patch_light_proto = rim_panel(ring_ro+0.072,-3.65,3.65,-4.10,-2.05,0.12)
+_outer_patch_light_proto = rim_panel(ring_ro+0.072,-4.10,4.10,-4.34,-1.42,0.12)
   | mat("assembly_outer_patch_light",color=(0.72,0.70,0.62),metallic=0.30,roughness=0.60)
   | mat("assembly_outer_patch_edge",color=(0.31,0.30,0.27),metallic=0.56,roughness=0.47,faces=rim)
 assembly_outer_rim_patches_light = inst(_outer_patch_light_proto,
   at=_outer_closed_ats,
   rot=_outer_patch_light_rots,
   name="assembly_outer_rim_patch_light",group="ghost_ring_assembly/rings/outer_rim/patches")
-_outer_patch_mid_proto = rim_panel(ring_ro+0.078,-2.35,2.35,-0.95,1.05,0.12)
+_outer_patch_mid_proto = rim_panel(ring_ro+0.078,-3.25,3.25,-1.34,1.38,0.12)
   | mat("assembly_outer_patch_mid",color=(0.50,0.50,0.46),metallic=0.38,roughness=0.59)
   | mat("assembly_outer_patch_edge",color=(0.31,0.30,0.27),metallic=0.56,roughness=0.47,faces=rim)
 assembly_outer_rim_patches_mid = inst(_outer_patch_mid_proto,
   at=_outer_closed_ats,
   rot=_outer_patch_mid_rots,
   name="assembly_outer_rim_patch_mid",group="ghost_ring_assembly/rings/outer_rim/patches")
-_outer_patch_dark_proto = rim_panel(ring_ro+0.084,-2.70,2.70,1.65,3.75,0.12)
+_outer_patch_dark_proto = rim_panel(ring_ro+0.084,-3.55,3.55,1.48,4.34,0.12)
   | mat("assembly_outer_patch_dark",color=(0.29,0.30,0.28),metallic=0.46,roughness=0.58)
   | mat("assembly_outer_patch_edge_dark",color=(0.16,0.16,0.14),metallic=0.62,roughness=0.46,faces=rim)
 assembly_outer_rim_patches_dark = inst(_outer_patch_dark_proto,
@@ -653,7 +653,7 @@ _open_inner_rim_frame_proto = union([
 # One structural bulkhead family at every module boundary. These are not duplicated
 # per neighboring module, which keeps the shared datum visible and inspectable.
 _endcap_proto = end_cap(15.0,ring_ri,ring_ro,front_y,rear_y,0.30)
-  | cut(box(8.35,6.35,1.00,at=(ring_rm,0,0)) | rot(0,-15,0))
+  | cut(box(9.40,7.20,1.00,at=(ring_rm,0,0)) | rot(0,-15,0))
   | mat("assembly_endcap_dark",color=dark_steel,metallic=0.82,roughness=0.34)
   | mat("assembly_endcap_cut_edge",color=bright_steel,metallic=0.88,roughness=0.27,faces=rim)
 assembly_endcaps = inst(_endcap_proto,
@@ -1584,6 +1584,154 @@ assembly_hab_outer_window_strips = inst(_hab_outer_window_proto,
        (0,-44.64,0)],
   name="assembly_hab_outer_window_strip",group="ghost_ring_assembly/rings/open_habitat/architecture/windows")
 
+# Curved inhabited window rows. They are wider arcs than the individual tower strips,
+# giving each open module a second scale of fine occupied-window rhythm without modeling
+# thousands of rooms at assembly level.
+_hab_row_inner_a_proto = rim_panel(49.08,-3.15,3.15,1.06,1.28,0.10)
+  | mat("assembly_hab_row_warm",color=(0.72,0.20,0.035),metallic=0.0,roughness=0.30,emissive=(0.85,0.11,0.012),emissive_strength=1.15)
+assembly_hab_window_rows_inner_a = inst(_hab_row_inner_a_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-30.86,0),
+       (0,-59.42,0),
+       (0,-91.15,0),
+       (0,-119.71,0),
+       (0,-240.50,0),
+       (0,-268.99,0),
+       (0,-79.21,0),
+       (0,-110.65,0),
+       (0,-138.88,0),
+       (0,-170.32,0),
+       (0,-199.53,0),
+       (0,-290.94,0),
+       (0,-161.08,0),
+       (0,-189.14,0),
+       (0,-220.40,0),
+       (0,-249.10,0),
+       (0,-280.61,0),
+       (0,-39.32,0)],
+  name="assembly_hab_window_row_inner_a",group="ghost_ring_assembly/rings/open_habitat/architecture/window_rows")
+_hab_row_inner_b_proto = rim_panel(49.12,-2.55,2.55,-1.72,-1.50,0.10)
+  | mat("assembly_hab_row_dim",color=(0.42,0.09,0.018),metallic=0.0,roughness=0.34,emissive=(0.38,0.035,0.004),emissive_strength=0.70)
+assembly_hab_window_rows_inner_b = inst(_hab_row_inner_b_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-26.54,0),
+       (0,-62.30,0),
+       (0,-85.39,0),
+       (0,-121.15,0),
+       (0,-237.98,0),
+       (0,-274.03,0),
+       (0,-83.17,0),
+       (0,-107.41,0),
+       (0,-144.46,0),
+       (0,-168.70,0),
+       (0,-201.87,0),
+       (0,-286.26,0),
+       (0,-155.68,0),
+       (0,-193.46,0),
+       (0,-218.42,0),
+       (0,-253.60,0),
+       (0,-277.55,0),
+       (0,-42.74,0)],
+  name="assembly_hab_window_row_inner_b",group="ghost_ring_assembly/rings/open_habitat/architecture/window_rows")
+_hab_row_mid_a_proto = rim_panel(51.48,-3.45,3.45,1.52,1.76,0.10)
+  | mat("assembly_hab_row_warm",color=(0.72,0.20,0.035),metallic=0.0,roughness=0.30,emissive=(0.85,0.11,0.012),emissive_strength=1.15)
+assembly_hab_window_rows_mid_a = inst(_hab_row_mid_a_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-33.26,0),
+       (0,-57.82,0),
+       (0,-94.35,0),
+       (0,-118.91,0),
+       (0,-241.90,0),
+       (0,-266.19,0),
+       (0,-77.01,0),
+       (0,-112.45,0),
+       (0,-135.78,0),
+       (0,-171.22,0),
+       (0,-198.23,0),
+       (0,-293.54,0),
+       (0,-164.08,0),
+       (0,-186.74,0),
+       (0,-221.50,0),
+       (0,-246.60,0),
+       (0,-282.31,0),
+       (0,-37.42,0)],
+  name="assembly_hab_window_row_mid_a",group="ghost_ring_assembly/rings/open_habitat/architecture/window_rows")
+_hab_row_mid_b_proto = rim_panel(51.54,-2.85,2.85,-0.28,-0.06,0.10)
+  | mat("assembly_hab_row_dim",color=(0.42,0.09,0.018),metallic=0.0,roughness=0.34,emissive=(0.38,0.035,0.004),emissive_strength=0.70)
+assembly_hab_window_rows_mid_b = inst(_hab_row_mid_b_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-28.85,0),
+       (0,-60.77,0),
+       (0,-88.46,0),
+       (0,-120.38,0),
+       (0,-239.33,0),
+       (0,-271.34,0),
+       (0,-81.06,0),
+       (0,-109.14,0),
+       (0,-141.49,0),
+       (0,-169.57,0),
+       (0,-200.62,0),
+       (0,-288.75,0),
+       (0,-158.56,0),
+       (0,-191.15,0),
+       (0,-219.47,0),
+       (0,-251.20,0),
+       (0,-279.18,0),
+       (0,-40.91,0)],
+  name="assembly_hab_window_row_mid_b",group="ghost_ring_assembly/rings/open_habitat/architecture/window_rows")
+_hab_row_outer_a_proto = rim_panel(54.24,-3.05,3.05,0.64,0.87,0.10)
+  | mat("assembly_hab_row_warm",color=(0.72,0.20,0.035),metallic=0.0,roughness=0.30,emissive=(0.85,0.11,0.012),emissive_strength=1.15)
+assembly_hab_window_rows_outer_a = inst(_hab_row_outer_a_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-27.50,0),
+       (0,-61.66,0),
+       (0,-86.67,0),
+       (0,-120.83,0),
+       (0,-238.54,0),
+       (0,-272.91,0),
+       (0,-82.29,0),
+       (0,-108.13,0),
+       (0,-143.22,0),
+       (0,-169.06,0),
+       (0,-201.35,0),
+       (0,-287.30,0),
+       (0,-156.88,0),
+       (0,-192.50,0),
+       (0,-218.86,0),
+       (0,-252.60,0),
+       (0,-278.23,0),
+       (0,-41.98,0)],
+  name="assembly_hab_window_row_outer_a",group="ghost_ring_assembly/rings/open_habitat/architecture/window_rows")
+_hab_row_outer_b_proto = rim_panel(54.30,-2.45,2.45,-1.22,-0.99,0.10)
+  | mat("assembly_hab_row_dim",color=(0.42,0.09,0.018),metallic=0.0,roughness=0.34,emissive=(0.38,0.035,0.004),emissive_strength=0.70)
+assembly_hab_window_rows_outer_b = inst(_hab_row_outer_b_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-34.42,0),
+       (0,-57.06,0),
+       (0,-95.89,0),
+       (0,-118.53,0),
+       (0,-242.58,0),
+       (0,-264.85,0),
+       (0,-75.95,0),
+       (0,-113.31,0),
+       (0,-134.30,0),
+       (0,-171.66,0),
+       (0,-197.61,0),
+       (0,-294.78,0),
+       (0,-165.52,0),
+       (0,-185.58,0),
+       (0,-222.02,0),
+       (0,-245.40,0),
+       (0,-283.13,0),
+       (0,-36.50,0)],
+  name="assembly_hab_window_row_outer_b",group="ghost_ring_assembly/rings/open_habitat/architecture/window_rows")
+
 # Axial ties connect front and rear structure through the depth of each open module.
 _open_axial_tie_proto = tube([(51.80,-3.35,0),(51.80,3.35,0)],r=0.105)
   | mat("assembly_open_axial_tie_steel",color=worn_steel,metallic=0.86,roughness=0.30)
@@ -1796,6 +1944,34 @@ assembly_loose_cables_c = inst(_loose_cable_c_proto,
        (0,-283.9,0),
        (0,-37.9,0)],
   name="assembly_loose_cable_c",group="ghost_ring_assembly/rings/open_habitat/damage/cables")
+
+# Hero damage sites: a few large torn sheets and long cable runs, rather than uniform
+# noise. They are placed inside already-open arcs and intentionally intersect nearby
+# structure like collision/tear debris caught in the frame.
+_hero_torn_sheet_proto = sheet([
+  [(49.30,-4.80,-2.85),(46.75,-3.70,-2.10),(43.75,-2.10,-1.28),(40.60,-0.55,-0.30),(38.65,0.95,0.72)],
+  [(49.45,-4.72,-0.90),(46.95,-3.42,-0.55),(43.55,-1.72,0.05),(40.35,-0.20,0.88),(38.45,1.30,1.55)],
+  [(49.25,-4.66,1.05),(46.70,-3.30,1.20),(43.80,-1.55,1.65),(40.75,-0.05,2.10),(38.80,1.55,2.60)],
+  [(49.40,-4.58,2.75),(46.85,-3.15,2.70),(44.05,-1.35,2.95),(41.05,0.15,3.05),(39.15,1.70,3.18)]
+],t=0.16)
+  | mat("assembly_hero_torn_sheet_ivory",color=(0.63,0.61,0.54),metallic=0.34,roughness=0.64)
+  | mat("assembly_hero_torn_sheet_edge",color=(0.16,0.12,0.075),metallic=0.70,roughness=0.46,faces=rim)
+assembly_hero_torn_sheets = inst(_hero_torn_sheet_proto,
+  at=[(0,ring_y0,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+2*ring_spacing,0)],
+  rot=[(0,-75,0),(0,-140,0),(0,-220,0)],
+  name="assembly_hero_torn_sheet",group="ghost_ring_assembly/rings/open_habitat/damage/hero")
+_hero_cable_thick_proto = tube([(49.10,-4.30,-1.50),(46.40,-3.30,-0.90),(43.20,-1.30,-0.10),(40.60,0.90,0.55),(38.30,2.65,0.20)],r=0.19)
+  | mat("assembly_hero_cable_black",color=rubber_black,metallic=0.16,roughness=0.68)
+assembly_hero_cables_thick = inst(_hero_cable_thick_proto,
+  at=[(0,ring_y0,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+2*ring_spacing,0)],
+  rot=[(0,-73.5,0),(0,-138.5,0),(0,-218.5,0)],
+  name="assembly_hero_cable_thick",group="ghost_ring_assembly/rings/open_habitat/damage/hero")
+_hero_cable_copper_proto = tube([(49.00,-4.10,0.65),(46.10,-2.75,1.15),(43.45,-0.80,1.45),(40.20,1.20,1.20),(38.05,2.95,0.55)],r=0.12)
+  | mat("assembly_hero_cable_copper",color=copper,metallic=0.76,roughness=0.36)
+assembly_hero_cables_copper = inst(_hero_cable_copper_proto,
+  at=[(0,ring_y0,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+2*ring_spacing,0)],
+  rot=[(0,-76.5,0),(0,-141.5,0),(0,-221.5,0)],
+  name="assembly_hero_cable_copper",group="ghost_ring_assembly/rings/open_habitat/damage/hero")
 
 # Simplified node geometry at each ring station: pressure core, collar and spine flanges.
 _node_core_proto = cyl(5.20,7.60,segs=40,axis=y)
@@ -2256,6 +2432,78 @@ assembly_spine_tank_domes_neg = inst(_tank_dome_proto,
       (6.22,-28.80,-0.70),(6.22,20.20,-0.70),
       (-5.95,-33.30,0.95),(-5.95,-24.30,0.95),(-5.95,15.70,0.95),(-5.95,24.70,0.95)],
   name="assembly_spine_tank_dome_neg",group="ghost_ring_assembly/exterior_facilities/tanks")
+
+_spine_tank_collar_proto = pipe(1.16,1.04,0.22,segs=28)
+  | rot(90,0,0)
+  | mat("assembly_tank_collar_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+assembly_spine_tank_collars = inst(_spine_tank_collar_proto,
+  at=[
+       (5.82,-31.72,1.10),
+       (5.82,-29.00,1.10),
+       (5.82,-26.28,1.10),
+       (5.82,-22.72,1.10),
+       (5.82,-20.00,1.10),
+       (5.82,-17.28,1.10),
+       (5.82,17.28,1.10),
+       (5.82,20.00,1.10),
+       (5.82,22.72,1.10),
+       (5.82,26.28,1.10),
+       (5.82,29.00,1.10),
+       (5.82,31.72,1.10),
+       (6.22,-27.22,-0.70),
+       (6.22,-24.50,-0.70),
+       (6.22,-21.78,-0.70),
+       (6.22,21.78,-0.70),
+       (6.22,24.50,-0.70),
+       (6.22,27.22,-0.70),
+       (-5.95,-31.72,0.95),
+       (-5.95,-29.00,0.95),
+       (-5.95,-26.28,0.95),
+       (-5.95,-22.72,0.95),
+       (-5.95,-20.00,0.95),
+       (-5.95,-17.28,0.95),
+       (-5.95,17.28,0.95),
+       (-5.95,20.00,0.95),
+       (-5.95,22.72,0.95),
+       (-5.95,26.28,0.95),
+       (-5.95,29.00,0.95),
+       (-5.95,31.72,0.95)],
+  name="assembly_spine_tank_collar",group="ghost_ring_assembly/exterior_facilities/tanks/racks")
+_spine_tank_valve_proto = cyl(0.24,0.54,segs=16,axis=y)
+  | mat("assembly_tank_valve_steel",color=bright_steel,metallic=0.88,roughness=0.28)
+assembly_spine_tank_valves = inst(_spine_tank_valve_proto,
+  at=[
+       (5.82,-33.32,1.10),
+       (5.82,-24.68,1.10),
+       (5.82,-24.32,1.10),
+       (5.82,-15.68,1.10),
+       (5.82,15.68,1.10),
+       (5.82,24.32,1.10),
+       (5.82,24.68,1.10),
+       (5.82,33.32,1.10),
+       (6.22,-28.82,-0.70),
+       (6.22,-20.18,-0.70),
+       (6.22,20.18,-0.70),
+       (6.22,28.82,-0.70),
+       (-5.95,-33.32,0.95),
+       (-5.95,-24.68,0.95),
+       (-5.95,-24.32,0.95),
+       (-5.95,-15.68,0.95),
+       (-5.95,15.68,0.95),
+       (-5.95,24.32,0.95),
+       (-5.95,24.68,0.95),
+       (-5.95,33.32,0.95)],
+  name="assembly_spine_tank_valve",group="ghost_ring_assembly/exterior_facilities/tanks/valves")
+_tank_support_pos_proto = tube([(4.58,0.0,0.82),(5.72,0.0,1.05)],r=0.15)
+  | mat("assembly_tank_support_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+assembly_tank_supports_positive = inst(_tank_support_pos_proto,
+  at=[(0,-29.0,0),(0,-20.0,0),(0,20.0,0),(0,29.0,0),(0,-24.5,0),(0,24.5,0)],
+  name="assembly_tank_support_positive",group="ghost_ring_assembly/exterior_facilities/tanks/supports")
+_tank_support_neg_proto = tube([(-4.58,0.0,0.76),(-5.72,0.0,0.92)],r=0.15)
+  | mat("assembly_tank_support_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+assembly_tank_supports_negative = inst(_tank_support_neg_proto,
+  at=[(0,-29.0,0),(0,-20.0,0),(0,20.0,0),(0,29.0,0)],
+  name="assembly_tank_support_negative",group="ghost_ring_assembly/exterior_facilities/tanks/supports")
 
 # Dark radiator/panel wings along two spine bays, matching Reference-01's black rectangular arrays.
 _radiator_panel_proto = box(7.8,12.0,0.18,at=(0,0,0))

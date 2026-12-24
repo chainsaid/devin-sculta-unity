@@ -54,9 +54,16 @@ def radial_beam(r0,r1,a,y,depth,width) = box(r1-r0,depth,width,at=((r0+r1)/2,0,0
 
 # Inner/outer cylindrical rims remain continuous enough to preserve the ring silhouette.
 # They are segmented into the same 30 degree interface module as the closed variant.
-open_outer_rim = rim_panel(ring_ro,-14.86,14.86,front_y,rear_y,0.30)
-  | mat("open_outer_rim_ivory",color=(0.49,0.49,0.46),metallic=0.38,roughness=0.54)
-  | mat("open_rim_edge_dark",color=ivory_dark,metallic=0.50,roughness=0.42,faces=rim)
+open_outer_rim = union([
+  rim_panel(ring_ro,-14.70,14.70,front_y,front_y+0.72,0.28),
+  rim_panel(ring_ro,-14.70,14.70,rear_y-0.72,rear_y,0.28),
+  rim_panel(ring_ro+0.01,-14.70,14.70,-0.32,0.32,0.25),
+  rim_panel(ring_ro+0.02,-9.35,-8.65,front_y+0.48,rear_y-0.48,0.26),
+  rim_panel(ring_ro+0.02,-0.35,0.35,front_y+0.48,rear_y-0.48,0.26),
+  rim_panel(ring_ro+0.02,8.65,9.35,front_y+0.48,rear_y-0.48,0.26)
+])
+  | mat("open_outer_frame_worn",color=(0.40,0.41,0.37),metallic=0.58,roughness=0.48)
+  | mat("open_outer_frame_edge",color=bright_steel,metallic=0.88,roughness=0.28,faces=rim)
   | group("ghost_ring_open_habitat_segment/shell/outer_rim")
 open_inner_rim = union([
   rim_panel(ring_ri,-14.70,14.70,front_y,front_y+0.72,0.27),
@@ -71,9 +78,9 @@ open_inner_rim = union([
 
 # End interface bulkheads preserve the closed-module mating datums, but their centers
 # are open frames so they do not wall off the exposed habitat volume.
-_endcap_cut_negative = box(8.35,6.35,1.00,at=(ring_rm,0,0))
+_endcap_cut_negative = box(9.40,7.20,1.00,at=(ring_rm,0,0))
   | rot(0,15,0)
-_endcap_cut_positive = box(8.35,6.35,1.00,at=(ring_rm,0,0))
+_endcap_cut_positive = box(9.40,7.20,1.00,at=(ring_rm,0,0))
   | rot(0,-15,0)
 open_endcap_negative = end_cap(-sector_end,ring_ri,ring_ro,front_y,rear_y,0.30)
   | cut(_endcap_cut_negative)

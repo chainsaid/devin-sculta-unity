@@ -15,9 +15,9 @@ ring_spacing = 43.2
 spoke_plane_y0 = -3.05
 spoke_plane_step = 3.05
 
-ivory = (0.60,0.59,0.54)
-ivory_worn = (0.43,0.44,0.41)
-ivory_dark = (0.29,0.30,0.28)
+ivory = (0.74,0.72,0.66)
+ivory_worn = (0.56,0.56,0.51)
+ivory_dark = (0.38,0.39,0.36)
 dark_steel = (0.075,0.090,0.090)
 worn_steel = (0.32,0.34,0.33)
 bright_steel = (0.56,0.58,0.56)
@@ -78,7 +78,7 @@ assembly_front_panels_base_r2 = inst(_front_panel_proto,
   name="assembly_front_panel_base_r2",group="ghost_ring_assembly/rings/front_skin")
 
 _front_panel_open_proto = ring_panel(ring_ri+0.30,ring_ro-0.30,-14.86,14.86,front_y,0.30)
-  | cut(box(7.60,1.20,18.40,at=(ring_rm,front_y,0)))
+  | cut(box(9.00,1.20,22.00,at=(ring_rm,front_y,0)))
   | mat("assembly_ring_front_open_worn",color=ivory_worn,metallic=0.30,roughness=0.60)
   | mat("assembly_ring_cut_edge_bright",color=bright_steel,metallic=0.90,roughness=0.25,faces=rim)
 assembly_front_panels_open_r0 = inst(_front_panel_open_proto,
@@ -114,10 +114,197 @@ assembly_front_panels_bay_r2 = inst(_front_panel_bay_proto,
 _rear_panel_proto = ring_panel(ring_ri+0.30,ring_ro-0.30,-14.86,14.86,rear_y,0.26)
   | mat("assembly_ring_rear_worn",color=ivory_worn,metallic=0.32,roughness=0.60)
   | mat("assembly_ring_panel_edge",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
-assembly_rear_panels = inst(_rear_panel_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/12),0) for i in range(36)],
-  rot=[(0,-30*(i%12)+10*floor(i/12),0) for i in range(36)],
-  name="assembly_rear_panel",group="ghost_ring_assembly/rings/rear_skin")
+
+# Closed/base armor and service-bay modules share the same irregular module map.
+# Open-habitat positions are deliberately absent here so their rear sides remain open.
+_closed_bay_ats = [(0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)]
+_closed_bay_rots = [(0,-120,0),
+       (0,-180,0),
+       (0,-210,0),
+       (0,-300,0),
+       (0,-330,0),
+       (0,0,0),
+       (0,-150,0),
+       (0,-270,0),
+       (0,10,0),
+       (0,-50,0),
+       (0,-80,0),
+       (0,-230,0),
+       (0,-260,0),
+       (0,-20,0),
+       (0,-200,0),
+       (0,-320,0),
+       (0,-10,0),
+       (0,-70,0),
+       (0,-130,0),
+       (0,-160,0),
+       (0,-310,0),
+       (0,20,0),
+       (0,-100,0),
+       (0,-280,0)]
+assembly_rear_panels_closed_bay = inst(_rear_panel_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_closed_bay",group="ghost_ring_assembly/rings/rear_skin")
+
+# Raised panel subdivision witnesses on closed and service-bay armor. They are
+# intentionally attached only where continuous front armor exists; open habitat arcs
+# use lattice/deck structure instead.
+_panel_hoop_seam_inner_proto = arc_pipe(51.30,front_y-0.20,-13.55,13.55,0.15)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_panel_hoop_seams_inner = inst(_panel_hoop_seam_inner_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_panel_hoop_seam_inner",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
+_panel_hoop_seam_outer_proto = arc_pipe(56.70,front_y-0.20,-13.55,13.55,0.15)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_panel_hoop_seams_outer = inst(_panel_hoop_seam_outer_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_panel_hoop_seam_outer",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
+
+# Radial seams are split into three shorter bands so panel subdivision stays robust
+# instead of becoming a single extreme-aspect strip.
+_closed_bay_radial_ats = [(0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)]
+_closed_bay_radial_rots = [(0,-125.5,0),
+       (0,-114.5,0),
+       (0,-185.5,0),
+       (0,-174.5,0),
+       (0,-215.5,0),
+       (0,-204.5,0),
+       (0,-305.5,0),
+       (0,-294.5,0),
+       (0,-335.5,0),
+       (0,-324.5,0),
+       (0,-5.5,0),
+       (0,5.5,0),
+       (0,-155.5,0),
+       (0,-144.5,0),
+       (0,-275.5,0),
+       (0,-264.5,0),
+       (0,4.5,0),
+       (0,15.5,0),
+       (0,-55.5,0),
+       (0,-44.5,0),
+       (0,-85.5,0),
+       (0,-74.5,0),
+       (0,-235.5,0),
+       (0,-224.5,0),
+       (0,-265.5,0),
+       (0,-254.5,0),
+       (0,-25.5,0),
+       (0,-14.5,0),
+       (0,-205.5,0),
+       (0,-194.5,0),
+       (0,-325.5,0),
+       (0,-314.5,0),
+       (0,-15.5,0),
+       (0,-4.5,0),
+       (0,-75.5,0),
+       (0,-64.5,0),
+       (0,-135.5,0),
+       (0,-124.5,0),
+       (0,-165.5,0),
+       (0,-154.5,0),
+       (0,-315.5,0),
+       (0,-304.5,0),
+       (0,14.5,0),
+       (0,25.5,0),
+       (0,-105.5,0),
+       (0,-94.5,0),
+       (0,-285.5,0),
+       (0,-274.5,0)]
+_panel_radial_seam_inner_proto = box(3.25,0.16,0.15,at=(50.75,front_y-0.22,0))
+  | bevel(all,0.025,segs=1)
+  | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+assembly_panel_radial_seams_inner = inst(_panel_radial_seam_inner_proto,
+  at=_closed_bay_radial_ats,
+  rot=_closed_bay_radial_rots,
+  name="assembly_panel_radial_seam_inner",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
+_panel_radial_seam_mid_proto = box(3.25,0.16,0.15,at=(54.00,front_y-0.22,0))
+  | bevel(all,0.025,segs=1)
+  | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+assembly_panel_radial_seams_mid = inst(_panel_radial_seam_mid_proto,
+  at=_closed_bay_radial_ats,
+  rot=_closed_bay_radial_rots,
+  name="assembly_panel_radial_seam_mid",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
+_panel_radial_seam_outer_proto = box(3.25,0.16,0.15,at=(57.25,front_y-0.22,0))
+  | bevel(all,0.025,segs=1)
+  | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+assembly_panel_radial_seams_outer = inst(_panel_radial_seam_outer_proto,
+  at=_closed_bay_radial_ats,
+  rot=_closed_bay_radial_rots,
+  name="assembly_panel_radial_seam_outer",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
 
 _outer_rim_proto = rim_panel(ring_ro,-14.86,14.86,front_y,rear_y,0.28)
   | mat("assembly_outer_rim_ivory",color=(0.49,0.49,0.46),metallic=0.38,roughness=0.54)
@@ -272,6 +459,47 @@ assembly_open_green_panels = inst(_open_green_panel_proto,
        (0,-107,0),(0,-137,0),(0,-167,0),(0,-287,0),
        (0,-187,0),(0,-217,0),(0,-247,0),(0,-37,0)],
   name="assembly_open_green_panel",group="ghost_ring_assembly/rings/open_habitat/windows")
+
+
+# Layered cylindrical deck witnesses occupy the open sectors through the ring depth.
+# They replace the former solid rear skin only inside open modules, so the silhouette
+# becomes inhabited structure rather than a hollow solid tire.
+_open_deck_inner_proto = rim_panel(50.45,-12.4,12.4,-3.20,3.20,0.13)
+  | mat("assembly_open_deck_dark",color=(0.12,0.15,0.14),metallic=0.62,roughness=0.42)
+assembly_open_inner_decks = inst(_open_deck_inner_proto,
+  at=_open_angle_ats,
+  rot=_open_angle_rots,
+  name="assembly_open_inner_deck",group="ghost_ring_assembly/rings/open_habitat/decks")
+_open_deck_mid_proto = rim_panel(53.10,-12.4,12.4,-3.20,3.20,0.13)
+  | mat("assembly_open_deck_green",color=(0.09,0.22,0.17),metallic=0.34,roughness=0.50)
+assembly_open_mid_decks = inst(_open_deck_mid_proto,
+  at=_open_angle_ats,
+  rot=_open_angle_rots,
+  name="assembly_open_mid_deck",group="ghost_ring_assembly/rings/open_habitat/decks")
+_open_deck_outer_proto = rim_panel(55.75,-12.4,12.4,-3.20,3.20,0.13)
+  | mat("assembly_open_deck_worn",color=ivory_dark,metallic=0.48,roughness=0.52)
+assembly_open_outer_decks = inst(_open_deck_outer_proto,
+  at=_open_angle_ats,
+  rot=_open_angle_rots,
+  name="assembly_open_outer_deck",group="ghost_ring_assembly/rings/open_habitat/decks")
+
+# Axial ties connect front and rear structure through the depth of each open module.
+_open_axial_tie_proto = tube([(51.80,-3.35,0),(51.80,3.35,0)],r=0.105)
+  | mat("assembly_open_axial_tie_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+assembly_open_axial_ties_inner = inst(_open_axial_tie_proto,
+  at=_open_angle_ats,
+  rot=[(0,-36.5,0),(0,-66.5,0),(0,-96.5,0),(0,-246.5,0),
+       (0,-116.5,0),(0,-146.5,0),(0,-176.5,0),(0,-296.5,0),
+       (0,-196.5,0),(0,-226.5,0),(0,-256.5,0),(0,-46.5,0)],
+  name="assembly_open_axial_tie_inner",group="ghost_ring_assembly/rings/open_habitat/depth_ties")
+_open_axial_tie_outer_proto = tube([(56.20,-3.35,0),(56.20,3.35,0)],r=0.105)
+  | mat("assembly_open_axial_tie_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+assembly_open_axial_ties_outer = inst(_open_axial_tie_outer_proto,
+  at=_open_angle_ats,
+  rot=[(0,-23.5,0),(0,-53.5,0),(0,-83.5,0),(0,-233.5,0),
+       (0,-103.5,0),(0,-133.5,0),(0,-163.5,0),(0,-283.5,0),
+       (0,-183.5,0),(0,-213.5,0),(0,-243.5,0),(0,-33.5,0)],
+  name="assembly_open_axial_tie_outer",group="ghost_ring_assembly/rings/open_habitat/depth_ties")
 
 # Simplified node geometry at each ring station: pressure core, collar and spine flanges.
 _node_core_proto = cyl(2.05,7.20,segs=40,axis=y)
@@ -456,11 +684,35 @@ def bay_leg(x,z,y0,y1) = tube([(x,y0,z),(x,y1,z)],r=0.17)
 def bay_hoop(y) = tube([(-2.35,y,-2.35),(2.35,y,-2.35),(2.35,y,2.35),(-2.35,y,2.35),(-2.35,y,-2.35)],r=0.14)
   | mat("assembly_bay_hoop_steel",color=bright_steel,metallic=0.88,roughness=0.27)
 
-_bay_core_proto = cyl(1.05,35.2,segs=32,axis=y)
+_bay_core_proto = cyl(1.70,35.2,segs=32,axis=y)
   | mat("assembly_bay_core_dark",color=(0.20,0.22,0.21),metallic=0.70,roughness=0.40)
 assembly_bay_cores = inst(_bay_core_proto,
   at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
   name="assembly_bay_core",group="ghost_ring_assembly/spine/truss_bays")
+
+# Armored pressure/hull casing segments give the spine the visual mass seen in
+# Reference-01 while leaving the truss ends exposed. They are intentionally segmented
+# rather than a continuous smooth tube.
+_spine_casing_proto = cyl(3.35,11.8,segs=12,axis=y)
+  | bevel(all,0.10,segs=1)
+  | mat("assembly_spine_casing_ivory",color=(0.62,0.61,0.56),metallic=0.42,roughness=0.54)
+assembly_spine_casings = inst(_spine_casing_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[(0,15,0),(0,45,0),(0,0,0),(0,30,0)],
+  name="assembly_spine_casing",group="ghost_ring_assembly/spine/hull_casing")
+_spine_casing_variant_proto = cyl(2.92,7.4,segs=10,axis=y)
+  | bevel(all,0.09,segs=1)
+  | mat("assembly_spine_casing_worn",color=(0.32,0.34,0.31),metallic=0.50,roughness=0.56)
+assembly_spine_casing_variants = inst(_spine_casing_variant_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[(0,30,0),(0,0,0),(0,45,0),(0,15,0)],
+  name="assembly_spine_casing_variant",group="ghost_ring_assembly/spine/hull_casing")
+_spine_casing_collar_proto = pipe(3.62,3.20,0.52,segs=24)
+  | rot(90,0,0)
+  | mat("assembly_spine_collar_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+assembly_spine_casing_collars = inst(_spine_casing_collar_proto,
+  at=[(0,-70.2,0),(0,-59.4,0),(0,-26.9,0),(0,-16.3,0),(0,16.3,0),(0,26.9,0),(0,59.4,0),(0,70.2,0)],
+  name="assembly_spine_casing_collar",group="ghost_ring_assembly/spine/hull_casing/collars")
 assembly_bay_leg_c0_s0 = inst(bay_leg(2.35,2.35,-17.2,-5.8),
   at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
   name="assembly_bay_leg_c0_s0",group="ghost_ring_assembly/spine/truss_bays/longerons")

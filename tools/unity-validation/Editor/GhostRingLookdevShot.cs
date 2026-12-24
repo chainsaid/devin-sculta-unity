@@ -418,8 +418,9 @@ namespace DeepOrbitValidation
             bool primaryStructure = n.Contains("frame_worn") || n.Contains("frame_edge") || n.Contains("spoke_steel") ||
                 n.Contains("spoke_web_bright") || n.Contains("spoke_hoop_bright") || n.Contains("bay_leg_steel") ||
                 n.Contains("bay_hoop_steel") || n.Contains("bay_diag_bright") || n.Contains("open_depth_diag_bright") ||
-                n.Contains("cradle_steel") || n.Contains("support_steel") || n.Contains("cage_diag_steel") || n.Contains("radiator_frame");
+                n.Contains("cradle_steel") || n.Contains("support_steel") || n.Contains("radiator_frame");
             bool secondaryLattice = n.Contains("open_depth_diag_dark") || n.Contains("open_hoop_dark") ||
+                n.Contains("open_rib") || n.Contains("open_midrib") || n.Contains("open_rearrib") || n.Contains("open_cage_diag") ||
                 n.Contains("spoke_web_dark") || n.Contains("facade_dark");
             bool darkMetal = n.Contains("dark") || n.Contains("truss") || n.Contains("frame") || n.Contains("hoop") || n.Contains("endcap") || n.Contains("spine") || n.Contains("node");
             bool copper = n.Contains("copper") || n.Contains("pipe_red") || n.Contains("cable_red");

@@ -1012,22 +1012,22 @@ assembly_outer_rims = inst(_outer_rim_proto,
 def frame_longeron(radius,a,zoff) = tube([
   (radius*cos(a*pi/180)-sin(a*pi/180)*zoff,front_y+0.38,radius*sin(a*pi/180)+cos(a*pi/180)*zoff),
   (radius*cos(a*pi/180)-sin(a*pi/180)*zoff,rear_y-0.38,radius*sin(a*pi/180)+cos(a*pi/180)*zoff)
-],r=0.105)
+],r=0.085)
 
 def frame_rung(radius,a,y) = tube([
   (radius*cos(a*pi/180)+sin(a*pi/180)*0.42,y,radius*sin(a*pi/180)-cos(a*pi/180)*0.42),
   (radius*cos(a*pi/180)-sin(a*pi/180)*0.42,y,radius*sin(a*pi/180)+cos(a*pi/180)*0.42)
-],r=0.085)
+],r=0.068)
 
 def frame_diag_pos(radius,a,y0,y1) = tube([
   (radius*cos(a*pi/180)+sin(a*pi/180)*0.42,y0,radius*sin(a*pi/180)-cos(a*pi/180)*0.42),
   (radius*cos(a*pi/180)-sin(a*pi/180)*0.42,y1,radius*sin(a*pi/180)+cos(a*pi/180)*0.42)
-],r=0.072)
+],r=0.058)
 
 def frame_diag_neg(radius,a,y0,y1) = tube([
   (radius*cos(a*pi/180)-sin(a*pi/180)*0.42,y0,radius*sin(a*pi/180)+cos(a*pi/180)*0.42),
   (radius*cos(a*pi/180)+sin(a*pi/180)*0.42,y1,radius*sin(a*pi/180)-cos(a*pi/180)*0.42)
-],r=0.072)
+],r=0.058)
 
 def radial_depth_truss(radius,a) = [
   frame_longeron(radius,a,-0.42),
@@ -1556,7 +1556,7 @@ assembly_dark_windows = inst(_window_dark_proto,
 # deliberately proxy details: enough to validate silhouette, density and module variation
 # at assembly scale without duplicating the committed detailed insert master.
 _open_mid_hoop_proto = arc_pipe(54.00,front_y+0.74,-13.80,13.80,0.18)
-  | mat("assembly_open_hoop_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+  | mat("assembly_open_hoop_dark",color=(0.13,0.15,0.145),metallic=0.74,roughness=0.38)
 _open_angle_ats = [(0,ring_y0,0),
        (0,ring_y0,0),
        (0,ring_y0,0),
@@ -1610,20 +1610,43 @@ assembly_open_mid_hoops = inst(_open_mid_hoop_proto,
   at=_open_angle_ats,
   rot=_open_angle_rots,
   name="assembly_open_mid_hoop",group="ghost_ring_assembly/rings/open_habitat/hoops")
-_open_inner_hoop_proto = arc_pipe(51.25,front_y+0.82,-13.80,13.80,0.15)
-  | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+_open_inner_hoop_proto = union([
+  arc_pipe(51.25,front_y+0.82,-13.80,-7.40,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
+  arc_pipe(51.25,front_y+0.82,-6.60,-0.60,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
+  arc_pipe(51.25,front_y+0.82,0.20,6.60,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
+  arc_pipe(51.25,front_y+0.82,7.40,13.80,0.105) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68),
+  arc_pipe(51.25,front_y+0.82,-13.20,-12.45,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,-8.00,-7.25,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,-6.25,-5.50,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,-1.25,-0.50,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,0.55,1.30,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,5.95,6.70,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,7.75,8.50,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40),
+  arc_pipe(51.25,front_y+0.82,12.55,13.30,0.165) | mat("assembly_open_service_clamp_dark",color=(0.075,0.082,0.076),metallic=0.64,roughness=0.40)
+])
+
 assembly_open_red_service_lines = inst(_open_inner_hoop_proto,
   at=_open_angle_ats,
   rot=_open_angle_rots,
   name="assembly_open_red_service_line",group="ghost_ring_assembly/rings/open_habitat/services")
-_open_outer_hoop_proto = arc_pipe(56.75,front_y+0.82,-13.80,13.80,0.15)
-  | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+_open_outer_hoop_proto = union([
+  arc_pipe(56.75,front_y+0.82,-13.80,-5.40,0.115) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30),
+  arc_pipe(56.75,front_y+0.82,-4.60,4.60,0.115) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30),
+  arc_pipe(56.75,front_y+0.82,5.40,13.80,0.115) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30),
+  arc_pipe(56.75,front_y+0.82,-13.30,-12.45,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
+  arc_pipe(56.75,front_y+0.82,-6.05,-5.20,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
+  arc_pipe(56.75,front_y+0.82,-4.25,-3.40,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
+  arc_pipe(56.75,front_y+0.82,3.40,4.25,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
+  arc_pipe(56.75,front_y+0.82,5.20,6.05,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36),
+  arc_pipe(56.75,front_y+0.82,12.45,13.30,0.175) | mat("assembly_open_service_clamp_worn",color=(0.20,0.21,0.19),metallic=0.72,roughness=0.36)
+])
+
 assembly_open_copper_service_lines = inst(_open_outer_hoop_proto,
   at=_open_angle_ats,
   rot=_open_angle_rots,
   name="assembly_open_copper_service_line",group="ghost_ring_assembly/rings/open_habitat/services")
 
-_open_radial_rib_proto = box(7.35,0.28,0.24,at=(ring_rm,front_y+0.68,0))
+_open_radial_rib_proto = box(7.35,0.20,0.17,at=(ring_rm,front_y+0.68,0))
   | bevel(all,0.035,segs=1)
   | mat("assembly_open_rib_steel",color=worn_steel,metallic=0.86,roughness=0.30)
 _open_rib_front_ats = [(0,ring_y0,0),
@@ -1702,9 +1725,9 @@ assembly_open_radial_ribs_front = inst(_open_radial_rib_proto,
   at=_open_rib_front_ats,
   rot=_open_rib_front_rots,
   name="assembly_open_radial_rib_front",group="ghost_ring_assembly/rings/open_habitat/radial_ribs")
-_open_mid_rib_proto = box(7.10,0.34,0.28,at=(ring_rm,front_y+3.05,0))
+_open_mid_rib_proto = box(7.10,0.23,0.19,at=(ring_rm,front_y+3.05,0))
   | bevel(all,0.040,segs=1)
-  | mat("assembly_open_midrib_dark",color=dark_steel,metallic=0.84,roughness=0.32)
+  | mat("assembly_open_midrib_dark",color=(0.13,0.15,0.145),metallic=0.72,roughness=0.40)
 _open_rib_mid_ats = [(0,ring_y0,0),
        (0,ring_y0,0),
        (0,ring_y0,0),
@@ -1781,7 +1804,7 @@ assembly_open_radial_ribs_middepth = inst(_open_mid_rib_proto,
   at=_open_rib_mid_ats,
   rot=_open_rib_mid_rots,
   name="assembly_open_radial_rib_middepth",group="ghost_ring_assembly/rings/open_habitat/radial_ribs")
-_open_rear_rib_proto = box(6.75,0.30,0.25,at=(ring_rm,front_y+7.20,0))
+_open_rear_rib_proto = box(6.75,0.21,0.18,at=(ring_rm,front_y+7.20,0))
   | bevel(all,0.035,segs=1)
   | mat("assembly_open_rearrib_steel",color=bright_steel,metallic=0.88,roughness=0.28)
 assembly_open_radial_ribs_rear = inst(_open_rear_rib_proto,
@@ -1791,9 +1814,9 @@ assembly_open_radial_ribs_rear = inst(_open_rear_rib_proto,
 
 # Sloped depth braces make the open arcs read as lattice structure occupying the full
 # ring thickness rather than a security-grille attached to the front skin.
-_open_depth_diag_a_proto = tube([(50.65,-4.00,0),(57.35,-1.05,0)],r=0.13)
+_open_depth_diag_a_proto = tube([(50.65,-4.00,0),(57.35,-1.05,0)],r=0.095)
   | mat("assembly_open_depth_diag_bright",color=bright_steel,metallic=0.88,roughness=0.28)
-_open_depth_diag_b_proto = tube([(50.65,1.05,0),(57.35,3.85,0)],r=0.13)
+_open_depth_diag_b_proto = tube([(50.65,1.05,0),(57.35,3.85,0)],r=0.095)
   | mat("assembly_open_depth_diag_dark",color=worn_steel,metallic=0.86,roughness=0.30)
 _diag_a_rots = [(0,-34.5,0),
        (0,-64.5,0),
@@ -1843,7 +1866,7 @@ assembly_open_depth_diags_b = inst(_open_depth_diag_b_proto,
 # Alternating diagonal cage ties break the otherwise rectangular security-grille read.
 # They are sparse and use opposite slopes in adjacent modules, so the cage becomes
 # construction/debris structure rather than a perfectly repeated rectangular mesh.
-_open_cage_diag_a_proto = tube([(59.72,-4.05,-4.80),(59.78,-0.80,-1.50),(59.76,3.95,4.40)],r=0.15)
+_open_cage_diag_a_proto = tube([(59.72,-4.05,-4.80),(59.78,-0.80,-1.50),(59.76,3.95,4.40)],r=0.105)
   | mat("assembly_open_cage_diag_steel",color=worn_steel,metallic=0.82,roughness=0.34)
 assembly_open_cage_diags_a = inst(_open_cage_diag_a_proto,
   at=[(0,-43.2,0),
@@ -1865,7 +1888,7 @@ assembly_open_cage_diags_a = inst(_open_cage_diag_a_proto,
        (0,-220.5,0),
        (0,-278.9,0)],
   name="assembly_open_cage_diag_a",group="ghost_ring_assembly/rings/open_habitat/cage_diagonals")
-_open_cage_diag_b_proto = tube([(59.72,-4.05,4.80),(59.78,-0.80,1.50),(59.76,3.95,-4.40)],r=0.15)
+_open_cage_diag_b_proto = tube([(59.72,-4.05,4.80),(59.78,-0.80,1.50),(59.76,3.95,-4.40)],r=0.105)
   | mat("assembly_open_cage_diag_steel",color=worn_steel,metallic=0.82,roughness=0.34)
 assembly_open_cage_diags_b = inst(_open_cage_diag_b_proto,
   at=[(0,-43.2,0),
@@ -5292,14 +5315,14 @@ assembly_node_flanges = inst(_node_flange_proto,
 # Spoke truss helpers. The prototype occupies the radial +X direction from the
 # node datum r=9.5 to the ring inner-rim datum r=48; rotations place six broader copies per ring.
 # Axial depth alternates between three planes instead of tripling every radial truss.
-def spoke_leg(x0,x1,yy,zz) = tube([(x0,yy,zz),(x1,yy,zz)],r=0.30)
-  | mat("assembly_spoke_steel",color=(0.16,0.18,0.17),metallic=0.84,roughness=0.34)
-def spoke_hoop(x) = tube([(x,-1.00,-1.00),(x,1.00,-1.00),(x,1.00,1.00),(x,-1.00,1.00),(x,-1.00,-1.00)],r=0.20)
-  | mat("assembly_spoke_hoop_bright",color=(0.25,0.27,0.25),metallic=0.86,roughness=0.31)
-def spoke_web_y(x0,x1) = tube([(x0,-1.00,-1.00),(x1,1.00,-1.00)],r=0.16)
-  | mat("assembly_spoke_web_bright",color=(0.22,0.24,0.22),metallic=0.86,roughness=0.32)
-def spoke_web_z(x0,x1) = tube([(x0,-1.00,-1.00),(x1,-1.00,1.00)],r=0.18)
-  | mat("assembly_spoke_web_dark",color=(0.13,0.15,0.14),metallic=0.84,roughness=0.34)
+def spoke_leg(x0,x1,yy,zz) = tube([(x0,yy,zz),(x1,yy,zz)],r=0.24)
+  | mat("assembly_spoke_steel",color=(0.24,0.26,0.25),metallic=0.76,roughness=0.38)
+def spoke_hoop(x) = tube([(x,-1.00,-1.00),(x,1.00,-1.00),(x,1.00,1.00),(x,-1.00,1.00),(x,-1.00,-1.00)],r=0.15)
+  | mat("assembly_spoke_hoop_bright",color=(0.33,0.35,0.33),metallic=0.78,roughness=0.35)
+def spoke_web_y(x0,x1) = tube([(x0,-1.00,-1.00),(x1,1.00,-1.00)],r=0.11)
+  | mat("assembly_spoke_web_bright",color=(0.29,0.31,0.29),metallic=0.76,roughness=0.37)
+def spoke_web_z(x0,x1) = tube([(x0,-1.00,-1.00),(x1,-1.00,1.00)],r=0.12)
+  | mat("assembly_spoke_web_dark",color=(0.19,0.21,0.20),metallic=0.72,roughness=0.40)
 
 assembly_spoke_leg_c0_s0 = inst(spoke_leg(9.45,17.0,-1.00,-1.00),
   at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
@@ -5391,18 +5414,13 @@ assembly_spoke_hoop_5 = inst(spoke_hoop(48.65),
   rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
   name="assembly_spoke_hoop_5",group="ghost_ring_assembly/spokes/hoops")
 
+# Spoke webs are deliberately sparse and staggered: y-face braces occupy segments 0/2/4
+# while z-face braces occupy segments 1/3. This keeps the radial connections structurally
+# legible without turning every spoke into a dense black scaffold at assembly distance.
 assembly_spoke_web_y_0 = inst(spoke_web_y(9.65,17.0),
   at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
   rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
   name="assembly_spoke_web_y_0",group="ghost_ring_assembly/spokes/diagonals")
-assembly_spoke_web_z_0 = inst(spoke_web_z(9.65,17.0),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
-  name="assembly_spoke_web_z_0",group="ghost_ring_assembly/spokes/diagonals")
-assembly_spoke_web_y_1 = inst(spoke_web_y(17.0,24.3),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
-  name="assembly_spoke_web_y_1",group="ghost_ring_assembly/spokes/diagonals")
 assembly_spoke_web_z_1 = inst(spoke_web_z(17.0,24.3),
   at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
   rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
@@ -5411,14 +5429,6 @@ assembly_spoke_web_y_2 = inst(spoke_web_y(24.3,31.6),
   at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
   rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
   name="assembly_spoke_web_y_2",group="ghost_ring_assembly/spokes/diagonals")
-assembly_spoke_web_z_2 = inst(spoke_web_z(24.3,31.6),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
-  name="assembly_spoke_web_z_2",group="ghost_ring_assembly/spokes/diagonals")
-assembly_spoke_web_y_3 = inst(spoke_web_y(31.6,39.0),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
-  name="assembly_spoke_web_y_3",group="ghost_ring_assembly/spokes/diagonals")
 assembly_spoke_web_z_3 = inst(spoke_web_z(31.6,39.0),
   at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
   rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
@@ -5427,10 +5437,6 @@ assembly_spoke_web_y_4 = inst(spoke_web_y(39.0,48.65),
   at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
   rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
   name="assembly_spoke_web_y_4",group="ghost_ring_assembly/spokes/diagonals")
-assembly_spoke_web_z_4 = inst(spoke_web_z(39.0,49.05),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
-  name="assembly_spoke_web_z_4",group="ghost_ring_assembly/spokes/diagonals")
 
 # Spoke end plates at both interface datums.
 _spoke_root_plate_proto = box(0.36,2.15,2.15,at=(9.50,0,0))

@@ -270,6 +270,8 @@ namespace DeepOrbitValidation
             public Texture2D HeavyMr;
             public Texture2D Medium;
             public Texture2D MediumMr;
+            public Texture2D Tank;
+            public Texture2D TankMr;
             public Texture2D Subtle;
             public Texture2D SubtleMr;
         }
@@ -284,6 +286,8 @@ namespace DeepOrbitValidation
                 HeavyMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation heavy hull roughness", 2311, 0.22f),
                 Medium = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation medium industrial grime", 7331, 0.12f),
                 MediumMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation medium industrial roughness", 7331, 0.12f),
+                Tank = ValidationProceduralAgingUtility.CreateOxidizedMetalTexture("ghost ring validation oxidized tank grime", 4217, 0.34f),
+                TankMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation oxidized tank roughness", 4217, 0.20f),
                 Subtle = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation subtle metal grime", 9173, 0.08f),
                 SubtleMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation subtle metal roughness", 9173, 0.08f)
             };
@@ -379,7 +383,14 @@ namespace DeepOrbitValidation
                 mrTexture = textures.HeavyMr;
                 return true;
             }
-            if (n.Contains("spine") || n.Contains("casing") || n.Contains("tank") || n.Contains("dome") || n.Contains("collar"))
+            if (n.Contains("tank") || n.Contains("dome") || n.Contains("collar"))
+            {
+                uvScale = 0.34f;
+                texture = textures.Tank;
+                mrTexture = textures.TankMr;
+                return true;
+            }
+            if (n.Contains("spine") || n.Contains("casing"))
             {
                 uvScale = 0.48f;
                 texture = textures.Medium;
@@ -427,6 +438,8 @@ namespace DeepOrbitValidation
             bool tankCap = n.Contains("ring_tank_dome") || n.Contains("ring_tank_aux_cap");
             bool tankEquipment = n.Contains("tank_ochre") || n.Contains("ring_tank_aux_ochre") ||
                 n.Contains("cargo_canister_ochre") || n.Contains("open_equipment_ochre") || n.Contains("tank_dome_ochre");
+            bool tankHardware = n.Contains("tank_band") || n.Contains("tank_collar") ||
+                n.Contains("tank_hoop") || n.Contains("tank_manifold");
             bool habitatArchitecture = n.Contains("assembly_hab_");
             bool vegetation = n.Contains("vegetation") || n.Contains("park") || n.Contains("green_glass") || n.Contains("_veg_") || n.Contains("_garden");
             bool rubber = n.Contains("rubber") || n.Contains("black");
@@ -438,12 +451,12 @@ namespace DeepOrbitValidation
             if (tankCap)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.64f, 0.80f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.62f, 0.77f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.52f, 0.66f, hash)),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.88f, 1.04f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.86f, 1.00f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.92f, 1.06f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.22f, 0.36f, hash));
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.42f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.18f, 0.32f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.44f, hash));
             }
             else if (armor)
             {
@@ -488,6 +501,16 @@ namespace DeepOrbitValidation
                 SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.26f, 0.48f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.28f, 0.44f, hash));
             }
+            else if (tankHardware)
+            {
+                tuned = new Color(
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.90f, 1.10f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.82f, 1.00f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.58f, 0.78f, hash)),
+                    baseColor.a);
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.34f, 0.56f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.26f, 0.42f, hash));
+            }
             else if (darkMetal)
             {
                 tuned = new Color(
@@ -501,12 +524,12 @@ namespace DeepOrbitValidation
             else if (tankEquipment)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(1.08f, 1.22f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(1.00f, 1.14f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.62f, 0.76f, hash)),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.94f, 1.06f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.96f, 1.08f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(1.02f, 1.16f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.10f, 0.20f, hash));
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.34f, 0.46f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.18f, 0.32f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.44f, hash));
             }
             else if (copper)
             {

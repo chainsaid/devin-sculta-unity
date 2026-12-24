@@ -106,6 +106,15 @@ namespace DeepOrbitValidation
                 35f,
                 Path.Combine(outRoot, "ghost_ring_unity_openarc_close.png"));
 
+            Vector3 habitatTarget = bounds.center + new Vector3(24f, -38f, 43f);
+            RenderShot(
+                root,
+                "ghost_ring_unity_habitat_arc.png",
+                habitatTarget + new Vector3(56f, 26f, 78f),
+                habitatTarget,
+                32f,
+                Path.Combine(outRoot, "ghost_ring_unity_habitat_arc.png"));
+
             Vector3 tankTarget = bounds.center + new Vector3(0f, 52f, 0f);
             RenderShot(
                 root,
@@ -405,7 +414,7 @@ namespace DeepOrbitValidation
             bool largeArchitecturalGlow = n.Contains("facade_substrate") || n.Contains("window_backing");
             bool emissive = !largeArchitecturalGlow &&
                 (n.Contains("window") || n.Contains("light") || n.Contains("status") || n.Contains("hab_row"));
-            bool armor = n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover");
+            bool armor = !n.Contains("assembly_hab_") && (n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover"));
             bool primaryStructure = n.Contains("frame_worn") || n.Contains("frame_edge") || n.Contains("spoke_steel") ||
                 n.Contains("spoke_web_bright") || n.Contains("spoke_hoop_bright") || n.Contains("bay_leg_steel") ||
                 n.Contains("bay_hoop_steel") || n.Contains("bay_diag_bright") || n.Contains("open_depth_diag_bright") ||
@@ -447,7 +456,7 @@ namespace DeepOrbitValidation
             }
             else if (habitatArchitecture)
             {
-                float lift = Mathf.Lerp(1.12f, 1.36f, hash);
+                float lift = Mathf.Lerp(0.86f, 1.06f, hash);
                 tuned = new Color(
                     Mathf.Clamp01(baseColor.r * lift * (1.00f + hueWarmth * 0.20f)),
                     Mathf.Clamp01(baseColor.g * lift),
@@ -546,7 +555,9 @@ namespace DeepOrbitValidation
                     ? Mathf.Lerp(0.42f, 0.82f, hash)
                     : n.Contains("strip_light")
                         ? Mathf.Lerp(5.2f, 7.5f, hash)
-                        : Mathf.Lerp(1.3f, 2.4f, hash);
+                        : n.Contains("small_window") || n.Contains("point_window")
+                            ? Mathf.Lerp(3.0f, 4.2f, hash)
+                            : Mathf.Lerp(1.3f, 2.4f, hash);
                 if (material.HasProperty("emissiveFactor"))
                     material.SetColor("emissiveFactor", emission * emissionBoost);
                 if (material.HasProperty("_EmissionColor"))

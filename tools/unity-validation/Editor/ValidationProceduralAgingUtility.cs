@@ -30,7 +30,7 @@ namespace DeepOrbitValidation
         public static Texture2D CreateGrimeTexture(string name, int seed, float amplitude)
         {
             const int size = 256;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false, false)
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, false)
             {
                 name = name,
                 wrapMode = TextureWrapMode.Repeat,
@@ -53,12 +53,12 @@ namespace DeepOrbitValidation
                     float fine = TileableNoise(warpedU * 32f, warpedV * 32f, 32, 32, seed + 17);
                     float streakX = TileableNoise(warpedU * 4f, warpedV * 22f, 4, 22, seed + 31);
                     float streakY = TileableNoise(warpedU * 22f, warpedV * 4f, 22, 4, seed + 47);
-                    float streakMaskX = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.66f) / 0.24f));
-                    float streakMaskY = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.66f) / 0.24f));
+                    float streakMaskX = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.76f) / 0.18f));
+                    float streakMaskY = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.76f) / 0.18f));
                     float multidirectionalStain = (streakMaskX + streakMaskY) * 0.5f;
-                    float blotch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.50f) / 0.35f));
-                    float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.66f) / 0.22f));
-                    float dirt = Mathf.Clamp01(blotch * 0.30f + patch * 0.16f + multidirectionalStain * 0.56f + fine * 0.015f);
+                    float blotch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.68f) / 0.22f));
+                    float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.72f) / 0.18f));
+                    float dirt = Mathf.Clamp01(blotch * 0.22f + patch * 0.12f + multidirectionalStain * 0.42f + fine * 0.004f);
                     float scratch = fine > 0.988f ? 0.012f : 0.0f;
                     float value = Mathf.Clamp01(1.0f - amplitude * (dirt * 0.90f + scratch));
                     float rust = Mathf.Clamp01(multidirectionalStain * dirt * 1.35f);
@@ -70,14 +70,14 @@ namespace DeepOrbitValidation
                 }
             }
             texture.SetPixels32(pixels);
-            texture.Apply(false, false);
+            texture.Apply(true, false);
             return texture;
         }
 
         public static Texture2D CreateMetallicRoughnessTexture(string name, int seed, float amplitude)
         {
             const int size = 256;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false, true)
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true)
             {
                 name = name,
                 wrapMode = TextureWrapMode.Repeat,
@@ -100,11 +100,11 @@ namespace DeepOrbitValidation
                     float fine = TileableNoise(warpedU * 32f, warpedV * 32f, 32, 32, seed + 17);
                     float streakX = TileableNoise(warpedU * 4f, warpedV * 22f, 4, 22, seed + 31);
                     float streakY = TileableNoise(warpedU * 22f, warpedV * 4f, 22, 4, seed + 47);
-                    float multidirectionalStain = (Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.66f) / 0.24f)) +
-                        Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.66f) / 0.24f))) * 0.5f;
-                    float blotch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.50f) / 0.35f));
-                    float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.66f) / 0.22f));
-                    float dirt = Mathf.Clamp01(blotch * 0.30f + patch * 0.16f + multidirectionalStain * 0.56f + fine * 0.015f);
+                    float multidirectionalStain = (Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.76f) / 0.18f)) +
+                        Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.76f) / 0.18f))) * 0.5f;
+                    float blotch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.68f) / 0.22f));
+                    float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.72f) / 0.18f));
+                    float dirt = Mathf.Clamp01(blotch * 0.22f + patch * 0.12f + multidirectionalStain * 0.42f + fine * 0.004f);
                     float roughness = Mathf.Clamp01(Mathf.Lerp(0.68f, 1.0f, dirt * amplitude * 5.0f));
                     float metallic = Mathf.Clamp01(Mathf.Lerp(1.0f, 0.72f, dirt * amplitude * 4.0f));
                     byte r = 255;
@@ -114,7 +114,7 @@ namespace DeepOrbitValidation
                 }
             }
             texture.SetPixels32(pixels);
-            texture.Apply(false, false);
+            texture.Apply(true, false);
             return texture;
         }
 
@@ -123,7 +123,7 @@ namespace DeepOrbitValidation
         {
             const int width = 1024;
             const int height = 512;
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false, false)
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true, false)
             {
                 name = "validation procedural earth ocean cloud texture",
                 wrapMode = TextureWrapMode.Repeat,
@@ -158,7 +158,7 @@ namespace DeepOrbitValidation
                 }
             }
             texture.SetPixels32(pixels);
-            texture.Apply(false, false);
+            texture.Apply(true, false);
             return texture;
         }
 

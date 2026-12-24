@@ -198,13 +198,13 @@ assembly_rear_panels_closed_bay = inst(_rear_panel_proto,
 # Raised panel subdivision witnesses on closed and service-bay armor. They are
 # intentionally attached only where continuous front armor exists; open habitat arcs
 # use lattice/deck structure instead.
-_panel_hoop_seam_inner_proto = arc_pipe(51.30,front_y-0.20,-13.55,13.55,0.15)
+_panel_hoop_seam_inner_proto = arc_pipe(51.30,front_y-0.20,-13.55,13.55,0.075)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
 assembly_panel_hoop_seams_inner = inst(_panel_hoop_seam_inner_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
   name="assembly_panel_hoop_seam_inner",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
-_panel_hoop_seam_outer_proto = arc_pipe(56.70,front_y-0.20,-13.55,13.55,0.15)
+_panel_hoop_seam_outer_proto = arc_pipe(56.70,front_y-0.20,-13.55,13.55,0.075)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
 assembly_panel_hoop_seams_outer = inst(_panel_hoop_seam_outer_proto,
   at=_closed_bay_ats,
@@ -853,19 +853,19 @@ assembly_panel_radial_seams_outer_extra = inst(_panel_radial_seam_outer_proto,
 # Rear armor receives the same manufacturing logic as the front skin. Earlier passes
 # detailed only the front annular face, but exterior cameras see both sides of the ring;
 # the resulting blank rear shells were one of the largest remaining toy-like artifacts.
-_rear_panel_hoop_inner_proto = arc_pipe(51.30,rear_y+0.20,-13.55,13.55,0.15)
+_rear_panel_hoop_inner_proto = arc_pipe(51.30,rear_y+0.20,-13.55,13.55,0.075)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
 assembly_rear_panel_hoop_seams_inner = inst(_rear_panel_hoop_inner_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
   name="assembly_rear_panel_hoop_seam_inner",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
-_rear_panel_hoop_mid_proto = arc_pipe(54.00,rear_y+0.20,-13.55,13.55,0.14)
+_rear_panel_hoop_mid_proto = arc_pipe(54.00,rear_y+0.20,-13.55,13.55,0.070)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
 assembly_rear_panel_hoop_seams_mid = inst(_rear_panel_hoop_mid_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
   name="assembly_rear_panel_hoop_seam_mid",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
-_rear_panel_hoop_outer_proto = arc_pipe(56.70,rear_y+0.20,-13.55,13.55,0.15)
+_rear_panel_hoop_outer_proto = arc_pipe(56.70,rear_y+0.20,-13.55,13.55,0.075)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
 assembly_rear_panel_hoop_seams_outer = inst(_rear_panel_hoop_outer_proto,
   at=_closed_bay_ats,
@@ -1099,32 +1099,32 @@ assembly_open_armor_shards_c = inst(_open_armor_shard_c_proto,
 # The cylindrical outer rim is paneled as a manufactured pressure hull rather than a
 # smooth extruded tire sidewall. Thin dark hoop lines are raised/recessed witness seams;
 # short axial seam strips are segmented so they remain robust hard-surface geometry.
-_outer_hoop_seam_front_proto = arc_pipe(ring_ro+0.045,-2.35,-13.80,13.80,0.160)
+_outer_hoop_seam_front_proto = arc_pipe(ring_ro+0.045,-2.35,-13.80,13.80,0.080)
   | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
 assembly_outer_hoop_seams_front = inst(_outer_hoop_seam_front_proto,
   at=_outer_closed_ats,
   rot=_outer_closed_rots,
   name="assembly_outer_hoop_seam_front",group="ghost_ring_assembly/rings/outer_rim/paneling")
-_outer_hoop_seam_mid_proto = arc_pipe(ring_ro+0.045,0.0,-13.80,13.80,0.160)
+_outer_hoop_seam_mid_proto = arc_pipe(ring_ro+0.045,0.0,-13.80,13.80,0.080)
   | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
 assembly_outer_hoop_seams_mid = inst(_outer_hoop_seam_mid_proto,
   at=_outer_closed_ats,
   rot=_outer_closed_rots,
   name="assembly_outer_hoop_seam_mid",group="ghost_ring_assembly/rings/outer_rim/paneling")
-_outer_hoop_seam_rear_proto = arc_pipe(ring_ro+0.045,2.35,-13.80,13.80,0.160)
+_outer_hoop_seam_rear_proto = arc_pipe(ring_ro+0.045,2.35,-13.80,13.80,0.080)
   | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
 assembly_outer_hoop_seams_rear = inst(_outer_hoop_seam_rear_proto,
   at=_outer_closed_ats,
   rot=_outer_closed_rots,
   name="assembly_outer_hoop_seam_rear",group="ghost_ring_assembly/rings/outer_rim/paneling")
 
-_outer_axial_seam_proto = box(0.11,2.65,0.46,at=(ring_ro+0.025,0,0))
+_outer_axial_seam_proto = box(0.09,2.65,0.20,at=(ring_ro+0.025,0,0))
   | bevel(all,0.020,segs=1)
   | mat("assembly_outer_axial_seam_steel",color=(0.20,0.21,0.20),metallic=0.76,roughness=0.40)
-_outer_axial_seam_front_proto = box(0.11,2.65,0.46,at=(ring_ro+0.025,-2.65,0))
+_outer_axial_seam_front_proto = box(0.09,2.65,0.20,at=(ring_ro+0.025,-2.65,0))
   | bevel(all,0.020,segs=1)
   | mat("assembly_outer_axial_seam_steel",color=(0.20,0.21,0.20),metallic=0.76,roughness=0.40)
-_outer_axial_seam_rear_proto = box(0.11,2.65,0.46,at=(ring_ro+0.025,2.65,0))
+_outer_axial_seam_rear_proto = box(0.09,2.65,0.20,at=(ring_ro+0.025,2.65,0))
   | bevel(all,0.020,segs=1)
   | mat("assembly_outer_axial_seam_steel",color=(0.20,0.21,0.20),metallic=0.76,roughness=0.40)
 assembly_outer_axial_seams_front = inst(_outer_axial_seam_front_proto,
@@ -1211,19 +1211,19 @@ assembly_inner_rims = inst(_inner_rim_proto,
   rot=_closed_bay_rots,
   name="assembly_inner_rim",group="ghost_ring_assembly/rings/inner_rim")
 
-_inner_hoop_seam_front_proto = arc_pipe(ring_ri-0.075,-2.35,-13.75,13.75,0.135)
+_inner_hoop_seam_front_proto = arc_pipe(ring_ri-0.075,-2.35,-13.75,13.75,0.070)
   | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
 assembly_inner_hoop_seams_front = inst(_inner_hoop_seam_front_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
   name="assembly_inner_hoop_seam_front",group="ghost_ring_assembly/rings/inner_rim/paneling")
-_inner_hoop_seam_mid_proto = arc_pipe(ring_ri-0.075,0.0,-13.75,13.75,0.135)
+_inner_hoop_seam_mid_proto = arc_pipe(ring_ri-0.075,0.0,-13.75,13.75,0.070)
   | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
 assembly_inner_hoop_seams_mid = inst(_inner_hoop_seam_mid_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
   name="assembly_inner_hoop_seam_mid",group="ghost_ring_assembly/rings/inner_rim/paneling")
-_inner_hoop_seam_rear_proto = arc_pipe(ring_ri-0.075,2.35,-13.75,13.75,0.135)
+_inner_hoop_seam_rear_proto = arc_pipe(ring_ri-0.075,2.35,-13.75,13.75,0.070)
   | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
 assembly_inner_hoop_seams_rear = inst(_inner_hoop_seam_rear_proto,
   at=_closed_bay_ats,
@@ -5886,100 +5886,149 @@ assembly_taper_packs_outer = inst(_taper_pack_outer_proto,
   rot=[(0,38,0),(0,218,0),(0,118,0),(0,298,0)],
   name="assembly_taper_pack_outer",group="ghost_ring_assembly/spine/end_extensions/equipment")
 
-# Exterior-facility witness geometry: simplified ochre tank clusters along the spine.
-# These are not replacements for the detailed tank master; they validate scale and placement.
-_tank_body_proto = cyl(1.45,8.60,segs=32,axis=y)
-  | mat("assembly_tank_ochre",color=tank_ochre,metallic=0.56,roughness=0.34)
+# Exterior-facility witness geometry: enlarged ochre pressure-vessel clusters along the spine.
+# Reference-01 uses these smooth gold/ochre tanks as major visual anchors between rings.
+# The prior validation tanks were too small and carried so many hoop collars that they read
+# as segmented copper pipe. This version uses larger smooth cylinders, sparse center collars
+# and slightly staggered paired rows while remaining a simplified assembly-scale proxy.
+_tank_body_proto = cyl(1.72,7.20,segs=32,axis=y)
+  | unwrap()
+  | mat("assembly_tank_ochre",color=tank_ochre,metallic=0.48,roughness=0.36)
 assembly_spine_tanks = inst(_tank_body_proto,
-  at=[(5.82,-29.0,1.10),(5.82,-20.0,1.10),(5.82,20.0,1.10),(5.82,29.0,1.10),
-      (6.22,-24.5,-0.70),(6.22,24.5,-0.70),
-      (-5.95,-29.0,0.95),(-5.95,-20.0,0.95),(-5.95,20.0,0.95),(-5.95,29.0,0.95)],
+  at=[
+       (6.15,-30.00,1.65),
+       (6.15,-20.00,1.65),
+       (6.15,20.00,1.65),
+       (6.15,30.00,1.65),
+       (6.05,-25.00,-2.15),
+       (6.05,25.00,-2.15),
+       (-6.15,-30.00,1.45),
+       (-6.15,-20.00,1.45),
+       (-6.15,20.00,1.45),
+       (-6.15,30.00,1.45),
+       (-6.05,-25.00,-1.95),
+       (-6.05,25.00,-1.95)],
   name="assembly_spine_tank",group="ghost_ring_assembly/exterior_facilities/tanks")
-_tank_dome_proto = sphere(1.45,segs=24)
-  | scale(1.0,0.34,1.0)
-  | mat("assembly_tank_dome_ivory",color=ivory_worn,metallic=0.46,roughness=0.42)
+_tank_dome_proto = sphere(1.72,segs=24)
+  | scale(1.0,0.32,1.0)
+  | mat("assembly_tank_dome_ochre",color=(0.50,0.30,0.070),metallic=0.42,roughness=0.42)
 assembly_spine_tank_domes_pos = inst(_tank_dome_proto,
-  at=[(5.82,-24.70,1.10),(5.82,-15.70,1.10),(5.82,24.30,1.10),(5.82,33.30,1.10),
-      (6.22,-20.20,-0.70),(6.22,28.80,-0.70),
-      (-5.95,-24.70,0.95),(-5.95,-15.70,0.95),(-5.95,24.30,0.95),(-5.95,33.30,0.95)],
+  at=[
+       (6.15,-25.20,1.65),
+       (6.15,-15.20,1.65),
+       (6.15,23.60,1.65),
+       (6.15,33.60,1.65),
+       (6.05,-20.20,-2.15),
+       (6.05,29.80,-2.15),
+       (-6.15,-25.20,1.45),
+       (-6.15,-15.20,1.45),
+       (-6.15,23.60,1.45),
+       (-6.15,33.60,1.45),
+       (-6.05,-20.20,-1.95),
+       (-6.05,29.80,-1.95)],
   name="assembly_spine_tank_dome_pos",group="ghost_ring_assembly/exterior_facilities/tanks")
 assembly_spine_tank_domes_neg = inst(_tank_dome_proto,
-  at=[(5.82,-33.30,1.10),(5.82,-24.30,1.10),(5.82,15.70,1.10),(5.82,24.70,1.10),
-      (6.22,-28.80,-0.70),(6.22,20.20,-0.70),
-      (-5.95,-33.30,0.95),(-5.95,-24.30,0.95),(-5.95,15.70,0.95),(-5.95,24.70,0.95)],
+  at=[
+       (6.15,-33.60,1.65),
+       (6.15,-23.60,1.65),
+       (6.15,15.20,1.65),
+       (6.15,25.20,1.65),
+       (6.05,-29.80,-2.15),
+       (6.05,20.20,-2.15),
+       (-6.15,-33.60,1.45),
+       (-6.15,-23.60,1.45),
+       (-6.15,15.20,1.45),
+       (-6.15,25.20,1.45),
+       (-6.05,-29.80,-1.95),
+       (-6.05,20.20,-1.95)],
   name="assembly_spine_tank_dome_neg",group="ghost_ring_assembly/exterior_facilities/tanks")
 
-_spine_tank_collar_proto = pipe(1.58,1.42,0.26,segs=28)
+_spine_tank_collar_proto = pipe(1.84,1.67,0.24,segs=28)
   | rot(90,0,0)
-  | mat("assembly_tank_collar_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+  | mat("assembly_tank_collar_dark",color=dark_steel,metallic=0.82,roughness=0.32)
 assembly_spine_tank_collars = inst(_spine_tank_collar_proto,
   at=[
-       (5.82,-31.72,1.10),
-       (5.82,-29.00,1.10),
-       (5.82,-26.28,1.10),
-       (5.82,-22.72,1.10),
-       (5.82,-20.00,1.10),
-       (5.82,-17.28,1.10),
-       (5.82,17.28,1.10),
-       (5.82,20.00,1.10),
-       (5.82,22.72,1.10),
-       (5.82,26.28,1.10),
-       (5.82,29.00,1.10),
-       (5.82,31.72,1.10),
-       (6.22,-27.22,-0.70),
-       (6.22,-24.50,-0.70),
-       (6.22,-21.78,-0.70),
-       (6.22,21.78,-0.70),
-       (6.22,24.50,-0.70),
-       (6.22,27.22,-0.70),
-       (-5.95,-31.72,0.95),
-       (-5.95,-29.00,0.95),
-       (-5.95,-26.28,0.95),
-       (-5.95,-22.72,0.95),
-       (-5.95,-20.00,0.95),
-       (-5.95,-17.28,0.95),
-       (-5.95,17.28,0.95),
-       (-5.95,20.00,0.95),
-       (-5.95,22.72,0.95),
-       (-5.95,26.28,0.95),
-       (-5.95,29.00,0.95),
-       (-5.95,31.72,0.95)],
+       (6.15,-30.00,1.65),
+       (6.15,-20.00,1.65),
+       (6.15,20.00,1.65),
+       (6.15,30.00,1.65),
+       (6.05,-25.00,-2.15),
+       (6.05,25.00,-2.15),
+       (-6.15,-30.00,1.45),
+       (-6.15,-20.00,1.45),
+       (-6.15,20.00,1.45),
+       (-6.15,30.00,1.45),
+       (-6.05,-25.00,-1.95),
+       (-6.05,25.00,-1.95)],
   name="assembly_spine_tank_collar",group="ghost_ring_assembly/exterior_facilities/tanks/racks")
-_spine_tank_valve_proto = cyl(0.24,0.54,segs=16,axis=y)
-  | mat("assembly_tank_valve_steel",color=bright_steel,metallic=0.88,roughness=0.28)
-assembly_spine_tank_valves = inst(_spine_tank_valve_proto,
+
+_tank_support_pos_main_proto = tube([(4.35,0.0,0.40),(5.30,0.0,1.20)],r=0.16)
+  | mat("assembly_tank_support_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+assembly_tank_supports_positive_main = inst(_tank_support_pos_main_proto,
   at=[
-       (5.82,-33.32,1.10),
-       (5.82,-24.68,1.10),
-       (5.82,-24.32,1.10),
-       (5.82,-15.68,1.10),
-       (5.82,15.68,1.10),
-       (5.82,24.32,1.10),
-       (5.82,24.68,1.10),
-       (5.82,33.32,1.10),
-       (6.22,-28.82,-0.70),
-       (6.22,-20.18,-0.70),
-       (6.22,20.18,-0.70),
-       (6.22,28.82,-0.70),
-       (-5.95,-33.32,0.95),
-       (-5.95,-24.68,0.95),
-       (-5.95,-24.32,0.95),
-       (-5.95,-15.68,0.95),
-       (-5.95,15.68,0.95),
-       (-5.95,24.32,0.95),
-       (-5.95,24.68,0.95),
-       (-5.95,33.32,0.95)],
-  name="assembly_spine_tank_valve",group="ghost_ring_assembly/exterior_facilities/tanks/valves")
-_tank_support_pos_proto = tube([(4.58,0.0,0.82),(5.72,0.0,1.05)],r=0.15)
+       (6.15,-30.00,1.65),
+       (6.15,-20.00,1.65),
+       (6.15,20.00,1.65),
+       (6.15,30.00,1.65)],
+  name="assembly_tank_support_positive_main",group="ghost_ring_assembly/exterior_facilities/tanks/supports")
+_tank_support_pos_stagger_proto = tube([(4.30,0.0,-0.45),(5.20,0.0,-1.65)],r=0.15)
   | mat("assembly_tank_support_steel",color=worn_steel,metallic=0.86,roughness=0.30)
-assembly_tank_supports_positive = inst(_tank_support_pos_proto,
-  at=[(0,-29.0,0),(0,-20.0,0),(0,20.0,0),(0,29.0,0),(0,-24.5,0),(0,24.5,0)],
-  name="assembly_tank_support_positive",group="ghost_ring_assembly/exterior_facilities/tanks/supports")
-_tank_support_neg_proto = tube([(-4.58,0.0,0.76),(-5.72,0.0,0.92)],r=0.15)
+assembly_tank_supports_positive_staggered = inst(_tank_support_pos_stagger_proto,
+  at=[
+       (6.05,-25.00,-2.15),
+       (6.05,25.00,-2.15)],
+  name="assembly_tank_support_positive_staggered",group="ghost_ring_assembly/exterior_facilities/tanks/supports")
+_tank_support_neg_main_proto = tube([(-4.35,0.0,0.35),(-5.30,0.0,1.10)],r=0.16)
   | mat("assembly_tank_support_steel",color=worn_steel,metallic=0.86,roughness=0.30)
-assembly_tank_supports_negative = inst(_tank_support_neg_proto,
-  at=[(0,-29.0,0),(0,-20.0,0),(0,20.0,0),(0,29.0,0)],
-  name="assembly_tank_support_negative",group="ghost_ring_assembly/exterior_facilities/tanks/supports")
+assembly_tank_supports_negative_main = inst(_tank_support_neg_main_proto,
+  at=[
+       (-6.15,-30.00,1.45),
+       (-6.15,-20.00,1.45),
+       (-6.15,20.00,1.45),
+       (-6.15,30.00,1.45)],
+  name="assembly_tank_support_negative_main",group="ghost_ring_assembly/exterior_facilities/tanks/supports")
+_tank_support_neg_stagger_proto = tube([(-4.30,0.0,-0.42),(-5.20,0.0,-1.48)],r=0.15)
+  | mat("assembly_tank_support_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+assembly_tank_supports_negative_staggered = inst(_tank_support_neg_stagger_proto,
+  at=[
+       (-6.05,-25.00,-1.95),
+       (-6.05,25.00,-1.95)],
+  name="assembly_tank_support_negative_staggered",group="ghost_ring_assembly/exterior_facilities/tanks/supports")
+
+# Small end valves and short manifold necks preserve equipment scale without reintroducing
+# the dense hoop segmentation that made the earlier tanks read as pipe sections.
+_spine_tank_valve_proto = cyl(0.25,0.62,segs=16,axis=y)
+  | mat("assembly_tank_valve_steel",color=bright_steel,metallic=0.86,roughness=0.30)
+assembly_spine_tank_valves_pos = inst(_spine_tank_valve_proto,
+  at=[
+       (6.15,-24.82,1.65),
+       (6.15,-14.82,1.65),
+       (6.15,23.98,1.65),
+       (6.15,33.98,1.65),
+       (6.05,-19.82,-2.15),
+       (6.05,30.18,-2.15),
+       (-6.15,-24.82,1.45),
+       (-6.15,-14.82,1.45),
+       (-6.15,23.98,1.45),
+       (-6.15,33.98,1.45),
+       (-6.05,-19.82,-1.95),
+       (-6.05,30.18,-1.95)],
+  name="assembly_spine_tank_valve_pos",group="ghost_ring_assembly/exterior_facilities/tanks/valves")
+assembly_spine_tank_valves_neg = inst(_spine_tank_valve_proto,
+  at=[
+       (6.15,-33.98,1.65),
+       (6.15,-23.98,1.65),
+       (6.15,14.82,1.65),
+       (6.15,24.82,1.65),
+       (6.05,-30.18,-2.15),
+       (6.05,19.82,-2.15),
+       (-6.15,-33.98,1.45),
+       (-6.15,-23.98,1.45),
+       (-6.15,14.82,1.45),
+       (-6.15,24.82,1.45),
+       (-6.05,-30.18,-1.95),
+       (-6.05,19.82,-1.95)],
+  name="assembly_spine_tank_valve_neg",group="ghost_ring_assembly/exterior_facilities/tanks/valves")
 
 # Large ring-mounted propellant/service tank pairs. Reference-01 uses ochre cylindrical
 # tanks as important visual anchors near the inhabited rings; the smaller spine rack

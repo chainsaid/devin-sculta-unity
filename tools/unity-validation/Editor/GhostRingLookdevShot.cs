@@ -157,7 +157,7 @@ namespace DeepOrbitValidation
             atmosphere.name = "ghost ring validation thin atmosphere shell";
             atmosphere.transform.SetParent(root.transform, false);
             atmosphere.transform.position = earth.transform.position;
-            atmosphere.transform.localScale = Vector3.one * 1220f;
+            atmosphere.transform.localScale = Vector3.one * 1260f;
             var atmosphereCollider = atmosphere.GetComponent<Collider>();
             if (atmosphereCollider != null)
                 UnityEngine.Object.DestroyImmediate(atmosphereCollider);
@@ -271,8 +271,8 @@ namespace DeepOrbitValidation
             var cache = new Dictionary<string, Material>();
             var agingTextures = new AgingTextures
             {
-                Heavy = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation heavy hull grime", 2311, 0.32f),
-                HeavyMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation heavy hull roughness", 2311, 0.32f),
+                Heavy = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation heavy hull grime", 2311, 0.22f),
+                HeavyMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation heavy hull roughness", 2311, 0.22f),
                 Medium = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation medium industrial grime", 7331, 0.12f),
                 MediumMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation medium industrial roughness", 7331, 0.12f),
                 Subtle = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation subtle metal grime", 9173, 0.08f),
@@ -365,7 +365,7 @@ namespace DeepOrbitValidation
                 return false;
             if (n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover"))
             {
-                uvScale = 0.34f;
+                uvScale = 0.12f;
                 texture = textures.Heavy;
                 mrTexture = textures.HeavyMr;
                 return true;
@@ -416,12 +416,12 @@ namespace DeepOrbitValidation
             bool copper = n.Contains("copper") || n.Contains("pipe_red") || n.Contains("cable_red");
             bool tankCap = n.Contains("ring_tank_dome") || n.Contains("ring_tank_aux_cap");
             bool tankEquipment = n.Contains("tank_ochre") || n.Contains("ring_tank_aux_ochre") ||
-                n.Contains("cargo_canister_ochre") || n.Contains("open_equipment_ochre");
+                n.Contains("cargo_canister_ochre") || n.Contains("open_equipment_ochre") || n.Contains("tank_dome_ochre");
             bool habitatArchitecture = n.Contains("assembly_hab_");
             bool vegetation = n.Contains("vegetation") || n.Contains("park") || n.Contains("green_glass") || n.Contains("_veg_") || n.Contains("_garden");
             bool rubber = n.Contains("rubber") || n.Contains("black");
 
-            float valueJitter = Mathf.Lerp(0.86f, 1.08f, hash);
+            float valueJitter = Mathf.Lerp(0.90f, 1.055f, hash);
             float hueWarmth = Mathf.Lerp(-0.035f, 0.035f, StableHash01(source.name + "warm" + bucket));
             Color tuned = baseColor;
 
@@ -491,12 +491,12 @@ namespace DeepOrbitValidation
             else if (tankEquipment)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.94f, 1.12f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.90f, 1.08f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.62f, 0.80f, hash)),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(1.08f, 1.22f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(1.00f, 1.14f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.62f, 0.76f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.18f, 0.30f, hash));
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.42f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.10f, 0.20f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.34f, 0.46f, hash));
             }
             else if (copper)
             {
@@ -637,7 +637,7 @@ namespace DeepOrbitValidation
             var camera = cameraGo.AddComponent<Camera>();
             camera.fieldOfView = fov;
             camera.nearClipPlane = 0.05f;
-            camera.farClipPlane = 900f;
+            camera.farClipPlane = 2000f;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.0015f, 0.0025f, 0.006f, 1.0f);
             camera.allowHDR = true;

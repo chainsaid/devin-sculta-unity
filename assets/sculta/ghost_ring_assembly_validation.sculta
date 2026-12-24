@@ -3285,6 +3285,151 @@ _hab_outer_high_rots = [
 # Reference-01's open rings are not flat shelving; they contain overlapping multi-story
 # urban masses. These larger clusters remain assembly-scale hard-surface witnesses and
 # intentionally intersect the decks/primary blocks as embedded construction.
+_hab_high_ats_skip0 = [(0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)]
+_hab_high_ats_skip1 = [(0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)]
+_hab_high_ats_skip2 = [(0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)]
+_hab_inner_high_rots_skip0 = [(0,-61.20,0),
+       (0,-88.80,0),
+       (0,-244.40,0),
+       (0,-270.80,0),
+       (0,-109.80,0),
+       (0,-140.40,0),
+       (0,-196.40,0),
+       (0,-289.40,0),
+       (0,-190.20,0),
+       (0,-224.60,0),
+       (0,-279.20,0),
+       (0,-40.60,0)]
+_hab_inner_high_rots_skip1 = [(0,-36.40,0),
+       (0,-88.80,0),
+       (0,-123.60,0),
+       (0,-270.80,0),
+       (0,-80.60,0),
+       (0,-140.40,0),
+       (0,-174.20,0),
+       (0,-289.40,0),
+       (0,-158.80,0),
+       (0,-224.60,0),
+       (0,-250.40,0),
+       (0,-40.60,0)]
+_hab_inner_high_rots_skip2 = [(0,-36.40,0),
+       (0,-61.20,0),
+       (0,-123.60,0),
+       (0,-244.40,0),
+       (0,-80.60,0),
+       (0,-109.80,0),
+       (0,-174.20,0),
+       (0,-196.40,0),
+       (0,-158.80,0),
+       (0,-190.20,0),
+       (0,-250.40,0),
+       (0,-279.20,0)]
+_hab_mid_high_rots_skip0 = [(0,-64.40,0),
+       (0,-94.60,0),
+       (0,-239.60,0),
+       (0,-266.20,0),
+       (0,-112.40,0),
+       (0,-135.20,0),
+       (0,-204.20,0),
+       (0,-292.60,0),
+       (0,-186.60,0),
+       (0,-219.20,0),
+       (0,-284.80,0),
+       (0,-36.80,0)]
+_hab_mid_high_rots_skip1 = [(0,-29.80,0),
+       (0,-94.60,0),
+       (0,-116.80,0),
+       (0,-266.20,0),
+       (0,-86.80,0),
+       (0,-135.20,0),
+       (0,-166.80,0),
+       (0,-292.60,0),
+       (0,-164.40,0),
+       (0,-219.20,0),
+       (0,-254.20,0),
+       (0,-36.80,0)]
+_hab_mid_high_rots_skip2 = [(0,-29.80,0),
+       (0,-64.40,0),
+       (0,-116.80,0),
+       (0,-239.60,0),
+       (0,-86.80,0),
+       (0,-112.40,0),
+       (0,-166.80,0),
+       (0,-204.20,0),
+       (0,-164.40,0),
+       (0,-186.60,0),
+       (0,-254.20,0),
+       (0,-284.80,0)]
+_hab_outer_high_rots_skip0 = [(0,-59.60,0),
+       (0,-90.40,0),
+       (0,-243.20,0),
+       (0,-273.60,0),
+       (0,-106.20,0),
+       (0,-142.40,0),
+       (0,-199.60,0),
+       (0,-287.80,0),
+       (0,-193.40,0),
+       (0,-221.20,0),
+       (0,-280.60,0),
+       (0,-42.40,0)]
+_hab_outer_high_rots_skip1 = [(0,-33.20,0),
+       (0,-90.40,0),
+       (0,-121.60,0),
+       (0,-273.60,0),
+       (0,-78.40,0),
+       (0,-142.40,0),
+       (0,-169.60,0),
+       (0,-287.80,0),
+       (0,-160.20,0),
+       (0,-221.20,0),
+       (0,-247.60,0),
+       (0,-42.40,0)]
+_hab_outer_high_rots_skip2 = [(0,-33.20,0),
+       (0,-59.60,0),
+       (0,-121.60,0),
+       (0,-243.20,0),
+       (0,-78.40,0),
+       (0,-106.20,0),
+       (0,-169.60,0),
+       (0,-199.60,0),
+       (0,-160.20,0),
+       (0,-193.40,0),
+       (0,-247.60,0),
+       (0,-280.60,0)]
+
 _hab_inner_high_cluster_proto = union([
   box(4.46,2.36,3.24,at=(50.00,-1.78,-1.52)),
   box(3.76,2.98,2.54,at=(50.24,-0.29,0.80)),
@@ -3324,14 +3469,14 @@ assembly_hab_outer_high_clusters = inst(_hab_outer_high_cluster_proto,
 _hab_inner_high_axial_recess_0_proto = box(0.32,0.07,0.50,at=(49.20,-0.585,-2.10))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_inner_high_axial_recesses_0 = inst(_hab_inner_high_axial_recess_0_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_inner_high_rots_skip0,
   name="assembly_inner_high_axial_recess_0_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_inner_high_axial_window_0_proto = box(0.23,0.08,0.36,at=(49.20,-0.535,-2.10))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_inner_high_axial_windows_0 = inst(_hab_inner_high_axial_window_0_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_inner_high_rots_skip0,
   name="assembly_inner_high_axial_window_0_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_inner_high_axial_recess_1_proto = box(0.32,0.07,0.50,at=(49.20,-0.585,-0.94))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3342,20 +3487,20 @@ assembly_inner_high_axial_recesses_1 = inst(_hab_inner_high_axial_recess_1_proto
 _hab_inner_high_axial_window_1_proto = box(0.23,0.08,0.36,at=(49.20,-0.535,-0.94))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_inner_high_axial_windows_1 = inst(_hab_inner_high_axial_window_1_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_high_rots_skip1,
   name="assembly_inner_high_axial_window_1_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_inner_high_axial_recess_2_proto = box(0.32,0.07,0.50,at=(50.80,-0.585,-2.10))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_inner_high_axial_recesses_2 = inst(_hab_inner_high_axial_recess_2_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_inner_high_rots_skip2,
   name="assembly_inner_high_axial_recess_2_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_inner_high_axial_window_2_proto = box(0.23,0.08,0.36,at=(50.80,-0.535,-2.10))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_inner_high_axial_windows_2 = inst(_hab_inner_high_axial_window_2_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_inner_high_rots_skip2,
   name="assembly_inner_high_axial_window_2_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_inner_high_axial_recess_3_proto = box(0.32,0.07,0.50,at=(50.80,-0.585,-0.94))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3366,20 +3511,20 @@ assembly_inner_high_axial_recesses_3 = inst(_hab_inner_high_axial_recess_3_proto
 _hab_inner_high_axial_window_3_proto = box(0.23,0.08,0.36,at=(50.80,-0.535,-0.94))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_inner_high_axial_windows_3 = inst(_hab_inner_high_axial_window_3_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_inner_high_rots_skip0,
   name="assembly_inner_high_axial_window_3_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_inner_high_axial_recess_4_proto = box(0.32,0.07,0.50,at=(49.56,-1.795,0.34))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_inner_high_axial_recesses_4 = inst(_hab_inner_high_axial_recess_4_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_high_rots_skip1,
   name="assembly_inner_high_axial_recess_4_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_inner_high_axial_window_4_proto = box(0.23,0.08,0.36,at=(49.56,-1.845,0.34))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_inner_high_axial_windows_4 = inst(_hab_inner_high_axial_window_4_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_high_rots_skip1,
   name="assembly_inner_high_axial_window_4_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_inner_high_axial_recess_5_proto = box(0.32,0.07,0.50,at=(49.56,-1.795,1.26))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3390,20 +3535,20 @@ assembly_inner_high_axial_recesses_5 = inst(_hab_inner_high_axial_recess_5_proto
 _hab_inner_high_axial_window_5_proto = box(0.23,0.08,0.36,at=(49.56,-1.845,1.26))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_inner_high_axial_windows_5 = inst(_hab_inner_high_axial_window_5_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_inner_high_rots_skip2,
   name="assembly_inner_high_axial_window_5_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_inner_high_axial_recess_6_proto = box(0.32,0.07,0.50,at=(50.92,-1.795,0.34))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_inner_high_axial_recesses_6 = inst(_hab_inner_high_axial_recess_6_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_inner_high_rots_skip0,
   name="assembly_inner_high_axial_recess_6_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_inner_high_axial_window_6_proto = box(0.23,0.08,0.36,at=(50.92,-1.845,0.34))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_inner_high_axial_windows_6 = inst(_hab_inner_high_axial_window_6_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_inner_high_rots_skip0,
   name="assembly_inner_high_axial_window_6_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_inner_high_axial_recess_7_proto = box(0.32,0.07,0.50,at=(50.92,-1.795,1.26))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3414,20 +3559,20 @@ assembly_inner_high_axial_recesses_7 = inst(_hab_inner_high_axial_recess_7_proto
 _hab_inner_high_axial_window_7_proto = box(0.23,0.08,0.36,at=(50.92,-1.845,1.26))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_inner_high_axial_windows_7 = inst(_hab_inner_high_axial_window_7_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_high_rots_skip1,
   name="assembly_inner_high_axial_window_7_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_inner_high_axial_recess_8_proto = box(0.32,0.07,0.50,at=(49.98,2.000,2.03))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_inner_high_axial_recesses_8 = inst(_hab_inner_high_axial_recess_8_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_inner_high_rots_skip2,
   name="assembly_inner_high_axial_recess_8_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_inner_high_axial_window_8_proto = box(0.23,0.08,0.36,at=(49.98,2.050,2.03))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_inner_high_axial_windows_8 = inst(_hab_inner_high_axial_window_8_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_inner_high_rots_skip2,
   name="assembly_inner_high_axial_window_8_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_inner_high_axial_recess_9_proto = box(0.32,0.07,0.50,at=(49.98,2.000,2.75))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3438,20 +3583,20 @@ assembly_inner_high_axial_recesses_9 = inst(_hab_inner_high_axial_recess_9_proto
 _hab_inner_high_axial_window_9_proto = box(0.23,0.08,0.36,at=(49.98,2.050,2.75))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_inner_high_axial_windows_9 = inst(_hab_inner_high_axial_window_9_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_inner_high_rots_skip0,
   name="assembly_inner_high_axial_window_9_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_inner_high_axial_recess_10_proto = box(0.32,0.07,0.50,at=(51.06,2.000,2.03))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_inner_high_axial_recesses_10 = inst(_hab_inner_high_axial_recess_10_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_high_rots_skip1,
   name="assembly_inner_high_axial_recess_10_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_inner_high_axial_window_10_proto = box(0.23,0.08,0.36,at=(51.06,2.050,2.03))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_inner_high_axial_windows_10 = inst(_hab_inner_high_axial_window_10_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_high_rots_skip1,
   name="assembly_inner_high_axial_window_10_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_inner_high_axial_recess_11_proto = box(0.32,0.07,0.50,at=(51.06,2.000,2.75))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3462,20 +3607,20 @@ assembly_inner_high_axial_recesses_11 = inst(_hab_inner_high_axial_recess_11_pro
 _hab_inner_high_axial_window_11_proto = box(0.23,0.08,0.36,at=(51.06,2.050,2.75))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_inner_high_axial_windows_11 = inst(_hab_inner_high_axial_window_11_proto,
-  at=_open_angle_ats,
-  rot=_hab_inner_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_inner_high_rots_skip2,
   name="assembly_inner_high_axial_window_11_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_0_proto = box(0.32,0.07,0.50,at=(51.69,-2.615,-2.77))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_mid_high_axial_recesses_0 = inst(_hab_mid_high_axial_recess_0_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_high_rots_skip0,
   name="assembly_mid_high_axial_recess_0_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_mid_high_axial_window_0_proto = box(0.23,0.08,0.36,at=(51.69,-2.665,-2.77))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_mid_high_axial_windows_0 = inst(_hab_mid_high_axial_window_0_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_high_rots_skip0,
   name="assembly_mid_high_axial_window_0_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_1_proto = box(0.32,0.07,0.50,at=(51.69,-2.615,-1.29))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3486,20 +3631,20 @@ assembly_mid_high_axial_recesses_1 = inst(_hab_mid_high_axial_recess_1_proto,
 _hab_mid_high_axial_window_1_proto = box(0.23,0.08,0.36,at=(51.69,-2.665,-1.29))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_mid_high_axial_windows_1 = inst(_hab_mid_high_axial_window_1_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_mid_high_rots_skip1,
   name="assembly_mid_high_axial_window_1_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_2_proto = box(0.32,0.07,0.50,at=(53.61,-2.615,-2.77))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_mid_high_axial_recesses_2 = inst(_hab_mid_high_axial_recess_2_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_high_rots_skip2,
   name="assembly_mid_high_axial_recess_2_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_mid_high_axial_window_2_proto = box(0.23,0.08,0.36,at=(53.61,-2.665,-2.77))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_mid_high_axial_windows_2 = inst(_hab_mid_high_axial_window_2_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_high_rots_skip2,
   name="assembly_mid_high_axial_window_2_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_3_proto = box(0.32,0.07,0.50,at=(53.61,-2.615,-1.29))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3510,20 +3655,20 @@ assembly_mid_high_axial_recesses_3 = inst(_hab_mid_high_axial_recess_3_proto,
 _hab_mid_high_axial_window_3_proto = box(0.23,0.08,0.36,at=(53.61,-2.665,-1.29))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_mid_high_axial_windows_3 = inst(_hab_mid_high_axial_window_3_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_high_rots_skip0,
   name="assembly_mid_high_axial_window_3_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_4_proto = box(0.32,0.07,0.50,at=(52.10,1.745,-0.06))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_mid_high_axial_recesses_4 = inst(_hab_mid_high_axial_recess_4_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_mid_high_rots_skip1,
   name="assembly_mid_high_axial_recess_4_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_mid_high_axial_window_4_proto = box(0.23,0.08,0.36,at=(52.10,1.795,-0.06))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_mid_high_axial_windows_4 = inst(_hab_mid_high_axial_window_4_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_mid_high_rots_skip1,
   name="assembly_mid_high_axial_window_4_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_5_proto = box(0.32,0.07,0.50,at=(52.10,1.745,1.08))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3534,20 +3679,20 @@ assembly_mid_high_axial_recesses_5 = inst(_hab_mid_high_axial_recess_5_proto,
 _hab_mid_high_axial_window_5_proto = box(0.23,0.08,0.36,at=(52.10,1.795,1.08))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_mid_high_axial_windows_5 = inst(_hab_mid_high_axial_window_5_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_high_rots_skip2,
   name="assembly_mid_high_axial_window_5_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_6_proto = box(0.32,0.07,0.50,at=(53.70,1.745,-0.06))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_mid_high_axial_recesses_6 = inst(_hab_mid_high_axial_recess_6_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_high_rots_skip0,
   name="assembly_mid_high_axial_recess_6_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_mid_high_axial_window_6_proto = box(0.23,0.08,0.36,at=(53.70,1.795,-0.06))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_mid_high_axial_windows_6 = inst(_hab_mid_high_axial_window_6_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_high_rots_skip0,
   name="assembly_mid_high_axial_window_6_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_7_proto = box(0.32,0.07,0.50,at=(53.70,1.745,1.08))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3558,20 +3703,20 @@ assembly_mid_high_axial_recesses_7 = inst(_hab_mid_high_axial_recess_7_proto,
 _hab_mid_high_axial_window_7_proto = box(0.23,0.08,0.36,at=(53.70,1.795,1.08))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_mid_high_axial_windows_7 = inst(_hab_mid_high_axial_window_7_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_mid_high_rots_skip1,
   name="assembly_mid_high_axial_window_7_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_8_proto = box(0.32,0.07,0.50,at=(52.39,-0.400,2.08))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_mid_high_axial_recesses_8 = inst(_hab_mid_high_axial_recess_8_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_high_rots_skip2,
   name="assembly_mid_high_axial_recess_8_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_mid_high_axial_window_8_proto = box(0.23,0.08,0.36,at=(52.39,-0.450,2.08))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_mid_high_axial_windows_8 = inst(_hab_mid_high_axial_window_8_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_high_rots_skip2,
   name="assembly_mid_high_axial_window_8_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_9_proto = box(0.32,0.07,0.50,at=(52.39,-0.400,3.00))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3582,20 +3727,20 @@ assembly_mid_high_axial_recesses_9 = inst(_hab_mid_high_axial_recess_9_proto,
 _hab_mid_high_axial_window_9_proto = box(0.23,0.08,0.36,at=(52.39,-0.450,3.00))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_mid_high_axial_windows_9 = inst(_hab_mid_high_axial_window_9_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_high_rots_skip0,
   name="assembly_mid_high_axial_window_9_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_10_proto = box(0.32,0.07,0.50,at=(53.71,-0.400,2.08))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_mid_high_axial_recesses_10 = inst(_hab_mid_high_axial_recess_10_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_mid_high_rots_skip1,
   name="assembly_mid_high_axial_recess_10_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_mid_high_axial_window_10_proto = box(0.23,0.08,0.36,at=(53.71,-0.450,2.08))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_mid_high_axial_windows_10 = inst(_hab_mid_high_axial_window_10_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_mid_high_rots_skip1,
   name="assembly_mid_high_axial_window_10_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_11_proto = box(0.32,0.07,0.50,at=(53.71,-0.400,3.00))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3606,20 +3751,20 @@ assembly_mid_high_axial_recesses_11 = inst(_hab_mid_high_axial_recess_11_proto,
 _hab_mid_high_axial_window_11_proto = box(0.23,0.08,0.36,at=(53.71,-0.450,3.00))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_mid_high_axial_windows_11 = inst(_hab_mid_high_axial_window_11_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_high_rots_skip2,
   name="assembly_mid_high_axial_window_11_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_12_proto = box(0.32,0.07,0.50,at=(52.83,0.895,3.66))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_mid_high_axial_recesses_12 = inst(_hab_mid_high_axial_recess_12_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_high_rots_skip0,
   name="assembly_mid_high_axial_recess_12_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_mid_high_axial_window_12_proto = box(0.23,0.08,0.36,at=(52.83,0.945,3.66))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_mid_high_axial_windows_12 = inst(_hab_mid_high_axial_window_12_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_high_rots_skip0,
   name="assembly_mid_high_axial_window_12_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_13_proto = box(0.32,0.07,0.50,at=(52.83,0.895,4.32))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3630,20 +3775,20 @@ assembly_mid_high_axial_recesses_13 = inst(_hab_mid_high_axial_recess_13_proto,
 _hab_mid_high_axial_window_13_proto = box(0.23,0.08,0.36,at=(52.83,0.945,4.32))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_mid_high_axial_windows_13 = inst(_hab_mid_high_axial_window_13_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_mid_high_rots_skip1,
   name="assembly_mid_high_axial_window_13_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_14_proto = box(0.32,0.07,0.50,at=(53.81,0.895,3.66))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_mid_high_axial_recesses_14 = inst(_hab_mid_high_axial_recess_14_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_high_rots_skip2,
   name="assembly_mid_high_axial_recess_14_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_mid_high_axial_window_14_proto = box(0.23,0.08,0.36,at=(53.81,0.945,3.66))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_mid_high_axial_windows_14 = inst(_hab_mid_high_axial_window_14_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_high_rots_skip2,
   name="assembly_mid_high_axial_window_14_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_mid_high_axial_recess_15_proto = box(0.32,0.07,0.50,at=(53.81,0.895,4.32))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3654,20 +3799,20 @@ assembly_mid_high_axial_recesses_15 = inst(_hab_mid_high_axial_recess_15_proto,
 _hab_mid_high_axial_window_15_proto = box(0.23,0.08,0.36,at=(53.81,0.945,4.32))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_mid_high_axial_windows_15 = inst(_hab_mid_high_axial_window_15_proto,
-  at=_open_angle_ats,
-  rot=_hab_mid_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_high_rots_skip0,
   name="assembly_mid_high_axial_window_15_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_0_proto = box(0.32,0.07,0.50,at=(54.35,-0.080,-2.24))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_outer_high_axial_recesses_0 = inst(_hab_outer_high_axial_recess_0_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_high_rots_skip0,
   name="assembly_outer_high_axial_recess_0_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_outer_high_axial_window_0_proto = box(0.23,0.08,0.36,at=(54.35,-0.030,-2.24))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_outer_high_axial_windows_0 = inst(_hab_outer_high_axial_window_0_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_high_rots_skip0,
   name="assembly_outer_high_axial_window_0_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_1_proto = box(0.32,0.07,0.50,at=(54.35,-0.080,-0.94))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3678,20 +3823,20 @@ assembly_outer_high_axial_recesses_1 = inst(_hab_outer_high_axial_recess_1_proto
 _hab_outer_high_axial_window_1_proto = box(0.23,0.08,0.36,at=(54.35,-0.030,-0.94))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_outer_high_axial_windows_1 = inst(_hab_outer_high_axial_window_1_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_outer_high_rots_skip1,
   name="assembly_outer_high_axial_window_1_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_2_proto = box(0.32,0.07,0.50,at=(56.05,-0.080,-2.24))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_outer_high_axial_recesses_2 = inst(_hab_outer_high_axial_recess_2_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_outer_high_rots_skip2,
   name="assembly_outer_high_axial_recess_2_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_outer_high_axial_window_2_proto = box(0.23,0.08,0.36,at=(56.05,-0.030,-2.24))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_outer_high_axial_windows_2 = inst(_hab_outer_high_axial_window_2_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_outer_high_rots_skip2,
   name="assembly_outer_high_axial_window_2_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_3_proto = box(0.32,0.07,0.50,at=(56.05,-0.080,-0.94))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3702,20 +3847,20 @@ assembly_outer_high_axial_recesses_3 = inst(_hab_outer_high_axial_recess_3_proto
 _hab_outer_high_axial_window_3_proto = box(0.23,0.08,0.36,at=(56.05,-0.030,-0.94))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_outer_high_axial_windows_3 = inst(_hab_outer_high_axial_window_3_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_high_rots_skip0,
   name="assembly_outer_high_axial_window_3_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_4_proto = box(0.32,0.07,0.50,at=(54.71,-1.605,0.31))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_outer_high_axial_recesses_4 = inst(_hab_outer_high_axial_recess_4_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_outer_high_rots_skip1,
   name="assembly_outer_high_axial_recess_4_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_outer_high_axial_window_4_proto = box(0.23,0.08,0.36,at=(54.71,-1.655,0.31))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_outer_high_axial_windows_4 = inst(_hab_outer_high_axial_window_4_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_outer_high_rots_skip1,
   name="assembly_outer_high_axial_window_4_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_5_proto = box(0.32,0.07,0.50,at=(54.71,-1.605,1.29))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3726,20 +3871,20 @@ assembly_outer_high_axial_recesses_5 = inst(_hab_outer_high_axial_recess_5_proto
 _hab_outer_high_axial_window_5_proto = box(0.23,0.08,0.36,at=(54.71,-1.655,1.29))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_outer_high_axial_windows_5 = inst(_hab_outer_high_axial_window_5_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_outer_high_rots_skip2,
   name="assembly_outer_high_axial_window_5_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_6_proto = box(0.32,0.07,0.50,at=(56.13,-1.605,0.31))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_outer_high_axial_recesses_6 = inst(_hab_outer_high_axial_recess_6_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_high_rots_skip0,
   name="assembly_outer_high_axial_recess_6_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_outer_high_axial_window_6_proto = box(0.23,0.08,0.36,at=(56.13,-1.655,0.31))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_outer_high_axial_windows_6 = inst(_hab_outer_high_axial_window_6_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_high_rots_skip0,
   name="assembly_outer_high_axial_window_6_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_7_proto = box(0.32,0.07,0.50,at=(56.13,-1.605,1.29))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3750,20 +3895,20 @@ assembly_outer_high_axial_recesses_7 = inst(_hab_outer_high_axial_recess_7_proto
 _hab_outer_high_axial_window_7_proto = box(0.23,0.08,0.36,at=(56.13,-1.655,1.29))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_outer_high_axial_windows_7 = inst(_hab_outer_high_axial_window_7_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_outer_high_rots_skip1,
   name="assembly_outer_high_axial_window_7_neg",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_8_proto = box(0.32,0.07,0.50,at=(55.11,2.155,2.01))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_outer_high_axial_recesses_8 = inst(_hab_outer_high_axial_recess_8_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_outer_high_rots_skip2,
   name="assembly_outer_high_axial_recess_8_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_outer_high_axial_window_8_proto = box(0.23,0.08,0.36,at=(55.11,2.205,2.01))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_outer_high_axial_windows_8 = inst(_hab_outer_high_axial_window_8_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_outer_high_rots_skip2,
   name="assembly_outer_high_axial_window_8_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_9_proto = box(0.32,0.07,0.50,at=(55.11,2.155,2.77))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3774,20 +3919,20 @@ assembly_outer_high_axial_recesses_9 = inst(_hab_outer_high_axial_recess_9_proto
 _hab_outer_high_axial_window_9_proto = box(0.23,0.08,0.36,at=(55.11,2.205,2.77))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_outer_high_axial_windows_9 = inst(_hab_outer_high_axial_window_9_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_high_rots_skip0,
   name="assembly_outer_high_axial_window_9_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_10_proto = box(0.32,0.07,0.50,at=(56.25,2.155,2.01))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
 assembly_outer_high_axial_recesses_10 = inst(_hab_outer_high_axial_recess_10_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_outer_high_rots_skip1,
   name="assembly_outer_high_axial_recess_10_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/recesses")
 _hab_outer_high_axial_window_10_proto = box(0.23,0.08,0.36,at=(56.25,2.205,2.01))
   | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80)
 assembly_outer_high_axial_windows_10 = inst(_hab_outer_high_axial_window_10_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip1,
+  rot=_hab_outer_high_rots_skip1,
   name="assembly_outer_high_axial_window_10_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
 _hab_outer_high_axial_recess_11_proto = box(0.32,0.07,0.50,at=(56.25,2.155,2.77))
   | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54)
@@ -3798,9 +3943,203 @@ assembly_outer_high_axial_recesses_11 = inst(_hab_outer_high_axial_recess_11_pro
 _hab_outer_high_axial_window_11_proto = box(0.23,0.08,0.36,at=(56.25,2.205,2.77))
   | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
 assembly_outer_high_axial_windows_11 = inst(_hab_outer_high_axial_window_11_proto,
-  at=_open_angle_ats,
-  rot=_hab_outer_high_rots,
+  at=_hab_high_ats_skip2,
+  rot=_hab_outer_high_rots_skip2,
   name="assembly_outer_high_axial_window_11_pos",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_windows/panes")
+
+_hab_inner_high_axial_service_a_proto = union([
+  box(1.05,0.105,0.78,at=(49.18,-3.260,-2.30)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.78,0.130,0.065,at=(49.18,-3.305,-2.52)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.78,0.130,0.065,at=(49.18,-3.305,-2.30)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.46,0.180,0.42,at=(51.30,-3.350,-1.18)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(48.30,-3.330,-2.86),(50.04,-3.330,-2.86),(50.04,-3.330,-2.42)],r=0.040) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_inner_high_axial_service_a = inst(_hab_inner_high_axial_service_a_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_high_rots_skip1,
+  name="assembly_inner_high_axial_service_a",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_service_relief")
+_hab_inner_high_axial_service_b_proto = union([
+  box(1.12,0.105,0.70,at=(50.30,-2.665,-0.62)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.84,0.130,0.060,at=(50.30,-2.710,-0.84)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.84,0.130,0.060,at=(50.30,-2.710,-0.62)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.42,0.170,0.38,at=(48.92,-2.760,0.54)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(51.62,-2.735,-1.22),(51.62,-2.735,-0.10),(51.20,-2.735,-0.10)],r=0.036) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_inner_high_axial_service_b = inst(_hab_inner_high_axial_service_b_proto,
+  at=_hab_high_ats_skip2,
+  rot=_hab_inner_high_rots_skip2,
+  name="assembly_inner_high_axial_service_b",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_service_relief")
+_hab_mid_high_axial_service_a_proto = union([
+  box(1.18,0.105,0.86,at=(52.08,-2.035,-3.20)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.90,0.130,0.070,at=(52.08,-2.080,-3.48)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.90,0.130,0.070,at=(52.08,-2.080,-3.20)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.52,0.190,0.46,at=(53.86,-2.140,-1.78)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(50.72,-2.115,-3.94),(52.46,-2.115,-3.94),(52.46,-2.115,-3.42)],r=0.042) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_mid_high_axial_service_a = inst(_hab_mid_high_axial_service_a_proto,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_high_rots_skip2,
+  name="assembly_mid_high_axial_service_a",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_service_relief")
+_hab_mid_high_axial_service_b_proto = union([
+  box(1.28,0.105,0.74,at=(52.72,-1.175,-0.48)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.96,0.130,0.065,at=(52.72,-1.220,-0.74)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.96,0.130,0.065,at=(52.72,-1.220,-0.48)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.46,0.180,0.42,at=(54.42,-1.280,0.82)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(51.20,-1.250,-1.02),(51.20,-1.250,0.18),(51.74,-1.250,0.18)],r=0.038) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_mid_high_axial_service_b = inst(_hab_mid_high_axial_service_b_proto,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_high_rots_skip0,
+  name="assembly_mid_high_axial_service_b",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_service_relief")
+_hab_outer_high_axial_service_a_proto = union([
+  box(1.06,0.105,0.78,at=(55.18,-1.385,-2.30)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.80,0.130,0.065,at=(55.18,-1.430,-2.52)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.80,0.130,0.065,at=(55.18,-1.430,-2.30)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.44,0.175,0.40,at=(56.62,-1.480,-1.04)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(53.92,-1.455,-2.88),(55.10,-1.455,-2.88),(55.10,-1.455,-2.46)],r=0.038) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_outer_high_axial_service_a = inst(_hab_outer_high_axial_service_a_proto,
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_high_rots_skip0,
+  name="assembly_outer_high_axial_service_a",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_service_relief")
+_hab_outer_high_axial_service_b_proto = union([
+  box(1.14,0.105,0.68,at=(55.36,-0.965,-0.20)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.86,0.130,0.060,at=(55.36,-1.010,-0.42)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.86,0.130,0.060,at=(55.36,-1.010,-0.20)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.42,0.170,0.38,at=(54.08,-1.060,0.92)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(56.72,-1.035,-0.88),(56.72,-1.035,0.22),(56.24,-1.035,0.22)],r=0.034) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_outer_high_axial_service_b = inst(_hab_outer_high_axial_service_b_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_outer_high_rots_skip1,
+  name="assembly_outer_high_axial_service_b",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/axial_service_relief")
+
+_hab_inner_high_radial_detail_a_proto = union([
+  box(0.070,0.46,0.62,at=(47.735,-1.02,-2.58)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.30,0.42,at=(47.690,-1.02,-2.58)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
+  box(0.120,0.13,1.58,at=(47.700,-0.72,-1.82)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.160,0.34,0.44,at=(47.680,-2.18,-1.18)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+  ,box(0.070,0.42,0.56,at=(52.265,-1.42,-2.34)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.27,0.36,at=(52.310,-1.42,-2.34)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
+  box(0.130,0.12,1.28,at=(52.300,-0.82,-1.54)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+
+])
+assembly_inner_high_radial_details_a = inst(_hab_inner_high_radial_detail_a_proto,
+  at=_hab_high_ats_skip0,
+  rot=_hab_inner_high_rots_skip0,
+  name="assembly_inner_high_radial_detail_a",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/radial_relief")
+_hab_inner_high_radial_detail_b_proto = union([
+  box(0.070,0.44,0.58,at=(47.735,-2.20,-1.62)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.28,0.38,at=(47.690,-2.20,-1.62)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
+  box(0.110,1.55,0.10,at=(47.705,-1.62,-0.48)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.130,0.12,1.18,at=(47.700,-2.68,-2.28)) | mat("assembly_hab_relief_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.44)
+  ,box(0.070,0.44,0.58,at=(52.265,-2.02,-1.28)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.28,0.38,at=(52.310,-2.02,-1.28)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
+  box(0.150,0.30,0.40,at=(52.300,-2.58,-0.34)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+
+])
+assembly_inner_high_radial_details_b = inst(_hab_inner_high_radial_detail_b_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_high_rots_skip1,
+  name="assembly_inner_high_radial_detail_b",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/radial_relief")
+_hab_inner_high_radial_detail_c_proto = union([
+  box(0.070,0.42,0.56,at=(48.325,-0.58,0.42)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.27,0.36,at=(48.280,-0.58,0.42)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
+  box(0.120,0.12,1.34,at=(48.300,-0.18,0.92)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.150,0.30,0.38,at=(48.285,0.62,1.58)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+  ,box(0.070,0.42,0.56,at=(52.155,-0.72,0.70)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.27,0.36,at=(52.200,-0.72,0.70)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
+  box(0.120,0.12,1.16,at=(52.190,0.02,1.24)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+
+])
+assembly_inner_high_radial_details_c = inst(_hab_inner_high_radial_detail_c_proto,
+  at=_hab_high_ats_skip2,
+  rot=_hab_inner_high_rots_skip2,
+  name="assembly_inner_high_radial_detail_c",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/radial_relief")
+_hab_mid_high_radial_detail_a_proto = union([
+  box(0.070,0.48,0.66,at=(49.945,-1.26,-3.38)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.31,0.44,at=(49.900,-1.26,-3.38)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
+  box(0.130,0.14,1.75,at=(49.900,-0.88,-2.52)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.150,0.36,0.48,at=(49.890,-2.20,-1.05)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+  ,box(0.070,0.48,0.66,at=(54.355,-1.52,-3.08)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.31,0.44,at=(54.400,-1.52,-3.08)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
+  box(0.130,0.14,1.62,at=(54.390,-0.92,-2.08)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+
+])
+assembly_mid_high_radial_details_a = inst(_hab_mid_high_radial_detail_a_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_mid_high_rots_skip1,
+  name="assembly_mid_high_radial_detail_a",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/radial_relief")
+_hab_mid_high_radial_detail_b_proto = union([
+  box(0.070,0.44,0.60,at=(50.625,-0.34,-0.42)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.28,0.40,at=(50.580,-0.34,-0.42)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
+  box(0.120,1.72,0.10,at=(50.600,-0.10,1.18)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.130,0.13,1.42,at=(50.590,0.82,0.10)) | mat("assembly_hab_relief_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.44)
+  ,box(0.070,0.44,0.60,at=(55.165,-0.52,-0.18)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.28,0.40,at=(55.210,-0.52,-0.18)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
+  box(0.150,0.32,0.44,at=(55.200,0.72,1.16)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+
+])
+assembly_mid_high_radial_details_b = inst(_hab_mid_high_radial_detail_b_proto,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_high_rots_skip2,
+  name="assembly_mid_high_radial_detail_b",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/radial_relief")
+_hab_mid_high_radial_detail_c_proto = union([
+  box(0.070,0.42,0.58,at=(51.175,0.42,2.48)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.27,0.38,at=(51.130,0.42,2.48)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
+  box(0.120,0.13,1.36,at=(51.145,0.82,3.16)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.150,0.30,0.42,at=(51.135,1.58,3.82)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+  ,box(0.070,0.42,0.58,at=(54.925,0.36,2.72)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.27,0.38,at=(54.970,0.36,2.72)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
+  box(0.120,0.13,1.24,at=(54.960,0.92,3.42)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+
+])
+assembly_mid_high_radial_details_c = inst(_hab_mid_high_radial_detail_c_proto,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_high_rots_skip0,
+  name="assembly_mid_high_radial_detail_c",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/radial_relief")
+_hab_outer_high_radial_detail_a_proto = union([
+  box(0.070,0.44,0.60,at=(53.395,-0.72,-2.38)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.28,0.40,at=(53.350,-0.72,-2.38)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
+  box(0.120,0.13,1.46,at=(53.360,-0.34,-1.52)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.150,0.32,0.42,at=(53.350,-1.62,-0.62)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+  ,box(0.070,0.44,0.60,at=(57.600,-0.82,-2.12)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.28,0.40,at=(57.645,-0.82,-2.12)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
+  box(0.130,0.13,1.28,at=(57.635,-0.28,-1.30)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+
+])
+assembly_outer_high_radial_details_a = inst(_hab_outer_high_radial_detail_a_proto,
+  at=_hab_high_ats_skip2,
+  rot=_hab_outer_high_rots_skip2,
+  name="assembly_outer_high_radial_detail_a",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/radial_relief")
+_hab_outer_high_radial_detail_b_proto = union([
+  box(0.070,0.42,0.56,at=(53.415,0.34,0.18)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.27,0.36,at=(53.370,0.34,0.18)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
+  box(0.110,1.38,0.10,at=(53.395,0.16,1.38)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.130,0.12,1.20,at=(53.390,0.92,0.78)) | mat("assembly_hab_relief_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.44)
+  ,box(0.070,0.42,0.56,at=(57.425,0.28,0.42)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.27,0.36,at=(57.470,0.28,0.42)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
+  box(0.150,0.30,0.40,at=(57.460,0.88,1.28)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+
+])
+assembly_outer_high_radial_details_b = inst(_hab_outer_high_radial_detail_b_proto,
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_high_rots_skip0,
+  name="assembly_outer_high_radial_detail_b",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/radial_relief")
+_hab_outer_high_radial_detail_c_proto = union([
+  box(0.070,0.40,0.54,at=(54.075,0.52,2.12)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.26,0.34,at=(54.030,0.52,2.12)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
+  box(0.120,0.12,1.18,at=(54.050,0.94,2.76)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.150,0.28,0.36,at=(54.035,1.52,3.28)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+  ,box(0.070,0.40,0.54,at=(57.290,0.48,2.28)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.080,0.26,0.34,at=(57.335,0.48,2.28)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
+  box(0.120,0.12,1.08,at=(57.325,1.02,2.88)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+
+])
+assembly_outer_high_radial_details_c = inst(_hab_outer_high_radial_detail_c_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_outer_high_rots_skip1,
+  name="assembly_outer_high_radial_detail_c",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise/radial_relief")
 
 # Contiguous terrace-row clusters fill more of the exposed lattice cages. They overlap
 # into long multi-story masses rather than isolated cubes, pushing the open arcs closer
@@ -3863,6 +4202,114 @@ _hab_outer_terrace_rots = [
        (0,-283.10,0),
        (0,-41.50,0)]
 
+_hab_inner_terrace_rots_skip0 = [(0,-63.80,0),
+       (0,-96.90,0),
+       (0,-245.70,0),
+       (0,-273.20,0),
+       (0,-116.70,0),
+       (0,-141.40,0),
+       (0,-203.40,0),
+       (0,-297.70,0),
+       (0,-193.00,0),
+       (0,-225.20,0),
+       (0,-285.80,0),
+       (0,-43.80,0)]
+_hab_inner_terrace_rots_skip1 = [(0,-36.00,0),
+       (0,-96.90,0),
+       (0,-125.00,0),
+       (0,-273.20,0),
+       (0,-82.40,0),
+       (0,-141.40,0),
+       (0,-176.00,0),
+       (0,-297.70,0),
+       (0,-166.60,0),
+       (0,-225.20,0),
+       (0,-253.30,0),
+       (0,-43.80,0)]
+_hab_inner_terrace_rots_skip2 = [(0,-36.00,0),
+       (0,-63.80,0),
+       (0,-125.00,0),
+       (0,-245.70,0),
+       (0,-82.40,0),
+       (0,-116.70,0),
+       (0,-176.00,0),
+       (0,-203.40,0),
+       (0,-166.60,0),
+       (0,-193.00,0),
+       (0,-253.30,0),
+       (0,-285.80,0)]
+_hab_mid_terrace_rots_skip0 = [(0,-54.20,0),
+       (0,-89.10,0),
+       (0,-237.70,0),
+       (0,-263.50,0),
+       (0,-106.90,0),
+       (0,-133.80,0),
+       (0,-195.60,0),
+       (0,-287.80,0),
+       (0,-183.30,0),
+       (0,-217.30,0),
+       (0,-278.40,0),
+       (0,-34.30,0)]
+_hab_mid_terrace_rots_skip1 = [(0,-28.80,0),
+       (0,-89.10,0),
+       (0,-114.50,0),
+       (0,-263.50,0),
+       (0,-75.10,0),
+       (0,-133.80,0),
+       (0,-166.30,0),
+       (0,-287.80,0),
+       (0,-159.20,0),
+       (0,-217.30,0),
+       (0,-243.50,0),
+       (0,-34.30,0)]
+_hab_mid_terrace_rots_skip2 = [(0,-28.80,0),
+       (0,-54.20,0),
+       (0,-114.50,0),
+       (0,-237.70,0),
+       (0,-75.10,0),
+       (0,-106.90,0),
+       (0,-166.30,0),
+       (0,-195.60,0),
+       (0,-159.20,0),
+       (0,-183.30,0),
+       (0,-243.50,0),
+       (0,-278.40,0)]
+_hab_outer_terrace_rots_skip0 = [(0,-62.10,0),
+       (0,-94.50,0),
+       (0,-243.20,0),
+       (0,-270.90,0),
+       (0,-114.70,0),
+       (0,-139.30,0),
+       (0,-201.00,0),
+       (0,-295.60,0),
+       (0,-191.30,0),
+       (0,-222.90,0),
+       (0,-283.10,0),
+       (0,-41.50,0)]
+_hab_outer_terrace_rots_skip1 = [(0,-34.30,0),
+       (0,-94.50,0),
+       (0,-122.10,0),
+       (0,-270.90,0),
+       (0,-80.40,0),
+       (0,-139.30,0),
+       (0,-173.60,0),
+       (0,-295.60,0),
+       (0,-164.90,0),
+       (0,-222.90,0),
+       (0,-250.90,0),
+       (0,-41.50,0)]
+_hab_outer_terrace_rots_skip2 = [(0,-34.30,0),
+       (0,-62.10,0),
+       (0,-122.10,0),
+       (0,-243.20,0),
+       (0,-80.40,0),
+       (0,-114.70,0),
+       (0,-173.60,0),
+       (0,-201.00,0),
+       (0,-164.90,0),
+       (0,-191.30,0),
+       (0,-250.90,0),
+       (0,-283.10,0)]
 _hab_inner_terrace_row_proto = union([
   box(3.85,1.93,2.80,at=(50.25,-2.07,-2.90)),
   box(2.98,2.54,2.80,at=(50.00,-1.21,-0.87)),
@@ -3902,6 +4349,213 @@ assembly_hab_outer_terrace_rows = inst(_hab_outer_terrace_row_proto,
 # Terrace-row facade backers and dark lattice frames. The backing plate carries the warm
 # inhabited glow; the lattice occludes it into segmented window bays while physically
 # intersecting the housing blocks behind it.
+_terrace_inner_service_wall_a_proto = union([
+  box(0.110,0.82,1.06,at=(52.210,-1.70,-2.58)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.135,0.08,0.82,at=(52.245,-1.48,-2.58)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.135,0.08,0.82,at=(52.245,-1.68,-2.58)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.220,0.42,0.48,at=(52.285,-0.68,-0.62)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(52.280,-2.62,0.44),(52.285,-1.36,0.44),(52.285,-1.36,1.22)],r=0.045) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_inner_terrace_service_walls_a = inst(_terrace_inner_service_wall_a_proto,
+  at=_hab_high_ats_skip0,
+  rot=_hab_inner_terrace_rots_skip0,
+  name="assembly_inner_terrace_service_wall_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/service_relief")
+_terrace_inner_service_wall_b_proto = union([
+  box(0.105,0.72,0.92,at=(52.190,-0.42,1.48)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.145,0.12,1.42,at=(52.260,-0.90,0.80)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.180,0.36,0.42,at=(52.275,0.42,2.42)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(52.275,-2.30,2.48),(52.275,-0.42,2.48)],r=0.040) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_inner_terrace_service_walls_b = inst(_terrace_inner_service_wall_b_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_terrace_rots_skip1,
+  name="assembly_inner_terrace_service_wall_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/service_relief")
+_terrace_mid_service_wall_a_proto = union([
+  box(0.110,0.92,1.18,at=(55.365,-1.48,-3.40)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.140,0.08,0.92,at=(55.405,-1.20,-3.40)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.140,0.08,0.92,at=(55.405,-1.44,-3.40)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.220,0.46,0.52,at=(55.420,-0.28,-1.10)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(55.420,-2.55,0.10),(55.425,-0.82,0.10),(55.425,-0.82,1.28)],r=0.045) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_mid_terrace_service_walls_a = inst(_terrace_mid_service_wall_a_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_mid_terrace_rots_skip1,
+  name="assembly_mid_terrace_service_wall_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/service_relief")
+_terrace_mid_service_wall_b_proto = union([
+  box(0.105,0.78,1.02,at=(55.335,0.35,1.78)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.145,0.12,1.55,at=(55.400,-0.22,0.82)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.180,0.38,0.46,at=(55.410,1.20,3.10)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(55.410,-1.92,3.62),(55.410,0.62,3.62)],r=0.040) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_mid_terrace_service_walls_b = inst(_terrace_mid_service_wall_b_proto,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_terrace_rots_skip2,
+  name="assembly_mid_terrace_service_wall_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/service_relief")
+_terrace_outer_service_wall_a_proto = union([
+  box(0.110,0.78,1.02,at=(57.485,-1.20,-2.54)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.140,0.08,0.82,at=(57.525,-0.98,-2.54)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.140,0.08,0.82,at=(57.525,-1.20,-2.54)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.210,0.40,0.46,at=(57.520,-0.24,-0.58)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(57.520,-2.02,0.42),(57.525,-0.58,0.42),(57.525,-0.58,1.18)],r=0.043) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_outer_terrace_service_walls_a = inst(_terrace_outer_service_wall_a_proto,
+  at=_hab_high_ats_skip2,
+  rot=_hab_outer_terrace_rots_skip2,
+  name="assembly_outer_terrace_service_wall_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/service_relief")
+_terrace_outer_service_wall_b_proto = union([
+  box(0.105,0.70,0.90,at=(57.445,0.42,1.42)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.145,0.12,1.34,at=(57.505,-0.05,0.72)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.180,0.34,0.42,at=(57.500,1.04,2.52)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(57.500,-1.58,2.80),(57.500,0.48,2.80)],r=0.038) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_outer_terrace_service_walls_b = inst(_terrace_outer_service_wall_b_proto,
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_terrace_rots_skip0,
+  name="assembly_outer_terrace_service_wall_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/service_relief")
+
+_terrace_inner_axial_service_a_proto = union([
+  box(1.12,0.100,0.76,at=(50.05,-3.080,-1.92)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.86,0.125,0.070,at=(50.05,-3.125,-2.12)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.86,0.125,0.070,at=(50.05,-3.125,-1.92)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.48,0.180,0.44,at=(51.10,-3.170,-0.98)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(49.10,-3.150,-2.62),(50.10,-3.150,-2.62),(50.10,-3.150,-2.28)],r=0.040) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_inner_terrace_axial_service_a = inst(_terrace_inner_axial_service_a_proto,
+  at=_hab_high_ats_skip2,
+  rot=_hab_inner_terrace_rots_skip2,
+  name="assembly_inner_terrace_axial_service_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/axial_service_relief")
+_terrace_inner_axial_service_b_proto = union([
+  box(1.28,0.100,0.68,at=(50.42,-2.530,0.62)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.98,0.125,0.065,at=(50.42,-2.575,0.42)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.98,0.125,0.065,at=(50.42,-2.575,0.62)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.42,0.170,0.38,at=(49.18,-2.620,1.48)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(51.62,-2.600,-0.30),(51.62,-2.600,0.80),(51.18,-2.600,0.80)],r=0.036) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_inner_terrace_axial_service_b = inst(_terrace_inner_axial_service_b_proto,
+  at=_hab_high_ats_skip0,
+  rot=_hab_inner_terrace_rots_skip0,
+  name="assembly_inner_terrace_axial_service_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/axial_service_relief")
+_terrace_mid_axial_service_a_proto = union([
+  box(1.26,0.105,0.84,at=(52.10,-1.870,-3.42)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.96,0.130,0.070,at=(52.10,-1.920,-3.68)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.96,0.130,0.070,at=(52.10,-1.920,-3.44)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.54,0.190,0.48,at=(53.82,-1.960,-2.42)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(50.90,-1.940,-4.58),(52.42,-1.940,-4.58),(52.42,-1.940,-4.08)],r=0.042) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_mid_terrace_axial_service_a = inst(_terrace_mid_axial_service_a_proto,
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_terrace_rots_skip0,
+  name="assembly_mid_terrace_axial_service_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/axial_service_relief")
+_terrace_mid_axial_service_b_proto = union([
+  box(1.42,0.105,0.74,at=(52.70,-0.850,-1.04)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(1.08,0.130,0.065,at=(52.70,-0.900,-1.28)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(1.08,0.130,0.065,at=(52.70,-0.900,-1.04)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.48,0.180,0.42,at=(54.10,-0.970,-0.10)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(51.20,-0.940,-2.20),(51.20,-0.940,-0.80),(51.72,-0.940,-0.80)],r=0.038) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_mid_terrace_axial_service_b = inst(_terrace_mid_axial_service_b_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_mid_terrace_rots_skip1,
+  name="assembly_mid_terrace_axial_service_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/axial_service_relief")
+_terrace_outer_axial_service_a_proto = union([
+  box(1.08,0.100,0.72,at=(55.20,-2.230,-1.48)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.82,0.125,0.065,at=(55.20,-2.275,-1.68)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.82,0.125,0.065,at=(55.20,-2.275,-1.48)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.44,0.170,0.40,at=(56.20,-2.330,-0.72)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(54.02,-2.300,-0.62),(55.00,-2.300,-0.62),(55.00,-2.300,-0.32)],r=0.036) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_outer_terrace_axial_service_a = inst(_terrace_outer_axial_service_a_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_outer_terrace_rots_skip1,
+  name="assembly_outer_terrace_axial_service_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/axial_service_relief")
+_terrace_outer_axial_service_b_proto = union([
+  box(1.18,0.100,0.66,at=(55.42,-1.340,0.58)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.88,0.125,0.060,at=(55.42,-1.385,0.38)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.88,0.125,0.060,at=(55.42,-1.385,0.58)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.40,0.160,0.36,at=(54.20,-1.440,1.30)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(56.62,-1.410,-0.36),(56.62,-1.410,0.64),(56.18,-1.410,0.64)],r=0.034) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_outer_terrace_axial_service_b = inst(_terrace_outer_axial_service_b_proto,
+  at=_hab_high_ats_skip2,
+  rot=_hab_outer_terrace_rots_skip2,
+  name="assembly_outer_terrace_axial_service_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/axial_service_relief")
+
+_terrace_inner_tangential_service_a_proto = union([
+  box(1.02,0.62,0.105,at=(49.85,-1.20,1.680)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.78,0.065,0.135,at=(49.85,-1.38,1.725)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.78,0.065,0.135,at=(49.85,-1.18,1.725)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.44,0.38,0.180,at=(51.20,-0.42,1.790)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(48.92,-2.10,1.770),(50.36,-2.10,1.770),(50.36,-1.56,1.770)],r=0.038) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_inner_terrace_tangential_service_a = inst(_terrace_inner_tangential_service_a_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_terrace_rots_skip1,
+  name="assembly_inner_terrace_tangential_service_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/tangential_service_relief")
+_terrace_inner_tangential_service_b_proto = union([
+  box(1.16,0.58,0.105,at=(50.36,0.02,3.040)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.86,0.060,0.135,at=(50.36,-0.16,3.085)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.86,0.060,0.135,at=(50.36,0.04,3.085)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.40,0.34,0.170,at=(48.90,0.68,3.130)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(51.64,-0.62,3.110),(51.64,0.48,3.110),(51.18,0.48,3.110)],r=0.035) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_inner_terrace_tangential_service_b = inst(_terrace_inner_tangential_service_b_proto,
+  at=_hab_high_ats_skip2,
+  rot=_hab_inner_terrace_rots_skip2,
+  name="assembly_inner_terrace_tangential_service_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/tangential_service_relief")
+_terrace_mid_tangential_service_a_proto = union([
+  box(1.08,0.68,0.110,at=(52.02,-0.20,0.540)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.82,0.070,0.140,at=(52.02,-0.42,0.590)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.82,0.070,0.140,at=(52.02,-0.18,0.590)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.50,0.42,0.190,at=(53.92,0.78,0.650)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  box(1.22,0.54,0.105,at=(52.52,-1.34,0.545)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.92,0.060,0.135,at=(52.52,-1.48,0.592)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.92,0.060,0.135,at=(52.52,-1.28,0.592)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(1.46,0.78,0.085,at=(51.18,-0.88,0.520)) | mat("assembly_hab_service_panel_olive",color=(0.25,0.29,0.22),metallic=0.38,roughness=0.56),
+  box(1.18,0.92,0.080,at=(53.88,-0.62,0.512)) | mat("assembly_hab_service_panel_rust",color=(0.42,0.22,0.12),metallic=0.34,roughness=0.58),
+  box(1.58,0.72,0.075,at=(52.34,0.74,0.505)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  tube([(51.00,-0.64,0.630),(52.64,-0.64,0.630),(52.64,0.02,0.630)],r=0.040) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_mid_terrace_tangential_service_a = inst(_terrace_mid_tangential_service_a_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_mid_terrace_rots_skip1,
+  name="assembly_mid_terrace_tangential_service_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/tangential_service_relief")
+_terrace_mid_tangential_service_b_proto = union([
+  box(1.22,0.62,0.110,at=(52.66,0.48,2.485)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.92,0.065,0.140,at=(52.66,0.26,2.535)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.92,0.065,0.140,at=(52.66,0.50,2.535)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.44,0.38,0.180,at=(54.28,1.22,2.600)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  box(1.36,0.72,0.085,at=(51.55,0.18,2.470)) | mat("assembly_hab_service_panel_olive",color=(0.25,0.29,0.22),metallic=0.38,roughness=0.56),
+  box(1.10,0.84,0.080,at=(53.82,0.34,2.462)) | mat("assembly_hab_service_panel_rust",color=(0.42,0.22,0.12),metallic=0.34,roughness=0.58),
+  box(1.46,0.62,0.075,at=(52.62,1.30,2.455)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  tube([(51.18,-0.02,2.580),(51.18,1.02,2.580),(51.72,1.02,2.580)],r=0.037) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_mid_terrace_tangential_service_b = inst(_terrace_mid_tangential_service_b_proto,
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_terrace_rots_skip2,
+  name="assembly_mid_terrace_tangential_service_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/tangential_service_relief")
+_terrace_outer_tangential_service_a_proto = union([
+  box(1.00,0.60,0.105,at=(55.12,-0.58,1.345)) | mat("assembly_hab_service_panel_worn",color=(0.31,0.31,0.28),metallic=0.48,roughness=0.54),
+  box(0.76,0.062,0.135,at=(55.12,-0.78,1.390)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.76,0.062,0.135,at=(55.12,-0.56,1.390)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.42,0.36,0.175,at=(56.46,0.18,1.470)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(54.00,-0.98,1.450),(55.18,-0.98,1.450),(55.18,-0.42,1.450)],r=0.036) | mat("assembly_open_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+])
+assembly_outer_terrace_tangential_service_a = inst(_terrace_outer_tangential_service_a_proto,
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_terrace_rots_skip0,
+  name="assembly_outer_terrace_tangential_service_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/tangential_service_relief")
+_terrace_outer_tangential_service_b_proto = union([
+  box(1.10,0.56,0.105,at=(55.44,0.36,2.745)) | mat("assembly_hab_service_panel_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.48),
+  box(0.82,0.060,0.135,at=(55.44,0.16,2.790)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.82,0.060,0.135,at=(55.44,0.38,2.790)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.38,0.32,0.165,at=(54.18,0.94,2.840)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  tube([(56.70,-0.18,2.820),(56.70,0.76,2.820),(56.24,0.76,2.820)],r=0.034) | mat("assembly_open_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+])
+assembly_outer_terrace_tangential_service_b = inst(_terrace_outer_tangential_service_b_proto,
+  at=_hab_high_ats_skip1,
+  rot=_hab_outer_terrace_rots_skip1,
+  name="assembly_outer_terrace_tangential_service_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/tangential_service_relief")
+
 _terrace_inner_terrace_window_proto = box(0.10,2.20,7.50,at=(49.13,0,0))
   | mat("assembly_inner_terrace_facade_substrate",color=(0.135,0.148,0.128),metallic=0.38,roughness=0.58)
 assembly_inner_terrace_window_backings = inst(_terrace_inner_terrace_window_proto,

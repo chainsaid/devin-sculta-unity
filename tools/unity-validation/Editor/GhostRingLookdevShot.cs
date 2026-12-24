@@ -151,11 +151,26 @@ namespace DeepOrbitValidation
             }
         }
 
+        private sealed class AgingTextures
+        {
+            public Texture2D Heavy;
+            public Texture2D Medium;
+            public Texture2D Subtle;
+        }
+
         private static void ApplyLookdevMaterials(GameObject assembly)
         {
             var renderers = assembly.GetComponentsInChildren<MeshRenderer>(true);
             var cache = new Dictionary<string, Material>();
+            var agingTextures = new AgingTextures
+            {
+                Heavy = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation heavy hull grime", 2311, 0.16f),
+                Medium = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation medium industrial grime", 7331, 0.12f),
+                Subtle = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation subtle metal grime", 9173, 0.08f)
+            };
+            var agedUvMeshes = new Dictionary<string, Mesh>();
             int tunedSlots = 0;
+            int agedMeshes = 0;
             foreach (var renderer in renderers)
             {
                 Material[] source = renderer.sharedMaterials;
@@ -163,6 +178,8 @@ namespace DeepOrbitValidation
                     continue;
                 int bucket = Mathf.FloorToInt(StableHash01(TransformPath(renderer.transform)) * 7.999f);
                 Material[] tuned = new Material[source.Length];
+                float rendererUvScale = 0f;
+                bool rendererNeedsAgingMesh = false;
                 for (int i = 0; i < source.Length; i++)
                 {
                     if (source[i] == null)
@@ -171,14 +188,82 @@ namespace DeepOrbitValidation
                     if (!cache.TryGetValue(key, out Material material))
                     {
                         material = TuneMaterial(source[i], bucket);
+                        if (TryGetAgingProfile(source[i].name, out float uvScale, out Texture2D grime, agingTextures) &&
+                            material.HasProperty("baseColorTexture"))
+                        {
+                            float ox = StableHash01(key + "/ageox");
+                            float oy = StableHash01(key + "/ageoy");
+                            float tileScale = Mathf.Lerp(0.90f, 1.12f, StableHash01(key + "/agetile"));
+                            material.SetTexture("baseColorTexture", grime);
+                            if (material.HasProperty("baseColorTexture_ST"))
+                                material.SetVector("baseColorTexture_ST", new Vector4(tileScale, tileScale, ox, oy));
+                        }
                         cache[key] = material;
                     }
                     tuned[i] = material;
                     tunedSlots++;
+                    if (!rendererNeedsAgingMesh &&
+                        TryGetAgingProfile(source[i].name, out float slotUvScale, out Texture2D _, agingTextures) &&
+                        source[i].HasProperty("baseColorTexture"))
+                    {
+                        rendererNeedsAgingMesh = true;
+                        rendererUvScale = slotUvScale;
+                    }
                 }
                 renderer.sharedMaterials = tuned;
+                if (rendererNeedsAgingMesh)
+                {
+                    var filter = renderer.GetComponent<MeshFilter>();
+                    if (filter != null && filter.sharedMesh != null)
+                    {
+                        int scaleKey = Mathf.RoundToInt(rendererUvScale * 100f);
+                        string meshKey = filter.sharedMesh.GetEntityId() + ":" + scaleKey;
+                        if (!agedUvMeshes.TryGetValue(meshKey, out Mesh uvMesh))
+                        {
+                            uvMesh = ValidationProceduralAgingUtility.CreatePlanarUvMesh(filter.sharedMesh, rendererUvScale);
+                            agedUvMeshes[meshKey] = uvMesh;
+                        }
+                        filter.sharedMesh = uvMesh;
+                        agedMeshes++;
+                    }
+                }
             }
-            Debug.Log("GhostRingLookdev tuned renderers=" + renderers.Length + " slots=" + tunedSlots + " material variants=" + cache.Count);
+            Debug.Log("GhostRingLookdev tuned renderers=" + renderers.Length + " slots=" + tunedSlots + " material variants=" + cache.Count + " aged meshes=" + agedMeshes);
+        }
+
+        private static bool TryGetAgingProfile(string materialName, out float uvScale, out Texture2D texture, AgingTextures textures)
+        {
+            string n = materialName.ToLowerInvariant();
+            uvScale = 0f;
+            texture = null;
+            if (n.Contains("window") || n.Contains("light") || n.Contains("status") || n.Contains("vegetation") ||
+                n.Contains("park") || n.Contains("green_glass") || n.Contains("small_window"))
+                return false;
+            if (n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover"))
+            {
+                uvScale = 0.34f;
+                texture = textures.Heavy;
+                return true;
+            }
+            if (n.Contains("spine") || n.Contains("casing") || n.Contains("tank") || n.Contains("dome") || n.Contains("collar"))
+            {
+                uvScale = 0.48f;
+                texture = textures.Medium;
+                return true;
+            }
+            if (n.Contains("truss") || n.Contains("frame") || n.Contains("hoop") || n.Contains("rib") || n.Contains("facade_substrate"))
+            {
+                uvScale = 0.78f;
+                texture = textures.Subtle;
+                return true;
+            }
+            if (n.Contains("habitat") || n.Contains("terrace") || n.Contains("deck") || n.Contains("tower"))
+            {
+                uvScale = 0.86f;
+                texture = textures.Subtle;
+                return true;
+            }
+            return false;
         }
 
         private static Material TuneMaterial(Material source, int bucket)

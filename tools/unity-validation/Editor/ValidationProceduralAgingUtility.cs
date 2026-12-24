@@ -1,0 +1,122 @@
+using UnityEngine;
+
+namespace DeepOrbitValidation
+{
+    public static class ValidationProceduralAgingUtility
+    {
+        public static Mesh CreatePlanarUvMesh(Mesh source, float uvScale)
+        {
+            var copy = Object.Instantiate(source);
+            copy.name = source.name + " validation planar grime UV";
+            Vector3[] vertices = copy.vertices;
+            Vector3[] normals = copy.normals;
+            var uvs = new Vector2[vertices.Length];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 normal = i < normals.Length ? normals[i] : Vector3.up;
+                Vector3 a = new Vector3(Mathf.Abs(normal.x), Mathf.Abs(normal.y), Mathf.Abs(normal.z));
+                Vector3 p = vertices[i];
+                if (a.x >= a.y && a.x >= a.z)
+                    uvs[i] = new Vector2(p.y, p.z) * uvScale;
+                else if (a.y >= a.z)
+                    uvs[i] = new Vector2(p.x, p.z) * uvScale;
+                else
+                    uvs[i] = new Vector2(p.x, p.y) * uvScale;
+            }
+            copy.uv = uvs;
+            return copy;
+        }
+
+        public static Texture2D CreateGrimeTexture(string name, int seed, float amplitude)
+        {
+            const int size = 256;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false, false)
+            {
+                name = name,
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear,
+                anisoLevel = 4
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float v = y / (float)size;
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size;
+                    float warpU = (Fbm01(u, v, seed + 101) - 0.5f) * 0.16f;
+                    float warpV = (Fbm01(u, v, seed + 149) - 0.5f) * 0.16f;
+                    float warpedU = u + warpU;
+                    float warpedV = v + warpV;
+                    float large = Fbm01(warpedU, warpedV, seed);
+                    float medium = Fbm01(warpedU * 2f, warpedV * 2f, seed + 67);
+                    float fine = TileableNoise(warpedU * 32f, warpedV * 32f, 32, 32, seed + 17);
+                    float streakX = TileableNoise(warpedU * 5f, warpedV * 13f, 5, 13, seed + 31);
+                    float streakY = TileableNoise(warpedU * 13f, warpedV * 5f, 13, 5, seed + 47);
+                    float streakMaskX = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.64f) / 0.24f));
+                    float streakMaskY = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.64f) / 0.24f));
+                    float multidirectionalStain = (streakMaskX + streakMaskY) * 0.5f;
+                    float blotch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.25f) / 0.55f));
+                    float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.58f) / 0.25f));
+                    float dirt = blotch * 0.58f + patch * 0.25f + multidirectionalStain * 0.12f + fine * 0.05f;
+                    float scratch = fine > 0.978f ? 0.025f : 0.0f;
+                    float value = Mathf.Clamp01(1.0f - amplitude * (dirt * 0.90f + scratch));
+                    float warm = 1.0f + (large - 0.5f) * 0.025f;
+                    byte r = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * warm), 0, 255);
+                    byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value), 0, 255);
+                    byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * (2.0f - warm)), 0, 255);
+                    pixels[y * size + x] = new Color32(r, g, b, 255);
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            return texture;
+        }
+
+        private static float Fbm01(float u, float v, int seed)
+        {
+            float sum =
+                TileableNoise(u * 4f, v * 4f, 4, 4, seed) * 0.48f +
+                TileableNoise(u * 8f, v * 8f, 8, 8, seed + 1) * 0.27f +
+                TileableNoise(u * 16f, v * 16f, 16, 16, seed + 2) * 0.16f +
+                TileableNoise(u * 32f, v * 32f, 32, 32, seed + 3) * 0.09f;
+            return Mathf.Clamp01(sum);
+        }
+
+        private static float TileableNoise(float x, float y, int periodX, int periodY, int seed)
+        {
+            int x0 = Mathf.FloorToInt(x);
+            int y0 = Mathf.FloorToInt(y);
+            float tx = x - x0;
+            float ty = y - y0;
+            tx = tx * tx * (3f - 2f * tx);
+            ty = ty * ty * (3f - 2f * ty);
+            int xa = PositiveModulo(x0, periodX);
+            int xb = PositiveModulo(x0 + 1, periodX);
+            int ya = PositiveModulo(y0, periodY);
+            int yb = PositiveModulo(y0 + 1, periodY);
+            float a = LatticeHash(xa, ya, seed);
+            float b = LatticeHash(xb, ya, seed);
+            float c = LatticeHash(xa, yb, seed);
+            float d = LatticeHash(xb, yb, seed);
+            return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, tx), ty);
+        }
+
+        private static int PositiveModulo(int value, int modulus)
+        {
+            int result = value % modulus;
+            return result < 0 ? result + modulus : result;
+        }
+
+        private static float LatticeHash(int x, int y, int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1442695041);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                h ^= h >> 16;
+                return (h & 0xffff) / 65535f;
+            }
+        }
+    }
+}

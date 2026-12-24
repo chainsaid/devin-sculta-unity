@@ -80,6 +80,19 @@ namespace DeepOrbitValidation
                 43f,
                 Path.Combine(outRoot, "ghost_ring_unity_hero.png"));
 
+            // Reference-01-like axial composition: the camera looks down the long spine so
+            // the three habitat rings read as concentric/recursive circular structures.
+            // It remains a geometry diagnostic because the GF-731 hull, Earth backdrop and
+            // EVA foreground are outside this task's scope.
+            Vector3 axisTarget = bounds.center + new Vector3(0f, 0f, 8f);
+            RenderShot(
+                root,
+                "ghost_ring_unity_reference_axis.png",
+                bounds.center + new Vector3(38f, -24f, 235f),
+                axisTarget,
+                47f,
+                Path.Combine(outRoot, "ghost_ring_unity_reference_axis.png"));
+
             // A closer habitat/open-arc inspection view. This is intentionally not orthographic;
             // it is a lookdev framing check rather than a geometric four-view validation.
             Vector3 closeTarget = bounds.center + new Vector3(2f, -18f, -42f);

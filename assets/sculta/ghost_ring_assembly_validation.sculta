@@ -2541,6 +2541,99 @@ assembly_hab_outer_high_clusters = inst(_hab_outer_high_cluster_proto,
        (0,-42.40,0)],
   name="assembly_hab_outer_high_cluster",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise")
 
+
+# Contiguous terrace-row clusters fill more of the exposed lattice cages. They overlap
+# into long multi-story masses rather than isolated cubes, pushing the open arcs closer
+# to Reference-01's layered inhabited ring interior.
+_hab_inner_terrace_row_proto = union([
+  box(2.20,1.10,1.60,at=(50.25,-1.80,-2.00)),
+  box(1.70,1.45,1.60,at=(50.00,-1.05,-0.60)),
+  box(2.35,1.20,1.50,at=(50.42,-0.25,0.80)),
+  box(1.60,1.65,1.30,at=(50.08,0.55,2.00))
+])
+  | mat("assembly_hab_inner_terrace",color=(0.47,0.47,0.42),metallic=0.38,roughness=0.59)
+assembly_hab_inner_terrace_rows = inst(_hab_inner_terrace_row_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-36.00,0),
+       (0,-63.80,0),
+       (0,-96.90,0),
+       (0,-125.00,0),
+       (0,-245.70,0),
+       (0,-273.20,0),
+       (0,-82.40,0),
+       (0,-116.70,0),
+       (0,-141.40,0),
+       (0,-176.00,0),
+       (0,-203.40,0),
+       (0,-297.70,0),
+       (0,-166.60,0),
+       (0,-193.00,0),
+       (0,-225.20,0),
+       (0,-253.30,0),
+       (0,-285.80,0),
+       (0,-43.80,0)],
+  name="assembly_hab_inner_terrace_row",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows")
+_hab_mid_terrace_row_proto = union([
+  box(3.00,1.55,1.90,at=(52.70,-0.95,-2.35)),
+  box(2.45,1.95,1.80,at=(52.95,-0.15,-0.75)),
+  box(2.80,1.45,1.75,at=(52.65,0.65,0.80)),
+  box(2.10,2.05,1.55,at=(53.10,1.25,2.25)),
+  box(1.55,1.20,1.20,at=(53.35,0.55,3.35))
+])
+  | mat("assembly_hab_mid_terrace",color=(0.59,0.57,0.50),metallic=0.30,roughness=0.59)
+assembly_hab_mid_terrace_rows = inst(_hab_mid_terrace_row_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-28.80,0),
+       (0,-54.20,0),
+       (0,-89.10,0),
+       (0,-114.50,0),
+       (0,-237.70,0),
+       (0,-263.50,0),
+       (0,-75.10,0),
+       (0,-106.90,0),
+       (0,-133.80,0),
+       (0,-166.30,0),
+       (0,-195.60,0),
+       (0,-287.80,0),
+       (0,-159.20,0),
+       (0,-183.30,0),
+       (0,-217.30,0),
+       (0,-243.50,0),
+       (0,-278.40,0),
+       (0,-34.30,0)],
+  name="assembly_hab_mid_terrace_row",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows")
+_hab_outer_terrace_row_proto = union([
+  box(2.45,1.25,1.70,at=(55.30,-1.25,-1.90)),
+  box(1.90,1.65,1.55,at=(55.05,-0.50,-0.45)),
+  box(2.25,1.15,1.50,at=(55.48,0.20,0.95)),
+  box(1.65,1.55,1.30,at=(55.18,0.85,2.15))
+])
+  | mat("assembly_hab_outer_terrace",color=(0.40,0.41,0.37),metallic=0.44,roughness=0.59)
+assembly_hab_outer_terrace_rows = inst(_hab_outer_terrace_row_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-34.30,0),
+       (0,-62.10,0),
+       (0,-94.50,0),
+       (0,-122.10,0),
+       (0,-243.20,0),
+       (0,-270.90,0),
+       (0,-80.40,0),
+       (0,-114.70,0),
+       (0,-139.30,0),
+       (0,-173.60,0),
+       (0,-201.00,0),
+       (0,-295.60,0),
+       (0,-164.90,0),
+       (0,-191.30,0),
+       (0,-222.90,0),
+       (0,-250.90,0),
+       (0,-283.10,0),
+       (0,-41.50,0)],
+  name="assembly_hab_outer_terrace_row",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows")
+
 # Warm window strips are embedded slightly into the inward faces of the three tower
 # families. At assembly scale they sell inhabited depth without requiring individual
 # room windows or final emissive materials.
@@ -3908,6 +4001,62 @@ assembly_taper_copper_negative = inst(_taper_copper_neg_proto,
   rot=[(0,20,0),(0,250,0)],
   name="assembly_taper_copper_negative",group="ghost_ring_assembly/spine/end_extensions/negative/services")
 
+# Curved sheet-metal patch plates conform to the tapered frusta. Unlike cylindrical
+# rim_panel approximations, these follow the actual radius loss along the cone and are
+# the key closeup cue that the end extension is plated pressure structure.
+_taper_plate_pos_light_proto = sheet([
+  [(4.652,82.550,-2.071),(4.981,82.550,-1.059),(5.093,82.550,0.000),(4.981,82.550,1.059),(4.652,82.550,2.071)],
+  [(4.058,85.550,-1.807),(4.345,85.550,-0.924),(4.443,85.550,0.000),(4.345,85.550,0.924),(4.058,85.550,1.807)],
+  [(3.465,88.550,-1.543),(3.710,88.550,-0.789),(3.793,88.550,0.000),(3.710,88.550,0.789),(3.465,88.550,1.543)],
+  [(2.871,91.550,-1.278),(3.074,91.550,-0.653),(3.143,91.550,0.000),(3.074,91.550,0.653),(2.871,91.550,1.278)],
+  [(2.336,94.250,-1.040),(2.502,94.250,-0.532),(2.558,94.250,0.000),(2.502,94.250,0.532),(2.336,94.250,1.040)]
+],t=0.09)
+  | mat("assembly_taper_plate_light",color=(0.58,0.57,0.51),metallic=0.38,roughness=0.59)
+  | mat("assembly_taper_plate_edge",color=(0.16,0.16,0.14),metallic=0.64,roughness=0.45,faces=rim)
+assembly_taper_plates_pos_light = inst(_taper_plate_pos_light_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,8,0),(0,128,0),(0,248,0)],
+  name="assembly_taper_plate_pos_light",group="ghost_ring_assembly/spine/end_extensions/positive/plating")
+_taper_plate_pos_dark_proto = sheet([
+  [(4.722,82.550,-1.908),(4.999,82.550,-0.972),(5.093,82.550,0.000),(4.999,82.550,0.972),(4.722,82.550,1.908)],
+  [(4.119,85.550,-1.664),(4.361,85.550,-0.848),(4.443,85.550,0.000),(4.361,85.550,0.848),(4.119,85.550,1.664)],
+  [(3.516,88.550,-1.421),(3.723,88.550,-0.724),(3.793,88.550,0.000),(3.723,88.550,0.724),(3.516,88.550,1.421)],
+  [(2.914,91.550,-1.177),(3.085,91.550,-0.600),(3.143,91.550,0.000),(3.085,91.550,0.600),(2.914,91.550,1.177)],
+  [(2.371,94.250,-0.958),(2.511,94.250,-0.488),(2.558,94.250,0.000),(2.511,94.250,0.488),(2.371,94.250,0.958)]
+],t=0.09)
+  | mat("assembly_taper_plate_dark",color=(0.36,0.37,0.34),metallic=0.50,roughness=0.59)
+  | mat("assembly_taper_plate_edge",color=(0.16,0.16,0.14),metallic=0.64,roughness=0.45,faces=rim)
+assembly_taper_plates_pos_dark = inst(_taper_plate_pos_dark_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,68,0),(0,188,0),(0,308,0)],
+  name="assembly_taper_plate_pos_dark",group="ghost_ring_assembly/spine/end_extensions/positive/plating")
+_taper_plate_neg_light_proto = sheet([
+  [(4.652,-82.550,-2.071),(4.981,-82.550,-1.059),(5.093,-82.550,0.000),(4.981,-82.550,1.059),(4.652,-82.550,2.071)],
+  [(4.058,-85.550,-1.807),(4.345,-85.550,-0.924),(4.443,-85.550,0.000),(4.345,-85.550,0.924),(4.058,-85.550,1.807)],
+  [(3.465,-88.550,-1.543),(3.710,-88.550,-0.789),(3.793,-88.550,0.000),(3.710,-88.550,0.789),(3.465,-88.550,1.543)],
+  [(2.871,-91.550,-1.278),(3.074,-91.550,-0.653),(3.143,-91.550,0.000),(3.074,-91.550,0.653),(2.871,-91.550,1.278)],
+  [(2.336,-94.250,-1.040),(2.502,-94.250,-0.532),(2.558,-94.250,0.000),(2.502,-94.250,0.532),(2.336,-94.250,1.040)]
+],t=0.09)
+  | mat("assembly_taper_plate_light",color=(0.58,0.57,0.51),metallic=0.38,roughness=0.59)
+  | mat("assembly_taper_plate_edge",color=(0.16,0.16,0.14),metallic=0.64,roughness=0.45,faces=rim)
+assembly_taper_plates_neg_light = inst(_taper_plate_neg_light_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,38,0),(0,158,0),(0,278,0)],
+  name="assembly_taper_plate_neg_light",group="ghost_ring_assembly/spine/end_extensions/negative/plating")
+_taper_plate_neg_dark_proto = sheet([
+  [(4.722,-82.550,-1.908),(4.999,-82.550,-0.972),(5.093,-82.550,0.000),(4.999,-82.550,0.972),(4.722,-82.550,1.908)],
+  [(4.119,-85.550,-1.664),(4.361,-85.550,-0.848),(4.443,-85.550,0.000),(4.361,-85.550,0.848),(4.119,-85.550,1.664)],
+  [(3.516,-88.550,-1.421),(3.723,-88.550,-0.724),(3.793,-88.550,0.000),(3.723,-88.550,0.724),(3.516,-88.550,1.421)],
+  [(2.914,-91.550,-1.177),(3.085,-91.550,-0.600),(3.143,-91.550,0.000),(3.085,-91.550,0.600),(2.914,-91.550,1.177)],
+  [(2.371,-94.250,-0.958),(2.511,-94.250,-0.488),(2.558,-94.250,0.000),(2.511,-94.250,0.488),(2.371,-94.250,0.958)]
+],t=0.09)
+  | mat("assembly_taper_plate_dark",color=(0.36,0.37,0.34),metallic=0.50,roughness=0.59)
+  | mat("assembly_taper_plate_edge",color=(0.16,0.16,0.14),metallic=0.64,roughness=0.45,faces=rim)
+assembly_taper_plates_neg_dark = inst(_taper_plate_neg_dark_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,98,0),(0,218,0),(0,338,0)],
+  name="assembly_taper_plate_neg_dark",group="ghost_ring_assembly/spine/end_extensions/negative/plating")
+
 # Tip cylinders receive small curved access plates and pipe runs so the taper handoff
 # does not become smooth again after the collar sequence.
 _tip_patch_proto = rim_panel(2.505,-34.0,34.0,-1.85,1.85,0.085)
@@ -4167,6 +4316,81 @@ _tank_support_neg_proto = tube([(-4.58,0.0,0.76),(-5.72,0.0,0.92)],r=0.15)
 assembly_tank_supports_negative = inst(_tank_support_neg_proto,
   at=[(0,-29.0,0),(0,-20.0,0),(0,20.0,0),(0,29.0,0)],
   name="assembly_tank_support_negative",group="ghost_ring_assembly/exterior_facilities/tanks/supports")
+
+# Large ring-mounted propellant/service tank pairs. Reference-01 uses ochre cylindrical
+# tanks as important visual anchors near the inhabited rings; the smaller spine rack
+# tanks alone were too inconspicuous at assembly scale. These sit on the outer rim and
+# remain parallel to the spine axis, matching the exposed ring-depth service layer.
+_ring_tank_body_proto = cyl(1.28,8.80,segs=32,axis=y,at=(57.38,0,0))
+  | mat("assembly_ring_tank_ochre",color=tank_ochre,metallic=0.58,roughness=0.33)
+assembly_ring_tanks = inst(_ring_tank_body_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_body",group="ghost_ring_assembly/rings/exterior_equipment/tanks")
+# The domes are additional instances translated locally forward/back along ring depth.
+# Offsetting the instance centers rather than editing the prototype keeps one reusable
+# tank-cap definition for both cap orientations.
+_ring_tank_dome_pos_offset_proto = sphere(1.28,segs=24)
+  | scale(1.0,0.34,1.0)
+  | move(57.38,4.70,0)
+  | mat("assembly_ring_tank_dome_ivory",color=ivory_worn,metallic=0.48,roughness=0.42)
+assembly_ring_tank_dome_caps_pos = inst(_ring_tank_dome_pos_offset_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_dome_cap_pos",group="ghost_ring_assembly/rings/exterior_equipment/tanks/domes")
+_ring_tank_dome_neg_offset_proto = sphere(1.28,segs=24)
+  | scale(1.0,0.34,1.0)
+  | move(57.38,-4.70,0)
+  | mat("assembly_ring_tank_dome_ivory",color=ivory_worn,metallic=0.48,roughness=0.42)
+assembly_ring_tank_dome_caps_neg = inst(_ring_tank_dome_neg_offset_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_dome_cap_neg",group="ghost_ring_assembly/rings/exterior_equipment/tanks/domes")
+_ring_tank_collar_proto = pipe(1.40,1.26,0.24,segs=28)
+  | rot(90,0,0)
+  | move(57.38,0,0)
+  | mat("assembly_ring_tank_collar_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+assembly_ring_tank_collars_mid = inst(_ring_tank_collar_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_collar_mid",group="ghost_ring_assembly/rings/exterior_equipment/tanks/racks")
+_ring_tank_saddle_proto = box(1.05,2.25,2.05,at=(56.62,0,0))
+  | bevel(all,0.10,segs=1)
+  | mat("assembly_ring_tank_saddle_dark",color=dark_steel,metallic=0.82,roughness=0.33)
+assembly_ring_tank_saddles = inst(_ring_tank_saddle_proto,
+  at=[
+       (0,-43.2,0),(0,-43.2,0),(0,-43.2,0),
+       (0,0,0),(0,0,0),(0,0,0),
+       (0,43.2,0),(0,43.2,0),(0,43.2,0)],
+  rot=[
+       (0,-35,0),(0,-96,0),(0,-158,0),
+       (0,-72,0),(0,-132,0),(0,-218,0),
+       (0,-21,0),(0,-111,0),(0,-262,0)],
+  name="assembly_ring_tank_saddle",group="ghost_ring_assembly/rings/exterior_equipment/tanks/supports")
 
 # Dark radiator/panel wings along two spine bays, matching Reference-01's black rectangular arrays.
 _radiator_panel_proto = box(7.8,12.0,0.18,at=(0,0,0))

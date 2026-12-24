@@ -73,6 +73,50 @@ namespace DeepOrbitValidation
             return texture;
         }
 
+        public static Texture2D CreateMetallicRoughnessTexture(string name, int seed, float amplitude)
+        {
+            const int size = 256;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false, true)
+            {
+                name = name,
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear,
+                anisoLevel = 4
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float v = y / (float)size;
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size;
+                    float warpU = (Fbm01(u, v, seed + 101) - 0.5f) * 0.16f;
+                    float warpV = (Fbm01(u, v, seed + 149) - 0.5f) * 0.16f;
+                    float warpedU = u + warpU;
+                    float warpedV = v + warpV;
+                    float large = Fbm01(warpedU, warpedV, seed);
+                    float medium = Fbm01(warpedU * 2f, warpedV * 2f, seed + 67);
+                    float fine = TileableNoise(warpedU * 32f, warpedV * 32f, 32, 32, seed + 17);
+                    float streakX = TileableNoise(warpedU * 5f, warpedV * 13f, 5, 13, seed + 31);
+                    float streakY = TileableNoise(warpedU * 13f, warpedV * 5f, 13, 5, seed + 47);
+                    float multidirectionalStain = (Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.64f) / 0.24f)) +
+                        Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.64f) / 0.24f))) * 0.5f;
+                    float blotch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((large - 0.25f) / 0.55f));
+                    float patch = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((medium - 0.58f) / 0.25f));
+                    float dirt = Mathf.Clamp01(blotch * 0.58f + patch * 0.25f + multidirectionalStain * 0.12f + fine * 0.05f);
+                    float roughness = Mathf.Clamp01(Mathf.Lerp(0.68f, 1.0f, dirt * amplitude * 5.0f));
+                    float metallic = Mathf.Clamp01(Mathf.Lerp(1.0f, 0.72f, dirt * amplitude * 4.0f));
+                    byte r = 255;
+                    byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * roughness), 0, 255);
+                    byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * metallic), 0, 255);
+                    pixels[y * size + x] = new Color32(r, g, b, 255);
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            return texture;
+        }
+
         private static float Fbm01(float u, float v, int seed)
         {
             float sum =

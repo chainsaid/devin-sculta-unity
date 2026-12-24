@@ -37,7 +37,7 @@ namespace DeepOrbitValidation
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.012f, 0.014f, 0.018f, 1.0f);
+            RenderSettings.ambientLight = new Color(0.052f, 0.050f, 0.046f, 1.0f);
             RenderSettings.fog = false;
             QualitySettings.shadowDistance = 420f;
 
@@ -69,15 +69,16 @@ namespace DeepOrbitValidation
                 38f,
                 Path.Combine(outRoot, "ghost_ring_unity_iso.png"));
 
-            // Reference-like wide oblique view: the spine reads as a diagonal horizontal axis and
-            // the foreground ring occludes parts of the rear rings.
-            Vector3 heroTarget = bounds.center + new Vector3(0f, 0f, -8f);
+            // Reference-like wide lateral oblique view: the camera looks mostly across the
+            // spine rather than down it, so the three habitat rings separate horizontally
+            // instead of collapsing into nested concentric circles.
+            Vector3 heroTarget = bounds.center + new Vector3(0f, 0f, 0f);
             RenderShot(
                 root,
                 "ghost_ring_unity_hero.png",
-                bounds.center + new Vector3(128f, 72f, -166f),
+                bounds.center + new Vector3(-180f, 82f, 112f),
                 heroTarget,
-                43f,
+                42f,
                 Path.Combine(outRoot, "ghost_ring_unity_hero.png"));
 
             // Reference-01-like axial composition: the camera looks down the long spine so
@@ -142,29 +143,36 @@ namespace DeepOrbitValidation
 
             // Broad low-intensity interior practicals make the inhabited window rows contribute
             // to nearby structure without pretending that the static emissive lenses are final lights.
-            for (int i = 0; i < 7; i++)
+            int practicalIndex = 0;
+            foreach (float ringZ in new[] { -43.2f, 0f, 43.2f })
             {
-                float angle = (float)i / 7f * Mathf.PI * 2f;
-                float x = Mathf.Cos(angle) * 43f;
-                float y = Mathf.Sin(angle) * 39f;
-                float z = (i - 3) * 28f;
-                var go = new GameObject("habitat warm practical " + i);
-                go.transform.SetParent(root.transform, false);
-                go.transform.position = bounds.center + new Vector3(x, y, z);
-                var light = go.AddComponent<Light>();
-                light.type = LightType.Point;
-                light.color = new Color(1.0f, 0.38f, 0.12f, 1.0f);
-                light.range = 24f;
-                light.intensity = i % 3 == 0 ? 0.85f : 0.48f;
-                light.shadows = LightShadows.None;
+                for (int j = 0; j < 4; j++)
+                {
+                    float angle = Mathf.Deg2Rad * (45f + j * 90f);
+                    float x = Mathf.Cos(angle) * 43f;
+                    float y = Mathf.Sin(angle) * 39f;
+                    float z = ringZ + (j % 2 == 0 ? -2.4f : 2.4f);
+                    var go = new GameObject("habitat warm practical " + practicalIndex++);
+                    go.transform.SetParent(root.transform, false);
+                    go.transform.position = bounds.center + new Vector3(x, y, z);
+                    var light = go.AddComponent<Light>();
+                    light.type = LightType.Point;
+                    light.color = new Color(1.0f, 0.38f, 0.12f, 1.0f);
+                    light.range = 34f;
+                    light.intensity = j % 2 == 0 ? 30.0f : 18.0f;
+                    light.shadows = LightShadows.None;
+                }
             }
         }
 
         private sealed class AgingTextures
         {
             public Texture2D Heavy;
+            public Texture2D HeavyMr;
             public Texture2D Medium;
+            public Texture2D MediumMr;
             public Texture2D Subtle;
+            public Texture2D SubtleMr;
         }
 
         private static void ApplyLookdevMaterials(GameObject assembly)
@@ -174,8 +182,11 @@ namespace DeepOrbitValidation
             var agingTextures = new AgingTextures
             {
                 Heavy = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation heavy hull grime", 2311, 0.16f),
+                HeavyMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation heavy hull roughness", 2311, 0.16f),
                 Medium = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation medium industrial grime", 7331, 0.12f),
-                Subtle = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation subtle metal grime", 9173, 0.08f)
+                MediumMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation medium industrial roughness", 7331, 0.12f),
+                Subtle = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation subtle metal grime", 9173, 0.08f),
+                SubtleMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation subtle metal roughness", 9173, 0.08f)
             };
             var agedUvMeshes = new Dictionary<string, Mesh>();
             int tunedSlots = 0;
@@ -198,22 +209,26 @@ namespace DeepOrbitValidation
                     if (!cache.TryGetValue(key, out Material material))
                     {
                         material = TuneMaterial(source[i], bucket);
-                        if (TryGetAgingProfile(source[i].name, out float uvScale, out Texture2D grime, agingTextures) &&
+                        if (TryGetAgingProfile(source[i].name, out float uvScale, out Texture2D grime, out Texture2D mrGrime, agingTextures) &&
                             material.HasProperty("baseColorTexture"))
                         {
                             float ox = StableHash01(key + "/ageox");
                             float oy = StableHash01(key + "/ageoy");
                             float tileScale = Mathf.Lerp(0.90f, 1.12f, StableHash01(key + "/agetile"));
                             material.SetTexture("baseColorTexture", grime);
+                            if (material.HasProperty("metallicRoughnessTexture"))
+                                material.SetTexture("metallicRoughnessTexture", mrGrime);
                             if (material.HasProperty("baseColorTexture_ST"))
                                 material.SetVector("baseColorTexture_ST", new Vector4(tileScale, tileScale, ox, oy));
+                            if (material.HasProperty("metallicRoughnessTexture_ST"))
+                                material.SetVector("metallicRoughnessTexture_ST", new Vector4(tileScale, tileScale, ox, oy));
                         }
                         cache[key] = material;
                     }
                     tuned[i] = material;
                     tunedSlots++;
                     if (!rendererNeedsAgingMesh &&
-                        TryGetAgingProfile(source[i].name, out float slotUvScale, out Texture2D _, agingTextures) &&
+                        TryGetAgingProfile(source[i].name, out float slotUvScale, out Texture2D _, out Texture2D _, agingTextures) &&
                         source[i].HasProperty("baseColorTexture"))
                     {
                         rendererNeedsAgingMesh = true;
@@ -249,11 +264,12 @@ namespace DeepOrbitValidation
             Debug.Log("GhostRingLookdev tuned renderers=" + renderers.Length + " slots=" + tunedSlots + " material variants=" + cache.Count + " aged meshes=" + agedMeshes + " authored uv meshes=" + authoredUvMeshes);
         }
 
-        private static bool TryGetAgingProfile(string materialName, out float uvScale, out Texture2D texture, AgingTextures textures)
+        private static bool TryGetAgingProfile(string materialName, out float uvScale, out Texture2D texture, out Texture2D mrTexture, AgingTextures textures)
         {
             string n = materialName.ToLowerInvariant();
             uvScale = 0f;
             texture = null;
+            mrTexture = null;
             if (n.Contains("window") || n.Contains("light") || n.Contains("status") || n.Contains("vegetation") ||
                 n.Contains("park") || n.Contains("green_glass") || n.Contains("small_window"))
                 return false;
@@ -261,24 +277,28 @@ namespace DeepOrbitValidation
             {
                 uvScale = 0.34f;
                 texture = textures.Heavy;
+                mrTexture = textures.HeavyMr;
                 return true;
             }
             if (n.Contains("spine") || n.Contains("casing") || n.Contains("tank") || n.Contains("dome") || n.Contains("collar"))
             {
                 uvScale = 0.48f;
                 texture = textures.Medium;
+                mrTexture = textures.MediumMr;
                 return true;
             }
             if (n.Contains("truss") || n.Contains("frame") || n.Contains("hoop") || n.Contains("rib") || n.Contains("facade_substrate"))
             {
                 uvScale = 0.78f;
                 texture = textures.Subtle;
+                mrTexture = textures.SubtleMr;
                 return true;
             }
             if (n.Contains("habitat") || n.Contains("terrace") || n.Contains("deck") || n.Contains("tower"))
             {
                 uvScale = 0.86f;
                 texture = textures.Subtle;
+                mrTexture = textures.SubtleMr;
                 return true;
             }
             return false;
@@ -292,18 +312,19 @@ namespace DeepOrbitValidation
             float hash = (bucket + 0.5f) / 8f;
             Color baseColor = GetBaseColor(source);
 
-            bool largeArchitecturalGlow = n.Contains("terrace") || n.Contains("backing");
+            bool largeArchitecturalGlow = n.Contains("facade_substrate") || n.Contains("window_backing");
             bool emissive = !largeArchitecturalGlow &&
                 (n.Contains("window") || n.Contains("light") || n.Contains("status") || n.Contains("hab_row"));
             bool armor = n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover");
             bool primaryStructure = n.Contains("frame_worn") || n.Contains("frame_edge") || n.Contains("spoke_steel") ||
                 n.Contains("spoke_web_bright") || n.Contains("spoke_hoop_bright") || n.Contains("bay_leg_steel") ||
                 n.Contains("bay_hoop_steel") || n.Contains("bay_diag_bright") || n.Contains("open_depth_diag_bright") ||
-                n.Contains("cradle_steel") || n.Contains("support_steel") || n.Contains("radiator_frame");
+                n.Contains("cradle_steel") || n.Contains("support_steel") || n.Contains("cage_diag_steel") || n.Contains("radiator_frame");
             bool secondaryLattice = n.Contains("open_depth_diag_dark") || n.Contains("open_hoop_dark") ||
                 n.Contains("spoke_web_dark") || n.Contains("facade_dark");
             bool darkMetal = n.Contains("dark") || n.Contains("truss") || n.Contains("frame") || n.Contains("hoop") || n.Contains("endcap") || n.Contains("spine") || n.Contains("node");
             bool copper = n.Contains("copper") || n.Contains("pipe_red") || n.Contains("cable_red");
+            bool tankCap = n.Contains("ring_tank_dome") || n.Contains("ring_tank_aux_cap");
             bool tankEquipment = n.Contains("tank_ochre") || n.Contains("ring_tank_aux_ochre") ||
                 n.Contains("cargo_canister_ochre") || n.Contains("open_equipment_ochre");
             bool vegetation = n.Contains("vegetation") || n.Contains("park") || n.Contains("green_glass");
@@ -313,7 +334,17 @@ namespace DeepOrbitValidation
             float hueWarmth = Mathf.Lerp(-0.035f, 0.035f, StableHash01(source.name + "warm" + bucket));
             Color tuned = baseColor;
 
-            if (armor)
+            if (tankCap)
+            {
+                tuned = new Color(
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.54f, 0.70f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.52f, 0.67f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.45f, 0.58f, hash)),
+                    baseColor.a);
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.18f, 0.32f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.26f, 0.38f, hash));
+            }
+            else if (armor)
             {
                 tuned = new Color(
                     Mathf.Clamp01(baseColor.r * valueJitter * (1.00f + hueWarmth * 0.5f)),
@@ -325,7 +356,7 @@ namespace DeepOrbitValidation
             }
             else if (primaryStructure)
             {
-                float lift = Mathf.Lerp(1.04f, 1.24f, hash);
+                float lift = Mathf.Lerp(0.88f, 1.06f, hash);
                 tuned = new Color(
                     Mathf.Clamp01(baseColor.r * lift * (1.00f + hueWarmth * 0.25f)),
                     Mathf.Clamp01(baseColor.g * lift),
@@ -358,22 +389,22 @@ namespace DeepOrbitValidation
             else if (tankEquipment)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.88f, 1.04f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.84f, 1.00f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.76f, 0.92f, hash)),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.84f, 1.02f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.82f, 0.99f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.56f, 0.74f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.16f, 0.30f, hash));
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.43f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.08f, 0.18f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.22f, 0.32f, hash));
             }
             else if (copper)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.82f, 1.18f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.68f, 1.02f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.62f, 0.95f, hash)),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.72f, 1.02f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.52f, 0.84f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.44f, 0.74f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", 0.68f);
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.48f, hash));
+                SetFloatIfPresent(material, "_Metallic", 0.48f);
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.24f, 0.38f, hash));
             }
             else if (vegetation)
             {
@@ -407,12 +438,16 @@ namespace DeepOrbitValidation
                     Mathf.Clamp01(baseColor.b),
                     baseColor.a);
                 SetFloatIfPresent(material, "_Smoothness", 0.20f);
+                Color emission = material.HasProperty("_BaseColor") || material.HasProperty("baseColorFactor") ? tuned : baseColor;
+                float emissionBoost = largeArchitecturalGlow
+                    ? Mathf.Lerp(0.42f, 0.82f, hash)
+                    : n.Contains("strip_light")
+                        ? Mathf.Lerp(5.2f, 7.5f, hash)
+                        : Mathf.Lerp(1.3f, 2.4f, hash);
+                if (material.HasProperty("emissiveFactor"))
+                    material.SetColor("emissiveFactor", emission * emissionBoost);
                 if (material.HasProperty("_EmissionColor"))
                 {
-                    Color emission = material.HasProperty("_BaseColor") ? tuned : baseColor;
-                    float emissionBoost = n.Contains("terrace") || n.Contains("backing")
-                        ? Mathf.Lerp(0.42f, 0.82f, hash)
-                        : Mathf.Lerp(1.3f, 2.4f, hash);
                     material.SetColor("_EmissionColor", emission * emissionBoost);
                     material.EnableKeyword("_EMISSION");
                 }
@@ -424,6 +459,8 @@ namespace DeepOrbitValidation
 
         private static Color GetBaseColor(Material material)
         {
+            if (material.HasProperty("baseColorFactor"))
+                return material.GetColor("baseColorFactor");
             if (material.HasProperty("_BaseColor"))
                 return material.GetColor("_BaseColor");
             if (material.HasProperty("_Color"))
@@ -433,6 +470,8 @@ namespace DeepOrbitValidation
 
         private static void SetBaseColor(Material material, Color color)
         {
+            if (material.HasProperty("baseColorFactor"))
+                material.SetColor("baseColorFactor", color);
             if (material.HasProperty("_BaseColor"))
                 material.SetColor("_BaseColor", color);
             if (material.HasProperty("_Color"))
@@ -443,6 +482,10 @@ namespace DeepOrbitValidation
         {
             if (material.HasProperty(property))
                 material.SetFloat(property, value);
+            if (property == "_Metallic" && material.HasProperty("metallicFactor"))
+                material.SetFloat("metallicFactor", value);
+            if (property == "_Smoothness" && material.HasProperty("roughnessFactor"))
+                material.SetFloat("roughnessFactor", Mathf.Clamp01(1.0f - value));
         }
 
         private static void CreatePostVolume(GameObject root)

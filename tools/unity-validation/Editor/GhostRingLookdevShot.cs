@@ -88,9 +88,9 @@ namespace DeepOrbitValidation
             RenderShot(
                 root,
                 "ghost_ring_unity_reference_axis.png",
-                bounds.center + new Vector3(38f, -24f, 235f),
+                bounds.center + new Vector3(92f, 48f, 205f),
                 axisTarget,
-                47f,
+                45f,
                 Path.Combine(outRoot, "ghost_ring_unity_reference_axis.png"));
 
             // A closer habitat/open-arc inspection view. This is intentionally not orthographic;
@@ -189,7 +189,9 @@ namespace DeepOrbitValidation
             float hash = (bucket + 0.5f) / 8f;
             Color baseColor = GetBaseColor(source);
 
-            bool emissive = n.Contains("window") || n.Contains("light") || n.Contains("status") || n.Contains("hab_row");
+            bool largeArchitecturalGlow = n.Contains("terrace") || n.Contains("backing");
+            bool emissive = !largeArchitecturalGlow &&
+                (n.Contains("window") || n.Contains("light") || n.Contains("status") || n.Contains("hab_row"));
             bool armor = n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover");
             bool darkMetal = n.Contains("dark") || n.Contains("truss") || n.Contains("frame") || n.Contains("hoop") || n.Contains("endcap") || n.Contains("spine") || n.Contains("node");
             bool copper = n.Contains("copper") || n.Contains("pipe_red") || n.Contains("cable_red");
@@ -265,7 +267,10 @@ namespace DeepOrbitValidation
                 if (material.HasProperty("_EmissionColor"))
                 {
                     Color emission = material.HasProperty("_BaseColor") ? tuned : baseColor;
-                    material.SetColor("_EmissionColor", emission * Mathf.Lerp(1.3f, 2.4f, hash));
+                    float emissionBoost = n.Contains("terrace") || n.Contains("backing")
+                        ? Mathf.Lerp(0.42f, 0.82f, hash)
+                        : Mathf.Lerp(1.3f, 2.4f, hash);
+                    material.SetColor("_EmissionColor", emission * emissionBoost);
                     material.EnableKeyword("_EMISSION");
                 }
             }

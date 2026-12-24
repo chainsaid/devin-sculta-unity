@@ -1,0 +1,146 @@
+# Reference-01 ghost-ring exterior communications antenna array.
+# Coordinate convention matches the ring masters: ring plane XZ, spine axis Y.
+# The radial pointing direction is +X; root datum is the center of the mounting plate.
+
+# Palette
+mast_dark=(0.09,0.11,0.11)
+mast_worn=(0.38,0.40,0.38)
+mast_bright=(0.62,0.65,0.63)
+dish_ivory=(0.76,0.73,0.64)
+dish_shadow=(0.22,0.24,0.23)
+copper=(0.48,0.20,0.075)
+cable_red=(0.46,0.055,0.035)
+rubber_black=(0.025,0.030,0.030)
+oxidized_yellow=(0.74,0.48,0.09)
+warm_light=(1.0,0.36,0.06)
+service_green=(0.10,0.72,0.24)
+
+# Mounting plate, root hinge and equipment cans. These parts make the array attachable
+# instead of leaving the dish floating as a decorative object.
+antenna_mount_plate = box(0.34,1.85,1.85,at=(0,0,0))
+  | bevel(all,0.09,segs=2)
+  | mat("antenna_mount_dark",color=mast_dark,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_antenna_array/root/mount")
+antenna_root_hinge = cyl(0.43,1.55,segs=28,axis=z,at=(0.22,0,0))
+  | mat("antenna_hinge_steel",color=mast_bright,metallic=0.90,roughness=0.24)
+  | group("ghost_ring_antenna_array/root/hinge")
+antenna_root_hub = cyl(0.34,0.72,segs=28,axis=x,at=(0.48,0,0))
+  | mat("antenna_hinge_dark",color=mast_dark,metallic=0.86,roughness=0.28)
+  | group("ghost_ring_antenna_array/root/hinge")
+
+_equipment_box_proto = box(0.62,0.48,0.52,at=(0,0,0))
+  | bevel(all,0.06,segs=1)
+  | mat("antenna_equipment_worn",color=mast_worn,metallic=0.52,roughness=0.44)
+antenna_equipment_boxes = inst(_equipment_box_proto,
+  at=[(0.48,-0.68,-0.55),(0.48,0.68,0.55)],
+  name="antenna_equipment_box",group="ghost_ring_antenna_array/root/equipment")
+
+# Main square lattice mast, segmented along +X. Segments overlap at hoop stations
+# and avoid impossible paper-thin continuous rods.
+_mast_segment_proto = cyl(0.18,2.70,segs=20,axis=x)
+  | mat("mast_core_steel",color=mast_dark,metallic=0.86,roughness=0.28)
+antenna_mast_segments = inst(_mast_segment_proto,
+  at=[(1.30,0,0),(3.90,0,0),(6.50,0,0),(9.10,0,0)],
+  name="antenna_mast_segment",group="ghost_ring_antenna_array/mast/core")
+
+_mast_side_segment_proto = tube([(0,-0.43,-0.43),(2.55,-0.43,-0.43)],r=0.115)
+  | mat("mast_side_steel",color=mast_worn,metallic=0.86,roughness=0.30)
+# Four rotations around the mast axis place the side members on every face.
+antenna_mast_side_segments = inst(_mast_side_segment_proto,
+  at=[(0.05,0,0),(0.05,0,0),(0.05,0,0),(0.05,0,0),(2.6,0,0),(2.6,0,0),(2.6,0,0),(2.6,0,0),(5.15,0,0),(5.15,0,0),(5.15,0,0),(5.15,0,0),(7.7,0,0),(7.7,0,0),(7.7,0,0),(7.7,0,0)],
+  rot=[(0,0,0),(90,0,0),(180,0,0),(270,0,0),(0,0,0),(90,0,0),(180,0,0),(270,0,0),(0,0,0),(90,0,0),(180,0,0),(270,0,0),(0,0,0),(90,0,0),(180,0,0),(270,0,0)],
+  name="antenna_mast_side_segment",group="ghost_ring_antenna_array/mast/longerons")
+
+# Hoop frames at lattice stations in the YZ plane.
+_mast_hoop_proto = tube([
+  (0,-0.43,-0.43),(0,0.43,-0.43),(0,0.43,0.43),(0,-0.43,0.43),(0,-0.43,-0.43)
+],r=0.105)
+  | mat("mast_hoop_bright",color=mast_bright,metallic=0.88,roughness=0.27)
+antenna_mast_hoops = inst(_mast_hoop_proto,
+  at=[(0.05,0,0),(2.60,0,0),(5.15,0,0),(7.70,0,0),(10.15,0,0)],
+  name="antenna_mast_hoop",group="ghost_ring_antenna_array/mast/hoops")
+
+# Diagonal face webs on two visible faces and reverse webs on the other pair.
+_mast_diag_proto = tube([(0,-0.43,-0.43),(1.28,0.43,-0.43),(2.55,-0.43,-0.43)],r=0.095)
+  | mat("mast_diag_steel",color=mast_bright,metallic=0.88,roughness=0.27)
+antenna_mast_diagonals = inst(_mast_diag_proto,
+  at=[(0.05,0,0),(2.60,0,0),(5.15,0,0),(7.70,0,0),
+      (0.05,0,0),(2.60,0,0),(5.15,0,0),(7.70,0,0)],
+  rot=[(0,0,0),(0,0,0),(0,0,0),(0,0,0),(90,0,0),(90,0,0),(90,0,0),(90,0,0)],
+  name="antenna_mast_diagonal",group="ghost_ring_antenna_array/mast/diagonals")
+
+# Dish backing hub, shallow conical reflector and thickened rim. The dish is a solid
+# manufactured reflector rather than a zero-thickness sheet.
+antenna_dish_hub = cyl(0.34,0.72,segs=28,axis=x,at=(10.34,0,0))
+  | mat("dish_hub_dark",color=dish_shadow,metallic=0.86,roughness=0.28)
+  | group("ghost_ring_antenna_array/dish/hub")
+antenna_dish_reflector = cone(0.24,1.55,0.52,segs=56)
+  | rot(0,90,0)
+  | move(10.84,0,0)
+  | mat("dish_ivory",color=dish_ivory,metallic=0.40,roughness=0.42)
+  | group("ghost_ring_antenna_array/dish/reflector")
+antenna_dish_rim = torus(1.55,0.085,segs=56,rings=8)
+  | rot(0,90,0)
+  | move(11.10,0,0)
+  | mat("dish_rim_dark",color=mast_dark,metallic=0.84,roughness=0.28)
+  | group("ghost_ring_antenna_array/dish/rim")
+
+# Feed horn and three support struts. They overlap into the rim/hub intentionally.
+antenna_feed_horn = cone(0.13,0.27,0.48,segs=28)
+  | rot(0,-90,0)
+  | move(9.88,0,0)
+  | mat("feed_horn_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_antenna_array/dish/feed")
+_feed_strut_proto = tube([(9.92,0,0),(11.02,1.15,0)],r=0.075)
+  | mat("feed_strut_steel",color=mast_bright,metallic=0.90,roughness=0.25)
+antenna_feed_struts = inst(_feed_strut_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,0,0),(120,0,0),(240,0,0)],
+  name="antenna_feed_strut",group="ghost_ring_antenna_array/dish/feed_supports")
+
+# Cable conduits along the lattice and service junction blocks.
+_copper_conduit_proto = tube([(0,0.52,0.52),(2.55,0.52,0.52)],r=0.075)
+  | mat("antenna_copper_conduit",color=copper,metallic=0.86,roughness=0.30)
+antenna_copper_conduits = inst(_copper_conduit_proto,
+  at=[(0.05,0,0),(2.60,0,0),(5.15,0,0),(7.70,0,0)],
+  name="antenna_copper_conduit",group="ghost_ring_antenna_array/services/conduits")
+_red_conduit_proto = tube([(0,-0.52,0.52),(2.55,-0.52,0.52)],r=0.075)
+  | mat("antenna_red_conduit",color=cable_red,metallic=0.08,roughness=0.68)
+antenna_red_conduits = inst(_red_conduit_proto,
+  at=[(0.05,0,0),(2.60,0,0),(5.15,0,0),(7.70,0,0)],
+  name="antenna_red_conduit",group="ghost_ring_antenna_array/services/conduits")
+
+# Short whip antennas and their insulator bases; they are deliberately thick enough
+# to remain credible at the station's tens-of-metres scale.
+_whip_base_proto = cyl(0.13,0.24,segs=18,axis=z)
+  | mat("whip_base_black",color=rubber_black,metallic=0.05,roughness=0.76)
+antenna_whip_bases = inst(_whip_base_proto,
+  at=[(2.05,-0.43,-0.58),(5.65,0.43,0.58)],
+  name="antenna_whip_base",group="ghost_ring_antenna_array/whips/bases")
+_whip_lower_proto = cyl(0.050,0.82,segs=14,axis=z)
+  | mat("whip_steel",color=mast_bright,metallic=0.90,roughness=0.24)
+antenna_whip_lowers = inst(_whip_lower_proto,
+  at=[(2.05,-0.43,-1.06),(5.65,0.43,1.06)],
+  name="antenna_whip_lower",group="ghost_ring_antenna_array/whips/elements")
+_whip_upper_proto = cyl(0.038,0.72,segs=14,axis=z)
+  | mat("whip_tip_steel",color=mast_bright,metallic=0.90,roughness=0.24)
+antenna_whip_uppers = inst(_whip_upper_proto,
+  at=[(2.05,-0.43,-1.79),(5.65,0.43,1.79)],
+  name="antenna_whip_upper",group="ghost_ring_antenna_array/whips/elements")
+
+# Root fasteners, warning plates and navigation/status lights.
+_mount_bolt_proto = cyl(0.085,0.13,segs=14,axis=x)
+  | mat("antenna_bolt_steel",color=mast_bright,metallic=0.92,roughness=0.24)
+antenna_mount_bolts = inst(_mount_bolt_proto,
+  at=[(-0.20,-0.68,-0.68),(-0.20,0.68,-0.68),(-0.20,-0.68,0.68),(-0.20,0.68,0.68)],
+  name="antenna_mount_bolt",group="ghost_ring_antenna_array/root/fasteners")
+
+antenna_warning_plate = box(0.055,0.52,0.28,at=(-0.19,0,-0.68))
+  | mat("antenna_warning_yellow",color=oxidized_yellow,metallic=0.20,roughness=0.50)
+  | group("ghost_ring_antenna_array/markings/warning")
+antenna_nav_light_red = box(0.16,0.14,0.12,at=(10.12,-0.50,0.50))
+  | mat("antenna_nav_red",color=warm_light,metallic=0.0,roughness=0.24,emissive=(1.0,0.08,0.01),emissive_strength=1.8)
+  | group("ghost_ring_antenna_array/lights")
+antenna_status_light_green = box(0.15,0.13,0.11,at=(0.72,-0.68,-0.25))
+  | mat("antenna_status_green",color=service_green,metallic=0.0,roughness=0.24,emissive=(0.02,0.45,0.09),emissive_strength=1.5)
+  | group("ghost_ring_antenna_array/lights")

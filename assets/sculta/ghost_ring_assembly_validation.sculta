@@ -1962,6 +1962,98 @@ assembly_open_green_panels = inst(_open_green_panel_proto,
   name="assembly_open_green_panel",group="ghost_ring_assembly/rings/open_habitat/windows")
 
 
+# Front axial planter strips make the ecological terrace layer legible from the
+# Reference-01-like spine-facing views. The dark trays/soil are continuous enough to
+# read as manufactured planters, while the visible green mass is broken into overlapping
+# low canopy clumps rather than a single neon rectangular insert.
+_front_veg_inner_strip_proto = union([
+  box(0.58,0.12,2.52,at=(50.38,-4.265,0)) | mat("assembly_front_planter_tray_dark",color=(0.070,0.082,0.074),metallic=0.58,roughness=0.46),
+  box(0.34,0.09,1.98,at=(50.38,-4.335,0)) | mat("assembly_front_planter_soil_dark",color=(0.055,0.065,0.040),metallic=0.0,roughness=0.84),
+  sphere(0.55,segs=10,rings=6) | scale(0.26,0.28,0.37) | move(50.33,-4.475,-0.77) | mat("assembly_front_veg_inner_base",color=(0.045,0.18,0.055),metallic=0.0,roughness=0.78),
+  sphere(0.55,segs=10,rings=6) | scale(0.29,0.32,0.41) | move(50.44,-4.475,-0.26) | mat("assembly_front_veg_inner_light",color=(0.12,0.34,0.095),metallic=0.0,roughness=0.78),
+  sphere(0.55,segs=10,rings=6) | scale(0.26,0.28,0.37) | move(50.33,-4.475,0.26) | mat("assembly_front_veg_inner_base",color=(0.045,0.18,0.055),metallic=0.0,roughness=0.78),
+  sphere(0.55,segs=10,rings=6) | scale(0.29,0.32,0.41) | move(50.44,-4.475,0.77) | mat("assembly_front_veg_inner_light",color=(0.12,0.34,0.095),metallic=0.0,roughness=0.78)
+])
+assembly_front_veg_inner_strips = inst(_front_veg_inner_strip_proto,
+  at=_open_angle_ats,
+  rot=[(0,-26.80,0),
+       (0,-64.40,0),
+       (0,-85.20,0),
+       (0,-122.80,0),
+       (0,-236.40,0),
+       (0,-274.80,0),
+       (0,-76.80,0),
+       (0,-114.40,0),
+       (0,-135.20,0),
+       (0,-172.80,0),
+       (0,-196.40,0),
+       (0,-294.80,0),
+       (0,-156.80,0),
+       (0,-194.40,0),
+       (0,-215.20,0),
+       (0,-252.80,0),
+       (0,-276.40,0),
+       (0,-44.80,0)],
+  name="assembly_front_veg_inner_strip",group="ghost_ring_assembly/rings/open_habitat/vegetation/front_planter_strips")
+_front_veg_mid_strip_proto = union([
+  box(0.66,0.12,3.12,at=(53.05,-4.305,0)) | mat("assembly_front_planter_tray_dark",color=(0.070,0.082,0.074),metallic=0.58,roughness=0.46),
+  box(0.39,0.09,2.52,at=(53.05,-4.375,0)) | mat("assembly_front_planter_soil_dark",color=(0.055,0.065,0.040),metallic=0.0,roughness=0.84),
+  sphere(0.55,segs=10,rings=6) | scale(0.30,0.32,0.52) | move(52.99,-4.515,-0.98) | mat("assembly_front_veg_mid_base",color=(0.060,0.23,0.070),metallic=0.0,roughness=0.78),
+  sphere(0.55,segs=10,rings=6) | scale(0.34,0.28,0.48) | move(53.10,-4.515,-0.34) | mat("assembly_front_veg_mid_light",color=(0.16,0.40,0.12),metallic=0.0,roughness=0.78),
+  sphere(0.55,segs=10,rings=6) | scale(0.30,0.32,0.52) | move(52.99,-4.515,0.34) | mat("assembly_front_veg_mid_base",color=(0.060,0.23,0.070),metallic=0.0,roughness=0.78),
+  sphere(0.55,segs=10,rings=6) | scale(0.34,0.28,0.48) | move(53.10,-4.515,0.98) | mat("assembly_front_veg_mid_light",color=(0.16,0.40,0.12),metallic=0.0,roughness=0.78)
+])
+assembly_front_veg_mid_strips = inst(_front_veg_mid_strip_proto,
+  at=_open_angle_ats,
+  rot=[(0,-33.80,0),
+       (0,-55.90,0),
+       (0,-94.60,0),
+       (0,-117.10,0),
+       (0,-243.10,0),
+       (0,-265.30,0),
+       (0,-83.80,0),
+       (0,-105.90,0),
+       (0,-144.60,0),
+       (0,-167.10,0),
+       (0,-203.10,0),
+       (0,-285.30,0),
+       (0,-163.80,0),
+       (0,-185.90,0),
+       (0,-224.60,0),
+       (0,-247.10,0),
+       (0,-283.10,0),
+       (0,-35.30,0)],
+  name="assembly_front_veg_mid_strip",group="ghost_ring_assembly/rings/open_habitat/vegetation/front_planter_strips")
+_front_veg_outer_strip_proto = union([
+  box(0.62,0.12,2.77,at=(55.58,-4.245,0)) | mat("assembly_front_planter_tray_dark",color=(0.070,0.082,0.074),metallic=0.58,roughness=0.46),
+  box(0.36,0.09,2.21,at=(55.58,-4.315,0)) | mat("assembly_front_planter_soil_dark",color=(0.055,0.065,0.040),metallic=0.0,roughness=0.84),
+  sphere(0.55,segs=10,rings=6) | scale(0.27,0.28,0.42) | move(55.52,-4.455,-0.86) | mat("assembly_front_veg_outer_base",color=(0.070,0.26,0.080),metallic=0.0,roughness=0.78),
+  sphere(0.55,segs=10,rings=6) | scale(0.31,0.32,0.45) | move(55.63,-4.455,-0.29) | mat("assembly_front_veg_outer_light",color=(0.20,0.44,0.15),metallic=0.0,roughness=0.78),
+  sphere(0.55,segs=10,rings=6) | scale(0.27,0.28,0.42) | move(55.52,-4.455,0.29) | mat("assembly_front_veg_outer_base",color=(0.070,0.26,0.080),metallic=0.0,roughness=0.78),
+  sphere(0.55,segs=10,rings=6) | scale(0.31,0.32,0.45) | move(55.63,-4.455,0.86) | mat("assembly_front_veg_outer_light",color=(0.20,0.44,0.15),metallic=0.0,roughness=0.78)
+])
+assembly_front_veg_outer_strips = inst(_front_veg_outer_strip_proto,
+  at=_open_angle_ats,
+  rot=[(0,-25.50,0),
+       (0,-63.30,0),
+       (0,-86.20,0),
+       (0,-124.90,0),
+       (0,-237.30,0),
+       (0,-273.70,0),
+       (0,-75.50,0),
+       (0,-113.30,0),
+       (0,-136.20,0),
+       (0,-174.90,0),
+       (0,-197.30,0),
+       (0,-293.70,0),
+       (0,-155.50,0),
+       (0,-193.30,0),
+       (0,-216.20,0),
+       (0,-254.90,0),
+       (0,-277.30,0),
+       (0,-43.70,0)],
+  name="assembly_front_veg_outer_strip",group="ghost_ring_assembly/rings/open_habitat/vegetation/front_planter_strips")
+
 # Layered cylindrical deck witnesses occupy the open sectors through the ring depth.
 # They replace the former solid rear skin only inside open modules, so the silhouette
 # becomes inhabited structure rather than a hollow solid tire.
@@ -2162,7 +2254,7 @@ assembly_open_rear_trays_outer = inst(_open_rear_tray_outer_proto,
 # Irregular planter/vegetation masses sit just inward of the cylindrical deck surfaces.
 # They are deliberately chunky assembly-scale witnesses: final leaf/vegetation detail is
 # a Unity lookdev problem, but the green park-terrace silhouette belongs in the geometry.
-_open_garden_inner_proto = rim_panel(50.36,-5.25,5.25,-3.35,0.20,0.30)
+_open_garden_inner_proto = rim_panel(50.36,-6.65,6.65,-3.35,0.20,0.34)
   | mat("assembly_open_garden_deep",color=(0.055,0.22,0.075),metallic=0.0,roughness=0.72)
 assembly_open_garden_inner = inst(_open_garden_inner_proto,
   at=_open_angle_ats,
@@ -2186,7 +2278,7 @@ assembly_open_garden_inner = inst(_open_garden_inner_proto,
        (0,-283.4,0),
        (0,-36.2,0)],
   name="assembly_open_garden_inner",group="ghost_ring_assembly/rings/open_habitat/vegetation")
-_open_garden_mid_proto = rim_panel(53.02,-5.55,5.55,-0.45,3.05,0.30)
+_open_garden_mid_proto = rim_panel(53.02,-7.05,7.05,-0.45,3.05,0.34)
   | mat("assembly_open_garden_mid",color=(0.10,0.34,0.12),metallic=0.0,roughness=0.70)
 assembly_open_garden_mid = inst(_open_garden_mid_proto,
   at=_open_angle_ats,
@@ -2210,7 +2302,7 @@ assembly_open_garden_mid = inst(_open_garden_mid_proto,
        (0,-277.5,0),
        (0,-42.8,0)],
   name="assembly_open_garden_mid",group="ghost_ring_assembly/rings/open_habitat/vegetation")
-_open_garden_outer_proto = rim_panel(55.66,-5.00,5.00,-2.10,1.25,0.30)
+_open_garden_outer_proto = rim_panel(55.66,-6.35,6.35,-2.10,1.25,0.34)
   | mat("assembly_open_garden_light",color=(0.18,0.42,0.16),metallic=0.0,roughness=0.68)
 assembly_open_garden_outer = inst(_open_garden_outer_proto,
   at=_open_angle_ats,

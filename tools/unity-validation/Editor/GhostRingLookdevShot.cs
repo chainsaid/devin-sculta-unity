@@ -149,17 +149,17 @@ namespace DeepOrbitValidation
                 for (int j = 0; j < 4; j++)
                 {
                     float angle = Mathf.Deg2Rad * (45f + j * 90f);
-                    float x = Mathf.Cos(angle) * 43f;
-                    float y = Mathf.Sin(angle) * 39f;
-                    float z = ringZ + (j % 2 == 0 ? -2.4f : 2.4f);
+                    float x = Mathf.Cos(angle) * 52f;
+                    float y = Mathf.Sin(angle) * 52f;
+                    float z = ringZ + (j % 2 == 0 ? -1.6f : 1.6f);
                     var go = new GameObject("habitat warm practical " + practicalIndex++);
                     go.transform.SetParent(root.transform, false);
                     go.transform.position = bounds.center + new Vector3(x, y, z);
                     var light = go.AddComponent<Light>();
                     light.type = LightType.Point;
-                    light.color = new Color(1.0f, 0.38f, 0.12f, 1.0f);
-                    light.range = 34f;
-                    light.intensity = j % 2 == 0 ? 30.0f : 18.0f;
+                    light.color = new Color(1.0f, 0.56f, 0.25f, 1.0f);
+                    light.range = 18f;
+                    light.intensity = j % 2 == 0 ? 560.0f : 380.0f;
                     light.shadows = LightShadows.None;
                 }
             }
@@ -181,8 +181,8 @@ namespace DeepOrbitValidation
             var cache = new Dictionary<string, Material>();
             var agingTextures = new AgingTextures
             {
-                Heavy = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation heavy hull grime", 2311, 0.16f),
-                HeavyMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation heavy hull roughness", 2311, 0.16f),
+                Heavy = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation heavy hull grime", 2311, 0.19f),
+                HeavyMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation heavy hull roughness", 2311, 0.19f),
                 Medium = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation medium industrial grime", 7331, 0.12f),
                 MediumMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation medium industrial roughness", 7331, 0.12f),
                 Subtle = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation subtle metal grime", 9173, 0.08f),
@@ -337,12 +337,12 @@ namespace DeepOrbitValidation
             if (tankCap)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.54f, 0.70f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.52f, 0.67f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.45f, 0.58f, hash)),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.64f, 0.80f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.62f, 0.77f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.52f, 0.66f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.18f, 0.32f, hash));
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.26f, 0.38f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.22f, 0.36f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.42f, hash));
             }
             else if (armor)
             {
@@ -356,7 +356,7 @@ namespace DeepOrbitValidation
             }
             else if (primaryStructure)
             {
-                float lift = Mathf.Lerp(0.88f, 1.06f, hash);
+                float lift = Mathf.Lerp(0.72f, 0.92f, hash);
                 tuned = new Color(
                     Mathf.Clamp01(baseColor.r * lift * (1.00f + hueWarmth * 0.25f)),
                     Mathf.Clamp01(baseColor.g * lift),
@@ -367,7 +367,7 @@ namespace DeepOrbitValidation
             }
             else if (secondaryLattice)
             {
-                float lift = Mathf.Lerp(1.28f, 1.68f, hash);
+                float lift = Mathf.Lerp(0.88f, 1.24f, hash);
                 tuned = new Color(
                     Mathf.Clamp01(baseColor.r * lift),
                     Mathf.Clamp01(baseColor.g * lift),
@@ -389,12 +389,12 @@ namespace DeepOrbitValidation
             else if (tankEquipment)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.84f, 1.02f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.82f, 0.99f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.56f, 0.74f, hash)),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.94f, 1.12f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.90f, 1.08f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.62f, 0.80f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.08f, 0.18f, hash));
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.22f, 0.32f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.18f, 0.30f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.42f, hash));
             }
             else if (copper)
             {
@@ -409,9 +409,9 @@ namespace DeepOrbitValidation
             else if (vegetation)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * 0.82f),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.86f, 1.20f, hash)),
-                    Mathf.Clamp01(baseColor.b * 0.82f),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.92f, 1.12f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(1.18f, 1.48f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.88f, 1.04f, hash)),
                     baseColor.a);
                 SetFloatIfPresent(material, "_Metallic", 0.0f);
                 SetFloatIfPresent(material, "_Smoothness", 0.34f);

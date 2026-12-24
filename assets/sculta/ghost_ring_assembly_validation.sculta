@@ -1019,6 +1019,51 @@ _open_outer_rim_frame_proto = union([
   | mat("assembly_open_outer_frame_worn",color=(0.40,0.41,0.37),metallic=0.58,roughness=0.48)
   | mat("assembly_open_outer_frame_edge",color=bright_steel,metallic=0.88,roughness=0.28,faces=rim)
 
+
+# Partial armor shards remain attached to selected open-frame bays. They are not a
+# return to a continuous tire sidewall: each shard covers only a small fraction of one
+# bay, breaking the regular rectangular cage rhythm and suggesting missing/damaged hull
+# plating above the exposed inhabited structure.
+_open_armor_shard_a_proto = rim_panel(ring_ro+0.060,-12.60,-5.20,front_y+0.10,front_y+2.05,0.13)
+  | mat("assembly_open_shard_armor_light",color=(0.59,0.58,0.52),metallic=0.34,roughness=0.60)
+  | mat("assembly_open_shard_edge_dark",color=(0.15,0.15,0.13),metallic=0.62,roughness=0.46,faces=rim)
+_open_armor_shard_a_ats = [(0,ring_y0,0),(0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0)]
+_open_armor_shard_a_rots = [(0,-30,0),(0,-240,0),
+       (0,-80,0),(0,-200,0),
+       (0,-160,0),(0,-280,0)]
+assembly_open_armor_shards_a = inst(_open_armor_shard_a_proto,
+  at=_open_armor_shard_a_ats,
+  rot=_open_armor_shard_a_rots,
+  name="assembly_open_armor_shard_a",group="ghost_ring_assembly/rings/outer_rim/open_frames/armor_shards")
+_open_armor_shard_b_proto = rim_panel(ring_ro+0.066,3.10,12.20,rear_y-2.00,rear_y-0.12,0.13)
+  | mat("assembly_open_shard_armor_mid",color=(0.43,0.43,0.39),metallic=0.42,roughness=0.58)
+  | mat("assembly_open_shard_edge_dark",color=(0.15,0.15,0.13),metallic=0.62,roughness=0.46,faces=rim)
+_open_armor_shard_b_ats = [(0,ring_y0,0),(0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0)]
+_open_armor_shard_b_rots = [(0,-60,0),(0,-270,0),
+       (0,-110,0),(0,-290,0),
+       (0,-190,0),(0,-40,0)]
+assembly_open_armor_shards_b = inst(_open_armor_shard_b_proto,
+  at=_open_armor_shard_b_ats,
+  rot=_open_armor_shard_b_rots,
+  name="assembly_open_armor_shard_b",group="ghost_ring_assembly/rings/outer_rim/open_frames/armor_shards")
+_open_armor_shard_c_proto = rim_panel(ring_ro+0.072,-4.40,3.80,-1.72,1.58,0.12)
+  | mat("assembly_open_shard_armor_dark",color=(0.30,0.31,0.28),metallic=0.48,roughness=0.57)
+  | mat("assembly_open_shard_edge_dark",color=(0.15,0.15,0.13),metallic=0.62,roughness=0.46,faces=rim)
+_open_armor_shard_c_ats = [(0,ring_y0,0),(0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0)]
+_open_armor_shard_c_rots = [(0,-90,0),(0,-120,0),
+       (0,-140,0),(0,-170,0),
+       (0,-220,0),(0,-250,0)]
+assembly_open_armor_shards_c = inst(_open_armor_shard_c_proto,
+  at=_open_armor_shard_c_ats,
+  rot=_open_armor_shard_c_rots,
+  name="assembly_open_armor_shard_c",group="ghost_ring_assembly/rings/outer_rim/open_frames/armor_shards")
+
 # The cylindrical outer rim is paneled as a manufactured pressure hull rather than a
 # smooth extruded tire sidewall. Thin dark hoop lines are raised/recessed witness seams;
 # short axial seam strips are segmented so they remain robust hard-surface geometry.
@@ -2062,7 +2107,7 @@ assembly_open_rear_trays_outer = inst(_open_rear_tray_outer_proto,
 # Irregular planter/vegetation masses sit just inward of the cylindrical deck surfaces.
 # They are deliberately chunky assembly-scale witnesses: final leaf/vegetation detail is
 # a Unity lookdev problem, but the green park-terrace silhouette belongs in the geometry.
-_open_garden_inner_proto = rim_panel(50.36,-3.35,3.35,-2.20,-0.82,0.20)
+_open_garden_inner_proto = rim_panel(50.36,-4.35,4.35,-2.34,-0.68,0.30)
   | mat("assembly_open_garden_deep",color=(0.055,0.22,0.075),metallic=0.0,roughness=0.72)
 assembly_open_garden_inner = inst(_open_garden_inner_proto,
   at=_open_angle_ats,
@@ -2086,7 +2131,7 @@ assembly_open_garden_inner = inst(_open_garden_inner_proto,
        (0,-283.4,0),
        (0,-36.2,0)],
   name="assembly_open_garden_inner",group="ghost_ring_assembly/rings/open_habitat/vegetation")
-_open_garden_mid_proto = rim_panel(53.02,-3.75,3.75,0.42,2.02,0.20)
+_open_garden_mid_proto = rim_panel(53.02,-4.80,4.80,0.30,2.16,0.30)
   | mat("assembly_open_garden_mid",color=(0.10,0.34,0.12),metallic=0.0,roughness=0.70)
 assembly_open_garden_mid = inst(_open_garden_mid_proto,
   at=_open_angle_ats,
@@ -2110,7 +2155,7 @@ assembly_open_garden_mid = inst(_open_garden_mid_proto,
        (0,-277.5,0),
        (0,-42.8,0)],
   name="assembly_open_garden_mid",group="ghost_ring_assembly/rings/open_habitat/vegetation")
-_open_garden_outer_proto = rim_panel(55.66,-3.05,3.05,-1.05,0.42,0.20)
+_open_garden_outer_proto = rim_panel(55.66,-4.05,4.05,-1.16,0.54,0.30)
   | mat("assembly_open_garden_light",color=(0.18,0.42,0.16),metallic=0.0,roughness=0.68)
 assembly_open_garden_outer = inst(_open_garden_outer_proto,
   at=_open_angle_ats,
@@ -2140,10 +2185,10 @@ assembly_open_garden_outer = inst(_open_garden_outer_proto,
 # planted masses. They remain chunky assembly-scale witnesses; final leaf translucency
 # and species variation belong to downstream material/lookdev rather than this proxy.
 _veg_inner_dark_proto = union([
-  box(0.86,0.62,0.92,at=(50.08,-1.72,-1.15)),
-  box(0.64,0.78,0.90,at=(49.90,-1.28,-0.38)),
-  box(0.74,0.52,1.00,at=(50.18,-1.05,0.44)),
-  box(0.52,0.66,0.80,at=(49.86,-0.82,1.12))
+  box(1.50,1.08,1.61,at=(50.08,-1.98,-1.67)),
+  box(1.12,1.36,1.57,at=(49.90,-1.47,-0.55)),
+  box(1.29,0.91,1.75,at=(50.18,-1.21,0.64)),
+  box(0.91,1.16,1.40,at=(49.86,-0.94,1.62))
 ])
   | mat("assembly_veg_inner_deep",color=(0.035,0.16,0.045),metallic=0.0,roughness=0.76)
 assembly_veg_inner_dark_clumps = inst(_veg_inner_dark_proto,
@@ -2169,9 +2214,9 @@ assembly_veg_inner_dark_clumps = inst(_veg_inner_dark_proto,
        (0,-39.20,0)],
   name="assembly_veg_inner_dark_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 _veg_inner_light_proto = union([
-  box(0.72,0.54,0.82,at=(50.02,-0.55,-0.90)),
-  box(0.58,0.72,0.80,at=(49.82,-0.18,-0.18)),
-  box(0.66,0.48,1.00,at=(50.12,-0.05,0.60))
+  box(1.26,0.95,1.43,at=(50.02,-0.63,-1.30)),
+  box(1.01,1.26,1.40,at=(49.82,-0.21,-0.26)),
+  box(1.16,0.84,1.75,at=(50.12,-0.06,0.87))
 ])
   | mat("assembly_veg_inner_light",color=(0.12,0.34,0.10),metallic=0.0,roughness=0.76)
 assembly_veg_inner_light_clumps = inst(_veg_inner_light_proto,
@@ -2197,10 +2242,10 @@ assembly_veg_inner_light_clumps = inst(_veg_inner_light_proto,
        (0,-42.00,0)],
   name="assembly_veg_inner_light_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 _veg_mid_dark_proto = union([
-  box(0.98,0.70,1.05,at=(52.72,0.52,-1.42)),
-  box(0.78,0.90,1.00,at=(52.50,0.92,-0.42)),
-  box(0.88,0.62,1.10,at=(52.82,1.28,0.62)),
-  box(0.60,0.74,0.90,at=(52.46,1.62,1.48))
+  box(1.71,1.22,1.84,at=(52.72,0.60,-2.06)),
+  box(1.36,1.57,1.75,at=(52.50,1.06,-0.61)),
+  box(1.54,1.08,1.93,at=(52.82,1.47,0.90)),
+  box(1.05,1.29,1.57,at=(52.46,1.86,2.15))
 ])
   | mat("assembly_veg_mid_deep",color=(0.045,0.20,0.055),metallic=0.0,roughness=0.76)
 assembly_veg_mid_dark_clumps = inst(_veg_mid_dark_proto,
@@ -2226,9 +2271,9 @@ assembly_veg_mid_dark_clumps = inst(_veg_mid_dark_proto,
        (0,-35.70,0)],
   name="assembly_veg_mid_dark_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 _veg_mid_light_proto = union([
-  box(0.86,0.58,0.92,at=(52.66,1.52,-1.05)),
-  box(0.68,0.82,0.90,at=(52.44,1.82,-0.18)),
-  box(0.76,0.52,1.00,at=(52.88,2.02,0.68))
+  box(1.50,1.01,1.61,at=(52.66,1.75,-1.52)),
+  box(1.19,1.43,1.57,at=(52.44,2.09,-0.26)),
+  box(1.33,0.91,1.75,at=(52.88,2.32,0.99))
 ])
   | mat("assembly_veg_mid_light",color=(0.16,0.40,0.13),metallic=0.0,roughness=0.76)
 assembly_veg_mid_light_clumps = inst(_veg_mid_light_proto,
@@ -2254,10 +2299,10 @@ assembly_veg_mid_light_clumps = inst(_veg_mid_light_proto,
        (0,-39.30,0)],
   name="assembly_veg_mid_light_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 _veg_outer_dark_proto = union([
-  box(0.82,0.60,0.90,at=(55.40,-0.92,-1.10)),
-  box(0.62,0.78,0.90,at=(55.18,-0.52,-0.32)),
-  box(0.72,0.50,1.00,at=(55.48,-0.22,0.55)),
-  box(0.50,0.64,0.80,at=(55.16,0.08,1.22))
+  box(1.43,1.05,1.57,at=(55.40,-1.06,-1.59)),
+  box(1.08,1.36,1.57,at=(55.18,-0.60,-0.46)),
+  box(1.26,0.88,1.75,at=(55.48,-0.25,0.80)),
+  box(0.88,1.12,1.40,at=(55.16,0.09,1.77))
 ])
   | mat("assembly_veg_outer_deep",color=(0.05,0.22,0.06),metallic=0.0,roughness=0.76)
 assembly_veg_outer_dark_clumps = inst(_veg_outer_dark_proto,
@@ -2283,9 +2328,9 @@ assembly_veg_outer_dark_clumps = inst(_veg_outer_dark_proto,
        (0,-37.70,0)],
   name="assembly_veg_outer_dark_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 _veg_outer_light_proto = union([
-  box(0.70,0.54,0.78,at=(55.34,0.20,-0.82)),
-  box(0.56,0.70,0.80,at=(55.12,0.48,-0.08)),
-  box(0.64,0.46,0.90,at=(55.44,0.72,0.70))
+  box(1.22,0.95,1.36,at=(55.34,0.23,-1.19)),
+  box(0.98,1.22,1.40,at=(55.12,0.55,-0.12)),
+  box(1.12,0.81,1.57,at=(55.44,0.83,1.01))
 ])
   | mat("assembly_veg_outer_light",color=(0.20,0.43,0.16),metallic=0.0,roughness=0.76)
 assembly_veg_outer_light_clumps = inst(_veg_outer_light_proto,
@@ -2312,7 +2357,7 @@ assembly_veg_outer_light_clumps = inst(_veg_outer_light_proto,
   name="assembly_veg_outer_light_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 
 # Equipment masses occupy different deck depths and break the repetitive shelving read.
-_open_equipment_dark_proto = box(1.10,0.82,0.72,at=(52.05,-1.15,0))
+_open_equipment_dark_proto = box(1.93,1.43,1.26,at=(52.05,-1.32,0.00))
   | bevel(all,0.055,segs=1)
   | mat("assembly_open_equipment_dark",color=(0.09,0.12,0.11),metallic=0.58,roughness=0.46)
 assembly_open_equipment_dark = inst(_open_equipment_dark_proto,
@@ -2336,7 +2381,7 @@ assembly_open_equipment_dark = inst(_open_equipment_dark_proto,
        (0,-281.5,0),
        (0,-41.5,0)],
   name="assembly_open_equipment_dark",group="ghost_ring_assembly/rings/open_habitat/equipment")
-_open_equipment_green_proto = box(0.92,0.72,0.82,at=(54.35,1.35,0))
+_open_equipment_green_proto = box(1.61,1.26,1.43,at=(54.35,1.55,0.00))
   | bevel(all,0.050,segs=1)
   | mat("assembly_open_equipment_green",color=(0.10,0.20,0.15),metallic=0.42,roughness=0.50)
 assembly_open_equipment_green = inst(_open_equipment_green_proto,
@@ -2360,7 +2405,7 @@ assembly_open_equipment_green = inst(_open_equipment_green_proto,
        (0,-274,0),
        (0,-34,0)],
   name="assembly_open_equipment_green",group="ghost_ring_assembly/rings/open_habitat/equipment")
-_open_equipment_ochre_proto = box(0.72,0.62,0.58,at=(55.65,-2.20,0))
+_open_equipment_ochre_proto = box(1.26,1.08,1.01,at=(55.65,-2.53,0.00))
   | bevel(all,0.045,segs=1)
   | mat("assembly_open_equipment_ochre",color=tank_ochre,metallic=0.54,roughness=0.40)
 assembly_open_equipment_ochre = inst(_open_equipment_ochre_proto,
@@ -2389,7 +2434,7 @@ assembly_open_equipment_ochre = inst(_open_equipment_ochre_proto,
 # inward side of the cylindrical decks and are intentionally irregular in angle, size
 # and depth. They represent the dense multi-story inhabited fabric visible inside the
 # Reference-01 rings without pretending to be final architectural detail.
-_hab_inner_low_proto = box(1.05,1.15,1.65,at=(49.94,-2.15,0.15))
+_hab_inner_low_proto = box(1.84,2.01,2.89,at=(49.94,-2.47,0.22))
   | bevel(all,0.055,segs=1)
   | mat("assembly_hab_block_ivory",color=(0.58,0.57,0.51),metallic=0.34,roughness=0.58)
 assembly_hab_inner_low_blocks = inst(_hab_inner_low_proto,
@@ -2414,7 +2459,7 @@ assembly_hab_inner_low_blocks = inst(_hab_inner_low_proto,
        (0,-282.11,0),
        (0,-37.64,0)],
   name="assembly_hab_inner_low_block",group="ghost_ring_assembly/rings/open_habitat/architecture")
-_hab_inner_tower_proto = box(1.45,1.05,1.15,at=(49.72,1.35,-0.25))
+_hab_inner_tower_proto = box(2.54,1.84,2.01,at=(49.72,1.55,-0.36))
   | bevel(all,0.060,segs=1)
   | mat("assembly_hab_tower_worn",color=(0.43,0.44,0.40),metallic=0.42,roughness=0.56)
 assembly_hab_inner_towers = inst(_hab_inner_tower_proto,
@@ -2439,7 +2484,7 @@ assembly_hab_inner_towers = inst(_hab_inner_tower_proto,
        (0,-276.80,0),
        (0,-43.57,0)],
   name="assembly_hab_inner_tower",group="ghost_ring_assembly/rings/open_habitat/architecture")
-_hab_mid_low_proto = box(1.10,1.75,2.10,at=(52.55,0.15,0.35))
+_hab_mid_low_proto = box(1.93,3.06,3.68,at=(52.55,0.17,0.51))
   | bevel(all,0.060,segs=1)
   | mat("assembly_hab_block_ivory",color=(0.58,0.57,0.51),metallic=0.34,roughness=0.58)
 assembly_hab_mid_low_blocks = inst(_hab_mid_low_proto,
@@ -2464,7 +2509,7 @@ assembly_hab_mid_low_blocks = inst(_hab_mid_low_proto,
        (0,-283.81,0),
        (0,-35.74,0)],
   name="assembly_hab_mid_low_block",group="ghost_ring_assembly/rings/open_habitat/architecture")
-_hab_mid_tower_proto = box(1.65,1.30,1.35,at=(52.275,1.75,-0.40))
+_hab_mid_tower_proto = box(2.89,2.27,2.36,at=(52.27,2.01,-0.58))
   | bevel(all,0.065,segs=1)
   | mat("assembly_hab_tower_light",color=(0.65,0.63,0.56),metallic=0.30,roughness=0.58)
 assembly_hab_mid_towers = inst(_hab_mid_tower_proto,
@@ -2489,7 +2534,7 @@ assembly_hab_mid_towers = inst(_hab_mid_tower_proto,
        (0,-278.03,0),
        (0,-42.20,0)],
   name="assembly_hab_mid_tower",group="ghost_ring_assembly/rings/open_habitat/architecture")
-_hab_outer_low_proto = box(1.05,1.45,1.85,at=(55.225,-1.35,0.25))
+_hab_outer_low_proto = box(1.84,2.54,3.24,at=(55.23,-1.55,0.36))
   | bevel(all,0.055,segs=1)
   | mat("assembly_hab_block_darkivory",color=(0.39,0.40,0.36),metallic=0.44,roughness=0.56)
 assembly_hab_outer_low_blocks = inst(_hab_outer_low_proto,
@@ -2514,7 +2559,7 @@ assembly_hab_outer_low_blocks = inst(_hab_outer_low_proto,
        (0,-282.86,0),
        (0,-36.81,0)],
   name="assembly_hab_outer_low_block",group="ghost_ring_assembly/rings/open_habitat/architecture")
-_hab_outer_tower_proto = box(1.55,1.10,1.25,at=(54.975,0.85,-0.35))
+_hab_outer_tower_proto = box(2.71,1.93,2.19,at=(54.98,0.98,-0.51))
   | bevel(all,0.060,segs=1)
   | mat("assembly_hab_tower_worn",color=(0.43,0.44,0.40),metallic=0.42,roughness=0.56)
 assembly_hab_outer_towers = inst(_hab_outer_tower_proto,
@@ -2544,9 +2589,9 @@ assembly_hab_outer_towers = inst(_hab_outer_tower_proto,
 # They overlap slightly before union so each cluster is one watertight hard-surface
 # assembly-scale mass rather than a scatter of floating cubes.
 _hab_inner_cluster_proto = union([
-  box(1.05,1.30,2.15,at=(49.925,-2.05,-1.25)),
-  box(1.45,1.05,1.65,at=(49.725,-1.75,0.35)),
-  box(0.90,1.45,1.85,at=(50.000,-1.55,1.65))
+  box(1.84,2.27,3.76,at=(49.92,-2.36,-1.81)),
+  box(2.54,1.84,2.89,at=(49.73,-2.01,0.51)),
+  box(1.57,2.54,3.24,at=(50.00,-1.78,2.39))
 ])
   | mat("assembly_hab_cluster_inner",color=(0.50,0.50,0.46),metallic=0.38,roughness=0.58)
 assembly_hab_inner_clusters = inst(_hab_inner_cluster_proto,
@@ -2572,10 +2617,10 @@ assembly_hab_inner_clusters = inst(_hab_inner_cluster_proto,
        (0,-38.82,0)],
   name="assembly_hab_inner_cluster",group="ghost_ring_assembly/rings/open_habitat/architecture/clusters")
 _hab_mid_cluster_proto = union([
-  box(1.20,1.75,2.55,at=(52.500,0.05,-1.55)),
-  box(1.65,1.35,1.95,at=(52.275,0.35,0.35)),
-  box(1.05,1.95,2.20,at=(52.575,0.85,1.95)),
-  box(0.85,1.20,1.35,at=(52.675,0.10,2.95))
+  box(2.10,3.06,4.46,at=(52.50,0.06,-2.25)),
+  box(2.89,2.36,3.41,at=(52.27,0.40,0.51)),
+  box(1.84,3.41,3.85,at=(52.58,0.98,2.83)),
+  box(1.49,2.10,2.36,at=(52.67,0.11,4.28))
 ])
   | mat("assembly_hab_cluster_mid",color=(0.62,0.60,0.53),metallic=0.30,roughness=0.60)
 assembly_hab_mid_clusters = inst(_hab_mid_cluster_proto,
@@ -2601,9 +2646,9 @@ assembly_hab_mid_clusters = inst(_hab_mid_cluster_proto,
        (0,-41.41,0)],
   name="assembly_hab_mid_cluster",group="ghost_ring_assembly/rings/open_habitat/architecture/clusters")
 _hab_outer_cluster_proto = union([
-  box(1.10,1.50,2.30,at=(55.200,-1.20,-1.15)),
-  box(1.55,1.10,1.70,at=(54.975,-0.85,0.55)),
-  box(0.95,1.60,1.90,at=(55.275,-0.35,1.90))
+  box(1.93,2.62,4.02,at=(55.20,-1.38,-1.67)),
+  box(2.71,1.93,2.98,at=(54.98,-0.98,0.80)),
+  box(1.66,2.80,3.32,at=(55.27,-0.40,2.75))
 ])
   | mat("assembly_hab_cluster_outer",color=(0.42,0.43,0.39),metallic=0.42,roughness=0.57)
 assembly_hab_outer_clusters = inst(_hab_outer_cluster_proto,
@@ -2634,9 +2679,9 @@ assembly_hab_outer_clusters = inst(_hab_outer_cluster_proto,
 # urban masses. These larger clusters remain assembly-scale hard-surface witnesses and
 # intentionally intersect the decks/primary blocks as embedded construction.
 _hab_inner_high_cluster_proto = union([
-  box(2.55,1.35,1.85,at=(50.000,-1.55,-1.05)),
-  box(2.15,1.70,1.45,at=(50.240,-0.25,0.55)),
-  box(1.70,1.15,1.15,at=(50.520,0.85,1.65))
+  box(4.46,2.36,3.24,at=(50.00,-1.78,-1.52)),
+  box(3.76,2.98,2.54,at=(50.24,-0.29,0.80)),
+  box(2.98,2.01,2.01,at=(50.52,0.98,2.39))
 ])
   | mat("assembly_hab_high_inner_ivory",color=(0.54,0.53,0.48),metallic=0.32,roughness=0.60)
 assembly_hab_inner_high_clusters = inst(_hab_inner_high_cluster_proto,
@@ -2662,10 +2707,10 @@ assembly_hab_inner_high_clusters = inst(_hab_inner_high_cluster_proto,
        (0,-40.60,0)],
   name="assembly_hab_inner_high_cluster",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise")
 _hab_mid_high_cluster_proto = union([
-  box(3.05,1.85,2.35,at=(52.650,-0.85,-1.40)),
-  box(2.55,1.45,1.80,at=(52.900,0.40,0.35)),
-  box(2.10,1.95,1.45,at=(53.050,1.15,1.75)),
-  box(1.55,1.20,1.05,at=(53.320,-0.15,2.75))
+  box(5.34,3.24,4.11,at=(52.65,-0.98,-2.03)),
+  box(4.46,2.54,3.15,at=(52.90,0.46,0.51)),
+  box(3.68,3.41,2.54,at=(53.05,1.32,2.54)),
+  box(2.71,2.10,1.84,at=(53.32,-0.17,3.99))
 ])
   | mat("assembly_hab_high_mid_light",color=(0.62,0.60,0.53),metallic=0.28,roughness=0.60)
 assembly_hab_mid_high_clusters = inst(_hab_mid_high_cluster_proto,
@@ -2691,9 +2736,9 @@ assembly_hab_mid_high_clusters = inst(_hab_mid_high_cluster_proto,
        (0,-36.80,0)],
   name="assembly_hab_mid_high_cluster",group="ghost_ring_assembly/rings/open_habitat/architecture/highrise")
 _hab_outer_high_cluster_proto = union([
-  box(2.70,1.40,2.05,at=(55.200,-1.15,-1.10)),
-  box(2.25,1.75,1.55,at=(55.420,-0.05,0.55)),
-  box(1.80,1.20,1.20,at=(55.680,0.95,1.65))
+  box(4.73,2.45,3.59,at=(55.20,-1.32,-1.59)),
+  box(3.94,3.06,2.71,at=(55.42,-0.06,0.80)),
+  box(3.15,2.10,2.10,at=(55.68,1.09,2.39))
 ])
   | mat("assembly_hab_high_outer_worn",color=(0.42,0.43,0.39),metallic=0.42,roughness=0.57)
 assembly_hab_outer_high_clusters = inst(_hab_outer_high_cluster_proto,
@@ -2724,10 +2769,10 @@ assembly_hab_outer_high_clusters = inst(_hab_outer_high_cluster_proto,
 # into long multi-story masses rather than isolated cubes, pushing the open arcs closer
 # to Reference-01's layered inhabited ring interior.
 _hab_inner_terrace_row_proto = union([
-  box(2.20,1.10,1.60,at=(50.25,-1.80,-2.00)),
-  box(1.70,1.45,1.60,at=(50.00,-1.05,-0.60)),
-  box(2.35,1.20,1.50,at=(50.42,-0.25,0.80)),
-  box(1.60,1.65,1.30,at=(50.08,0.55,2.00))
+  box(3.85,1.93,2.80,at=(50.25,-2.07,-2.90)),
+  box(2.98,2.54,2.80,at=(50.00,-1.21,-0.87)),
+  box(4.11,2.10,2.62,at=(50.42,-0.29,1.16)),
+  box(2.80,2.89,2.27,at=(50.08,0.63,2.90))
 ])
   | mat("assembly_hab_inner_terrace",color=(0.47,0.47,0.42),metallic=0.38,roughness=0.59)
 assembly_hab_inner_terrace_rows = inst(_hab_inner_terrace_row_proto,
@@ -2753,11 +2798,11 @@ assembly_hab_inner_terrace_rows = inst(_hab_inner_terrace_row_proto,
        (0,-43.80,0)],
   name="assembly_hab_inner_terrace_row",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows")
 _hab_mid_terrace_row_proto = union([
-  box(3.00,1.55,1.90,at=(52.70,-0.95,-2.35)),
-  box(2.45,1.95,1.80,at=(52.95,-0.15,-0.75)),
-  box(2.80,1.45,1.75,at=(52.65,0.65,0.80)),
-  box(2.10,2.05,1.55,at=(53.10,1.25,2.25)),
-  box(1.55,1.20,1.20,at=(53.35,0.55,3.35))
+  box(5.25,2.71,3.32,at=(52.70,-1.09,-3.41)),
+  box(4.29,3.41,3.15,at=(52.95,-0.17,-1.09)),
+  box(4.90,2.54,3.06,at=(52.65,0.75,1.16)),
+  box(3.68,3.59,2.71,at=(53.10,1.44,3.26)),
+  box(2.71,2.10,2.10,at=(53.35,0.63,4.86))
 ])
   | mat("assembly_hab_mid_terrace",color=(0.59,0.57,0.50),metallic=0.30,roughness=0.59)
 assembly_hab_mid_terrace_rows = inst(_hab_mid_terrace_row_proto,
@@ -2783,10 +2828,10 @@ assembly_hab_mid_terrace_rows = inst(_hab_mid_terrace_row_proto,
        (0,-34.30,0)],
   name="assembly_hab_mid_terrace_row",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows")
 _hab_outer_terrace_row_proto = union([
-  box(2.45,1.25,1.70,at=(55.30,-1.25,-1.90)),
-  box(1.90,1.65,1.55,at=(55.05,-0.50,-0.45)),
-  box(2.25,1.15,1.50,at=(55.48,0.20,0.95)),
-  box(1.65,1.55,1.30,at=(55.18,0.85,2.15))
+  box(4.29,2.19,2.98,at=(55.30,-1.44,-2.75)),
+  box(3.32,2.89,2.71,at=(55.05,-0.57,-0.65)),
+  box(3.94,2.01,2.62,at=(55.48,0.23,1.38)),
+  box(2.89,2.71,2.27,at=(55.18,0.98,3.12))
 ])
   | mat("assembly_hab_outer_terrace",color=(0.40,0.41,0.37),metallic=0.44,roughness=0.59)
 assembly_hab_outer_terrace_rows = inst(_hab_outer_terrace_row_proto,
@@ -4747,6 +4792,30 @@ assembly_spine_access_boxes = inst(_spine_access_box_proto,
        (0,30,0),(0,210,0),(0,120,0),(0,255,0)],
   name="assembly_spine_access_box",group="ghost_ring_assembly/spine/hull_casing/access")
 
+
+# Dense small casing greebles supplement the larger service modules. The long pressure
+# hull otherwise remains a smooth tube at assembly scale even though it already carries
+# patches and pipes. These shallow boxes/canisters are deliberately irregular in angle
+# rather than arranged as a perfectly repeated kitbash grid.
+_spine_small_service_box_proto = box(0.56,1.85,0.96,at=(5.50,0,0))
+  | bevel(all,0.045,segs=1)
+  | mat("assembly_spine_small_service_worn",color=(0.42,0.42,0.38),metallic=0.46,roughness=0.55)
+  | mat("assembly_spine_small_service_edge",color=(0.14,0.14,0.12),metallic=0.66,roughness=0.43,faces=rim)
+assembly_spine_small_service_boxes = inst(_spine_small_service_box_proto,
+  at=[(0,-73,0),(0,-73,0),(0,-73,0),(0,-60,0),(0,-60,0),(0,-60,0),(0,-31,0),(0,-31,0),(0,-31,0),(0,-15,0),(0,-15,0),(0,-15,0),(0,15,0),(0,15,0),(0,15,0),(0,31,0),(0,31,0),(0,31,0),(0,60,0),(0,60,0),(0,60,0),(0,73,0),(0,73,0),(0,73,0)],
+  rot=[(0,35,0),(0,155,0),(0,275,0),(0,80,0),(0,200,0),(0,320,0),(0,15,0),(0,135,0),(0,255,0),(0,55,0),(0,175,0),(0,295,0),(0,5,0),(0,125,0),(0,245,0),(0,95,0),(0,215,0),(0,335,0),(0,45,0),(0,165,0),(0,285,0),(0,70,0),(0,190,0),(0,310,0)],
+  name="assembly_spine_small_service_box",group="ghost_ring_assembly/spine/hull_casing/service_modules/small")
+_spine_radial_canister_proto = union([
+  cyl(0.42,1.55,segs=20,axis=x,at=(5.40,0,0)),
+  cyl(0.24,0.42,segs=16,axis=x,at=(6.28,0,0))
+])
+  | mat("assembly_spine_canister_dark",color=(0.18,0.18,0.16),metallic=0.72,roughness=0.39)
+  | mat("assembly_spine_canister_edge",color=bright_steel,metallic=0.86,roughness=0.29,faces=rim)
+assembly_spine_radial_canisters = inst(_spine_radial_canister_proto,
+  at=[(0,-67,0),(0,-67,0),(0,-55,0),(0,-55,0),(0,-27,0),(0,-27,0),(0,-18,0),(0,-18,0),(0,18,0),(0,18,0),(0,27,0),(0,27,0),(0,55,0),(0,55,0),(0,67,0),(0,67,0)],
+  rot=[(0,74,0),(0,254,0),(0,128,0),(0,308,0),(0,28,0),(0,208,0),(0,98,0),(0,278,0),(0,52,0),(0,232,0),(0,142,0),(0,322,0),(0,12,0),(0,192,0),(0,112,0),(0,292,0)],
+  name="assembly_spine_radial_canister",group="ghost_ring_assembly/spine/hull_casing/service_modules/canisters")
+
 # Larger proud service modules break the spine casing silhouette at assembly scale.
 # The smaller access boxes remain local detail; these are the first read of bolted-on
 # pump/power equipment visible in the lateral Reference-01 composition.
@@ -5375,14 +5444,14 @@ assembly_bay_flanges = inst(_bay_flange_proto,
 
 # Exterior-facility witness geometry: simplified ochre tank clusters along the spine.
 # These are not replacements for the detailed tank master; they validate scale and placement.
-_tank_body_proto = cyl(1.25,8.60,segs=32,axis=y)
+_tank_body_proto = cyl(1.45,8.60,segs=32,axis=y)
   | mat("assembly_tank_ochre",color=tank_ochre,metallic=0.56,roughness=0.34)
 assembly_spine_tanks = inst(_tank_body_proto,
   at=[(5.82,-29.0,1.10),(5.82,-20.0,1.10),(5.82,20.0,1.10),(5.82,29.0,1.10),
       (6.22,-24.5,-0.70),(6.22,24.5,-0.70),
       (-5.95,-29.0,0.95),(-5.95,-20.0,0.95),(-5.95,20.0,0.95),(-5.95,29.0,0.95)],
   name="assembly_spine_tank",group="ghost_ring_assembly/exterior_facilities/tanks")
-_tank_dome_proto = sphere(1.25,segs=24)
+_tank_dome_proto = sphere(1.45,segs=24)
   | scale(1.0,0.34,1.0)
   | mat("assembly_tank_dome_ivory",color=ivory_worn,metallic=0.46,roughness=0.42)
 assembly_spine_tank_domes_pos = inst(_tank_dome_proto,
@@ -5396,7 +5465,7 @@ assembly_spine_tank_domes_neg = inst(_tank_dome_proto,
       (-5.95,-33.30,0.95),(-5.95,-24.30,0.95),(-5.95,15.70,0.95),(-5.95,24.70,0.95)],
   name="assembly_spine_tank_dome_neg",group="ghost_ring_assembly/exterior_facilities/tanks")
 
-_spine_tank_collar_proto = pipe(1.37,1.22,0.24,segs=28)
+_spine_tank_collar_proto = pipe(1.58,1.42,0.26,segs=28)
   | rot(90,0,0)
   | mat("assembly_tank_collar_dark",color=dark_steel,metallic=0.84,roughness=0.31)
 assembly_spine_tank_collars = inst(_spine_tank_collar_proto,

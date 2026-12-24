@@ -22,7 +22,7 @@ dark_steel = (0.075,0.090,0.090)
 worn_steel = (0.32,0.34,0.33)
 bright_steel = (0.56,0.58,0.56)
 copper = (0.55,0.18,0.055)
-cable_red = (0.40,0.030,0.018)
+cable_red = (0.25,0.035,0.020)
 rubber_black = (0.020,0.026,0.028)
 warm_window = (1.0,0.45,0.09)
 service_green = (0.05,0.45,0.18)
@@ -296,6 +296,426 @@ assembly_armor_patches_dark = inst(_armor_patch_dark_proto,
        (0,-95,0)],
   name="assembly_armor_patch_dark",group="ghost_ring_assembly/rings/armor_paneling/patches")
 
+# Dense curved armor tile field on the front face. The continuous pressure shell
+# remains underneath as structure, while these overlapping manufactured plates create
+# the irregular tiled construction visible in Reference-01 instead of smooth tire skin.
+_front_tile_inner_proto = ring_panel(48.95,52.05,-4.65,4.65,front_y-0.090,0.105)
+  | mat("assembly_front_armor_tile_inner",color=(0.58,0.57,0.52),metallic=0.28,roughness=0.62)
+  | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
+_front_tile_mid_proto = ring_panel(51.95,55.35,-4.65,4.65,front_y-0.090,0.105)
+  | mat("assembly_front_armor_tile_mid",color=(0.49,0.49,0.45),metallic=0.34,roughness=0.61)
+  | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
+_front_tile_outer_proto = ring_panel(55.25,58.80,-4.65,4.65,front_y-0.090,0.105)
+  | mat("assembly_front_armor_tile_outer",color=(0.42,0.43,0.39),metallic=0.40,roughness=0.60)
+  | mat("assembly_front_armor_tile_edge_dark",color=(0.20,0.20,0.18),metallic=0.58,roughness=0.48,faces=rim)
+assembly_front_armor_tiles_inner_0 = inst(_front_tile_inner_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-188.95,0),
+       (0,-219.80,0),
+       (0,-308.85,0),
+       (0,-339.85,0),
+       (0,-8.30,0),
+       (0,-160.05,0),
+       (0,0.85,0),
+       (0,-59.60,0),
+       (0,-238.95,0),
+       (0,-270.25,0),
+       (0,-28.50,0),
+       (0,-329.95,0),
+       (0,-18.75,0),
+       (0,-79.40,0),
+       (0,-139.45,0),
+       (0,-320.05,0),
+       (0,11.90,0),
+       (0,-110.25,0)],
+  name="assembly_front_armor_tile_inner_0",group="ghost_ring_assembly/rings/front_armor_tiles/inner")
+assembly_front_armor_tiles_inner_1 = inst(_front_tile_inner_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-179.15,0),
+       (0,-210.95,0),
+       (0,-298.85,0),
+       (0,-330.05,0),
+       (0,0.55,0),
+       (0,-150.05,0),
+       (0,10.65,0),
+       (0,-50.75,0),
+       (0,-228.95,0),
+       (0,-260.45,0),
+       (0,-19.65,0),
+       (0,-319.95,0),
+       (0,-8.95,0),
+       (0,-70.55,0),
+       (0,-129.45,0),
+       (0,-310.25,0),
+       (0,20.75,0),
+       (0,-100.25,0)],
+  name="assembly_front_armor_tile_inner_1",group="ghost_ring_assembly/rings/front_armor_tiles/inner")
+assembly_front_armor_tiles_inner_2 = inst(_front_tile_inner_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-170.60,0),
+       (0,-201.05,0),
+       (0,-289.95,0),
+       (0,-321.50,0),
+       (0,10.45,0),
+       (0,-141.15,0),
+       (0,19.20,0),
+       (0,-40.85,0),
+       (0,-220.05,0),
+       (0,-251.90,0),
+       (0,-9.75,0),
+       (0,-311.05,0),
+       (0,-0.40,0),
+       (0,-60.65,0),
+       (0,-120.55,0),
+       (0,-301.70,0),
+       (0,30.65,0),
+       (0,-91.35,0)],
+  name="assembly_front_armor_tile_inner_2",group="ghost_ring_assembly/rings/front_armor_tiles/inner")
+assembly_front_armor_tiles_mid_0 = inst(_front_tile_mid_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-188.95,0),
+       (0,-219.80,0),
+       (0,-308.85,0),
+       (0,-339.85,0),
+       (0,-8.30,0),
+       (0,-160.05,0),
+       (0,0.85,0),
+       (0,-59.60,0),
+       (0,-238.95,0),
+       (0,-270.25,0),
+       (0,-28.50,0),
+       (0,-329.95,0),
+       (0,-18.75,0),
+       (0,-79.40,0),
+       (0,-139.45,0),
+       (0,-320.05,0),
+       (0,11.90,0),
+       (0,-110.25,0)],
+  name="assembly_front_armor_tile_mid_0",group="ghost_ring_assembly/rings/front_armor_tiles/mid")
+assembly_front_armor_tiles_mid_1 = inst(_front_tile_mid_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-179.15,0),
+       (0,-210.95,0),
+       (0,-298.85,0),
+       (0,-330.05,0),
+       (0,0.55,0),
+       (0,-150.05,0),
+       (0,10.65,0),
+       (0,-50.75,0),
+       (0,-228.95,0),
+       (0,-260.45,0),
+       (0,-19.65,0),
+       (0,-319.95,0),
+       (0,-8.95,0),
+       (0,-70.55,0),
+       (0,-129.45,0),
+       (0,-310.25,0),
+       (0,20.75,0),
+       (0,-100.25,0)],
+  name="assembly_front_armor_tile_mid_1",group="ghost_ring_assembly/rings/front_armor_tiles/mid")
+assembly_front_armor_tiles_mid_2 = inst(_front_tile_mid_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-170.60,0),
+       (0,-201.05,0),
+       (0,-289.95,0),
+       (0,-321.50,0),
+       (0,10.45,0),
+       (0,-141.15,0),
+       (0,19.20,0),
+       (0,-40.85,0),
+       (0,-220.05,0),
+       (0,-251.90,0),
+       (0,-9.75,0),
+       (0,-311.05,0),
+       (0,-0.40,0),
+       (0,-60.65,0),
+       (0,-120.55,0),
+       (0,-301.70,0),
+       (0,30.65,0),
+       (0,-91.35,0)],
+  name="assembly_front_armor_tile_mid_2",group="ghost_ring_assembly/rings/front_armor_tiles/mid")
+assembly_front_armor_tiles_outer_0 = inst(_front_tile_outer_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-188.95,0),
+       (0,-219.80,0),
+       (0,-308.85,0),
+       (0,-339.85,0),
+       (0,-8.30,0),
+       (0,-160.05,0),
+       (0,0.85,0),
+       (0,-59.60,0),
+       (0,-238.95,0),
+       (0,-270.25,0),
+       (0,-28.50,0),
+       (0,-329.95,0),
+       (0,-18.75,0),
+       (0,-79.40,0),
+       (0,-139.45,0),
+       (0,-320.05,0),
+       (0,11.90,0),
+       (0,-110.25,0)],
+  name="assembly_front_armor_tile_outer_0",group="ghost_ring_assembly/rings/front_armor_tiles/outer")
+assembly_front_armor_tiles_outer_1 = inst(_front_tile_outer_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-179.15,0),
+       (0,-210.95,0),
+       (0,-298.85,0),
+       (0,-330.05,0),
+       (0,0.55,0),
+       (0,-150.05,0),
+       (0,10.65,0),
+       (0,-50.75,0),
+       (0,-228.95,0),
+       (0,-260.45,0),
+       (0,-19.65,0),
+       (0,-319.95,0),
+       (0,-8.95,0),
+       (0,-70.55,0),
+       (0,-129.45,0),
+       (0,-310.25,0),
+       (0,20.75,0),
+       (0,-100.25,0)],
+  name="assembly_front_armor_tile_outer_1",group="ghost_ring_assembly/rings/front_armor_tiles/outer")
+assembly_front_armor_tiles_outer_2 = inst(_front_tile_outer_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-170.60,0),
+       (0,-201.05,0),
+       (0,-289.95,0),
+       (0,-321.50,0),
+       (0,10.45,0),
+       (0,-141.15,0),
+       (0,19.20,0),
+       (0,-40.85,0),
+       (0,-220.05,0),
+       (0,-251.90,0),
+       (0,-9.75,0),
+       (0,-311.05,0),
+       (0,-0.40,0),
+       (0,-60.65,0),
+       (0,-120.55,0),
+       (0,-301.70,0),
+       (0,30.65,0),
+       (0,-91.35,0)],
+  name="assembly_front_armor_tile_outer_2",group="ghost_ring_assembly/rings/front_armor_tiles/outer")
+# Dense curved armor tile field on the rear face. The continuous pressure shell
+# remains underneath as structure, while these overlapping manufactured plates create
+# the irregular tiled construction visible in Reference-01 instead of smooth tire skin.
+_rear_tile_inner_proto = ring_panel(48.95,52.05,-4.65,4.65,rear_y+0.090,0.105)
+  | mat("assembly_rear_armor_tile_inner",color=(0.58,0.57,0.52),metallic=0.28,roughness=0.62)
+  | mat("assembly_rear_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
+_rear_tile_mid_proto = ring_panel(51.95,55.35,-4.65,4.65,rear_y+0.090,0.105)
+  | mat("assembly_rear_armor_tile_mid",color=(0.49,0.49,0.45),metallic=0.34,roughness=0.61)
+  | mat("assembly_rear_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
+_rear_tile_outer_proto = ring_panel(55.25,58.80,-4.65,4.65,rear_y+0.090,0.105)
+  | mat("assembly_rear_armor_tile_outer",color=(0.42,0.43,0.39),metallic=0.40,roughness=0.60)
+  | mat("assembly_rear_armor_tile_edge_dark",color=(0.20,0.20,0.18),metallic=0.58,roughness=0.48,faces=rim)
+assembly_rear_armor_tiles_inner_0 = inst(_rear_tile_inner_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-186.46,0),
+       (0,-216.11,0),
+       (0,-306.67,0),
+       (0,-335.69,0),
+       (0,-6.88,0),
+       (0,-155.90,0),
+       (0,3.61,0),
+       (0,-55.83,0),
+       (0,-236.53,0),
+       (0,-266.04,0),
+       (0,-26.74,0),
+       (0,-325.62,0),
+       (0,-16.60,0),
+       (0,-75.97,0),
+       (0,-136.81,0),
+       (0,-315.62,0),
+       (0,13.40,0),
+       (0,-105.76,0)],
+  name="assembly_rear_armor_tile_inner_0",group="ghost_ring_assembly/rings/rear_armor_tiles/inner")
+assembly_rear_armor_tiles_inner_1 = inst(_rear_tile_inner_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-182.91,0),
+       (0,-212.56,0),
+       (0,-303.12,0),
+       (0,-332.14,0),
+       (0,-3.33,0),
+       (0,-152.35,0),
+       (0,7.16,0),
+       (0,-52.28,0),
+       (0,-232.98,0),
+       (0,-262.49,0),
+       (0,-23.19,0),
+       (0,-322.07,0),
+       (0,-13.05,0),
+       (0,-72.42,0),
+       (0,-133.26,0),
+       (0,-312.07,0),
+       (0,16.95,0),
+       (0,-102.21,0)],
+  name="assembly_rear_armor_tile_inner_1",group="ghost_ring_assembly/rings/rear_armor_tiles/inner")
+assembly_rear_armor_tiles_inner_2 = inst(_rear_tile_inner_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-168.66,0),
+       (0,-198.31,0),
+       (0,-288.87,0),
+       (0,-317.89,0),
+       (0,10.92,0),
+       (0,-138.10,0),
+       (0,21.41,0),
+       (0,-38.03,0),
+       (0,-218.73,0),
+       (0,-248.24,0),
+       (0,-8.94,0),
+       (0,-307.82,0),
+       (0,1.20,0),
+       (0,-58.17,0),
+       (0,-119.01,0),
+       (0,-297.82,0),
+       (0,31.20,0),
+       (0,-87.96,0)],
+  name="assembly_rear_armor_tile_inner_2",group="ghost_ring_assembly/rings/rear_armor_tiles/inner")
+assembly_rear_armor_tiles_mid_0 = inst(_rear_tile_mid_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-186.46,0),
+       (0,-216.11,0),
+       (0,-306.67,0),
+       (0,-335.69,0),
+       (0,-6.88,0),
+       (0,-155.90,0),
+       (0,3.61,0),
+       (0,-55.83,0),
+       (0,-236.53,0),
+       (0,-266.04,0),
+       (0,-26.74,0),
+       (0,-325.62,0),
+       (0,-16.60,0),
+       (0,-75.97,0),
+       (0,-136.81,0),
+       (0,-315.62,0),
+       (0,13.40,0),
+       (0,-105.76,0)],
+  name="assembly_rear_armor_tile_mid_0",group="ghost_ring_assembly/rings/rear_armor_tiles/mid")
+assembly_rear_armor_tiles_mid_1 = inst(_rear_tile_mid_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-182.91,0),
+       (0,-212.56,0),
+       (0,-303.12,0),
+       (0,-332.14,0),
+       (0,-3.33,0),
+       (0,-152.35,0),
+       (0,7.16,0),
+       (0,-52.28,0),
+       (0,-232.98,0),
+       (0,-262.49,0),
+       (0,-23.19,0),
+       (0,-322.07,0),
+       (0,-13.05,0),
+       (0,-72.42,0),
+       (0,-133.26,0),
+       (0,-312.07,0),
+       (0,16.95,0),
+       (0,-102.21,0)],
+  name="assembly_rear_armor_tile_mid_1",group="ghost_ring_assembly/rings/rear_armor_tiles/mid")
+assembly_rear_armor_tiles_mid_2 = inst(_rear_tile_mid_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-168.66,0),
+       (0,-198.31,0),
+       (0,-288.87,0),
+       (0,-317.89,0),
+       (0,10.92,0),
+       (0,-138.10,0),
+       (0,21.41,0),
+       (0,-38.03,0),
+       (0,-218.73,0),
+       (0,-248.24,0),
+       (0,-8.94,0),
+       (0,-307.82,0),
+       (0,1.20,0),
+       (0,-58.17,0),
+       (0,-119.01,0),
+       (0,-297.82,0),
+       (0,31.20,0),
+       (0,-87.96,0)],
+  name="assembly_rear_armor_tile_mid_2",group="ghost_ring_assembly/rings/rear_armor_tiles/mid")
+assembly_rear_armor_tiles_outer_0 = inst(_rear_tile_outer_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-186.46,0),
+       (0,-216.11,0),
+       (0,-306.67,0),
+       (0,-335.69,0),
+       (0,-6.88,0),
+       (0,-155.90,0),
+       (0,3.61,0),
+       (0,-55.83,0),
+       (0,-236.53,0),
+       (0,-266.04,0),
+       (0,-26.74,0),
+       (0,-325.62,0),
+       (0,-16.60,0),
+       (0,-75.97,0),
+       (0,-136.81,0),
+       (0,-315.62,0),
+       (0,13.40,0),
+       (0,-105.76,0)],
+  name="assembly_rear_armor_tile_outer_0",group="ghost_ring_assembly/rings/rear_armor_tiles/outer")
+assembly_rear_armor_tiles_outer_1 = inst(_rear_tile_outer_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-182.91,0),
+       (0,-212.56,0),
+       (0,-303.12,0),
+       (0,-332.14,0),
+       (0,-3.33,0),
+       (0,-152.35,0),
+       (0,7.16,0),
+       (0,-52.28,0),
+       (0,-232.98,0),
+       (0,-262.49,0),
+       (0,-23.19,0),
+       (0,-322.07,0),
+       (0,-13.05,0),
+       (0,-72.42,0),
+       (0,-133.26,0),
+       (0,-312.07,0),
+       (0,16.95,0),
+       (0,-102.21,0)],
+  name="assembly_rear_armor_tile_outer_1",group="ghost_ring_assembly/rings/rear_armor_tiles/outer")
+assembly_rear_armor_tiles_outer_2 = inst(_rear_tile_outer_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-168.66,0),
+       (0,-198.31,0),
+       (0,-288.87,0),
+       (0,-317.89,0),
+       (0,10.92,0),
+       (0,-138.10,0),
+       (0,21.41,0),
+       (0,-38.03,0),
+       (0,-218.73,0),
+       (0,-248.24,0),
+       (0,-8.94,0),
+       (0,-307.82,0),
+       (0,1.20,0),
+       (0,-58.17,0),
+       (0,-119.01,0),
+       (0,-297.82,0),
+       (0,31.20,0),
+       (0,-87.96,0)],
+  name="assembly_rear_armor_tile_outer_2",group="ghost_ring_assembly/rings/rear_armor_tiles/outer")
 # Radial seams are split into three shorter bands so panel subdivision stays robust
 # instead of becoming a single extreme-aspect strip.
 _closed_bay_radial_ats = [(0,ring_y0,0),
@@ -773,6 +1193,216 @@ assembly_inner_axial_seams_b = inst(_inner_axial_seam_proto,
        (0,-93.9,0)],
   name="assembly_inner_axial_seam_b",group="ghost_ring_assembly/rings/inner_rim/paneling")
 
+# Inner cylindrical service-hull tiles break up the large dark tire-like inner walls
+# of closed modules. They sit slightly inward of the pressure rim and overlap enough
+# to read as attached plating rather than floating decoration.
+_inner_tile_front_proto = rim_panel(ring_ri-0.105,-4.55,4.55,-4.25,-1.55,0.10)
+  | mat("assembly_inner_tile_dark",color=(0.105,0.115,0.105),metallic=0.68,roughness=0.43)
+  | mat("assembly_inner_tile_edge",color=(0.28,0.29,0.27),metallic=0.78,roughness=0.36,faces=rim)
+_inner_tile_mid_proto = rim_panel(ring_ri-0.112,-4.55,4.55,-1.35,1.35,0.10)
+  | mat("assembly_inner_tile_mid",color=(0.145,0.150,0.135),metallic=0.64,roughness=0.46)
+  | mat("assembly_inner_tile_edge",color=(0.28,0.29,0.27),metallic=0.78,roughness=0.36,faces=rim)
+_inner_tile_rear_proto = rim_panel(ring_ri-0.105,-4.55,4.55,1.55,4.25,0.10)
+  | mat("assembly_inner_tile_worn",color=(0.185,0.185,0.165),metallic=0.58,roughness=0.50)
+  | mat("assembly_inner_tile_edge_dark",color=(0.09,0.095,0.085),metallic=0.72,roughness=0.42,faces=rim)
+assembly_inner_hull_tiles_front_0 = inst(_inner_tile_front_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-189.60,0),
+       (0,-218.40,0),
+       (0,-309.30,0),
+       (0,-338.20,0),
+       (0,-9.90,0),
+       (0,-158.70,0),
+       (0,0.30,0),
+       (0,-58.80,0),
+       (0,-238.30,0),
+       (0,-269.50,0),
+       (0,-28.50,0),
+       (0,-330.00,0),
+       (0,-18.90,0),
+       (0,-79.80,0),
+       (0,-138.60,0),
+       (0,-319.40,0),
+       (0,11.80,0),
+       (0,-109.70,0)],
+  name="assembly_inner_hull_tile_front_0",group="ghost_ring_assembly/rings/inner_rim/service_tiles/front")
+assembly_inner_hull_tiles_front_1 = inst(_inner_tile_front_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-180.20,0),
+       (0,-209.10,0),
+       (0,-300.80,0),
+       (0,-329.60,0),
+       (0,-0.60,0),
+       (0,-149.70,0),
+       (0,10.80,0),
+       (0,-50.40,0),
+       (0,-229.40,0),
+       (0,-260.90,0),
+       (0,-19.80,0),
+       (0,-320.70,0),
+       (0,-9.50,0),
+       (0,-70.30,0),
+       (0,-129.10,0),
+       (0,-310.60,0),
+       (0,19.50,0),
+       (0,-99.30,0)],
+  name="assembly_inner_hull_tile_front_1",group="ghost_ring_assembly/rings/inner_rim/service_tiles/front")
+assembly_inner_hull_tiles_front_2 = inst(_inner_tile_front_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-171.70,0),
+       (0,-200.50,0),
+       (0,-291.50,0),
+       (0,-320.60,0),
+       (0,9.90,0),
+       (0,-141.30,0),
+       (0,19.70,0),
+       (0,-41.80,0),
+       (0,-220.70,0),
+       (0,-251.60,0),
+       (0,-10.40,0),
+       (0,-311.20,0),
+       (0,-0.00,0),
+       (0,-61.50,0),
+       (0,-121.40,0),
+       (0,-300.20,0),
+       (0,28.90,0),
+       (0,-90.00,0)],
+  name="assembly_inner_hull_tile_front_2",group="ghost_ring_assembly/rings/inner_rim/service_tiles/front")
+assembly_inner_hull_tiles_mid_0 = inst(_inner_tile_mid_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-189.60,0),
+       (0,-218.40,0),
+       (0,-309.30,0),
+       (0,-338.20,0),
+       (0,-9.90,0),
+       (0,-158.70,0),
+       (0,0.30,0),
+       (0,-58.80,0),
+       (0,-238.30,0),
+       (0,-269.50,0),
+       (0,-28.50,0),
+       (0,-330.00,0),
+       (0,-18.90,0),
+       (0,-79.80,0),
+       (0,-138.60,0),
+       (0,-319.40,0),
+       (0,11.80,0),
+       (0,-109.70,0)],
+  name="assembly_inner_hull_tile_mid_0",group="ghost_ring_assembly/rings/inner_rim/service_tiles/mid")
+assembly_inner_hull_tiles_mid_1 = inst(_inner_tile_mid_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-180.20,0),
+       (0,-209.10,0),
+       (0,-300.80,0),
+       (0,-329.60,0),
+       (0,-0.60,0),
+       (0,-149.70,0),
+       (0,10.80,0),
+       (0,-50.40,0),
+       (0,-229.40,0),
+       (0,-260.90,0),
+       (0,-19.80,0),
+       (0,-320.70,0),
+       (0,-9.50,0),
+       (0,-70.30,0),
+       (0,-129.10,0),
+       (0,-310.60,0),
+       (0,19.50,0),
+       (0,-99.30,0)],
+  name="assembly_inner_hull_tile_mid_1",group="ghost_ring_assembly/rings/inner_rim/service_tiles/mid")
+assembly_inner_hull_tiles_mid_2 = inst(_inner_tile_mid_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-171.70,0),
+       (0,-200.50,0),
+       (0,-291.50,0),
+       (0,-320.60,0),
+       (0,9.90,0),
+       (0,-141.30,0),
+       (0,19.70,0),
+       (0,-41.80,0),
+       (0,-220.70,0),
+       (0,-251.60,0),
+       (0,-10.40,0),
+       (0,-311.20,0),
+       (0,-0.00,0),
+       (0,-61.50,0),
+       (0,-121.40,0),
+       (0,-300.20,0),
+       (0,28.90,0),
+       (0,-90.00,0)],
+  name="assembly_inner_hull_tile_mid_2",group="ghost_ring_assembly/rings/inner_rim/service_tiles/mid")
+assembly_inner_hull_tiles_rear_0 = inst(_inner_tile_rear_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-189.60,0),
+       (0,-218.40,0),
+       (0,-309.30,0),
+       (0,-338.20,0),
+       (0,-9.90,0),
+       (0,-158.70,0),
+       (0,0.30,0),
+       (0,-58.80,0),
+       (0,-238.30,0),
+       (0,-269.50,0),
+       (0,-28.50,0),
+       (0,-330.00,0),
+       (0,-18.90,0),
+       (0,-79.80,0),
+       (0,-138.60,0),
+       (0,-319.40,0),
+       (0,11.80,0),
+       (0,-109.70,0)],
+  name="assembly_inner_hull_tile_rear_0",group="ghost_ring_assembly/rings/inner_rim/service_tiles/rear")
+assembly_inner_hull_tiles_rear_1 = inst(_inner_tile_rear_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-180.20,0),
+       (0,-209.10,0),
+       (0,-300.80,0),
+       (0,-329.60,0),
+       (0,-0.60,0),
+       (0,-149.70,0),
+       (0,10.80,0),
+       (0,-50.40,0),
+       (0,-229.40,0),
+       (0,-260.90,0),
+       (0,-19.80,0),
+       (0,-320.70,0),
+       (0,-9.50,0),
+       (0,-70.30,0),
+       (0,-129.10,0),
+       (0,-310.60,0),
+       (0,19.50,0),
+       (0,-99.30,0)],
+  name="assembly_inner_hull_tile_rear_1",group="ghost_ring_assembly/rings/inner_rim/service_tiles/rear")
+assembly_inner_hull_tiles_rear_2 = inst(_inner_tile_rear_proto,
+  at=_closed_bay_ats,
+  rot=[
+       (0,-171.70,0),
+       (0,-200.50,0),
+       (0,-291.50,0),
+       (0,-320.60,0),
+       (0,9.90,0),
+       (0,-141.30,0),
+       (0,19.70,0),
+       (0,-41.80,0),
+       (0,-220.70,0),
+       (0,-251.60,0),
+       (0,-10.40,0),
+       (0,-311.20,0),
+       (0,-0.00,0),
+       (0,-61.50,0),
+       (0,-121.40,0),
+       (0,-300.20,0),
+       (0,28.90,0),
+       (0,-90.00,0)],
+  name="assembly_inner_hull_tile_rear_2",group="ghost_ring_assembly/rings/inner_rim/service_tiles/rear")
 # Open-habitat arcs do not keep a solid inner cylindrical wall. Their inner rim becomes
 # a curved structural frame: axial edge bands plus three deep mullions. This exposes the
 # concentric deck cylinders to cameras near the ring plane, which is the dominant
@@ -1326,6 +1956,182 @@ assembly_open_garden_outer = inst(_open_garden_outer_proto,
        (0,-281.4,0),
        (0,-38.4,0)],
   name="assembly_open_garden_outer",group="ghost_ring_assembly/rings/open_habitat/vegetation")
+
+
+# Layered vegetation canopy clumps break the flat curved garden strips into uneven
+# planted masses. They remain chunky assembly-scale witnesses; final leaf translucency
+# and species variation belong to downstream material/lookdev rather than this proxy.
+_veg_inner_dark_proto = union([
+  box(0.86,0.62,0.92,at=(50.08,-1.72,-1.15)),
+  box(0.64,0.78,0.90,at=(49.90,-1.28,-0.38)),
+  box(0.74,0.52,1.00,at=(50.18,-1.05,0.44)),
+  box(0.52,0.66,0.80,at=(49.86,-0.82,1.12))
+])
+  | mat("assembly_veg_inner_deep",color=(0.035,0.16,0.045),metallic=0.0,roughness=0.76)
+assembly_veg_inner_dark_clumps = inst(_veg_inner_dark_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-33.40,0),
+       (0,-58.70,0),
+       (0,-93.60,0),
+       (0,-119.00,0),
+       (0,-242.30,0),
+       (0,-268.00,0),
+       (0,-78.10,0),
+       (0,-112.60,0),
+       (0,-137.70,0),
+       (0,-172.20,0),
+       (0,-199.00,0),
+       (0,-293.00,0),
+       (0,-162.30,0),
+       (0,-189.30,0),
+       (0,-221.30,0),
+       (0,-248.90,0),
+       (0,-281.40,0),
+       (0,-39.20,0)],
+  name="assembly_veg_inner_dark_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
+_veg_inner_light_proto = union([
+  box(0.72,0.54,0.82,at=(50.02,-0.55,-0.90)),
+  box(0.58,0.72,0.80,at=(49.82,-0.18,-0.18)),
+  box(0.66,0.48,1.00,at=(50.12,-0.05,0.60))
+])
+  | mat("assembly_veg_inner_light",color=(0.12,0.34,0.10),metallic=0.0,roughness=0.76)
+assembly_veg_inner_light_clumps = inst(_veg_inner_light_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-34.70,0),
+       (0,-61.00,0),
+       (0,-96.10,0),
+       (0,-121.90,0),
+       (0,-245.00,0),
+       (0,-270.20,0),
+       (0,-81.50,0),
+       (0,-113.70,0),
+       (0,-141.20,0),
+       (0,-173.50,0),
+       (0,-202.30,0),
+       (0,-294.50,0),
+       (0,-165.70,0),
+       (0,-191.80,0),
+       (0,-223.30,0),
+       (0,-251.30,0),
+       (0,-283.50,0),
+       (0,-42.00,0)],
+  name="assembly_veg_inner_light_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
+_veg_mid_dark_proto = union([
+  box(0.98,0.70,1.05,at=(52.72,0.52,-1.42)),
+  box(0.78,0.90,1.00,at=(52.50,0.92,-0.42)),
+  box(0.88,0.62,1.10,at=(52.82,1.28,0.62)),
+  box(0.60,0.74,0.90,at=(52.46,1.62,1.48))
+])
+  | mat("assembly_veg_mid_deep",color=(0.045,0.20,0.055),metallic=0.0,roughness=0.76)
+assembly_veg_mid_dark_clumps = inst(_veg_mid_dark_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-30.60,0),
+       (0,-55.90,0),
+       (0,-90.60,0),
+       (0,-116.20,0),
+       (0,-239.50,0),
+       (0,-265.20,0),
+       (0,-76.30,0),
+       (0,-108.60,0),
+       (0,-135.40,0),
+       (0,-169.20,0),
+       (0,-196.00,0),
+       (0,-290.20,0),
+       (0,-159.30,0),
+       (0,-186.30,0),
+       (0,-218.30,0),
+       (0,-244.90,0),
+       (0,-279.60,0),
+       (0,-35.70,0)],
+  name="assembly_veg_mid_dark_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
+_veg_mid_light_proto = union([
+  box(0.86,0.58,0.92,at=(52.66,1.52,-1.05)),
+  box(0.68,0.82,0.90,at=(52.44,1.82,-0.18)),
+  box(0.76,0.52,1.00,at=(52.88,2.02,0.68))
+])
+  | mat("assembly_veg_mid_light",color=(0.16,0.40,0.13),metallic=0.0,roughness=0.76)
+assembly_veg_mid_light_clumps = inst(_veg_mid_light_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-34.40,0),
+       (0,-60.20,0),
+       (0,-94.70,0),
+       (0,-120.40,0),
+       (0,-243.00,0),
+       (0,-270.20,0),
+       (0,-79.30,0),
+       (0,-113.60,0),
+       (0,-138.30,0),
+       (0,-173.00,0),
+       (0,-200.30,0),
+       (0,-293.10,0),
+       (0,-164.70,0),
+       (0,-189.30,0),
+       (0,-223.50,0),
+       (0,-249.10,0),
+       (0,-283.40,0),
+       (0,-39.30,0)],
+  name="assembly_veg_mid_light_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
+_veg_outer_dark_proto = union([
+  box(0.82,0.60,0.90,at=(55.40,-0.92,-1.10)),
+  box(0.62,0.78,0.90,at=(55.18,-0.52,-0.32)),
+  box(0.72,0.50,1.00,at=(55.48,-0.22,0.55)),
+  box(0.50,0.64,0.80,at=(55.16,0.08,1.22))
+])
+  | mat("assembly_veg_outer_deep",color=(0.05,0.22,0.06),metallic=0.0,roughness=0.76)
+assembly_veg_outer_dark_clumps = inst(_veg_outer_dark_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-30.00,0),
+       (0,-58.20,0),
+       (0,-91.20,0),
+       (0,-117.50,0),
+       (0,-240.50,0),
+       (0,-266.20,0),
+       (0,-78.00,0),
+       (0,-109.90,0),
+       (0,-136.70,0),
+       (0,-168.80,0),
+       (0,-198.50,0),
+       (0,-290.80,0),
+       (0,-161.80,0),
+       (0,-186.30,0),
+       (0,-220.00,0),
+       (0,-247.60,0),
+       (0,-279.70,0),
+       (0,-37.70,0)],
+  name="assembly_veg_outer_dark_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
+_veg_outer_light_proto = union([
+  box(0.70,0.54,0.78,at=(55.34,0.20,-0.82)),
+  box(0.56,0.70,0.80,at=(55.12,0.48,-0.08)),
+  box(0.64,0.46,0.90,at=(55.44,0.72,0.70))
+])
+  | mat("assembly_veg_outer_light",color=(0.20,0.43,0.16),metallic=0.0,roughness=0.76)
+assembly_veg_outer_light_clumps = inst(_veg_outer_light_proto,
+  at=_open_angle_ats,
+  rot=[
+       (0,-34.90,0),
+       (0,-60.70,0),
+       (0,-95.90,0),
+       (0,-121.20,0),
+       (0,-243.80,0),
+       (0,-269.30,0),
+       (0,-81.30,0),
+       (0,-113.70,0),
+       (0,-140.30,0),
+       (0,-172.50,0),
+       (0,-201.50,0),
+       (0,-295.30,0),
+       (0,-164.30,0),
+       (0,-190.80,0),
+       (0,-222.40,0),
+       (0,-250.90,0),
+       (0,-283.50,0),
+       (0,-40.10,0)],
+  name="assembly_veg_outer_light_clump",group="ghost_ring_assembly/rings/open_habitat/vegetation/canopy")
 
 # Equipment masses occupy different deck depths and break the repetitive shelving read.
 _open_equipment_dark_proto = box(1.10,0.82,0.72,at=(52.05,-1.15,0))
@@ -2172,6 +2978,29 @@ assembly_loose_cables_c = inst(_loose_cable_c_proto,
        (0,-37.9,0)],
   name="assembly_loose_cable_c",group="ghost_ring_assembly/rings/open_habitat/damage/cables")
 
+
+# Closed U-shaped cable loops sag through the open arcs. Unlike the free-ended loose
+# cables above, both ends remain attached to rim structure, producing the hanging loops
+# visible across the damaged foreground ring in Reference-01.
+_loose_loop_heavy_proto = tube([(55.55,-4.45,-4.10),(51.40,-3.10,-2.30),(45.45,-0.45,-0.20),(50.90,2.45,2.15),(55.70,4.25,4.05)],r=0.16)
+  | mat("assembly_loose_loop_black",color=rubber_black,metallic=0.16,roughness=0.68)
+assembly_loose_loops_heavy = inst(_loose_loop_heavy_proto,
+  at=[(0,-43.2,0),(0,-43.2,0),(0,0,0),(0,0,0),(0,43.2,0),(0,43.2,0)],
+  rot=[(0,-31,0),(0,-121,0),(0,-83,0),(0,-205,0),(0,-163,0),(0,-287,0)],
+  name="assembly_loose_loop_heavy",group="ghost_ring_assembly/rings/open_habitat/damage/cable_loops")
+_loose_loop_copper_proto = tube([(55.35,-4.30,-3.55),(51.80,-2.70,-1.65),(46.20,-0.20,0.10),(51.10,2.20,1.85),(55.50,4.10,3.60)],r=0.105)
+  | mat("assembly_loose_loop_copper",color=copper,metallic=0.76,roughness=0.36)
+assembly_loose_loops_copper = inst(_loose_loop_copper_proto,
+  at=[(0,-43.2,0),(0,0,0),(0,0,0),(0,43.2,0),(0,43.2,0)],
+  rot=[(0,-75,0),(0,-142,0),(0,-247,0),(0,-221,0),(0,-37,0)],
+  name="assembly_loose_loop_copper",group="ghost_ring_assembly/rings/open_habitat/damage/cable_loops")
+_loose_loop_steel_proto = tube([(55.45,-4.20,-4.45),(52.00,-2.95,-2.75),(46.80,-0.65,-0.70),(51.60,2.00,1.60),(55.65,4.00,3.35)],r=0.095)
+  | mat("assembly_loose_loop_steel",color=(0.15,0.16,0.145),metallic=0.86,roughness=0.34)
+assembly_loose_loops_steel = inst(_loose_loop_steel_proto,
+  at=[(0,-43.2,0),(0,0,0),(0,0,0),(0,43.2,0)],
+  rot=[(0,-267,0),(0,-107,0),(0,-287,0),(0,-157,0)],
+  name="assembly_loose_loop_steel",group="ghost_ring_assembly/rings/open_habitat/damage/cable_loops")
+
 # Hero damage sites: a few large torn sheets and long cable runs, rather than uniform
 # noise. They are placed inside already-open arcs and intentionally intersect nearby
 # structure like collision/tear debris caught in the frame.
@@ -2432,6 +3261,213 @@ assembly_bay_cores = inst(_bay_core_proto,
   at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
   name="assembly_bay_core",group="ghost_ring_assembly/spine/truss_bays")
 
+# Bay-core service plating covers the otherwise continuous smooth pressure tube in
+# exposed gaps between armored casing segments. Plates continue beneath the casing too;
+# those hidden overlaps are intentional hard-surface embedding and keep coverage robust.
+_bay_core_tile_a_proto = rim_panel(4.255,-30.0,30.0,-16.10,-8.20,0.095)
+  | mat("assembly_bay_core_tile_light",color=(0.54,0.53,0.48),metallic=0.36,roughness=0.60)
+  | mat("assembly_bay_core_tile_edge",color=(0.20,0.20,0.18),metallic=0.62,roughness=0.46,faces=rim)
+_bay_core_tile_b_proto = rim_panel(4.265,-30.0,30.0,-8.00,-0.10,0.095)
+  | mat("assembly_bay_core_tile_mid",color=(0.44,0.44,0.40),metallic=0.42,roughness=0.59)
+  | mat("assembly_bay_core_tile_edge",color=(0.20,0.20,0.18),metallic=0.62,roughness=0.46,faces=rim)
+_bay_core_tile_c_proto = rim_panel(4.255,-30.0,30.0,0.10,8.00,0.095)
+  | mat("assembly_bay_core_tile_worn",color=(0.49,0.48,0.43),metallic=0.38,roughness=0.61)
+  | mat("assembly_bay_core_tile_edge_dark",color=(0.14,0.14,0.13),metallic=0.66,roughness=0.45,faces=rim)
+_bay_core_tile_d_proto = rim_panel(4.265,-30.0,30.0,8.20,16.10,0.095)
+  | mat("assembly_bay_core_tile_dark",color=(0.31,0.32,0.30),metallic=0.50,roughness=0.56)
+  | mat("assembly_bay_core_tile_edge_dark",color=(0.14,0.14,0.13),metallic=0.66,roughness=0.45,faces=rim)
+assembly_bay_core_tiles_a_0 = inst(_bay_core_tile_a_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,3.00,0.00),
+       (0.00,3.00,0.00),
+       (0.00,4.00,0.00),
+       (0.00,2.00,0.00)],
+  name="assembly_bay_core_tile_a_0",group="ghost_ring_assembly/spine/truss_bays/core_tiles/a")
+assembly_bay_core_tiles_a_1 = inst(_bay_core_tile_a_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,58.00,0.00),
+       (0.00,69.00,0.00),
+       (0.00,57.00,0.00),
+       (0.00,67.00,0.00)],
+  name="assembly_bay_core_tile_a_1",group="ghost_ring_assembly/spine/truss_bays/core_tiles/a")
+assembly_bay_core_tiles_a_2 = inst(_bay_core_tile_a_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,124.00,0.00),
+       (0.00,122.00,0.00),
+       (0.00,122.00,0.00),
+       (0.00,121.00,0.00)],
+  name="assembly_bay_core_tile_a_2",group="ghost_ring_assembly/spine/truss_bays/core_tiles/a")
+assembly_bay_core_tiles_a_3 = inst(_bay_core_tile_a_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,177.00,0.00),
+       (0.00,187.00,0.00),
+       (0.00,176.00,0.00),
+       (0.00,188.00,0.00)],
+  name="assembly_bay_core_tile_a_3",group="ghost_ring_assembly/spine/truss_bays/core_tiles/a")
+assembly_bay_core_tiles_a_4 = inst(_bay_core_tile_a_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,242.00,0.00),
+       (0.00,241.00,0.00),
+       (0.00,243.00,0.00),
+       (0.00,243.00,0.00)],
+  name="assembly_bay_core_tile_a_4",group="ghost_ring_assembly/spine/truss_bays/core_tiles/a")
+assembly_bay_core_tiles_a_5 = inst(_bay_core_tile_a_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,296.00,0.00),
+       (0.00,308.00,0.00),
+       (0.00,298.00,0.00),
+       (0.00,309.00,0.00)],
+  name="assembly_bay_core_tile_a_5",group="ghost_ring_assembly/spine/truss_bays/core_tiles/a")
+assembly_bay_core_tiles_b_0 = inst(_bay_core_tile_b_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,3.00,0.00),
+       (0.00,3.00,0.00),
+       (0.00,4.00,0.00),
+       (0.00,2.00,0.00)],
+  name="assembly_bay_core_tile_b_0",group="ghost_ring_assembly/spine/truss_bays/core_tiles/b")
+assembly_bay_core_tiles_b_1 = inst(_bay_core_tile_b_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,58.00,0.00),
+       (0.00,69.00,0.00),
+       (0.00,57.00,0.00),
+       (0.00,67.00,0.00)],
+  name="assembly_bay_core_tile_b_1",group="ghost_ring_assembly/spine/truss_bays/core_tiles/b")
+assembly_bay_core_tiles_b_2 = inst(_bay_core_tile_b_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,124.00,0.00),
+       (0.00,122.00,0.00),
+       (0.00,122.00,0.00),
+       (0.00,121.00,0.00)],
+  name="assembly_bay_core_tile_b_2",group="ghost_ring_assembly/spine/truss_bays/core_tiles/b")
+assembly_bay_core_tiles_b_3 = inst(_bay_core_tile_b_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,177.00,0.00),
+       (0.00,187.00,0.00),
+       (0.00,176.00,0.00),
+       (0.00,188.00,0.00)],
+  name="assembly_bay_core_tile_b_3",group="ghost_ring_assembly/spine/truss_bays/core_tiles/b")
+assembly_bay_core_tiles_b_4 = inst(_bay_core_tile_b_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,242.00,0.00),
+       (0.00,241.00,0.00),
+       (0.00,243.00,0.00),
+       (0.00,243.00,0.00)],
+  name="assembly_bay_core_tile_b_4",group="ghost_ring_assembly/spine/truss_bays/core_tiles/b")
+assembly_bay_core_tiles_b_5 = inst(_bay_core_tile_b_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,296.00,0.00),
+       (0.00,308.00,0.00),
+       (0.00,298.00,0.00),
+       (0.00,309.00,0.00)],
+  name="assembly_bay_core_tile_b_5",group="ghost_ring_assembly/spine/truss_bays/core_tiles/b")
+assembly_bay_core_tiles_c_0 = inst(_bay_core_tile_c_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,3.00,0.00),
+       (0.00,3.00,0.00),
+       (0.00,4.00,0.00),
+       (0.00,2.00,0.00)],
+  name="assembly_bay_core_tile_c_0",group="ghost_ring_assembly/spine/truss_bays/core_tiles/c")
+assembly_bay_core_tiles_c_1 = inst(_bay_core_tile_c_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,58.00,0.00),
+       (0.00,69.00,0.00),
+       (0.00,57.00,0.00),
+       (0.00,67.00,0.00)],
+  name="assembly_bay_core_tile_c_1",group="ghost_ring_assembly/spine/truss_bays/core_tiles/c")
+assembly_bay_core_tiles_c_2 = inst(_bay_core_tile_c_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,124.00,0.00),
+       (0.00,122.00,0.00),
+       (0.00,122.00,0.00),
+       (0.00,121.00,0.00)],
+  name="assembly_bay_core_tile_c_2",group="ghost_ring_assembly/spine/truss_bays/core_tiles/c")
+assembly_bay_core_tiles_c_3 = inst(_bay_core_tile_c_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,177.00,0.00),
+       (0.00,187.00,0.00),
+       (0.00,176.00,0.00),
+       (0.00,188.00,0.00)],
+  name="assembly_bay_core_tile_c_3",group="ghost_ring_assembly/spine/truss_bays/core_tiles/c")
+assembly_bay_core_tiles_c_4 = inst(_bay_core_tile_c_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,242.00,0.00),
+       (0.00,241.00,0.00),
+       (0.00,243.00,0.00),
+       (0.00,243.00,0.00)],
+  name="assembly_bay_core_tile_c_4",group="ghost_ring_assembly/spine/truss_bays/core_tiles/c")
+assembly_bay_core_tiles_c_5 = inst(_bay_core_tile_c_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,296.00,0.00),
+       (0.00,308.00,0.00),
+       (0.00,298.00,0.00),
+       (0.00,309.00,0.00)],
+  name="assembly_bay_core_tile_c_5",group="ghost_ring_assembly/spine/truss_bays/core_tiles/c")
+assembly_bay_core_tiles_d_0 = inst(_bay_core_tile_d_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,3.00,0.00),
+       (0.00,3.00,0.00),
+       (0.00,4.00,0.00),
+       (0.00,2.00,0.00)],
+  name="assembly_bay_core_tile_d_0",group="ghost_ring_assembly/spine/truss_bays/core_tiles/d")
+assembly_bay_core_tiles_d_1 = inst(_bay_core_tile_d_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,58.00,0.00),
+       (0.00,69.00,0.00),
+       (0.00,57.00,0.00),
+       (0.00,67.00,0.00)],
+  name="assembly_bay_core_tile_d_1",group="ghost_ring_assembly/spine/truss_bays/core_tiles/d")
+assembly_bay_core_tiles_d_2 = inst(_bay_core_tile_d_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,124.00,0.00),
+       (0.00,122.00,0.00),
+       (0.00,122.00,0.00),
+       (0.00,121.00,0.00)],
+  name="assembly_bay_core_tile_d_2",group="ghost_ring_assembly/spine/truss_bays/core_tiles/d")
+assembly_bay_core_tiles_d_3 = inst(_bay_core_tile_d_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,177.00,0.00),
+       (0.00,187.00,0.00),
+       (0.00,176.00,0.00),
+       (0.00,188.00,0.00)],
+  name="assembly_bay_core_tile_d_3",group="ghost_ring_assembly/spine/truss_bays/core_tiles/d")
+assembly_bay_core_tiles_d_4 = inst(_bay_core_tile_d_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,242.00,0.00),
+       (0.00,241.00,0.00),
+       (0.00,243.00,0.00),
+       (0.00,243.00,0.00)],
+  name="assembly_bay_core_tile_d_4",group="ghost_ring_assembly/spine/truss_bays/core_tiles/d")
+assembly_bay_core_tiles_d_5 = inst(_bay_core_tile_d_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,296.00,0.00),
+       (0.00,308.00,0.00),
+       (0.00,298.00,0.00),
+       (0.00,309.00,0.00)],
+  name="assembly_bay_core_tile_d_5",group="ghost_ring_assembly/spine/truss_bays/core_tiles/d")
 # Armored pressure/hull casing segments give the spine the visual mass seen in
 # Reference-01 while leaving the truss ends exposed. They are intentionally segmented
 # rather than a continuous smooth tube.
@@ -2511,6 +3547,267 @@ assembly_spine_casing_patches_dark = inst(_spine_casing_patch_dark_proto,
   rot=[(0,168,0),(0,288,0),(0,48,0),(0,228,0)],
   name="assembly_spine_casing_patch_dark",group="ghost_ring_assembly/spine/hull_casing/patches")
 
+# Dense cylindrical casing tile field. Large spine pressure shells need the same
+# manufactured plate coverage as the annular armor; sparse pipes alone cannot hide the
+# otherwise primitive-looking continuous cylinders in Reference-01 closeups.
+_spine_tile_front_proto = rim_panel(5.245,-30.0,30.0,-5.15,-1.82,0.105)
+  | mat("assembly_spine_tile_light",color=(0.60,0.59,0.53),metallic=0.30,roughness=0.61)
+  | mat("assembly_spine_tile_edge",color=(0.25,0.25,0.23),metallic=0.58,roughness=0.47,faces=rim)
+_spine_tile_mid_proto = rim_panel(5.255,-30.0,30.0,-1.62,1.62,0.105)
+  | mat("assembly_spine_tile_mid",color=(0.50,0.50,0.46),metallic=0.36,roughness=0.60)
+  | mat("assembly_spine_tile_edge",color=(0.25,0.25,0.23),metallic=0.58,roughness=0.47,faces=rim)
+_spine_tile_rear_proto = rim_panel(5.245,-30.0,30.0,1.82,5.15,0.105)
+  | mat("assembly_spine_tile_dark",color=(0.38,0.39,0.36),metallic=0.45,roughness=0.58)
+  | mat("assembly_spine_tile_edge_dark",color=(0.15,0.15,0.14),metallic=0.64,roughness=0.45,faces=rim)
+assembly_spine_casing_tiles_front_0 = inst(_spine_tile_front_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,4.00,0.00),
+       (0.00,4.00,0.00),
+       (0.00,2.00,0.00),
+       (0.00,2.00,0.00)],
+  name="assembly_spine_casing_tile_front_0",group="ghost_ring_assembly/spine/hull_casing/tiles/front")
+assembly_spine_casing_tiles_front_1 = inst(_spine_tile_front_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,57.00,0.00),
+       (0.00,69.00,0.00),
+       (0.00,55.00,0.00),
+       (0.00,70.00,0.00)],
+  name="assembly_spine_casing_tile_front_1",group="ghost_ring_assembly/spine/hull_casing/tiles/front")
+assembly_spine_casing_tiles_front_2 = inst(_spine_tile_front_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,122.00,0.00),
+       (0.00,122.00,0.00),
+       (0.00,123.00,0.00),
+       (0.00,125.00,0.00)],
+  name="assembly_spine_casing_tile_front_2",group="ghost_ring_assembly/spine/hull_casing/tiles/front")
+assembly_spine_casing_tiles_front_3 = inst(_spine_tile_front_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,175.00,0.00),
+       (0.00,190.00,0.00),
+       (0.00,178.00,0.00),
+       (0.00,191.00,0.00)],
+  name="assembly_spine_casing_tile_front_3",group="ghost_ring_assembly/spine/hull_casing/tiles/front")
+assembly_spine_casing_tiles_front_4 = inst(_spine_tile_front_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,243.00,0.00),
+       (0.00,245.00,0.00),
+       (0.00,244.00,0.00),
+       (0.00,244.00,0.00)],
+  name="assembly_spine_casing_tile_front_4",group="ghost_ring_assembly/spine/hull_casing/tiles/front")
+assembly_spine_casing_tiles_front_5 = inst(_spine_tile_front_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,298.00,0.00),
+       (0.00,311.00,0.00),
+       (0.00,297.00,0.00),
+       (0.00,309.00,0.00)],
+  name="assembly_spine_casing_tile_front_5",group="ghost_ring_assembly/spine/hull_casing/tiles/front")
+assembly_spine_casing_tiles_mid_0 = inst(_spine_tile_mid_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,4.00,0.00),
+       (0.00,4.00,0.00),
+       (0.00,2.00,0.00),
+       (0.00,2.00,0.00)],
+  name="assembly_spine_casing_tile_mid_0",group="ghost_ring_assembly/spine/hull_casing/tiles/mid")
+assembly_spine_casing_tiles_mid_1 = inst(_spine_tile_mid_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,57.00,0.00),
+       (0.00,69.00,0.00),
+       (0.00,55.00,0.00),
+       (0.00,70.00,0.00)],
+  name="assembly_spine_casing_tile_mid_1",group="ghost_ring_assembly/spine/hull_casing/tiles/mid")
+assembly_spine_casing_tiles_mid_2 = inst(_spine_tile_mid_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,122.00,0.00),
+       (0.00,122.00,0.00),
+       (0.00,123.00,0.00),
+       (0.00,125.00,0.00)],
+  name="assembly_spine_casing_tile_mid_2",group="ghost_ring_assembly/spine/hull_casing/tiles/mid")
+assembly_spine_casing_tiles_mid_3 = inst(_spine_tile_mid_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,175.00,0.00),
+       (0.00,190.00,0.00),
+       (0.00,178.00,0.00),
+       (0.00,191.00,0.00)],
+  name="assembly_spine_casing_tile_mid_3",group="ghost_ring_assembly/spine/hull_casing/tiles/mid")
+assembly_spine_casing_tiles_mid_4 = inst(_spine_tile_mid_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,243.00,0.00),
+       (0.00,245.00,0.00),
+       (0.00,244.00,0.00),
+       (0.00,244.00,0.00)],
+  name="assembly_spine_casing_tile_mid_4",group="ghost_ring_assembly/spine/hull_casing/tiles/mid")
+assembly_spine_casing_tiles_mid_5 = inst(_spine_tile_mid_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,298.00,0.00),
+       (0.00,311.00,0.00),
+       (0.00,297.00,0.00),
+       (0.00,309.00,0.00)],
+  name="assembly_spine_casing_tile_mid_5",group="ghost_ring_assembly/spine/hull_casing/tiles/mid")
+assembly_spine_casing_tiles_rear_0 = inst(_spine_tile_rear_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,4.00,0.00),
+       (0.00,4.00,0.00),
+       (0.00,2.00,0.00),
+       (0.00,2.00,0.00)],
+  name="assembly_spine_casing_tile_rear_0",group="ghost_ring_assembly/spine/hull_casing/tiles/rear")
+assembly_spine_casing_tiles_rear_1 = inst(_spine_tile_rear_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,57.00,0.00),
+       (0.00,69.00,0.00),
+       (0.00,55.00,0.00),
+       (0.00,70.00,0.00)],
+  name="assembly_spine_casing_tile_rear_1",group="ghost_ring_assembly/spine/hull_casing/tiles/rear")
+assembly_spine_casing_tiles_rear_2 = inst(_spine_tile_rear_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,122.00,0.00),
+       (0.00,122.00,0.00),
+       (0.00,123.00,0.00),
+       (0.00,125.00,0.00)],
+  name="assembly_spine_casing_tile_rear_2",group="ghost_ring_assembly/spine/hull_casing/tiles/rear")
+assembly_spine_casing_tiles_rear_3 = inst(_spine_tile_rear_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,175.00,0.00),
+       (0.00,190.00,0.00),
+       (0.00,178.00,0.00),
+       (0.00,191.00,0.00)],
+  name="assembly_spine_casing_tile_rear_3",group="ghost_ring_assembly/spine/hull_casing/tiles/rear")
+assembly_spine_casing_tiles_rear_4 = inst(_spine_tile_rear_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,243.00,0.00),
+       (0.00,245.00,0.00),
+       (0.00,244.00,0.00),
+       (0.00,244.00,0.00)],
+  name="assembly_spine_casing_tile_rear_4",group="ghost_ring_assembly/spine/hull_casing/tiles/rear")
+assembly_spine_casing_tiles_rear_5 = inst(_spine_tile_rear_proto,
+  at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
+  rot=[
+       (0.00,298.00,0.00),
+       (0.00,311.00,0.00),
+       (0.00,297.00,0.00),
+       (0.00,309.00,0.00)],
+  name="assembly_spine_casing_tile_rear_5",group="ghost_ring_assembly/spine/hull_casing/tiles/rear")
+# Shorter casing variants were the remaining smooth cylindrical stretches. They use
+# a narrower two-band tile field so the whole spine alternates plated module lengths
+# rather than switching between detailed and primitive-looking segments.
+_spine_variant_tile_a_proto = rim_panel(4.805,-30.0,30.0,-3.18,-0.12,0.10)
+  | mat("assembly_spine_variant_tile_light",color=(0.56,0.55,0.50),metallic=0.34,roughness=0.60)
+  | mat("assembly_spine_variant_tile_edge",color=(0.22,0.22,0.20),metallic=0.60,roughness=0.46,faces=rim)
+_spine_variant_tile_b_proto = rim_panel(4.815,-30.0,30.0,0.12,3.18,0.10)
+  | mat("assembly_spine_variant_tile_dark",color=(0.36,0.37,0.34),metallic=0.48,roughness=0.56)
+  | mat("assembly_spine_variant_tile_edge_dark",color=(0.13,0.13,0.12),metallic=0.66,roughness=0.44,faces=rim)
+assembly_spine_variant_tiles_a_0 = inst(_spine_variant_tile_a_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,-2.00,0.00),
+       (0.00,-1.00,0.00),
+       (0.00,-3.00,0.00),
+       (0.00,-4.00,0.00)],
+  name="assembly_spine_variant_tile_a_0",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/a")
+assembly_spine_variant_tiles_a_1 = inst(_spine_variant_tile_a_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,65.00,0.00),
+       (0.00,51.00,0.00),
+       (0.00,62.00,0.00),
+       (0.00,50.00,0.00)],
+  name="assembly_spine_variant_tile_a_1",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/a")
+assembly_spine_variant_tiles_a_2 = inst(_spine_variant_tile_a_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,117.00,0.00),
+       (0.00,116.00,0.00),
+       (0.00,116.00,0.00),
+       (0.00,117.00,0.00)],
+  name="assembly_spine_variant_tile_a_2",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/a")
+assembly_spine_variant_tiles_a_3 = inst(_spine_variant_tile_a_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,182.00,0.00),
+       (0.00,170.00,0.00),
+       (0.00,183.00,0.00),
+       (0.00,172.00,0.00)],
+  name="assembly_spine_variant_tile_a_3",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/a")
+assembly_spine_variant_tiles_a_4 = inst(_spine_variant_tile_a_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,236.00,0.00),
+       (0.00,237.00,0.00),
+       (0.00,238.00,0.00),
+       (0.00,239.00,0.00)],
+  name="assembly_spine_variant_tile_a_4",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/a")
+assembly_spine_variant_tiles_a_5 = inst(_spine_variant_tile_a_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,303.00,0.00),
+       (0.00,292.00,0.00),
+       (0.00,305.00,0.00),
+       (0.00,291.00,0.00)],
+  name="assembly_spine_variant_tile_a_5",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/a")
+assembly_spine_variant_tiles_b_0 = inst(_spine_variant_tile_b_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,-2.00,0.00),
+       (0.00,-1.00,0.00),
+       (0.00,-3.00,0.00),
+       (0.00,-4.00,0.00)],
+  name="assembly_spine_variant_tile_b_0",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/b")
+assembly_spine_variant_tiles_b_1 = inst(_spine_variant_tile_b_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,65.00,0.00),
+       (0.00,51.00,0.00),
+       (0.00,62.00,0.00),
+       (0.00,50.00,0.00)],
+  name="assembly_spine_variant_tile_b_1",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/b")
+assembly_spine_variant_tiles_b_2 = inst(_spine_variant_tile_b_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,117.00,0.00),
+       (0.00,116.00,0.00),
+       (0.00,116.00,0.00),
+       (0.00,117.00,0.00)],
+  name="assembly_spine_variant_tile_b_2",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/b")
+assembly_spine_variant_tiles_b_3 = inst(_spine_variant_tile_b_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,182.00,0.00),
+       (0.00,170.00,0.00),
+       (0.00,183.00,0.00),
+       (0.00,172.00,0.00)],
+  name="assembly_spine_variant_tile_b_3",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/b")
+assembly_spine_variant_tiles_b_4 = inst(_spine_variant_tile_b_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,236.00,0.00),
+       (0.00,237.00,0.00),
+       (0.00,238.00,0.00),
+       (0.00,239.00,0.00)],
+  name="assembly_spine_variant_tile_b_4",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/b")
+assembly_spine_variant_tiles_b_5 = inst(_spine_variant_tile_b_proto,
+  at=[(0,-53.5,0),(0,-10.5,0),(0,10.5,0),(0,53.5,0)],
+  rot=[
+       (0.00,303.00,0.00),
+       (0.00,292.00,0.00),
+       (0.00,305.00,0.00),
+       (0.00,291.00,0.00)],
+  name="assembly_spine_variant_tile_b_5",group="ghost_ring_assembly/spine/hull_casing/tiles/variants/b")
 # Rectangular cable trays complement the round pipe runs and give the casing visible
 # camera-side service relief even when some round pipes are on the far side.
 _spine_cable_tray_proto = box(0.28,7.80,0.48,at=(5.34,0,0))
@@ -2583,6 +3880,50 @@ assembly_spine_needle_negative = cone(0.55,0.12,4.0,segs=20)
   | move(0,-115.2,0)
   | mat("assembly_spine_needle_bright",color=bright_steel,metallic=0.88,roughness=0.27)
   | group("ghost_ring_assembly/spine/end_extensions/negative")
+# Longitudinal service lines follow the conical taper surface instead of floating as
+# straight cylindrical-casing pipes. They are one of the clearest closeup cues that the
+# end extension is manufactured pressure structure rather than a smooth primitive cone.
+_taper_pipe_pos_proto = tube([(4.96,82.55,0),(3.72,88.35,0),(2.58,94.20,0)],r=0.16)
+  | mat("assembly_taper_pipe_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+assembly_taper_pipes_positive = inst(_taper_pipe_pos_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,25,0),(0,115,0),(0,205,0),(0,295,0)],
+  name="assembly_taper_pipe_positive",group="ghost_ring_assembly/spine/end_extensions/positive/services")
+_taper_pipe_neg_proto = tube([(4.96,-82.55,0),(3.72,-88.35,0),(2.58,-94.20,0)],r=0.16)
+  | mat("assembly_taper_pipe_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+assembly_taper_pipes_negative = inst(_taper_pipe_neg_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,70,0),(0,160,0),(0,250,0),(0,340,0)],
+  name="assembly_taper_pipe_negative",group="ghost_ring_assembly/spine/end_extensions/negative/services")
+_taper_copper_pos_proto = tube([(4.90,82.75,0),(3.66,88.45,0),(2.54,94.05,0)],r=0.115)
+  | mat("assembly_taper_pipe_copper",color=copper,metallic=0.78,roughness=0.34)
+assembly_taper_copper_positive = inst(_taper_copper_pos_proto,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,160,0),(0,340,0)],
+  name="assembly_taper_copper_positive",group="ghost_ring_assembly/spine/end_extensions/positive/services")
+_taper_copper_neg_proto = tube([(4.90,-82.75,0),(3.66,-88.45,0),(2.54,-94.05,0)],r=0.115)
+  | mat("assembly_taper_pipe_copper",color=copper,metallic=0.78,roughness=0.34)
+assembly_taper_copper_negative = inst(_taper_copper_neg_proto,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,20,0),(0,250,0)],
+  name="assembly_taper_copper_negative",group="ghost_ring_assembly/spine/end_extensions/negative/services")
+
+# Tip cylinders receive small curved access plates and pipe runs so the taper handoff
+# does not become smooth again after the collar sequence.
+_tip_patch_proto = rim_panel(2.505,-34.0,34.0,-1.85,1.85,0.085)
+  | mat("assembly_tip_patch_worn",color=(0.36,0.36,0.33),metallic=0.48,roughness=0.55)
+  | mat("assembly_tip_patch_edge",color=(0.17,0.17,0.15),metallic=0.62,roughness=0.45,faces=rim)
+assembly_tip_patches = inst(_tip_patch_proto,
+  at=[(0,96.8,0),(0,96.8,0),(0,-96.8,0),(0,-96.8,0)],
+  rot=[(0,35,0),(0,215,0),(0,95,0),(0,275,0)],
+  name="assembly_tip_patch",group="ghost_ring_assembly/spine/end_extensions/tip_patches")
+_tip_pipe_proto = tube([(2.56,-2.05,0),(2.56,2.05,0)],r=0.105)
+  | mat("assembly_tip_pipe_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+assembly_tip_pipes = inst(_tip_pipe_proto,
+  at=[(0,96.8,0),(0,96.8,0),(0,96.8,0),(0,-96.8,0),(0,-96.8,0),(0,-96.8,0)],
+  rot=[(0,20,0),(0,140,0),(0,260,0),(0,60,0),(0,180,0),(0,300,0)],
+  name="assembly_tip_pipe",group="ghost_ring_assembly/spine/end_extensions/tip_services")
+
 _end_whip_pos_proto = tube([(0.68,-1.35,0),(1.55,0.90,0.18),(2.55,4.65,0.42)],r=0.11)
   | mat("assembly_end_whip_steel",color=worn_steel,metallic=0.86,roughness=0.30)
 assembly_end_whips_positive = inst(_end_whip_pos_proto,
@@ -2620,6 +3961,34 @@ _taper_collar_outer_proto = pipe(3.12,2.94,0.26,segs=28)
 assembly_taper_collars_outer = inst(_taper_collar_outer_proto,
   at=[(0,-93.0,0),(0,93.0,0)],
   name="assembly_taper_collar_outer",group="ghost_ring_assembly/spine/end_extensions/collars")
+# Additional taper segmentation collars. The first three structural collars alone still
+# left the end frusta reading like smooth loudspeaker cones in wide shots; these thinner
+# intermediate rings make the taper a sequence of manufactured stations.
+_taper_collar_fine_a_proto = pipe(4.84,4.66,0.20,segs=28)
+  | rot(90,0,0)
+  | mat("assembly_taper_collar_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+assembly_taper_collars_fine_a = inst(_taper_collar_fine_a_proto,
+  at=[(0,-83.55,0),(0,83.55,0)],
+  name="assembly_taper_collar_fine_a",group="ghost_ring_assembly/spine/end_extensions/collars")
+_taper_collar_fine_b_proto = pipe(4.42,4.24,0.19,segs=28)
+  | rot(90,0,0)
+  | mat("assembly_taper_collar_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+assembly_taper_collars_fine_b = inst(_taper_collar_fine_b_proto,
+  at=[(0,-86.95,0),(0,86.95,0)],
+  name="assembly_taper_collar_fine_b",group="ghost_ring_assembly/spine/end_extensions/collars")
+_taper_collar_fine_c_proto = pipe(3.98,3.80,0.18,segs=28)
+  | rot(90,0,0)
+  | mat("assembly_taper_collar_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+assembly_taper_collars_fine_c = inst(_taper_collar_fine_c_proto,
+  at=[(0,-90.35,0),(0,90.35,0)],
+  name="assembly_taper_collar_fine_c",group="ghost_ring_assembly/spine/end_extensions/collars")
+_taper_collar_fine_d_proto = pipe(3.54,3.36,0.17,segs=28)
+  | rot(90,0,0)
+  | mat("assembly_taper_collar_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+assembly_taper_collars_fine_d = inst(_taper_collar_fine_d_proto,
+  at=[(0,-91.85,0),(0,91.85,0)],
+  name="assembly_taper_collar_fine_d",group="ghost_ring_assembly/spine/end_extensions/collars")
+
 assembly_bay_leg_c0_s0 = inst(bay_leg(2.35,2.35,-17.2,-5.8),
   at=[(0,-64.8,0),(0,-21.6,0),(0,21.6,0),(0,64.8,0)],
   name="assembly_bay_leg_c0_s0",group="ghost_ring_assembly/spine/truss_bays/longerons")

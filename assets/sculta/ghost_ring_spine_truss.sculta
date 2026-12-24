@@ -1,0 +1,160 @@
+units("m")
+
+# Reference-01 open spine truss bay. Source Y is the spine axis.
+# Interface standard matches ghost_ring_spine_node: flange radius 2.88 m,
+# bolt-circle radius 2.48 m, pressure/utility core radius about 1.05 m.
+truss_len = 36.0
+half_len = truss_len / 2
+truss_corner = 2.45
+
+ivory = (0.56,0.56,0.51)
+dark_steel = (0.085,0.10,0.10)
+worn_steel = (0.32,0.34,0.33)
+bright_steel = (0.54,0.56,0.54)
+copper = (0.67,0.24,0.055)
+cable_red = (0.40,0.030,0.018)
+rubber_black = (0.022,0.028,0.030)
+oxidized_yellow = (0.74,0.43,0.055)
+service_green = (0.06,0.42,0.22)
+warm_light = (1.0,0.55,0.13)
+
+# Central pressure/utility core. It is continuous through the bay but remains a separate
+# inspectable part from the open lattice.
+truss_pressure_core = cyl(1.05,35.2,segs=40,axis=y)
+  | mat("truss_pressure_core_ivory",color=ivory,metallic=0.34,roughness=0.50)
+  | group("ghost_ring_spine_truss/pressure_core")
+
+# End flanges and bolts match the spine-node interface exactly.
+_end_flange_proto = pipe(2.88,2.10,0.46,segs=48)
+  | rot(90,0,0)
+  | mat("truss_flange_dark",color=dark_steel,metallic=0.85,roughness=0.30)
+truss_end_flanges = inst(_end_flange_proto,
+  at=[(0,-17.68,0),(0,17.68,0)],
+  name="truss_end_flange",group="ghost_ring_spine_truss/spine_interfaces/flanges")
+_flange_bolt = cyl(0.095,0.16,segs=14,axis=y)
+  | mat("truss_flange_bolt",color=bright_steel,metallic=0.92,roughness=0.24)
+truss_flange_bolts = inst(_flange_bolt,
+  at=[(2.48*cos(i*30*pi/180),-17.94,2.48*sin(i*30*pi/180)) for i in range(12)]
+   + [(2.48*cos(i*30*pi/180),17.94,2.48*sin(i*30*pi/180)) for i in range(12)],
+  name="truss_flange_bolt",group="ghost_ring_spine_truss/spine_interfaces/fasteners")
+
+# Four square-corner longerons. Each long member is built from overlapping 6 m
+# segments so lint does not mistake a continuous slender structural tube for accidental geometry.
+_longeron_segment = tube([(truss_corner,-3.00,truss_corner),(truss_corner,3.00,truss_corner)],r=0.24)
+  | mat("truss_longeron_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+truss_longerons = inst(_longeron_segment,
+  at=[(0,-14.45,0),(0,-8.67,0),(0,-2.89,0),(0,2.89,0),(0,8.67,0),(0,14.45,0),(0,-14.45,0),(0,-8.67,0),(0,-2.89,0),(0,2.89,0),(0,8.67,0),(0,14.45,0),(0,-14.45,0),(0,-8.67,0),(0,-2.89,0),(0,2.89,0),(0,8.67,0),(0,14.45,0),(0,-14.45,0),(0,-8.67,0),(0,-2.89,0),(0,2.89,0),(0,8.67,0),(0,14.45,0)],
+  rot=[(0,0,0),(0,0,0),(0,0,0),(0,0,0),(0,0,0),(0,0,0),(0,90,0),(0,90,0),(0,90,0),(0,90,0),(0,90,0),(0,90,0),(0,180,0),(0,180,0),(0,180,0),(0,180,0),(0,180,0),(0,180,0),(0,270,0),(0,270,0),(0,270,0),(0,270,0),(0,270,0),(0,270,0)],
+  name="truss_longeron_segment",group="ghost_ring_spine_truss/lattice/longerons")
+
+# Square hoop frames at five stations. They keep the truss cross-section readable from afar.
+_square_hoop = tube([
+  (truss_corner,0,truss_corner),(-truss_corner,0,truss_corner),
+  (-truss_corner,0,-truss_corner),(truss_corner,0,-truss_corner),
+  (truss_corner,0,truss_corner)
+],r=0.16)
+  | mat("truss_hoop_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+truss_square_hoops = inst(_square_hoop,
+  at=[(0,-16.4,0),(0,-8.2,0),(0,0,0),(0,8.2,0),(0,16.4,0)],
+  name="truss_square_hoop",group="ghost_ring_spine_truss/lattice/hoops")
+
+# Zigzag face webs. Each face is split into lower/upper runs to keep the long lattice
+# members well away from accidental thin/extreme-aspect lint classes.
+_face_web_lower = tube([
+  (truss_corner,-17.1,-truss_corner),(-truss_corner,-12.0,-truss_corner),
+  (truss_corner,-6.9,-truss_corner),(-truss_corner,-1.8,-truss_corner)
+],r=0.22)
+  | mat("truss_face_web_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+_face_web_upper = tube([
+  (-truss_corner,-1.8,-truss_corner),(truss_corner,3.3,-truss_corner),
+  (-truss_corner,8.4,-truss_corner),(truss_corner,13.5,-truss_corner),
+  (-truss_corner,17.1,-truss_corner)
+],r=0.22)
+  | mat("truss_face_web_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+truss_face_webs_lower = inst(_face_web_lower,
+  at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,0,0),(0,90,0),(0,180,0),(0,270,0)],
+  name="truss_face_web_lower",group="ghost_ring_spine_truss/lattice/diagonals")
+truss_face_webs_upper = inst(_face_web_upper,
+  at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,0,0),(0,90,0),(0,180,0),(0,270,0)],
+  name="truss_face_web_upper",group="ghost_ring_spine_truss/lattice/diagonals")
+
+# Opposing diagonal direction on two faces prevents perfect mechanical repetition.
+_face_web_reverse_lower = tube([
+  (-truss_corner,-17.1,-truss_corner),(truss_corner,-12.0,-truss_corner),
+  (-truss_corner,-6.9,-truss_corner),(truss_corner,-1.8,-truss_corner)
+],r=0.22)
+  | mat("truss_face_web_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+_face_web_reverse_upper = tube([
+  (truss_corner,-1.8,-truss_corner),(-truss_corner,3.3,-truss_corner),
+  (truss_corner,8.4,-truss_corner),(-truss_corner,13.5,-truss_corner),
+  (truss_corner,17.1,-truss_corner)
+],r=0.22)
+  | mat("truss_face_web_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+truss_face_webs_reverse_lower = inst(_face_web_reverse_lower,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,90,0),(0,270,0)],
+  name="truss_face_web_reverse_lower",group="ghost_ring_spine_truss/lattice/diagonals")
+truss_face_webs_reverse_upper = inst(_face_web_reverse_upper,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,90,0),(0,270,0)],
+  name="truss_face_web_reverse_upper",group="ghost_ring_spine_truss/lattice/diagonals")
+
+# External utility pipes follow the bay and terminate inside the end-flange service zone.
+# They are segmented overlapping service runs rather than single impossible thin 35 m tubes.
+_red_pipe_segment = tube([(1.45,-3.00,1.45),(1.45,3.00,1.45)],r=0.20)
+  | mat("truss_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+truss_red_pipe_segments = inst(_red_pipe_segment,
+  at=[(0,-14.45,0),(0,-8.67,0),(0,-2.89,0),(0,2.89,0),(0,8.67,0),(0,14.45,0)],
+  name="truss_red_pipe_segment",group="ghost_ring_spine_truss/services/pipes")
+_copper_pipe_segment = tube([(1.18,-3.00,1.45),(1.18,3.00,1.45)],r=0.20)
+  | mat("truss_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+truss_copper_pipe_segments = inst(_copper_pipe_segment,
+  at=[(0,-14.45,0),(0,-8.67,0),(0,-2.89,0),(0,2.89,0),(0,8.67,0),(0,14.45,0)],
+  name="truss_copper_pipe_segment",group="ghost_ring_spine_truss/services/pipes")
+_black_pipe_segment = tube([(-1.45,-3.00,-1.45),(-1.45,3.00,-1.45)],r=0.20)
+  | mat("truss_pipe_black",color=rubber_black,metallic=0.04,roughness=0.78)
+truss_black_pipe_segments = inst(_black_pipe_segment,
+  at=[(0,-14.45,0),(0,-8.67,0),(0,-2.89,0),(0,2.89,0),(0,8.67,0),(0,14.45,0)],
+  name="truss_black_pipe_segment",group="ghost_ring_spine_truss/services/pipes")
+_pipe_clamp = box(0.32,0.24,0.48,at=(1.43,0,1.43))
+  | bevel(all,0.035,segs=1)
+  | mat("truss_pipe_clamp_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+truss_pipe_clamps = inst(_pipe_clamp,
+  at=[(0,-14.5,0),(0,-8.5,0),(0,-2.5,0),(0,3.5,0),(0,9.5,0),(0,15.0,0)],
+  name="truss_pipe_clamp",group="ghost_ring_spine_truss/services/clamps")
+
+# EVA guide rail on one face, with separate yellow segmented rail and dark standoffs.
+_eva_rail_segment = tube([(-2.78,-3.00,-2.78),(-2.78,3.00,-2.78)],r=0.19)
+  | mat("eva_rail_yellow",color=oxidized_yellow,metallic=0.36,roughness=0.42)
+truss_eva_rail_segments = inst(_eva_rail_segment,
+  at=[(0,-14.45,0),(0,-8.67,0),(0,-2.89,0),(0,2.89,0),(0,8.67,0),(0,14.45,0)],
+  name="truss_eva_rail_segment",group="ghost_ring_spine_truss/eva_guide/rail")
+_eva_standoff = box(0.22,0.46,0.22,at=(-2.66,0,-2.66))
+  | bevel(all,0.035,segs=1)
+  | mat("eva_standoff_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+truss_eva_standoffs = inst(_eva_standoff,
+  at=[(0,-15.2,0),(0,-10.1,0),(0,-5.0,0),(0,0,0),(0,5.0,0),(0,10.1,0),(0,15.2,0)],
+  name="truss_eva_standoff",group="ghost_ring_spine_truss/eva_guide/standoffs")
+
+# Access panels, status lights and small service ports break up the long pressure core.
+_access_panel = box(0.72,1.05,0.10,at=(1.02,0,0))
+  | bevel(all,0.055,segs=1)
+  | mat("truss_access_panel_worn",color=(0.40,0.41,0.38),metallic=0.46,roughness=0.48)
+truss_access_panels = inst(_access_panel,
+  at=[(0,-10.8,0),(0,-1.8,0),(0,8.6,0)],
+  rot=[(0,0,0),(0,0,0),(0,0,0)],
+  name="truss_access_panel",group="ghost_ring_spine_truss/access/panels")
+_status_light = box(0.15,0.32,0.09,at=(1.11,0,0))
+  | mat("truss_status_green",color=service_green,metallic=0.0,roughness=0.24,emissive=(0.02,0.42,0.10),emissive_strength=1.6)
+truss_status_lights = inst(_status_light,
+  at=[(0,-12.0,0),(0,6.9,0)],
+  name="truss_status_light",group="ghost_ring_spine_truss/access/lights")
+_warm_marker = box(0.13,0.42,0.10,at=(-1.08,0,0))
+  | mat("truss_marker_warm",color=warm_light,metallic=0.0,roughness=0.22,emissive=(1.0,0.30,0.035),emissive_strength=1.5)
+truss_warm_markers = inst(_warm_marker,
+  at=[(0,-5.5,0),(0,13.2,0)],
+  name="truss_warm_marker",group="ghost_ring_spine_truss/access/lights")
+
+section(truss_pressure_core,0)

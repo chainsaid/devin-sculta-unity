@@ -1,0 +1,152 @@
+units("m")
+
+# Reference-01 central spine/ring spoke node. Source Y is the station spine axis;
+# spoke hardpoints lie in radial XZ planes around it.
+node_len = 7.2
+core_r = 2.05
+collar_r = 3.05
+
+ivory = (0.58,0.58,0.53)
+ivory_dark = (0.36,0.37,0.34)
+dark_steel = (0.085,0.10,0.10)
+worn_steel = (0.32,0.34,0.33)
+bright_steel = (0.54,0.56,0.54)
+oxidized_yellow = (0.74,0.43,0.055)
+cable_red = (0.40,0.030,0.018)
+rubber_black = (0.022,0.028,0.030)
+warm_light = (1.0,0.55,0.13)
+service_green = (0.06,0.42,0.22)
+
+def radial_proto_box(x,sx,sy,sz) = box(sx,sy,sz,at=(x,0,0))
+
+# Central pressure core: the continuous crew/service volume inside the spine node.
+spine_node_core = cyl(core_r,node_len,segs=48,axis=y)
+  | mat("spine_node_core_ivory",color=ivory,metallic=0.34,roughness=0.50)
+  | group("ghost_ring_spine_node/pressure_core")
+core_center_collar = cyl(collar_r,1.30,segs=8,axis=y)
+  | mat("spine_node_collar_dark",color=dark_steel,metallic=0.84,roughness=0.31)
+  | group("ghost_ring_spine_node/pressure_core/collar")
+
+# End flanges are the standard interface to 36 m open truss bays.
+_end_flange_proto = pipe(2.88,2.10,0.44,segs=48)
+  | rot(90,0,0)
+  | mat("spine_node_flange_dark",color=dark_steel,metallic=0.85,roughness=0.30)
+spine_node_end_flanges = inst(_end_flange_proto,
+  at=[(0,-3.38,0),(0,3.38,0)],
+  name="spine_node_end_flange",group="ghost_ring_spine_node/spine_interfaces/flanges")
+_flange_bolt = cyl(0.095,0.16,segs=14,axis=y)
+  | mat("spine_node_flange_bolt",color=bright_steel,metallic=0.92,roughness=0.24)
+spine_node_flange_bolts = inst(_flange_bolt,
+  at=[(2.48*cos(i*30*pi/180),-3.64,2.48*sin(i*30*pi/180)) for i in range(12)]
+   + [(2.48*cos(i*30*pi/180),3.64,2.48*sin(i*30*pi/180)) for i in range(12)],
+  name="spine_node_flange_bolt",group="ghost_ring_spine_node/spine_interfaces/fasteners")
+
+# Three radial spoke directions at 0/+120/-120 degrees, repeated in front/mid/rear axial planes.
+# Every socket has the same radial datum so truss spokes can be interchangeable.
+_spoke_socket = radial_proto_box(3.18,1.05,1.12,2.10)
+  | bevel(all,0.10,segs=1)
+  | mat("spoke_socket_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+spoke_sockets = inst(_spoke_socket,
+  at=[(0,-3.05,0),(0,-3.05,0),(0,-3.05,0),
+      (0,0,0),(0,0,0),(0,0,0),
+      (0,3.05,0),(0,3.05,0),(0,3.05,0)],
+  rot=[(0,0,0),(0,120,0),(0,-120,0),
+       (0,0,0),(0,120,0),(0,-120,0),
+       (0,0,0),(0,120,0),(0,-120,0)],
+  name="spoke_socket",group="ghost_ring_spine_node/spoke_interfaces/sockets")
+_spoke_socket_cap = radial_proto_box(3.62,0.20,1.30,2.32)
+  | bevel(all,0.075,segs=1)
+  | mat("spoke_socket_cap_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+spoke_socket_caps = inst(_spoke_socket_cap,
+  at=[(0,-3.05,0),(0,-3.05,0),(0,-3.05,0),
+      (0,0,0),(0,0,0),(0,0,0),
+      (0,3.05,0),(0,3.05,0),(0,3.05,0)],
+  rot=[(0,0,0),(0,120,0),(0,-120,0),
+       (0,0,0),(0,120,0),(0,-120,0),
+       (0,0,0),(0,120,0),(0,-120,0)],
+  name="spoke_socket_cap",group="ghost_ring_spine_node/spoke_interfaces/caps")
+
+# Short root stubs make the structural load path visible and terminate at a reusable
+# r=9.5 m spoke-interface datum. Longer spoke/truss bays can be added without editing the node.
+_spoke_stub = radial_proto_box(6.55,5.75,0.56,0.76)
+  | bevel(all,0.075,segs=1)
+  | mat("spoke_root_stub_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+spoke_root_stubs = inst(_spoke_stub,
+  at=[(0,-3.05,0),(0,-3.05,0),(0,-3.05,0),
+      (0,0,0),(0,0,0),(0,0,0),
+      (0,3.05,0),(0,3.05,0),(0,3.05,0)],
+  rot=[(0,0,0),(0,120,0),(0,-120,0),
+       (0,0,0),(0,120,0),(0,-120,0),
+       (0,0,0),(0,120,0),(0,-120,0)],
+  name="spoke_root_stub",group="ghost_ring_spine_node/spoke_interfaces/root_stubs")
+_spoke_end_plate = radial_proto_box(9.55,0.28,1.05,1.38)
+  | bevel(all,0.07,segs=1)
+  | mat("spoke_end_plate_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+spoke_end_plates = inst(_spoke_end_plate,
+  at=[(0,-3.05,0),(0,-3.05,0),(0,-3.05,0),
+      (0,0,0),(0,0,0),(0,0,0),
+      (0,3.05,0),(0,3.05,0),(0,3.05,0)],
+  rot=[(0,0,0),(0,120,0),(0,-120,0),
+       (0,0,0),(0,120,0),(0,-120,0),
+       (0,0,0),(0,120,0),(0,-120,0)],
+  name="spoke_end_plate",group="ghost_ring_spine_node/spoke_interfaces/end_plates")
+
+# Diagonal truss webs connect the three axial planes instead of leaving the spokes as plain beams.
+_spoke_diag_a = tube([(3.85,-2.86,0),(5.75,0.0,0),(9.18,2.86,0)],r=0.13)
+  | mat("spoke_diag_steel",color=bright_steel,metallic=0.88,roughness=0.27)
+spoke_diag_a = inst(_spoke_diag_a,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,0,0),(0,120,0),(0,-120,0)],
+  name="spoke_diag_a",group="ghost_ring_spine_node/spoke_interfaces/truss_webs")
+_spoke_diag_b = tube([(3.85,2.86,0),(5.75,0.0,0),(9.18,-2.86,0)],r=0.13)
+  | mat("spoke_diag_steel",color=bright_steel,metallic=0.88,roughness=0.27)
+spoke_diag_b = inst(_spoke_diag_b,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,0,0),(0,120,0),(0,-120,0)],
+  name="spoke_diag_b",group="ghost_ring_spine_node/spoke_interfaces/truss_webs")
+
+# Circumferential service ring and axial utility pipes around the core.
+_service_ring_proto = torus(2.38,0.105,segs=48,rings=8)
+  | rot(90,0,0)
+  | mat("node_service_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+node_service_rings = inst(_service_ring_proto,
+  at=[(0,-2.15,0),(0,2.15,0)],
+  name="node_service_ring",group="ghost_ring_spine_node/services/rings")
+_axial_pipe = tube([(2.32,-3.30,0),(2.32,3.30,0)],r=0.11)
+  | mat("node_axial_pipe_dark",color=rubber_black,metallic=0.04,roughness=0.78)
+node_axial_pipes = inst(_axial_pipe,
+  at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,45,0),(0,135,0),(0,225,0),(0,315,0)],
+  name="node_axial_pipe",group="ghost_ring_spine_node/services/pipes")
+
+# Access/inspection evidence on the core and collar.
+_access_panel = box(0.78,0.10,1.12,at=(2.03,-1.20,0))
+  | bevel(all,0.055,segs=1)
+  | mat("node_access_panel_worn",color=(0.40,0.41,0.38),metallic=0.46,roughness=0.48)
+node_access_panels = inst(_access_panel,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,30,0),(0,150,0),(0,270,0)],
+  name="node_access_panel",group="ghost_ring_spine_node/access/panels")
+_status_light = box(0.16,0.09,0.34,at=(2.16,0.75,0))
+  | mat("node_status_green",color=service_green,metallic=0.0,roughness=0.24,emissive=(0.02,0.42,0.10),emissive_strength=1.6)
+node_status_lights = inst(_status_light,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,82,0),(0,262,0)],
+  name="node_status_light",group="ghost_ring_spine_node/access/lights")
+_warning_band = box(0.82,0.12,0.20,at=(2.18,1.45,0))
+  | bevel(all,0.025,segs=1)
+  | mat("node_warning_band_ochre",color=oxidized_yellow,metallic=0.20,roughness=0.58)
+node_warning_bands = inst(_warning_band,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,0,0),(0,180,0)],
+  name="node_warning_band",group="ghost_ring_spine_node/identity")
+
+# Small flange-face service ports, separate from the bolt circle.
+_service_port = cyl(0.16,0.20,segs=18,axis=y)
+  | mat("node_service_port_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+node_service_ports = inst(_service_port,
+  at=[(1.35,-3.66,0),(1.35,3.66,0),(-1.35,-3.66,0),(-1.35,3.66,0)],
+  name="node_service_port",group="ghost_ring_spine_node/spine_interfaces/service_ports")
+
+section(spine_node_core,0)
+clearance(spine_node_core,core_center_collar)

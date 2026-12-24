@@ -58,7 +58,24 @@ def arc_pipe(radius,y,a0,a1,r) = tube([
 # occupy the seam planes so the closure can be inspected instead of assumed. Ring
 # stations use 0/+10/+20 degree seam phases so the station does not read as identical
 # rings stamped at the same angular phase.
+# Local cutters for possible missing armor-tile cavities. Every closed/bay front
+# module carries the same shallow cutout set, but the raised tile field normally covers
+# them. Only the sparse omitted tiles expose the cavities, avoiding a repeated visible
+# damage pattern while still giving missing plates real backing depth.
+_front_missing_tile_cutters = [
+  box(2.00,1.20,2.40,at=(50.50,front_y,0)) | rot(0,-8.90,0),
+  box(2.20,1.20,4.80,at=(50.50,front_y,0)) | rot(0,0.55,0),
+  box(2.10,1.20,3.20,at=(50.50,front_y,0)) | rot(0,9.75,0),
+  box(2.30,1.20,2.40,at=(53.60,front_y,0)) | rot(0,-8.90,0),
+  box(2.45,1.20,4.80,at=(53.60,front_y,0)) | rot(0,0.55,0),
+  box(2.35,1.20,3.20,at=(53.60,front_y,0)) | rot(0,9.75,0),
+  box(2.40,1.20,2.40,at=(57.00,front_y,0)) | rot(0,-8.90,0),
+  box(2.55,1.20,4.80,at=(57.00,front_y,0)) | rot(0,0.55,0),
+  box(2.45,1.20,3.20,at=(57.00,front_y,0)) | rot(0,9.75,0)
+]
+
 _front_panel_proto = ring_panel(ring_ri+0.30,ring_ro-0.30,-14.86,14.86,front_y,0.30)
+  | cut(_front_missing_tile_cutters)
   | mat("assembly_ring_front_ivory",color=ivory,metallic=0.28,roughness=0.56)
   | mat("assembly_ring_panel_edge",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
 # Three module types preserve exactly the same interface geometry but are assigned
@@ -96,6 +113,7 @@ assembly_front_panels_open_r2 = inst(_front_panel_open_proto,
   name="assembly_front_panel_open_r2",group="ghost_ring_assembly/rings/front_skin")
 
 _front_panel_bay_proto = ring_panel(ring_ri+0.30,ring_ro-0.30,-14.86,14.86,front_y,0.30)
+  | cut(_front_missing_tile_cutters)
   | cut(box(3.40,1.20,2.55,at=(ring_rm,front_y,0)))
   | mat("assembly_ring_front_bay_ivory",color=(0.52,0.52,0.48),metallic=0.30,roughness=0.58)
   | mat("assembly_ring_cut_edge_bright",color=bright_steel,metallic=0.90,roughness=0.25,faces=rim)
@@ -297,218 +315,552 @@ assembly_armor_patches_dark = inst(_armor_patch_dark_proto,
   name="assembly_armor_patch_dark",group="ghost_ring_assembly/rings/armor_paneling/patches")
 
 # Dense curved armor tile field on the front face. The continuous pressure shell
-# remains underneath as structure, while these overlapping manufactured plates create
+# remains underneath as structure, while overlapping manufactured plates create
 # the irregular tiled construction visible in Reference-01 instead of smooth tire skin.
-_front_tile_inner_proto = ring_panel(48.95,52.05,-4.65,4.65,front_y-0.090,0.105)
+# Plates use three angular widths, slightly different radial boundaries and small
+# axial height offsets so the grid no longer reads as one stamped honeycomb.
+_front_tile_inner_0_proto = ring_panel(48.95,51.72,-2.55,2.55,front_y-0.112,0.105)
   | unwrap()
   | mat("assembly_front_armor_tile_inner",color=(0.58,0.57,0.52),metallic=0.28,roughness=0.62)
   | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
-_front_tile_mid_proto = ring_panel(51.95,55.35,-4.65,4.65,front_y-0.090,0.105)
+_front_tile_inner_1_proto = ring_panel(49.08,52.16,-5.35,5.35,front_y-0.078,0.115)
+  | unwrap()
+  | mat("assembly_front_armor_tile_inner",color=(0.58,0.57,0.52),metallic=0.28,roughness=0.62)
+  | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
+_front_tile_inner_2_proto = ring_panel(48.88,52.02,-3.65,3.65,front_y-0.128,0.100)
+  | unwrap()
+  | mat("assembly_front_armor_tile_inner",color=(0.58,0.57,0.52),metallic=0.28,roughness=0.62)
+  | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
+_front_tile_mid_0_proto = ring_panel(51.88,55.18,-2.55,2.55,front_y-0.112,0.105)
   | unwrap()
   | mat("assembly_front_armor_tile_mid",color=(0.49,0.49,0.45),metallic=0.34,roughness=0.61)
   | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
-_front_tile_outer_proto = ring_panel(55.25,58.80,-4.65,4.65,front_y-0.090,0.105)
+_front_tile_mid_1_proto = ring_panel(52.10,55.48,-5.35,5.35,front_y-0.078,0.115)
+  | unwrap()
+  | mat("assembly_front_armor_tile_mid",color=(0.49,0.49,0.45),metallic=0.34,roughness=0.61)
+  | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
+_front_tile_mid_2_proto = ring_panel(51.96,55.28,-3.65,3.65,front_y-0.128,0.100)
+  | unwrap()
+  | mat("assembly_front_armor_tile_mid",color=(0.49,0.49,0.45),metallic=0.34,roughness=0.61)
+  | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
+_front_tile_outer_0_proto = ring_panel(55.18,58.62,-2.55,2.55,front_y-0.112,0.105)
   | unwrap()
   | mat("assembly_front_armor_tile_outer",color=(0.42,0.43,0.39),metallic=0.40,roughness=0.60)
-  | mat("assembly_front_armor_tile_edge_dark",color=(0.20,0.20,0.18),metallic=0.58,roughness=0.48,faces=rim)
-assembly_front_armor_tiles_inner_0 = inst(_front_tile_inner_proto,
-  at=_closed_bay_ats,
+  | mat("assembly_front_armor_tile_edge_dark",color=(0.20,0.20,0.18),metallic=0.58,roughness=0.49,faces=rim)
+_front_tile_outer_1_proto = ring_panel(55.38,58.86,-5.35,5.35,front_y-0.078,0.115)
+  | unwrap()
+  | mat("assembly_front_armor_tile_outer",color=(0.42,0.43,0.39),metallic=0.40,roughness=0.60)
+  | mat("assembly_front_armor_tile_edge_dark",color=(0.20,0.20,0.18),metallic=0.58,roughness=0.49,faces=rim)
+_front_tile_outer_2_proto = ring_panel(55.20,58.74,-3.65,3.65,front_y-0.128,0.100)
+  | unwrap()
+  | mat("assembly_front_armor_tile_outer",color=(0.42,0.43,0.39),metallic=0.40,roughness=0.60)
+  | mat("assembly_front_armor_tile_edge_dark",color=(0.20,0.20,0.18),metallic=0.58,roughness=0.49,faces=rim)
+assembly_front_armor_tiles_inner_0 = inst(_front_tile_inner_0_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
   rot=[
-       (0,-188.95,0),
-       (0,-219.80,0),
-       (0,-308.85,0),
-       (0,-339.85,0),
-       (0,-8.30,0),
-       (0,-160.05,0),
-       (0,0.85,0),
-       (0,-59.60,0),
-       (0,-238.95,0),
-       (0,-270.25,0),
-       (0,-28.50,0),
-       (0,-329.95,0),
-       (0,-18.75,0),
-       (0,-79.40,0),
-       (0,-139.45,0),
-       (0,-320.05,0),
-       (0,11.90,0),
-       (0,-110.25,0)],
+       (0,-218.84,0),
+       (0,-309.08,0),
+       (0,-339.32,0),
+       (0,-9.56,0),
+       (0,-159.80,0),
+       (0,-0.04,0),
+       (0,-60.28,0),
+       (0,-238.84,0),
+       (0,-269.08,0),
+       (0,-29.32,0),
+       (0,-329.56,0),
+       (0,-19.80,0),
+       (0,-80.04,0),
+       (0,-140.28,0),
+       (0,-318.84,0),
+       (0,10.92,0)],
   name="assembly_front_armor_tile_inner_0",group="ghost_ring_assembly/rings/front_armor_tiles/inner")
-assembly_front_armor_tiles_inner_1 = inst(_front_tile_inner_proto,
-  at=_closed_bay_ats,
+assembly_front_armor_tiles_inner_1 = inst(_front_tile_inner_1_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
   rot=[
-       (0,-179.15,0),
-       (0,-210.95,0),
-       (0,-298.85,0),
-       (0,-330.05,0),
-       (0,0.55,0),
-       (0,-150.05,0),
-       (0,10.65,0),
-       (0,-50.75,0),
-       (0,-228.95,0),
-       (0,-260.45,0),
-       (0,-19.65,0),
-       (0,-319.95,0),
-       (0,-8.95,0),
-       (0,-70.55,0),
-       (0,-129.45,0),
-       (0,-310.25,0),
-       (0,20.75,0),
-       (0,-100.25,0)],
+       (0,-180.65,0),
+       (0,-209.21,0),
+       (0,-299.45,0),
+       (0,-329.69,0),
+       (0,0.07,0),
+       (0,-150.17,0),
+       (0,-50.65,0),
+       (0,-229.21,0),
+       (0,-259.45,0),
+       (0,-19.69,0),
+       (0,-319.93,0),
+       (0,-10.17,0),
+       (0,-70.41,0),
+       (0,-130.65,0),
+       (0,-309.21,0),
+       (0,-99.69,0)],
   name="assembly_front_armor_tile_inner_1",group="ghost_ring_assembly/rings/front_armor_tiles/inner")
-assembly_front_armor_tiles_inner_2 = inst(_front_tile_inner_proto,
-  at=_closed_bay_ats,
+assembly_front_armor_tiles_inner_2 = inst(_front_tile_inner_2_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
   rot=[
-       (0,-170.60,0),
-       (0,-201.05,0),
-       (0,-289.95,0),
-       (0,-321.50,0),
-       (0,10.45,0),
-       (0,-141.15,0),
-       (0,19.20,0),
-       (0,-40.85,0),
-       (0,-220.05,0),
-       (0,-251.90,0),
-       (0,-9.75,0),
-       (0,-311.05,0),
-       (0,-0.40,0),
-       (0,-60.65,0),
-       (0,-120.55,0),
-       (0,-301.70,0),
-       (0,30.65,0),
-       (0,-91.35,0)],
+       (0,-171.27,0),
+       (0,-199.83,0),
+       (0,-290.07,0),
+       (0,-320.31,0),
+       (0,9.45,0),
+       (0,18.97,0),
+       (0,-219.83,0),
+       (0,-250.07,0),
+       (0,-10.31,0),
+       (0,-310.55,0),
+       (0,-0.79,0),
+       (0,-61.03,0),
+       (0,-121.27,0),
+       (0,-299.83,0),
+       (0,29.93,0),
+       (0,-90.31,0)],
   name="assembly_front_armor_tile_inner_2",group="ghost_ring_assembly/rings/front_armor_tiles/inner")
-assembly_front_armor_tiles_mid_0 = inst(_front_tile_mid_proto,
-  at=_closed_bay_ats,
+assembly_front_armor_tiles_mid_0 = inst(_front_tile_mid_0_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
   rot=[
-       (0,-188.95,0),
-       (0,-219.80,0),
-       (0,-308.85,0),
-       (0,-339.85,0),
-       (0,-8.30,0),
-       (0,-160.05,0),
-       (0,0.85,0),
-       (0,-59.60,0),
-       (0,-238.95,0),
-       (0,-270.25,0),
-       (0,-28.50,0),
-       (0,-329.95,0),
-       (0,-18.75,0),
-       (0,-79.40,0),
-       (0,-139.45,0),
-       (0,-320.05,0),
-       (0,11.90,0),
-       (0,-110.25,0)],
+       (0,-218.84,0),
+       (0,-339.32,0),
+       (0,-9.56,0),
+       (0,-159.80,0),
+       (0,1.64,0),
+       (0,-58.60,0),
+       (0,-238.84,0),
+       (0,-269.08,0),
+       (0,-29.32,0),
+       (0,-329.56,0),
+       (0,-19.80,0),
+       (0,-78.36,0),
+       (0,-138.60,0),
+       (0,-318.84,0),
+       (0,10.92,0),
+       (0,-109.32,0)],
   name="assembly_front_armor_tile_mid_0",group="ghost_ring_assembly/rings/front_armor_tiles/mid")
-assembly_front_armor_tiles_mid_1 = inst(_front_tile_mid_proto,
-  at=_closed_bay_ats,
+assembly_front_armor_tiles_mid_1 = inst(_front_tile_mid_1_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
   rot=[
-       (0,-179.15,0),
-       (0,-210.95,0),
-       (0,-298.85,0),
-       (0,-330.05,0),
-       (0,0.55,0),
-       (0,-150.05,0),
-       (0,10.65,0),
-       (0,-50.75,0),
-       (0,-228.95,0),
-       (0,-260.45,0),
-       (0,-19.65,0),
-       (0,-319.95,0),
-       (0,-8.95,0),
-       (0,-70.55,0),
-       (0,-129.45,0),
-       (0,-310.25,0),
-       (0,20.75,0),
-       (0,-100.25,0)],
+       (0,-178.97,0),
+       (0,-209.21,0),
+       (0,-299.45,0),
+       (0,-329.69,0),
+       (0,0.07,0),
+       (0,-150.17,0),
+       (0,11.27,0),
+       (0,-48.97,0),
+       (0,-259.45,0),
+       (0,-19.69,0),
+       (0,-319.93,0),
+       (0,-10.17,0),
+       (0,-68.73,0),
+       (0,-128.97,0),
+       (0,-309.21,0),
+       (0,20.55,0),
+       (0,-99.69,0)],
   name="assembly_front_armor_tile_mid_1",group="ghost_ring_assembly/rings/front_armor_tiles/mid")
-assembly_front_armor_tiles_mid_2 = inst(_front_tile_mid_proto,
-  at=_closed_bay_ats,
+assembly_front_armor_tiles_mid_2 = inst(_front_tile_mid_2_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
   rot=[
-       (0,-170.60,0),
-       (0,-201.05,0),
-       (0,-289.95,0),
-       (0,-321.50,0),
-       (0,10.45,0),
-       (0,-141.15,0),
-       (0,19.20,0),
-       (0,-40.85,0),
-       (0,-220.05,0),
-       (0,-251.90,0),
-       (0,-9.75,0),
-       (0,-311.05,0),
-       (0,-0.40,0),
-       (0,-60.65,0),
-       (0,-120.55,0),
-       (0,-301.70,0),
-       (0,30.65,0),
-       (0,-91.35,0)],
+       (0,-169.59,0),
+       (0,-199.83,0),
+       (0,-290.07,0),
+       (0,-320.31,0),
+       (0,9.45,0),
+       (0,-140.79,0),
+       (0,20.60,0),
+       (0,-219.83,0),
+       (0,-10.31,0),
+       (0,-310.55,0),
+       (0,-0.79,0),
+       (0,-59.40,0),
+       (0,-119.59,0),
+       (0,-299.83,0),
+       (0,29.93,0),
+       (0,-90.31,0)],
   name="assembly_front_armor_tile_mid_2",group="ghost_ring_assembly/rings/front_armor_tiles/mid")
-assembly_front_armor_tiles_outer_0 = inst(_front_tile_outer_proto,
-  at=_closed_bay_ats,
+assembly_front_armor_tiles_outer_0 = inst(_front_tile_outer_0_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
   rot=[
-       (0,-188.95,0),
-       (0,-219.80,0),
-       (0,-308.85,0),
-       (0,-339.85,0),
-       (0,-8.30,0),
-       (0,-160.05,0),
-       (0,0.85,0),
-       (0,-59.60,0),
-       (0,-238.95,0),
-       (0,-270.25,0),
-       (0,-28.50,0),
-       (0,-329.95,0),
-       (0,-18.75,0),
-       (0,-79.40,0),
-       (0,-139.45,0),
-       (0,-320.05,0),
-       (0,11.90,0),
-       (0,-110.25,0)],
+       (0,-188.60,0),
+       (0,-218.84,0),
+       (0,-339.32,0),
+       (0,-158.12,0),
+       (0,1.64,0),
+       (0,-58.60,0),
+       (0,-238.84,0),
+       (0,-269.08,0),
+       (0,-29.32,0),
+       (0,-327.88,0),
+       (0,-18.12,0),
+       (0,-78.36,0),
+       (0,-138.60,0),
+       (0,-318.84,0),
+       (0,10.92,0),
+       (0,-109.32,0)],
   name="assembly_front_armor_tile_outer_0",group="ghost_ring_assembly/rings/front_armor_tiles/outer")
-assembly_front_armor_tiles_outer_1 = inst(_front_tile_outer_proto,
-  at=_closed_bay_ats,
+assembly_front_armor_tiles_outer_1 = inst(_front_tile_outer_1_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
   rot=[
-       (0,-179.15,0),
-       (0,-210.95,0),
-       (0,-298.85,0),
-       (0,-330.05,0),
-       (0,0.55,0),
-       (0,-150.05,0),
-       (0,10.65,0),
-       (0,-50.75,0),
-       (0,-228.95,0),
-       (0,-260.45,0),
-       (0,-19.65,0),
-       (0,-319.95,0),
-       (0,-8.95,0),
-       (0,-70.55,0),
-       (0,-129.45,0),
-       (0,-310.25,0),
-       (0,20.75,0),
-       (0,-100.25,0)],
+       (0,-178.97,0),
+       (0,-209.21,0),
+       (0,-299.45,0),
+       (0,-329.69,0),
+       (0,1.75,0),
+       (0,-148.49,0),
+       (0,11.27,0),
+       (0,-48.97,0),
+       (0,-229.21,0),
+       (0,-259.45,0),
+       (0,-318.25,0),
+       (0,-8.49,0),
+       (0,-68.73,0),
+       (0,-128.97,0),
+       (0,-309.21,0),
+       (0,20.55,0),
+       (0,-99.69,0)],
   name="assembly_front_armor_tile_outer_1",group="ghost_ring_assembly/rings/front_armor_tiles/outer")
-assembly_front_armor_tiles_outer_2 = inst(_front_tile_outer_proto,
-  at=_closed_bay_ats,
+assembly_front_armor_tiles_outer_2 = inst(_front_tile_outer_2_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
   rot=[
-       (0,-170.60,0),
-       (0,-201.05,0),
-       (0,-289.95,0),
-       (0,-321.50,0),
-       (0,10.45,0),
-       (0,-141.15,0),
-       (0,19.20,0),
-       (0,-40.85,0),
-       (0,-220.05,0),
-       (0,-251.90,0),
-       (0,-9.75,0),
-       (0,-311.05,0),
-       (0,-0.40,0),
-       (0,-60.65,0),
-       (0,-120.55,0),
-       (0,-301.70,0),
-       (0,30.65,0),
-       (0,-91.35,0)],
+       (0,-169.59,0),
+       (0,-199.83,0),
+       (0,-290.07,0),
+       (0,-320.31,0),
+       (0,10.60,0),
+       (0,-139.40,0),
+       (0,20.60,0),
+       (0,-39.59,0),
+       (0,-219.83,0),
+       (0,-10.31,0),
+       (0,0.60,0),
+       (0,-59.40,0),
+       (0,-119.59,0),
+       (0,-299.83,0),
+       (0,29.93,0),
+       (0,-90.31,0)],
   name="assembly_front_armor_tile_outer_2",group="ghost_ring_assembly/rings/front_armor_tiles/outer")
+# Sparse cross-row repair plates break the remaining three-band armor grid.
+# They sit slightly proud of the smaller tiles and intentionally overlap them as
+# replaceable manufactured panels rather than continuous pressure-shell geometry.
+_front_repair_plate_wide_a_proto = ring_panel(49.15,55.05,-3.05,3.05,front_y-0.168,0.085)
+  | unwrap()
+  | mat("assembly_front_repair_plate_light",color=(0.63,0.62,0.56),metallic=0.30,roughness=0.60)
+  | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim)
+_front_repair_plate_wide_b_proto = ring_panel(51.75,58.68,-2.45,2.45,front_y-0.150,0.090)
+  | unwrap()
+  | mat("assembly_front_repair_plate_mid",color=(0.46,0.46,0.42),metallic=0.38,roughness=0.59)
+  | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim)
+_front_repair_plate_wide_c_proto = ring_panel(49.00,58.50,-4.35,4.35,front_y-0.186,0.082)
+  | unwrap()
+  | mat("assembly_front_repair_plate_dark",color=(0.34,0.35,0.31),metallic=0.46,roughness=0.59)
+  | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim)
+assembly_front_repair_plates_wide_a = inst(_front_repair_plate_wide_a_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-175.20,0),
+       (0,-153.60,0),
+       (0,-44.80,0),
+       (0,-14.70,0),
+       (0,22.80,0)],
+  name="assembly_front_repair_plate_wide_a",group="ghost_ring_assembly/rings/front_armor_tiles/repair_plates")
+assembly_front_repair_plates_wide_b = inst(_front_repair_plate_wide_b_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-214.50,0),
+       (0,4.20,0),
+       (0,-263.80,0),
+       (0,-65.00,0),
+       (0,-102.40,0)],
+  name="assembly_front_repair_plate_wide_b",group="ghost_ring_assembly/rings/front_armor_tiles/repair_plates")
+assembly_front_repair_plates_wide_c = inst(_front_repair_plate_wide_c_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-329.60,0),
+       (0,-21.10,0),
+       (0,-308.20,0)],
+  name="assembly_front_repair_plate_wide_c",group="ghost_ring_assembly/rings/front_armor_tiles/repair_plates")
+# Sparse missing-plate witnesses. Dark recesses are inset just behind the raised
+# armor plane, then crossed by simple hoop/radial ribs. These are proxy exposed
+# understructure cavities, not final cutaway damage or production pressure-shell holes.
+_front_exposed_inner_0_proto = union([
+  ring_panel(49.27,51.40,-1.97,1.97,front_y+0.240,0.060) | mat("assembly_front_exposed_recess_dark",color=(0.045,0.050,0.046),metallic=0.64,roughness=0.60) | mat("assembly_front_exposed_rim_steel",color=(0.34,0.35,0.32),metallic=0.82,roughness=0.34,faces=rim),
+  arc_pipe(50.34,front_y+0.170,-2.13,2.13,0.068) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.29,0.115,0.155,at=(50.34,front_y+0.170,0)) | rot(0,-1.15,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.29,0.115,0.155,at=(50.34,front_y+0.170,0)) | rot(0,1.15,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+])
+_front_exposed_inner_1_proto = union([
+  ring_panel(49.40,51.84,-4.77,4.77,front_y+0.240,0.060) | mat("assembly_front_exposed_recess_dark",color=(0.045,0.050,0.046),metallic=0.64,roughness=0.60) | mat("assembly_front_exposed_rim_steel",color=(0.34,0.35,0.32),metallic=0.82,roughness=0.34,faces=rim),
+  arc_pipe(50.62,front_y+0.170,-4.93,4.93,0.068) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.60,0.115,0.155,at=(50.62,front_y+0.170,0)) | rot(0,-2.41,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.60,0.115,0.155,at=(50.62,front_y+0.170,0)) | rot(0,2.41,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+])
+_front_exposed_inner_2_proto = union([
+  ring_panel(49.20,51.70,-3.07,3.07,front_y+0.240,0.060) | mat("assembly_front_exposed_recess_dark",color=(0.045,0.050,0.046),metallic=0.64,roughness=0.60) | mat("assembly_front_exposed_rim_steel",color=(0.34,0.35,0.32),metallic=0.82,roughness=0.34,faces=rim),
+  arc_pipe(50.45,front_y+0.170,-3.23,3.23,0.068) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.66,0.115,0.155,at=(50.45,front_y+0.170,0)) | rot(0,-1.64,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.66,0.115,0.155,at=(50.45,front_y+0.170,0)) | rot(0,1.64,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+])
+_front_exposed_mid_0_proto = union([
+  ring_panel(52.20,54.86,-1.97,1.97,front_y+0.240,0.060) | mat("assembly_front_exposed_recess_dark",color=(0.045,0.050,0.046),metallic=0.64,roughness=0.60) | mat("assembly_front_exposed_rim_steel",color=(0.34,0.35,0.32),metallic=0.82,roughness=0.34,faces=rim),
+  arc_pipe(53.53,front_y+0.170,-2.13,2.13,0.068) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.82,0.115,0.155,at=(53.53,front_y+0.170,0)) | rot(0,-1.15,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.82,0.115,0.155,at=(53.53,front_y+0.170,0)) | rot(0,1.15,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+])
+_front_exposed_mid_1_proto = union([
+  ring_panel(52.42,55.16,-4.77,4.77,front_y+0.240,0.060) | mat("assembly_front_exposed_recess_dark",color=(0.045,0.050,0.046),metallic=0.64,roughness=0.60) | mat("assembly_front_exposed_rim_steel",color=(0.34,0.35,0.32),metallic=0.82,roughness=0.34,faces=rim),
+  arc_pipe(53.79,front_y+0.170,-4.93,4.93,0.068) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.90,0.115,0.155,at=(53.79,front_y+0.170,0)) | rot(0,-2.41,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.90,0.115,0.155,at=(53.79,front_y+0.170,0)) | rot(0,2.41,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+])
+_front_exposed_mid_2_proto = union([
+  ring_panel(52.28,54.96,-3.07,3.07,front_y+0.240,0.060) | mat("assembly_front_exposed_recess_dark",color=(0.045,0.050,0.046),metallic=0.64,roughness=0.60) | mat("assembly_front_exposed_rim_steel",color=(0.34,0.35,0.32),metallic=0.82,roughness=0.34,faces=rim),
+  arc_pipe(53.62,front_y+0.170,-3.23,3.23,0.068) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.84,0.115,0.155,at=(53.62,front_y+0.170,0)) | rot(0,-1.64,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.84,0.115,0.155,at=(53.62,front_y+0.170,0)) | rot(0,1.64,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+])
+_front_exposed_outer_0_proto = union([
+  ring_panel(55.50,58.30,-1.97,1.97,front_y+0.240,0.060) | mat("assembly_front_exposed_recess_dark",color=(0.045,0.050,0.046),metallic=0.64,roughness=0.60) | mat("assembly_front_exposed_rim_steel",color=(0.34,0.35,0.32),metallic=0.82,roughness=0.34,faces=rim),
+  arc_pipe(56.90,front_y+0.170,-2.13,2.13,0.068) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.96,0.115,0.155,at=(56.90,front_y+0.170,0)) | rot(0,-1.15,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(2.96,0.115,0.155,at=(56.90,front_y+0.170,0)) | rot(0,1.15,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+])
+_front_exposed_outer_1_proto = union([
+  ring_panel(55.70,58.54,-4.77,4.77,front_y+0.240,0.060) | mat("assembly_front_exposed_recess_dark",color=(0.045,0.050,0.046),metallic=0.64,roughness=0.60) | mat("assembly_front_exposed_rim_steel",color=(0.34,0.35,0.32),metallic=0.82,roughness=0.34,faces=rim),
+  arc_pipe(57.12,front_y+0.170,-4.93,4.93,0.068) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(3.00,0.115,0.155,at=(57.12,front_y+0.170,0)) | rot(0,-2.41,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(3.00,0.115,0.155,at=(57.12,front_y+0.170,0)) | rot(0,2.41,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+])
+_front_exposed_outer_2_proto = union([
+  ring_panel(55.52,58.42,-3.07,3.07,front_y+0.240,0.060) | mat("assembly_front_exposed_recess_dark",color=(0.045,0.050,0.046),metallic=0.64,roughness=0.60) | mat("assembly_front_exposed_rim_steel",color=(0.34,0.35,0.32),metallic=0.82,roughness=0.34,faces=rim),
+  arc_pipe(56.97,front_y+0.170,-3.23,3.23,0.068) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(3.06,0.115,0.155,at=(56.97,front_y+0.170,0)) | rot(0,-1.64,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
+  box(3.06,0.115,0.155,at=(56.97,front_y+0.170,0)) | rot(0,1.64,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+])
+assembly_front_exposed_understructure_inner_0 = inst(_front_exposed_inner_0_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-190.28,0),
+       (0,-109.32,0)],
+  name="assembly_front_exposed_understructure_inner_0",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+assembly_front_exposed_understructure_inner_1 = inst(_front_exposed_inner_1_proto,
+  at=[
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,9.59,0),
+       (0,20.55,0)],
+  name="assembly_front_exposed_understructure_inner_1",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+assembly_front_exposed_understructure_inner_2 = inst(_front_exposed_inner_2_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0)],
+  rot=[
+       (0,-140.79,0),
+       (0,-41.27,0)],
+  name="assembly_front_exposed_understructure_inner_2",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+assembly_front_exposed_understructure_mid_0 = inst(_front_exposed_mid_0_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0)],
+  rot=[
+       (0,-188.60,0),
+       (0,-309.08,0)],
+  name="assembly_front_exposed_understructure_mid_0",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+assembly_front_exposed_understructure_mid_1 = inst(_front_exposed_mid_1_proto,
+  at=[
+       (0,ring_y0+ring_spacing,0)],
+  rot=[
+       (0,-229.21,0)],
+  name="assembly_front_exposed_understructure_mid_1",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+assembly_front_exposed_understructure_mid_2 = inst(_front_exposed_mid_2_proto,
+  at=[
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0)],
+  rot=[
+       (0,-39.59,0),
+       (0,-250.07,0)],
+  name="assembly_front_exposed_understructure_mid_2",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+assembly_front_exposed_understructure_outer_0 = inst(_front_exposed_outer_0_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0)],
+  rot=[
+       (0,-309.08,0),
+       (0,-7.88,0)],
+  name="assembly_front_exposed_understructure_outer_0",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+assembly_front_exposed_understructure_outer_1 = inst(_front_exposed_outer_1_proto,
+  at=[
+       (0,ring_y0+ring_spacing,0)],
+  rot=[
+       (0,-19.69,0)],
+  name="assembly_front_exposed_understructure_outer_1",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+assembly_front_exposed_understructure_outer_2 = inst(_front_exposed_outer_2_proto,
+  at=[
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0)],
+  rot=[
+       (0,-250.07,0),
+       (0,-309.40,0)],
+  name="assembly_front_exposed_understructure_outer_2",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
 # Dense curved armor tile field on the rear face. The continuous pressure shell
 # remains underneath as structure, while these overlapping manufactured plates create
 # the irregular tiled construction visible in Reference-01 instead of smooth tire skin.

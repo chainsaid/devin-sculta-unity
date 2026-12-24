@@ -37,6 +37,14 @@ def ring_panel(r0,r1,a0,a1,y,t) = sheet([
   ] for i in range(3)
 ],t=t)
 
+# Small lifted armor-fragment helper. The sheet remains curved in plan but one edge
+# is axially lifted/twisted, giving a readable bent plate without boolean damage.
+def bent_ring_fragment(r0,r1,a0,a1,y,lift,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos((a0+(a1-a0)*j/4)*pi/180), y+lift*(i/2)+lift*0.35*(j/4), (r0+(r1-r0)*i/2)*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
 def rim_panel(radius,a0,a1,y0,y1,t) = sheet([
   [
     (radius*cos((a0+(a1-a0)*j/4)*pi/180), y0+(y1-y0)*i/2, radius*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
@@ -861,6 +869,61 @@ assembly_front_exposed_understructure_outer_2 = inst(_front_exposed_outer_2_prot
        (0,-250.07,0),
        (0,-309.40,0)],
   name="assembly_front_exposed_understructure_outer_2",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+# Lifted/bent plate lips around the sparse missing-tile cavities. They are
+# small validation fragments, not final debris simulation or fracture meshes.
+_front_lifted_fragment_inner_proto = bent_ring_fragment(49.42,50.42,-0.72,0.72,front_y-0.020,-0.16,0.058)
+  | mat("assembly_front_lifted_fragment_armor",color=(0.52,0.51,0.46),metallic=0.38,roughness=0.60)
+  | mat("assembly_front_lifted_fragment_edge",color=(0.17,0.17,0.15),metallic=0.62,roughness=0.46,faces=rim)
+_front_lifted_fragment_mid_proto = bent_ring_fragment(52.45,53.52,-0.72,0.72,front_y-0.020,-0.16,0.058)
+  | mat("assembly_front_lifted_fragment_armor",color=(0.52,0.51,0.46),metallic=0.38,roughness=0.60)
+  | mat("assembly_front_lifted_fragment_edge",color=(0.17,0.17,0.15),metallic=0.62,roughness=0.46,faces=rim)
+_front_lifted_fragment_outer_proto = bent_ring_fragment(55.72,56.86,-0.72,0.72,front_y-0.020,-0.16,0.058)
+  | mat("assembly_front_lifted_fragment_armor",color=(0.52,0.51,0.46),metallic=0.38,roughness=0.60)
+  | mat("assembly_front_lifted_fragment_edge",color=(0.17,0.17,0.15),metallic=0.62,roughness=0.46,faces=rim)
+assembly_front_lifted_fragments_inner = inst(_front_lifted_fragment_inner_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-188.80,0),
+       (0,-142.91,0),
+       (0,6.49,0),
+       (0,-43.39,0),
+       (0,17.45,0),
+       (0,-110.80,0)],
+  name="assembly_front_lifted_fragment_inner",group="ghost_ring_assembly/rings/front_armor_tiles/lifted_fragments")
+assembly_front_lifted_fragments_mid = inst(_front_lifted_fragment_mid_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0)],
+  rot=[
+       (0,-187.12,0),
+       (0,-307.60,0),
+       (0,-41.71,0),
+       (0,-232.31,0),
+       (0,-252.19,0)],
+  name="assembly_front_lifted_fragment_mid",group="ghost_ring_assembly/rings/front_armor_tiles/lifted_fragments")
+assembly_front_lifted_fragments_outer = inst(_front_lifted_fragment_outer_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0)],
+  rot=[
+       (0,-307.60,0),
+       (0,-6.40,0),
+       (0,-252.19,0),
+       (0,-22.79,0),
+       (0,-311.52,0)],
+  name="assembly_front_lifted_fragment_outer",group="ghost_ring_assembly/rings/front_armor_tiles/lifted_fragments")
 # Dense curved armor tile field on the rear face. The continuous pressure shell
 # remains underneath as structure, while these overlapping manufactured plates create
 # the irregular tiled construction visible in Reference-01 instead of smooth tire skin.
@@ -1075,7 +1138,303 @@ assembly_rear_armor_tiles_outer_2 = inst(_rear_tile_outer_proto,
        (0,-87.96,0)],
   name="assembly_rear_armor_tile_outer_2",group="ghost_ring_assembly/rings/rear_armor_tiles/outer")
 # Radial seams are split into three shorter bands so panel subdivision stays robust
-# instead of becoming a single extreme-aspect strip.
+# instead of becoming a single extreme-aspect strip. The three bands now use
+# different omission/jitter patterns so they no longer align as continuous full-height
+# radial lines across the armor field.
+_panel_radial_seam_inner_proto = box(2.82,0.09,0.075,at=(50.68,front_y-0.22,0))
+  | bevel(all,0.025,segs=1)
+  | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+_panel_radial_seam_mid_proto = box(2.92,0.09,0.075,at=(54.00,front_y-0.22,0))
+  | bevel(all,0.025,segs=1)
+  | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+_panel_radial_seam_outer_proto = box(2.78,0.09,0.075,at=(57.25,front_y-0.22,0))
+  | bevel(all,0.025,segs=1)
+  | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+assembly_panel_radial_seams_inner = inst(_panel_radial_seam_inner_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-174.56,0),
+       (0,-215.78,0),
+       (0,-204.45,0),
+       (0,-305.67,0),
+       (0,-294.89,0),
+       (0,-324.78,0),
+       (0,-5.45,0),
+       (0,-155.89,0),
+       (0,-144.56,0),
+       (0,4.22,0),
+       (0,15.55,0),
+       (0,-55.67,0),
+       (0,-235.56,0),
+       (0,-224.78,0),
+       (0,-254.67,0),
+       (0,-25.89,0),
+       (0,-14.56,0),
+       (0,-325.78,0),
+       (0,-314.45,0),
+       (0,-4.89,0),
+       (0,-75.56,0),
+       (0,-135.45,0),
+       (0,-124.67,0),
+       (0,-315.89,0),
+       (0,-304.56,0),
+       (0,14.22,0),
+       (0,-105.67,0),
+       (0,-94.89,0)],
+  name="assembly_panel_radial_seam_inner",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
+assembly_panel_radial_seams_mid = inst(_panel_radial_seam_mid_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-185.72,0),
+       (0,-215.61,0),
+       (0,-204.28,0),
+       (0,-294.72,0),
+       (0,-335.39,0),
+       (0,-324.61,0),
+       (0,-5.28,0),
+       (0,5.50,0),
+       (0,-144.39,0),
+       (0,4.39,0),
+       (0,-55.50,0),
+       (0,-44.72,0),
+       (0,-235.39,0),
+       (0,-224.61,0),
+       (0,-265.28,0),
+       (0,-25.72,0),
+       (0,-14.39,0),
+       (0,-314.28,0),
+       (0,-15.50,0),
+       (0,-4.72,0),
+       (0,-75.39,0),
+       (0,-64.61,0),
+       (0,-124.50,0),
+       (0,-315.72,0),
+       (0,14.39,0),
+       (0,25.72,0),
+       (0,-105.50,0),
+       (0,-94.72,0)],
+  name="assembly_panel_radial_seam_mid",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
+assembly_panel_radial_seams_outer = inst(_panel_radial_seam_outer_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-185.55,0),
+       (0,-174.22,0),
+       (0,-215.44,0),
+       (0,-204.11,0),
+       (0,-305.33,0),
+       (0,-335.22,0),
+       (0,-324.44,0),
+       (0,5.67,0),
+       (0,-155.55,0),
+       (0,-144.22,0),
+       (0,4.56,0),
+       (0,15.89,0),
+       (0,-44.55,0),
+       (0,-235.22,0),
+       (0,-265.11,0),
+       (0,-254.33,0),
+       (0,-25.55,0),
+       (0,-14.22,0),
+       (0,-325.44,0),
+       (0,-15.33,0),
+       (0,-4.55,0),
+       (0,-64.44,0),
+       (0,-135.11,0),
+       (0,-124.33,0),
+       (0,-315.55,0),
+       (0,-304.22,0),
+       (0,25.89,0),
+       (0,-105.33,0)],
+  name="assembly_panel_radial_seam_outer",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
+
+# Extra seam witnesses are also selective rather than identical in all three bands.
+assembly_panel_radial_seams_inner_extra = inst(_panel_radial_seam_inner_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-208.54,0),
+       (0,-299.74,0),
+       (0,-322.14,0),
+       (0,-9.54,0),
+       (0,-147.04,0),
+       (0,8.76,0),
+       (0,-226.14,0),
+       (0,-256.64,0),
+       (0,-17.74,0),
+       (0,-8.14,0),
+       (0,-68.54,0),
+       (0,-127.94,0),
+       (0,-308.74,0),
+       (0,18.26,0),
+       (0,-97.54,0)],
+  name="assembly_panel_radial_seam_inner_extra",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
+assembly_panel_radial_seams_mid_extra = inst(_panel_radial_seam_mid_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-190.80,0),
+       (0,-208.20,0),
+       (0,-299.40,0),
+       (0,-321.80,0),
+       (0,-9.20,0),
+       (0,9.10,0),
+       (0,-48.60,0),
+       (0,-225.80,0),
+       (0,-17.40,0),
+       (0,-317.90,0),
+       (0,-7.80,0),
+       (0,-68.20,0),
+       (0,-127.60,0),
+       (0,-308.40,0),
+       (0,-97.20,0)],
+  name="assembly_panel_radial_seam_mid_extra",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
+assembly_panel_radial_seams_outer_extra = inst(_panel_radial_seam_outer_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-190.46,0),
+       (0,-207.86,0),
+       (0,-299.06,0),
+       (0,-8.86,0),
+       (0,-146.36,0),
+       (0,9.44,0),
+       (0,-225.46,0),
+       (0,-255.96,0),
+       (0,-17.06,0),
+       (0,-317.56,0),
+       (0,-7.46,0),
+       (0,-67.86,0),
+       (0,-308.06,0),
+       (0,18.94,0),
+       (0,-96.86,0)],
+  name="assembly_panel_radial_seam_outer_extra",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
+
 _closed_bay_radial_ats = [(0,ring_y0,0),
        (0,ring_y0,0),
        (0,ring_y0,0),
@@ -1148,27 +1507,6 @@ _closed_bay_radial_rots = [(0,-185.5,0),
        (0,25.5,0),
        (0,-105.5,0),
        (0,-94.5,0)]
-_panel_radial_seam_inner_proto = box(3.25,0.09,0.075,at=(50.75,front_y-0.22,0))
-  | bevel(all,0.025,segs=1)
-  | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
-assembly_panel_radial_seams_inner = inst(_panel_radial_seam_inner_proto,
-  at=_closed_bay_radial_ats,
-  rot=_closed_bay_radial_rots,
-  name="assembly_panel_radial_seam_inner",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
-_panel_radial_seam_mid_proto = box(3.25,0.09,0.075,at=(54.00,front_y-0.22,0))
-  | bevel(all,0.025,segs=1)
-  | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
-assembly_panel_radial_seams_mid = inst(_panel_radial_seam_mid_proto,
-  at=_closed_bay_radial_ats,
-  rot=_closed_bay_radial_rots,
-  name="assembly_panel_radial_seam_mid",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
-_panel_radial_seam_outer_proto = box(3.25,0.09,0.075,at=(57.25,front_y-0.22,0))
-  | bevel(all,0.025,segs=1)
-  | mat("assembly_panel_seam_steel",color=worn_steel,metallic=0.84,roughness=0.31)
-assembly_panel_radial_seams_outer = inst(_panel_radial_seam_outer_proto,
-  at=_closed_bay_radial_ats,
-  rot=_closed_bay_radial_rots,
-  name="assembly_panel_radial_seam_outer",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
 
 _closed_bay_radial_extra_ats = _closed_bay_ats
 _closed_bay_radial_extra_rots = [(0,-190.8,0),
@@ -1189,18 +1527,6 @@ _closed_bay_radial_extra_rots = [(0,-190.8,0),
        (0,-308.4,0),
        (0,18.6,0),
        (0,-97.2,0)]
-assembly_panel_radial_seams_inner_extra = inst(_panel_radial_seam_inner_proto,
-  at=_closed_bay_radial_extra_ats,
-  rot=_closed_bay_radial_extra_rots,
-  name="assembly_panel_radial_seam_inner_extra",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
-assembly_panel_radial_seams_mid_extra = inst(_panel_radial_seam_mid_proto,
-  at=_closed_bay_radial_extra_ats,
-  rot=_closed_bay_radial_extra_rots,
-  name="assembly_panel_radial_seam_mid_extra",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
-assembly_panel_radial_seams_outer_extra = inst(_panel_radial_seam_outer_proto,
-  at=_closed_bay_radial_extra_ats,
-  rot=_closed_bay_radial_extra_rots,
-  name="assembly_panel_radial_seam_outer_extra",group="ghost_ring_assembly/rings/armor_paneling/radial_seams")
 
 # Rear armor receives the same manufacturing logic as the front skin. Earlier passes
 # detailed only the front annular face, but exterior cameras see both sides of the ring;

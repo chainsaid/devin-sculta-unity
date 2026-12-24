@@ -1,0 +1,180 @@
+units("m")
+
+# Reference-01 reusable 30 degree habitat/mechanical insert for the full-size ring.
+# This asset sits inside the annular shell established by ghost_ring_outer_segment.
+# Ring plane is XZ; spine/ring axis is Y. Radial stacking uses cylindrical deck surfaces
+# because a rotating habitat ring organizes floors concentrically.
+
+ring_ri = 48.0
+ring_ro = 60.0
+front_y = -4.8
+rear_y = 4.8
+
+ivory = (0.56,0.55,0.50)
+ivory_worn = (0.40,0.41,0.38)
+ivory_dark = (0.27,0.28,0.26)
+dark_steel = (0.070,0.085,0.085)
+worn_steel = (0.32,0.34,0.33)
+bright_steel = (0.56,0.58,0.56)
+copper = (0.55,0.18,0.055)
+cable_red = (0.40,0.030,0.018)
+rubber_black = (0.018,0.024,0.026)
+warm_window = (1.0,0.43,0.075)
+dim_window = (0.025,0.055,0.060)
+habitat_green = (0.09,0.26,0.20)
+oxidized_yellow = (0.72,0.42,0.055)
+service_green = (0.05,0.45,0.18)
+
+def rim_panel(radius,a0,a1,y0,y1,t) = sheet([
+  [
+    (radius*cos((a0+(a1-a0)*j/4)*pi/180), y0+(y1-y0)*i/2, radius*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
+def arc_pipe(radius,y,a0,a1,r) = tube([
+  (radius*cos((a0+(a1-a0)*i/10)*pi/180), y, radius*sin((a0+(a1-a0)*i/10)*pi/180)) for i in range(11)
+],r=r)
+
+# Three concentric cylindrical deck families. Each deck is broken into ten curved
+# manufactured plates with small angular gaps instead of one smooth continuous shell.
+_deck_inner_proto = rim_panel(50.15,-1.15,1.15,-3.75,3.75,0.18)
+  | mat("habitat_deck_inner",color=ivory_worn,metallic=0.42,roughness=0.52)
+habitat_inner_decks = inst(_deck_inner_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_inner_deck",group="ghost_ring_habitat_insert/decks/inner")
+_deck_mid_proto = rim_panel(53.00,-1.15,1.15,-3.75,3.75,0.18)
+  | mat("habitat_deck_mid",color=ivory_dark,metallic=0.46,roughness=0.50)
+habitat_mid_decks = inst(_deck_mid_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_mid_deck",group="ghost_ring_habitat_insert/decks/mid")
+_deck_outer_proto = rim_panel(55.85,-1.15,1.15,-3.75,3.75,0.18)
+  | mat("habitat_deck_outer",color=ivory_worn,metallic=0.42,roughness=0.54)
+habitat_outer_decks = inst(_deck_outer_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_outer_deck",group="ghost_ring_habitat_insert/decks/outer")
+
+# Radial/axial bulkheads divide the decks into believable pressure cells. Half of them
+# carry a large central opening; the others remain plainer structural partitions.
+_bulkhead_open_proto = box(6.10,7.45,0.20,at=(53.35,0,0))
+  | bevel(all,0.045,segs=1)
+  | cut(box(2.05,2.15,0.62,at=(53.35,0,0)))
+  | mat("habitat_bulkhead_open",color=dark_steel,metallic=0.82,roughness=0.34)
+habitat_open_bulkheads = inst(_bulkhead_open_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-10.8,0),(0,0,0),(0,10.8,0)],
+  name="habitat_open_bulkhead",group="ghost_ring_habitat_insert/bulkheads/open")
+_bulkhead_plain_proto = box(6.10,7.45,0.20,at=(53.35,0,0))
+  | bevel(all,0.045,segs=1)
+  | mat("habitat_bulkhead_plain",color=(0.12,0.14,0.13),metallic=0.78,roughness=0.38)
+habitat_plain_bulkheads = inst(_bulkhead_plain_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-13.5,0),(0,-5.4,0),(0,5.4,0),(0,13.5,0)],
+  name="habitat_plain_bulkhead",group="ghost_ring_habitat_insert/bulkheads/plain")
+
+# Axial ribs tie the cylindrical decks together. Their length is limited to the ring depth
+# so they remain structural studs rather than impossible thin long rods.
+_axial_rib_inner = tube([(49.55,-3.75,0),(49.55,3.75,0)],r=0.12)
+  | mat("habitat_rib_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+habitat_inner_ribs = inst(_axial_rib_inner,
+  at=[(0,0,0) for i in range(9)],
+  rot=[(0,-12.0+3.0*i,0) for i in range(9)],
+  name="habitat_inner_rib",group="ghost_ring_habitat_insert/ribs/inner")
+_axial_rib_mid = tube([(53.00,-3.75,0),(53.00,3.75,0)],r=0.12)
+  | mat("habitat_rib_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+habitat_mid_ribs = inst(_axial_rib_mid,
+  at=[(0,0,0) for i in range(9)],
+  rot=[(0,-12.0+3.0*i,0) for i in range(9)],
+  name="habitat_mid_rib",group="ghost_ring_habitat_insert/ribs/mid")
+_axial_rib_outer = tube([(56.45,-3.75,0),(56.45,3.75,0)],r=0.12)
+  | mat("habitat_rib_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+habitat_outer_ribs = inst(_axial_rib_outer,
+  at=[(0,0,0) for i in range(9)],
+  rot=[(0,-12.0+3.0*i,0) for i in range(9)],
+  name="habitat_outer_rib",group="ghost_ring_habitat_insert/ribs/outer")
+
+# Dense but organized lit window rows on the front annular face. Three radial rows use
+# different sizes and irregular angular subsets rather than uniform repetition.
+_lit_inner_proto = box(0.56,0.085,0.28,at=(50.15,front_y-0.22,0))
+  | bevel(all,0.025,segs=1)
+  | mat("habitat_window_warm",color=warm_window,metallic=0.0,roughness=0.22,emissive=(1.0,0.24,0.025),emissive_strength=1.8)
+habitat_lit_inner_windows = inst(_lit_inner_proto,
+  at=[(0,0,0) for i in range(8)],
+  rot=[(0,-12.8+3.6*i,0) for i in range(8)],
+  name="habitat_lit_inner_window",group="ghost_ring_habitat_insert/windows/lit")
+_lit_mid_proto = box(0.68,0.085,0.34,at=(53.00,front_y-0.22,0))
+  | bevel(all,0.028,segs=1)
+  | mat("habitat_window_warm",color=warm_window,metallic=0.0,roughness=0.22,emissive=(1.0,0.24,0.025),emissive_strength=1.8)
+habitat_lit_mid_windows = inst(_lit_mid_proto,
+  at=[(0,0,0) for i in range(7)],
+  rot=[(0,-11.4+3.8*i,0) for i in range(7)],
+  name="habitat_lit_mid_window",group="ghost_ring_habitat_insert/windows/lit")
+_lit_outer_proto = box(0.52,0.085,0.25,at=(55.85,front_y-0.22,0))
+  | bevel(all,0.022,segs=1)
+  | mat("habitat_window_warm",color=warm_window,metallic=0.0,roughness=0.22,emissive=(1.0,0.24,0.025),emissive_strength=1.8)
+habitat_lit_outer_windows = inst(_lit_outer_proto,
+  at=[(0,0,0) for i in range(8)],
+  rot=[(0,-13.0+3.4*i,0) for i in range(8)],
+  name="habitat_lit_outer_window",group="ghost_ring_habitat_insert/windows/lit")
+
+# Unlit and greenish habitat glass panels add the colder inhabited-layer read visible in Reference-01.
+_dark_window_proto = box(0.62,0.075,0.32,at=(53.00,front_y-0.19,0))
+  | bevel(all,0.025,segs=1)
+  | mat("habitat_window_dark",color=dim_window,metallic=0.18,roughness=0.24)
+habitat_dark_windows = inst(_dark_window_proto,
+  at=[(0,0,0) for i in range(6)],
+  rot=[(0,-12.0+4.8*i,0) for i in range(6)],
+  name="habitat_dark_window",group="ghost_ring_habitat_insert/windows/unlit")
+_green_glass_proto = box(0.92,0.080,0.46,at=(54.45,front_y-0.20,0))
+  | bevel(all,0.035,segs=1)
+  | mat("habitat_green_glass",color=habitat_green,metallic=0.06,roughness=0.28,emissive=(0.015,0.09,0.045),emissive_strength=0.7)
+habitat_green_glass_panels = inst(_green_glass_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-9.6,0),(0,-3.2,0),(0,4.4,0),(0,11.2,0)],
+  name="habitat_green_glass_panel",group="ghost_ring_habitat_insert/windows/habitat_glass")
+
+# Segmented service ducts and cable runs. Each arc is short enough to be a manufactured
+# replaceable section rather than a suspicious continuous paper-thin line.
+_duct_inner_proto = arc_pipe(49.48,-3.42,-1.08,1.08,0.13)
+  | mat("habitat_duct_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+habitat_inner_ducts = inst(_duct_inner_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_inner_duct",group="ghost_ring_habitat_insert/services/ducts")
+_duct_mid_red_proto = arc_pipe(53.35,-3.58,-1.08,1.08,0.105)
+  | mat("habitat_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+habitat_red_service_pipes = inst(_duct_mid_red_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_red_service_pipe",group="ghost_ring_habitat_insert/services/pipes")
+_duct_outer_copper_proto = arc_pipe(56.18,3.42,-1.08,1.08,0.105)
+  | mat("habitat_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+habitat_copper_service_pipes = inst(_duct_outer_copper_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_copper_service_pipe",group="ghost_ring_habitat_insert/services/pipes")
+
+# Yellow EVA guide segments along the inner lower deck edge.
+_eva_guide_proto = arc_pipe(49.15,-3.78,-1.05,1.05,0.095)
+  | mat("habitat_eva_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+habitat_eva_guides = inst(_eva_guide_proto,
+  at=[(0,0,0) for i in range(10)],
+  rot=[(0,-12.15+2.7*i,0) for i in range(10)],
+  name="habitat_eva_guide",group="ghost_ring_habitat_insert/eva/guides")
+
+# Small equipment cabinets and status lights break up the cell walls without relying on texture.
+_cabinet_proto = box(0.48,0.72,0.34,at=(52.15,-3.38,0))
+  | bevel(all,0.045,segs=1)
+  | mat("habitat_cabinet_olive",color=(0.24,0.27,0.20),metallic=0.42,roughness=0.52)
+habitat_equipment_cabinets = inst(_cabinet_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-11.0,0),(0,-5.8,0),(0,1.6,0),(0,7.4,0),(0,12.2,0)],
+  name="habitat_equipment_cabinet",group="ghost_ring_habitat_insert/equipment/cabinets")
+_status_light_proto = box(0.14,0.10,0.18,at=(52.15,-3.80,0.22))
+  | mat("habitat_status_green",color=service_green,metallic=0.0,roughness=0.24,emissive=(0.02,0.42,0.10),emissive_strength=1.6)
+habitat_status_lights = inst(_status_light_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-11.0,0),(0,1.6,0),(0,12.2,0)],
+  name="habitat_status_light",group="ghost_ring_habitat_insert/equipment/lights")

@@ -84,7 +84,6 @@ _rear_panel_proto = ring_panel(ring_ri+0.28,ring_ro-0.30,-2.32,2.32,rear_y,0.28)
 rear_skin_panels = inst(_rear_panel_proto,
   at=[(0,0,0) for i in range(6)],
   rot=[(0,-12.5,0),(0,-7.5,0),(0,-2.5,0),(0,2.5,0),(0,7.5,0),(0,12.5,0)],
-  scale=[(1,1,1),(1,1,1),(1,1,1),(1,1,1),(1,1,1),(1,1,1)],
   name="rear_skin_panel",group="ghost_ring_outer_segment/rear_skin")
 
 # Inner/outer rim shell panels establish the real radial thickness of the ring.
@@ -259,7 +258,6 @@ _lit_window = box(0.20,0.08,0.92,at=(52.25,front_y-0.26,0))
 lit_windows_inner_row = inst(_lit_window,
   at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
   rot=[(0,-13.1,0),(0,-5.6,0),(0,3.8,0),(0,11.9,0)],
-  scale=[(1,1,1),(0.82,1,0.76),(1,1,0.86),(0.72,1,0.72)],
   name="lit_window_inner",group="ghost_ring_outer_segment/windows/lit")
 _lit_window_outer = box(0.20,0.08,0.74,at=(57.65,front_y-0.26,0))
   | bevel(all,0.022,segs=1)
@@ -267,7 +265,6 @@ _lit_window_outer = box(0.20,0.08,0.74,at=(57.65,front_y-0.26,0))
 lit_windows_outer_row = inst(_lit_window_outer,
   at=[(0,0,0),(0,0,0),(0,0,0)],
   rot=[(0,-10.8,0),(0,0.8,0),(0,9.4,0)],
-  scale=[(0.86,1,1),(1,1,0.78),(0.76,1,0.82)],
   name="lit_window_outer",group="ghost_ring_outer_segment/windows/lit")
 _dark_window = box(0.19,0.07,0.76,at=(52.25,front_y-0.24,0))
   | bevel(all,0.022,segs=1)
@@ -275,7 +272,6 @@ _dark_window = box(0.19,0.07,0.76,at=(52.25,front_y-0.24,0))
 dark_windows = inst(_dark_window,
   at=[(0,0,0),(0,0,0),(0,0,0)],
   rot=[(0,-10.4,0),(0,-0.8,0),(0,6.8,0)],
-  scale=[(1,1,1),(0.8,1,0.8),(0.9,1,0.72)],
   name="dark_window",group="ghost_ring_outer_segment/windows/unlit")
 
 # A small ochre rescue/service band fragment gives the segment identity without becoming text clutter.

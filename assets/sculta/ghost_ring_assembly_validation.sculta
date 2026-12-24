@@ -2550,9 +2550,9 @@ assembly_open_radial_ribs_rear = inst(_open_rear_rib_proto,
 
 # Sloped depth braces make the open arcs read as lattice structure occupying the full
 # ring thickness rather than a security-grille attached to the front skin.
-_open_depth_diag_a_proto = tube([(50.65,-4.00,0),(57.35,-1.05,0)],r=0.095)
+_open_depth_diag_a_proto = tube([(50.65,-4.00,0),(57.35,-1.05,0)],r=0.080)
   | mat("assembly_open_depth_diag_bright",color=bright_steel,metallic=0.88,roughness=0.28)
-_open_depth_diag_b_proto = tube([(50.65,1.05,0),(57.35,3.85,0)],r=0.095)
+_open_depth_diag_b_proto = tube([(50.65,1.05,0),(57.35,3.85,0)],r=0.080)
   | mat("assembly_open_depth_diag_dark",color=worn_steel,metallic=0.86,roughness=0.30)
 _diag_a_rots = [(0,-34.5,0),
        (0,-64.5,0),
@@ -2602,7 +2602,7 @@ assembly_open_depth_diags_b = inst(_open_depth_diag_b_proto,
 # Alternating diagonal cage ties break the otherwise rectangular security-grille read.
 # They are sparse and use opposite slopes in adjacent modules, so the cage becomes
 # construction/debris structure rather than a perfectly repeated rectangular mesh.
-_open_cage_diag_a_proto = tube([(59.72,-4.05,-4.80),(59.78,-0.80,-1.50),(59.76,3.95,4.40)],r=0.105)
+_open_cage_diag_a_proto = tube([(59.72,-4.05,-4.80),(59.78,-0.80,-1.50),(59.76,3.95,4.40)],r=0.086)
   | mat("assembly_open_cage_diag_steel",color=worn_steel,metallic=0.82,roughness=0.34)
 assembly_open_cage_diags_a = inst(_open_cage_diag_a_proto,
   at=[(0,-43.2,0),
@@ -2624,7 +2624,7 @@ assembly_open_cage_diags_a = inst(_open_cage_diag_a_proto,
        (0,-220.5,0),
        (0,-278.9,0)],
   name="assembly_open_cage_diag_a",group="ghost_ring_assembly/rings/open_habitat/cage_diagonals")
-_open_cage_diag_b_proto = tube([(59.72,-4.05,4.80),(59.78,-0.80,1.50),(59.76,3.95,-4.40)],r=0.105)
+_open_cage_diag_b_proto = tube([(59.72,-4.05,4.80),(59.78,-0.80,1.50),(59.76,3.95,-4.40)],r=0.086)
   | mat("assembly_open_cage_diag_steel",color=worn_steel,metallic=0.82,roughness=0.34)
 assembly_open_cage_diags_b = inst(_open_cage_diag_b_proto,
   at=[(0,-43.2,0),
@@ -6797,127 +6797,127 @@ assembly_node_flanges = inst(_node_flange_proto,
 # Spoke truss helpers. The prototype occupies the radial +X direction from the
 # node datum r=9.5 to the ring inner-rim datum r=48; rotations place six broader copies per ring.
 # Axial depth alternates between three planes instead of tripling every radial truss.
-def spoke_leg(x0,x1,yy,zz) = tube([(x0,yy,zz),(x1,yy,zz)],r=0.24)
+def spoke_leg(x0,x1,yy,zz) = tube([(x0,yy*0.78,zz*0.78),(x1,yy*0.78,zz*0.78)],r=0.17)
   | mat("assembly_spoke_steel",color=(0.24,0.26,0.25),metallic=0.76,roughness=0.38)
-def spoke_hoop(x) = tube([(x,-1.00,-1.00),(x,1.00,-1.00),(x,1.00,1.00),(x,-1.00,1.00),(x,-1.00,-1.00)],r=0.15)
+def spoke_hoop(x) = tube([(x,-0.78,-0.78),(x,0.78,-0.78),(x,0.78,0.78),(x,-0.78,0.78),(x,-0.78,-0.78)],r=0.11)
   | mat("assembly_spoke_hoop_bright",color=(0.33,0.35,0.33),metallic=0.78,roughness=0.35)
-def spoke_web_y(x0,x1) = tube([(x0,-1.00,-1.00),(x1,1.00,-1.00)],r=0.11)
+def spoke_web_y(x0,x1) = tube([(x0,-0.78,-0.78),(x1,0.78,-0.78)],r=0.082)
   | mat("assembly_spoke_web_bright",color=(0.29,0.31,0.29),metallic=0.76,roughness=0.37)
-def spoke_web_z(x0,x1) = tube([(x0,-1.00,-1.00),(x1,-1.00,1.00)],r=0.12)
+def spoke_web_z(x0,x1) = tube([(x0,-0.78,-0.78),(x1,-0.78,0.78)],r=0.088)
   | mat("assembly_spoke_web_dark",color=(0.19,0.21,0.20),metallic=0.72,roughness=0.40)
 
 assembly_spoke_leg_c0_s0 = inst(spoke_leg(9.45,17.0,-1.00,-1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c0_s0",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c0_s1 = inst(spoke_leg(16.9,26.1,-1.00,-1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c0_s1",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c0_s2 = inst(spoke_leg(26.0,35.2,-1.00,-1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c0_s2",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c0_s3 = inst(spoke_leg(35.1,48.75,-1.00,-1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c0_s3",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c1_s0 = inst(spoke_leg(9.45,17.0,1.00,-1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c1_s0",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c1_s1 = inst(spoke_leg(16.9,26.1,1.00,-1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c1_s1",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c1_s2 = inst(spoke_leg(26.0,35.2,1.00,-1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c1_s2",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c1_s3 = inst(spoke_leg(35.1,48.75,1.00,-1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c1_s3",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c2_s0 = inst(spoke_leg(9.45,17.0,-1.00,1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c2_s0",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c2_s1 = inst(spoke_leg(16.9,26.1,-1.00,1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c2_s1",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c2_s2 = inst(spoke_leg(26.0,35.2,-1.00,1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c2_s2",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c2_s3 = inst(spoke_leg(35.1,48.75,-1.00,1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c2_s3",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c3_s0 = inst(spoke_leg(9.45,17.0,1.00,1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c3_s0",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c3_s1 = inst(spoke_leg(16.9,26.1,1.00,1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c3_s1",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c3_s2 = inst(spoke_leg(26.0,35.2,1.00,1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c3_s2",group="ghost_ring_assembly/spokes/longerons")
 assembly_spoke_leg_c3_s3 = inst(spoke_leg(35.1,48.75,1.00,1.00),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_leg_c3_s3",group="ghost_ring_assembly/spokes/longerons")
 
 assembly_spoke_hoop_0 = inst(spoke_hoop(9.65),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_hoop_0",group="ghost_ring_assembly/spokes/hoops")
 assembly_spoke_hoop_1 = inst(spoke_hoop(17.0),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_hoop_1",group="ghost_ring_assembly/spokes/hoops")
 assembly_spoke_hoop_2 = inst(spoke_hoop(24.3),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_hoop_2",group="ghost_ring_assembly/spokes/hoops")
 assembly_spoke_hoop_3 = inst(spoke_hoop(31.6),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_hoop_3",group="ghost_ring_assembly/spokes/hoops")
 assembly_spoke_hoop_4 = inst(spoke_hoop(39.0),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_hoop_4",group="ghost_ring_assembly/spokes/hoops")
 assembly_spoke_hoop_5 = inst(spoke_hoop(48.65),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_hoop_5",group="ghost_ring_assembly/spokes/hoops")
 
 # Spoke webs are deliberately sparse and staggered: y-face braces occupy segments 0/2/4
 # while z-face braces occupy segments 1/3. This keeps the radial connections structurally
 # legible without turning every spoke into a dense black scaffold at assembly distance.
 assembly_spoke_web_y_0 = inst(spoke_web_y(9.65,17.0),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_web_y_0",group="ghost_ring_assembly/spokes/diagonals")
 assembly_spoke_web_z_1 = inst(spoke_web_z(17.0,24.3),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_web_z_1",group="ghost_ring_assembly/spokes/diagonals")
 assembly_spoke_web_y_2 = inst(spoke_web_y(24.3,31.6),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_web_y_2",group="ghost_ring_assembly/spokes/diagonals")
 assembly_spoke_web_z_3 = inst(spoke_web_z(31.6,39.0),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_web_z_3",group="ghost_ring_assembly/spokes/diagonals")
 assembly_spoke_web_y_4 = inst(spoke_web_y(39.0,48.65),
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_web_y_4",group="ghost_ring_assembly/spokes/diagonals")
 
 # Spoke end plates at both interface datums.
@@ -6925,23 +6925,23 @@ _spoke_root_plate_proto = box(0.36,2.15,2.15,at=(9.50,0,0))
   | bevel(all,0.06,segs=1)
   | mat("assembly_spoke_root_dark",color=dark_steel,metallic=0.84,roughness=0.30)
 assembly_spoke_root_plates = inst(_spoke_root_plate_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_root_plate",group="ghost_ring_assembly/spokes/interfaces")
 _spoke_root_connector_proto = box(4.70,1.72,1.72,at=(7.30,0,0))
   | bevel(all,0.12,segs=1)
   | mat("assembly_spoke_root_connector_ivory",color=ivory_worn,metallic=0.46,roughness=0.52)
   | mat("assembly_spoke_root_connector_edge",color=bright_steel,metallic=0.86,roughness=0.29,faces=rim)
 assembly_spoke_root_connectors = inst(_spoke_root_connector_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_root_connector",group="ghost_ring_assembly/spokes/interfaces")
 _spoke_ring_plate_proto = box(0.38,2.15,2.15,at=(48.02,0,0))
   | bevel(all,0.06,segs=1)
   | mat("assembly_spoke_ring_plate_dark",color=dark_steel,metallic=0.84,roughness=0.30)
 assembly_spoke_ring_plates = inst(_spoke_ring_plate_proto,
-  at=[(0,ring_y0+ring_spacing*floor(i/6)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(18)],
-  rot=[(0,-60*(i%6)-10*floor(i/6),0) for i in range(18)],
+  at=[(0,ring_y0+ring_spacing*floor(i/5)+spoke_plane_y0+spoke_plane_step*(i%3),0) for i in range(15)],
+  rot=[(0,-72*(i%5)-12*floor(i/5),0) for i in range(15)],
   name="assembly_spoke_ring_plate",group="ghost_ring_assembly/spokes/interfaces")
 
 # Simplified 36 m spine truss bays. Centers are +/-21.6 m between adjacent ring nodes;

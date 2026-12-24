@@ -510,25 +510,25 @@ namespace DeepOrbitValidation
             }
             else if (primaryStructure)
             {
-                float lift = Mathf.Lerp(0.72f, 0.92f, hash);
+                float lift = Mathf.Lerp(0.86f, 1.06f, hash);
                 tuned = new Color(
                     Mathf.Clamp01(baseColor.r * lift * (1.00f + hueWarmth * 0.25f)),
                     Mathf.Clamp01(baseColor.g * lift),
                     Mathf.Clamp01(baseColor.b * lift * (0.98f - hueWarmth * 0.10f)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.34f, 0.56f, hash));
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.46f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.26f, 0.44f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.32f, 0.48f, hash));
             }
             else if (secondaryLattice)
             {
-                float lift = Mathf.Lerp(0.88f, 1.24f, hash);
+                float lift = Mathf.Lerp(1.02f, 1.36f, hash);
                 tuned = new Color(
                     Mathf.Clamp01(baseColor.r * lift),
                     Mathf.Clamp01(baseColor.g * lift),
                     Mathf.Clamp01(baseColor.b * lift * 1.03f),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.26f, 0.48f, hash));
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.28f, 0.44f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.18f, 0.34f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.46f, hash));
             }
             else if (tankHardware)
             {

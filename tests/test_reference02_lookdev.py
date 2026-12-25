@@ -1,0 +1,70 @@
+"""Optional CPU lighting validation on fresh native Sculta assembly output."""
+import ctypes.util
+import importlib.util
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools/lookdev"))
+
+AVAILABLE = bool(shutil.which("sculta") and shutil.which("g++") and
+                 ctypes.util.find_library("embree4") and all(
+                     importlib.util.find_spec(p) is not None for p in ("numpy","PIL","scipy")))
+
+
+@unittest.skipUnless(AVAILABLE, "Optional Sculta/Embree lighting preview dependencies unavailable")
+class Reference02LookdevTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from build_reference02_tunnel import build
+        from render_reference02 import compile_native, flatten, SETTINGS
+        cls.work = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.work.cleanup)
+        out = Path(cls.work.name)
+        build(out, previews=False)
+        cls.settings = json.loads(SETTINGS.read_text())
+        cls.data = flatten(out / "reference02_tunnel.glb", cls.settings)
+        cls.lib = compile_native(out)
+
+    def test_exact_native_mesh_and_material_counts(self):
+        import numpy as np
+        vertices, normals, triangles, ids, materials, lights = self.data
+        self.assertEqual(len(triangles), 100480)
+        self.assertEqual(len(vertices), 148141)
+        self.assertEqual(len(vertices), len(normals))
+        self.assertEqual(len(ids), len(triangles))
+        self.assertEqual(len(materials), 164)
+        self.assertEqual(len(lights), 165)
+        self.assertTrue(np.isfinite(vertices).all())
+        self.assertTrue(np.isfinite(normals).all())
+        self.assertLess(int(triangles.max()), len(vertices))
+        self.assertLess(int(ids.max()), len(materials))
+
+    def test_actual_raytraced_light_contributes_and_is_deterministic(self):
+        import numpy as np
+        from render_reference02 import source_point
+        vertices, normals, triangles, ids, materials, lights = self.data
+        camera = np.asarray([*source_point((0,-2.4,.17)),
+                             *source_point((0,8.99,0)),
+                             *source_point((0,0,1)),64],dtype=np.float32)
+        def render(nlights):
+            out=np.zeros((82,120,3),np.float32)
+            ret=self.lib.render_reference02(vertices,normals,len(vertices),triangles,ids,
+                len(triangles),materials,lights,nlights,camera,120,82,2,2,out)
+            self.assertEqual(ret,0)
+            self.assertTrue(np.isfinite(out).all())
+            return out
+        dark = render(0)
+        lit = render(len(lights))
+        self.assertGreater(float(lit.mean()), float(dark.mean())*1.4)
+        self.assertGreater(float(lit.max()), 1.0)
+        np.testing.assert_array_equal(lit,render(len(lights)))
+
+
+if __name__ == "__main__":
+    unittest.main()

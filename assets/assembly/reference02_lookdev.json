@@ -1,0 +1,17 @@
+{
+  "description": "Lighting-only inspection of native assembled GLB: fixture emitters and cinematic fill. Source-space metres, Z up.",
+  "fixture_power": {"tunnel_ring": 0.62, "deck": 0.15, "gate": 0.70, "chamber": 2.0, "status": 0.035},
+  "fill_lights": [
+    {"position": [-0.9,-1.10,1.30], "color": [0.62,0.79,1.0], "power": 15.0, "radius": 0.60, "range": 5.5},
+    {"position": [0.10,0.87,1.25], "color": [0.77,0.86,1.0], "power": 3.6, "radius": 0.38, "range": 3.8},
+    {"position": [-0.55,2.83,0.50], "color": [0.76,0.83,1.0], "power": 2.1, "radius": 0.34, "range": 3.7},
+    {"position": [0.60,4.20,0.40], "color": [1.0,0.74,0.44], "power": 2.4, "radius": 0.24, "range": 3.0},
+    {"position": [0.0,6.90,1.25], "color": [0.61,0.76,1.0], "power": 2.0, "radius": 0.32, "range": 3.8},
+    {"position": [0.0,8.30,0.70], "color": [0.61,0.78,1.0], "power": 2.6, "radius": 0.28, "range": 3.5},
+    {"position": [0.12,10.2,0.60], "color": [0.62,0.79,1.0], "power": 1.35, "radius": 0.15, "range": 2.9},
+    {"position": [0.38,12.45,0.72], "color": [1.0,0.71,0.40], "power": 1.85, "radius": 0.22, "range": 3.2},
+    {"position": [0.2,14.45,0.55], "color": [1.0,0.57,0.27], "power": 1.35, "radius": 0.15, "range": 2.8}
+  ],
+  "views": {"approach": {"exposure": 1.25}, "peeled": {"exposure": 1.32}, "bay": {"exposure": 1.42}, "gate": {"exposure": 1.42}, "chamber": {"exposure": 1.42}},
+  "bloom": {"threshold": 1.10, "intensity": 0.08, "radius": 6.0}
+}

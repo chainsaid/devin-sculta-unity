@@ -1,0 +1,221 @@
+// Lighting-only preview for already exported Sculta triangles.
+// Uses the public Embree 4 scalar ray C ABI. This file does not create,
+// modify, retopologize, or export geometry; it only traces the existing GLB.
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <algorithm>
+#include <vector>
+#include <cstdio>
+#include <limits>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+
+extern "C" {
+using Handle=void*;
+Handle rtcNewDevice(const char*);
+int rtcGetDeviceError(Handle);
+Handle rtcNewScene(Handle);
+Handle rtcNewGeometry(Handle, unsigned);
+void* rtcSetNewGeometryBuffer(Handle,unsigned,unsigned,unsigned,size_t,size_t);
+void rtcCommitGeometry(Handle);
+unsigned rtcAttachGeometry(Handle,Handle);
+void rtcReleaseGeometry(Handle);
+void rtcCommitScene(Handle);
+void rtcReleaseScene(Handle);
+void rtcReleaseDevice(Handle);
+void rtcIntersect1(Handle,void*,void*);
+void rtcOccluded1(Handle,void*,void*);
+}
+
+// ABI fields are documented in Embree 4's RTCRay / RTCHit. Extra storage
+// is reserved for instance-id stack entries; this scene is a single mesh
+// (no Embree instance geometry), so only geomID and primID are consumed.
+struct alignas(16) Ray {
+    float ox,oy,oz,tnear,dx,dy,dz,time,tfar;
+    uint32_t mask,id,flags;
+};
+struct alignas(16) Hit {
+    float nx,ny,nz,u,v;
+    uint32_t prim,geom;
+    uint32_t unused[33];
+};
+struct alignas(16) RayHit { Ray ray; Hit hit; };
+static_assert(sizeof(Ray)==48, "Embree scalar ray ABI");
+
+struct V {float x,y,z; V():x(0),y(0),z(0){} V(float a,float b,float c):x(a),y(b),z(c){}};
+V operator+(V a,V b){return {a.x+b.x,a.y+b.y,a.z+b.z};}
+V operator-(V a,V b){return {a.x-b.x,a.y-b.y,a.z-b.z};}
+V operator-(V a){return {-a.x,-a.y,-a.z};}
+V operator*(V a,float b){return {a.x*b,a.y*b,a.z*b};}
+V operator*(float b,V a){return a*b;}
+V operator*(V a,V b){return {a.x*b.x,a.y*b.y,a.z*b.z};}
+V operator/(V a,float b){return a*(1.0f/b);}
+V& operator+=(V&a,V b){a=a+b;return a;}
+float dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;}
+V cross(V a,V b){return {a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};}
+float len(V a){return std::sqrt(dot(a,a));}
+V normal(V a){float l=len(a);return l>1e-15f?a/l:V{0,1,0};}
+float sat(float f){return std::max(0.f,std::min(1.f,f));}
+float mix(float a,float b,float t){return a+(b-a)*t;}
+V mix(V a,V b,float t){return a+(b-a)*t;}
+V load(const float*p){return {p[0],p[1],p[2]};}
+constexpr float PI=3.14159265358979323846f;
+uint32_t hash(uint32_t x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;return x;}
+float rand01(uint32_t& state){state=hash(state+0x9e3779b9u);return (state>>8)*(1.f/16777216.f);}
+float lattice(int x,int y,int z){
+    return (hash(uint32_t(x)*0xa341316cu^uint32_t(y)*0xc8013ea4u^uint32_t(z)*0xad90777du)>>8)*(1.f/16777216.f);
+}
+float noise(V p){
+    int x=int(std::floor(p.x)),y=int(std::floor(p.y)),z=int(std::floor(p.z));
+    float a=p.x-x,b=p.y-y,c=p.z-z;
+    a=a*a*(3-2*a);b=b*b*(3-2*b);c=c*c*(3-2*c);
+    return mix(mix(mix(lattice(x,y,z),lattice(x+1,y,z),a),mix(lattice(x,y+1,z),lattice(x+1,y+1,z),a),b),
+               mix(mix(lattice(x,y,z+1),lattice(x+1,y,z+1),a),mix(lattice(x,y+1,z+1),lattice(x+1,y+1,z+1),a),b),c);
+}
+V hemisphere(V n,uint32_t& rng){
+    float u=rand01(rng),phi=2*PI*rand01(rng);
+    V tangent=normal(cross(std::abs(n.y)<.95f?V{0,1,0}:V{1,0,0},n)),bitangent=cross(n,tangent);
+    return normal(tangent*(std::sqrt(u)*std::cos(phi))+bitangent*(std::sqrt(u)*std::sin(phi))+n*std::sqrt(1-u));
+}
+Ray ray(V p,V d,float limit){
+    return {p.x,p.y,p.z,.00015f,d.x,d.y,d.z,0.f,limit,0xffffffffu,0u,0u};
+}
+bool visible(Handle scene,V p,V d,float dist){
+    Ray r=ray(p,d,std::max(.0005f,dist-.001f));
+    rtcOccluded1(scene,&r,nullptr);
+    return r.tfar>=0;
+}
+bool trace(Handle scene,V p,V d,RayHit& rh){
+    rh={};rh.ray=ray(p,d,100.f);
+    rh.hit.geom=rh.hit.prim=0xffffffffu;
+    rtcIntersect1(scene,&rh,nullptr);
+    return rh.hit.geom!=0xffffffffu;
+}
+
+struct Material { V base, emission; float metallic,roughness,wear; };
+struct Light { V p,color; float power,radius,range; };
+struct Context {
+    Handle scene;
+    const float* normals;
+    const uint32_t* triangles;
+    const uint32_t* mats;
+    const float* material_data;
+    const float* light_data;
+    int lights;
+};
+V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,int aosamples){
+    // The source GLB normals are interpolated rather than replacing them.
+    const uint32_t* idx=c.triangles+3*h.hit.prim;
+    V n=normal(load(c.normals+3*idx[0])*(1-h.hit.u-h.hit.v)+
+               load(c.normals+3*idx[1])*h.hit.u+load(c.normals+3*idx[2])*h.hit.v);
+    V ng=normal({h.hit.nx,h.hit.ny,h.hit.nz});
+    if(dot(n,-direction)<0)n=-n;
+    if(dot(ng,-direction)<0)ng=-ng;
+    if(dot(n,ng)<0)n=ng;
+    V p=origin+direction*h.ray.tfar, safe=p+ng*.0018f;
+    const float* m=c.material_data+9*c.mats[h.hit.prim];
+    V base=load(m), emission=load(m+3);
+    float metallic=m[6],roughness=m[7],wear=m[8];
+    // Deterministic world-space paint wear: broad mottling plus localized
+    // fine oxidation/grain; no image projection or new geometry.
+    float mottled=.54f*noise(p*2.2f)+.30f*noise(p*9.7f)+.16f*noise(p*47.f);
+    float abrasion=noise({p.x*22.f,p.y*4.6f,p.z*37.f});
+    float stain=noise(p*1.43f+V{7.8f,2.1f,12.5f});
+    float worn=std::pow(sat((.46f-mottled)*3.8f),1.6f)*wear;
+    float patches=std::pow(sat((.44f-stain)*3.2f),1.7f)*wear;
+    float scratch=std::pow(sat((abrasion-.73f)*4.f),2.f)*wear;
+    base=base*(1.f+wear*(mottled-.48f)*.72f-patches*.28f);
+    V oxide{.105f,.080f,.065f};
+    base=mix(base,oxide,worn*.39f);
+    base=mix(base,V{.22f,.235f,.23f},scratch*.08f);
+    roughness=std::clamp(roughness+wear*(mottled-.42f)*.48f+wear*(abrasion-.5f)*.16f+patches*.18f,.16f,.95f);
+    float ao=0;
+    for(int k=0;k<aosamples;k++){
+        V d=hemisphere(n,rng);
+        // True occlusion of nearby surfaces, no screen-space depth approximation.
+        ao+=visible(c.scene,safe,d,.65f)?1.f:0.f;
+    }
+    ao= aosamples ? ao/aosamples : 1.f;
+    float aomix=.27f+.73f*ao;
+    V ambient=V{.12f,.16f,.20f}*base*(.82f-.35f*metallic)*aomix;
+    // Low-energy reflected interior fill; slightly warm floor and cool roof.
+    V result=ambient+base*V{.075f,.055f,.040f}*(.35f+.65f*sat(-n.y))*aomix;
+    V view=-direction;
+    float ndv=std::max(.035f,dot(n,view));
+    V f0=mix(V{.04f,.04f,.04f},base,metallic);
+    for(int i=0;i<c.lights;i++){
+        const float* l=c.light_data+9*i;
+        V lp=load(l),lc=load(l+3);
+        float power=l[6],radius=l[7],range=l[8];
+        V delta=lp-p;
+        float dist2=dot(delta,delta);
+        if(dist2>range*range)continue;
+        // Soft shadow: spherical area emitter sampling around each real fixture.
+        float z=2*rand01(rng)-1,phi=2*PI*rand01(rng),r=std::sqrt(std::max(0.f,1-z*z));
+        lp+=V{r*std::cos(phi),z,r*std::sin(phi)}*radius;
+        delta=lp-p;float dl=len(delta);V ldir=delta/std::max(dl,.01f);
+        float ndl=dot(n,ldir);
+        if(ndl<=0 || !visible(c.scene,safe,ldir,dl))continue;
+        V halfway=normal(view+ldir);
+        float ndh=std::max(.001f,dot(n,halfway)),vdh=sat(dot(view,halfway));
+        float alpha=roughness*roughness,alpha2=alpha*alpha;
+        float dd=ndh*ndh*(alpha2-1)+1;
+        float D=alpha2/(PI*dd*dd+.00001f);
+        float k=(roughness+1)*(roughness+1)*.125f;
+        float G=(ndl/(ndl*(1-k)+k))*(ndv/(ndv*(1-k)+k));
+        V F=f0+(V{1,1,1}-f0)*std::pow(1-vdh,5.f);
+        V spec=F*(D*G/(4*ndl*ndv+.0001f));
+        V diffuse=base*(V{1,1,1}-F)*((1-metallic)/PI);
+        // Finite emitter radius avoids point-source singularities.
+        float fall=power/(dl*dl+radius*radius+.025f);
+        float edge=sat((range-dl)/std::max(.25f,.15f*range));
+        result+=(diffuse+spec)*lc*(fall*ndl*edge);
+    }
+    return result+emission*2.0f;
+}
+
+extern "C" int render_reference02(
+    const float* vertices,const float* normals,int nverts,
+    const uint32_t* indices,const uint32_t* matids,int ntris,
+    const float* materials,const float* lights,int nlights,
+    const float* camera,int width,int height,int spp,int aosamples,
+    float* output) {
+    Handle device=rtcNewDevice(nullptr);if(!device)return 1;
+    Handle scene=rtcNewScene(device);
+    Handle geom=rtcNewGeometry(device,0u); // RTC_GEOMETRY_TYPE_TRIANGLE
+    // Public Embree formats: UINT3=0x5003, FLOAT3=0x9003.
+    void*v=rtcSetNewGeometryBuffer(geom,1,0,0x9003u,3*sizeof(float),nverts);
+    void*t=rtcSetNewGeometryBuffer(geom,0,0,0x5003u,3*sizeof(uint32_t),ntris);
+    if(!v||!t||rtcGetDeviceError(device)!=0){rtcReleaseGeometry(geom);rtcReleaseScene(scene);rtcReleaseDevice(device);return 2;}
+    std::memcpy(v,vertices,3*sizeof(float)*nverts);
+    std::memcpy(t,indices,3*sizeof(uint32_t)*ntris);
+    rtcCommitGeometry(geom);rtcAttachGeometry(scene,geom);rtcReleaseGeometry(geom);
+    rtcCommitScene(scene);
+    if(rtcGetDeviceError(device)!=0){rtcReleaseScene(scene);rtcReleaseDevice(device);return 3;}
+    Context c{scene,normals,indices,matids,materials,lights,nlights};
+    V eye=load(camera),target=load(camera+3),up=load(camera+6);
+    V forward=normal(target-eye),right=normal(cross(forward,up)),vertical=cross(right,forward);
+    float halfH=std::tan(camera[9]*PI/360.f),halfW=halfH*width/height;
+    int ns=std::max(1,spp);
+    #pragma omp parallel for schedule(dynamic,4)
+    for(int y=0;y<height;y++){
+        for(int x=0;x<width;x++){
+            uint32_t rng=hash(uint32_t(y*width+x)+0x1cc8a9f1u);
+            V accum;
+            for(int j=0;j<ns;j++){
+                float u=(2.f*(x+rand01(rng))/width-1)*halfW;
+                float w=(1.f-2.f*(y+rand01(rng))/height)*halfH;
+                V dir=normal(forward+right*u+vertical*w);
+                RayHit rh;
+                if(trace(scene,eye,dir,rh))accum+=shade(c,rh,eye,dir,rng,aosamples);
+                else accum+=V{.003f,.005f,.010f}; // unlit space, not a bright studio backdrop
+            }
+            accum=accum/float(ns);
+            float* dest=output+3*(y*width+x);
+            dest[0]=accum.x;dest[1]=accum.y;dest[2]=accum.z;
+        }
+    }
+    rtcReleaseScene(scene);rtcReleaseDevice(device);return 0;
+}

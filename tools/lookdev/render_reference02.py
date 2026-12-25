@@ -1,0 +1,200 @@
+"""CPU ray-traced material/lighting review of the already exported Sculta GLB.
+
+Run the native assembly builder first. This only renders the existing mesh
+(including all instance transforms, normals and material assignments).
+Needs NumPy, Pillow, SciPy, g++ and the Embree 4 shared library.
+"""
+from __future__ import annotations
+
+import argparse
+import ctypes as C
+import json
+import subprocess
+import sys
+from pathlib import Path
+from time import monotonic
+
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from inspect_sculta_glb import read_glb, trs_matrix
+
+ASSEMBLY = ROOT / "build/reference02_tunnel"
+SRC = ROOT / "assets/assembly"
+SETTINGS = SRC / "reference02_lookdev.json"
+HERE = Path(__file__).resolve().parent
+
+
+def normalize(a):
+    return a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-10)
+
+
+def source_point(x):
+    return np.asarray([x[0], x[2], -x[1]], dtype=np.float32)
+
+
+def load_accessor(gltf, buffer, i):
+    a = gltf["accessors"][i]
+    v = gltf["bufferViews"][a["bufferView"]]
+    dtype = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}[a["componentType"]]
+    n = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+    stride = v.get("byteStride", n * np.dtype(dtype).itemsize)
+    offset = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+    return np.ndarray((a["count"], n), dtype=dtype, buffer=buffer,
+                      offset=offset, strides=(stride, np.dtype(dtype).itemsize)).copy()
+
+
+def material_table(materials):
+    rows = []
+    for m in materials:
+        p = m.get("pbrMetallicRoughness", {})
+        name = m.get("name", "")
+        color = p.get("baseColorFactor", [1, 1, 1, 1])[:3]
+        emission = np.asarray(m.get("emissiveFactor", [0, 0, 0]), dtype=float)
+        emission *= m.get("extensions", {}).get("KHR_materials_emissive_strength", {}).get("emissiveStrength", 1.0)
+        wear = 0.78
+        if "rubber" in name or "cable" in name:
+            wear = 0.25
+        elif any(x in name for x in ("light", "lens", "screen", "emissive")):
+            wear = 0.07
+        elif any(x in name for x in ("ivory", "panel", "liner", "paint", "cladding")):
+            wear = 1.0
+        rows.append([*color, *emission, p.get("metallicFactor", 0),
+                     p.get("roughnessFactor", .55), wear])
+    return np.asarray(rows, dtype=np.float32)
+
+
+def flatten(glb, settings):
+    g, b = read_glb(glb)
+    materials = material_table(g["materials"])
+    vertices, normals, indices, matids, lights = [], [], [], [], []
+    nverts = 0
+    powers = settings["fixture_power"]
+
+    def walk(k, parent):
+        nonlocal nverts
+        node = g["nodes"][k]
+        world = parent @ np.asarray(trs_matrix(node), dtype=np.float64)
+        if "mesh" in node:
+            for p in g["meshes"][node["mesh"]]["primitives"]:
+                if p.get("mode", 4) != 4:
+                    raise ValueError("Only the Sculta GLB triangle geometry is supported")
+                xyz = load_accessor(g, b, p["attributes"]["POSITION"]) @ world[:3, :3].T + world[:3, 3]
+                n = load_accessor(g, b, p["attributes"]["NORMAL"]) @ np.linalg.inv(world[:3,:3])
+                tri = load_accessor(g, b, p["indices"]).reshape(-1,3)
+                if np.linalg.det(world[:3,:3]) < 0:
+                    tri = tri[:,[0,2,1]]
+                mi = p["material"]
+                vertices.append(xyz.astype(np.float32))
+                normals.append(normalize(n).astype(np.float32))
+                indices.append(tri.astype(np.uint32) + nverts)
+                matids.append(np.full(len(tri), mi, dtype=np.uint32))
+                nverts += len(xyz)
+                m = materials[mi]
+                if np.max(m[3:6]) <= 0:
+                    continue
+                matname = g["materials"][mi].get("name","")
+                center = xyz.mean(axis=0)
+                # Offset toward the passage/outward from the actual emitter surface.
+                if matname.startswith("deep_"):
+                    inward = np.asarray([0,-1,0],float) if center[1] > .6 else np.asarray([0,0,1],float)
+                    power, rr, reach = powers["chamber"], .08, 2.8
+                elif matname.startswith("far_gate"):
+                    inward = np.asarray([0,0,1],float)
+                    power, rr, reach = powers["gate"], .04, 1.8
+                elif "floor" in matname or "deck" in matname or "edge" in matname or "peel_lens_warm" in matname:
+                    inward = np.asarray([0,1,0],float)
+                    power, rr, reach = powers["deck"], .04, 1.6
+                else:
+                    inward = normalize(np.asarray([-center[0],-center[1],0],float))
+                    power, rr, reach = powers["tunnel_ring"], .07, 2.6
+                if "screen" in matname or "status" in matname:
+                    power, rr, reach = powers["status"], .02, .5
+                is_cool = m[5] > m[3]
+                light_color = [0.72,0.83,1.0] if is_cool else [1.0,0.76,0.43]
+                if matname.startswith("mid_") and "status" not in matname:
+                    # Periodic fixture wear/optics breaks identical repeating pools.
+                    phase = np.sin(float(center[2])*9.1+float(center[0])*3.7+float(center[1])*6.3)
+                    power *= 0.68 + 0.32*(phase+1.0)/2.0
+                lights.append([*(center+inward*(rr+.055)), *light_color, power, rr, reach])
+        for child in node.get("children", []):
+            walk(child, world)
+
+    for root in g["scenes"][g.get("scene",0)]["nodes"]:
+        walk(root, np.eye(4))
+    for light in settings["fill_lights"]:
+        lights.append([*source_point(light["position"]), *light["color"],
+                       light["power"], light["radius"], light["range"]])
+    return tuple(np.ascontiguousarray(x) for x in
+                 (np.concatenate(vertices), np.concatenate(normals),
+                  np.concatenate(indices), np.concatenate(matids), materials,
+                  np.asarray(lights, dtype=np.float32)))
+
+
+def compile_native(out):
+    path = out / "reference02_raytrace.so"
+    source = HERE / "reference02_raytrace.cpp"
+    if not path.exists() or path.stat().st_mtime < source.stat().st_mtime:
+        subprocess.run(["g++", "-std=c++17", "-O3", "-fopenmp", "-fPIC",
+                        "-shared", str(source), "-l:libembree4.so.4", "-o", str(path)], check=True)
+    lib = C.CDLL(str(path))
+    fp = np.ctypeslib.ndpointer(dtype=np.float32, flags="C_CONTIGUOUS")
+    ip = np.ctypeslib.ndpointer(dtype=np.uint32, flags="C_CONTIGUOUS")
+    lib.render_reference02.argtypes = [fp,fp,C.c_int,ip,ip,C.c_int,fp,fp,C.c_int,
+                                     fp,C.c_int,C.c_int,C.c_int,C.c_int,fp]
+    lib.render_reference02.restype = C.c_int
+    return lib
+
+
+def grade(hdr, exposure, bloom):
+    # Actual rendered highlights seed a low-energy scatter; tone map to sRGB.
+    rgb = np.maximum(hdr*exposure,0)
+    radius=bloom["radius"]*rgb.shape[1]/1400.
+    bright = np.maximum(rgb-bloom["threshold"],0)
+    rgb += bloom["intensity"] * gaussian_filter(bright, (radius,radius,0))
+    mapped = np.clip((rgb*(2.51*rgb+.03))/(rgb*(2.43*rgb+.59)+.14),0,1)
+    srgb = np.where(mapped <= .0031308,12.92*mapped,1.055*np.power(mapped,1/2.4)-.055)
+    return np.round(np.clip(srgb,0,1)*255).astype(np.uint8)
+
+
+def render(args):
+    out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
+    settings=json.loads(SETTINGS.read_text())
+    recipe=json.loads((SRC/"reference02_tunnel.json").read_text())
+    verts,norms,tris,matids,mats,lights=flatten(args.glb.resolve(),settings)
+    lib=compile_native(out)
+    print(f"Exact GLB triangles: {len(tris):,}; vertices: {len(verts):,}; lights: {len(lights)}; materials: {len(mats)}",flush=True)
+    for view in args.views:
+        cam=recipe["cameras"][view]
+        width=args.width
+        height=round(width*cam["height"]/cam["width"])
+        camera=np.asarray([*source_point(cam["eye"]),*source_point(cam["target"]),
+                           *source_point(cam["up"]),cam["fov_y_degrees"]],dtype=np.float32)
+        rgb=np.zeros((height,width,3),np.float32)
+        start=monotonic()
+        result=lib.render_reference02(verts,norms,len(verts),tris,matids,len(tris),
+            mats,lights,len(lights),camera,width,height,args.samples,args.ao,rgb)
+        if result != 0 or not np.isfinite(rgb).all() or rgb.max()<=0:
+            raise RuntimeError(f"Embree failed: status={result}")
+        print(f"{view}: {width}x{height}, {args.samples} spp, {args.ao} AO, {monotonic()-start:.2f}s; range {rgb.min():.4f}..{rgb.max():.4f}",flush=True)
+        image=Image.fromarray(grade(rgb,settings["views"][view]["exposure"],settings["bloom"]))
+        image.save(out/f"{view}_lit.png")
+        if args.compare:
+            flat=Image.open(ASSEMBLY/f"{view}.png").convert("RGB").resize(image.size,Image.Resampling.LANCZOS)
+            comparison=Image.new("RGB",(width*2,height),(12,14,18))
+            comparison.paste(flat,(0,0));comparison.paste(image,(width,0));comparison.save(out/f"{view}_compare.jpg",quality=93)
+
+
+if __name__ == "__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--glb",type=Path,default=ASSEMBLY/"reference02_tunnel.glb")
+    p.add_argument("--out",type=Path,default=ASSEMBLY/"lookdev")
+    p.add_argument("--views",nargs="+",default=["approach","gate","chamber"])
+    p.add_argument("--width",type=int,default=1250)
+    p.add_argument("--samples",type=int,default=8)
+    p.add_argument("--ao",type=int,default=5)
+    p.add_argument("--compare",action="store_true")
+    render(p.parse_args())

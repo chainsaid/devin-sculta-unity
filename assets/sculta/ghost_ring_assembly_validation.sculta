@@ -9739,3 +9739,70 @@ assembly_short_antenna_masts = inst(_short_antenna_proto,
   at=[(0,-43.2,0),(0,-43.2,0),(0,0,0),(0,0,0),(0,43.2,0),(0,43.2,0)],
   rot=[(0,75,0),(0,255,0),(0,15,0),(0,195,0),(0,135,0),(0,315,0)],
   name="assembly_short_antenna_mast",group="ghost_ring_assembly/exterior_facilities/antennae")
+
+# Review-056: Spine amber strip-light housings, bay-core strips and thick-spine hazard ID band.
+_spine_strip_frame_bay_proto = box(0.32,8.80,0.44,at=(5.22,0,0))
+  | mat("assembly_spine_strip_frame_dark",color=dark_steel,metallic=0.78,roughness=0.38)
+_spine_strip_lens_bay_proto = union([
+  box(0.10,1.75,0.24,at=(5.36,-3.15,0)),
+  box(0.10,1.75,0.24,at=(5.36,-1.05,0)),
+  box(0.10,1.75,0.24,at=(5.36,1.05,0)),
+  box(0.10,1.75,0.24,at=(5.36,3.15,0))
+])
+  | mat("assembly_spine_strip_light_warm",color=(1.0,0.62,0.20),metallic=0.08,roughness=0.25,emissive=(1.0,0.42,0.06),emissive_strength=1.8)
+_spine_strip_light_bay_proto = union([_spine_strip_frame_bay_proto,_spine_strip_lens_bay_proto])
+_spine_strip_bay_ats = [
+  (0,-64.8,0),(0,-64.8,0),(0,-64.8,0),(0,-64.8,0),
+  (0,-21.6,0),(0,-21.6,0),(0,-21.6,0),(0,-21.6,0),
+  (0,21.6,0),(0,21.6,0),(0,21.6,0),(0,21.6,0),
+  (0,64.8,0),(0,64.8,0),(0,64.8,0),(0,64.8,0)
+]
+_spine_strip_bay_rots = [
+  (0,0,0),(0,90,0),(0,180,0),(0,270,0),
+  (0,0,0),(0,90,0),(0,180,0),(0,270,0),
+  (0,0,0),(0,90,0),(0,180,0),(0,270,0),
+  (0,0,0),(0,90,0),(0,180,0),(0,270,0)
+]
+assembly_spine_strip_lights_bay = inst(_spine_strip_light_bay_proto,
+  at=_spine_strip_bay_ats,
+  rot=_spine_strip_bay_rots,
+  name="assembly_spine_strip_light_bay",group="ghost_ring_assembly/spine/lighting")
+
+_spine_core_strip_frame_proto = box(0.28,5.40,0.36,at=(4.24,0,0))
+  | mat("assembly_spine_strip_frame_dark",color=dark_steel,metallic=0.78,roughness=0.38)
+_spine_core_strip_lens_proto = union([
+  box(0.10,1.35,0.20,at=(4.36,-1.80,0)),
+  box(0.10,1.35,0.20,at=(4.36,0.00,0)),
+  box(0.10,1.35,0.20,at=(4.36,1.80,0))
+])
+  | mat("assembly_spine_strip_light_warm",color=(1.0,0.62,0.20),metallic=0.08,roughness=0.25,emissive=(1.0,0.42,0.06),emissive_strength=1.8)
+_spine_core_strip_light_proto = union([_spine_core_strip_frame_proto,_spine_core_strip_lens_proto])
+_spine_core_strip_ats = [
+  (0,-32.6,0),(0,-32.6,0),(0,-32.6,0),(0,-32.6,0),
+  (0,-10.6,0),(0,-10.6,0),(0,-10.6,0),(0,-10.6,0),
+  (0,10.6,0),(0,10.6,0),(0,10.6,0),(0,10.6,0),
+  (0,32.6,0),(0,32.6,0),(0,32.6,0),(0,32.6,0),
+  (0,53.8,0),(0,53.8,0),(0,53.8,0),(0,53.8,0),
+  (0,75.8,0),(0,75.8,0),(0,75.8,0),(0,75.8,0)
+]
+_spine_core_strip_rots = [
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0),
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0),
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0),
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0),
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0),
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0)
+]
+assembly_spine_core_strip_lights = inst(_spine_core_strip_light_proto,
+  at=_spine_core_strip_ats,
+  rot=_spine_core_strip_rots,
+  name="assembly_spine_core_strip_light",group="ghost_ring_assembly/spine/lighting")
+
+_spine_id_band_proto = rim_panel(5.285,-28.0,28.0,-4.60,-2.00,0.09)
+  | unwrap()
+  | mat("assembly_spine_id_band_ochre",color=(0.76,0.56,0.16),metallic=0.22,roughness=0.58)
+  | mat("assembly_spine_id_band_edge",color=(0.24,0.22,0.18),metallic=0.56,roughness=0.46,faces=rim)
+assembly_spine_id_bands = inst(_spine_id_band_proto,
+  at=[(0,64.8,0),(0,64.8,0),(0,64.8,0),(0,64.8,0),(0,64.8,0),(0,64.8,0)],
+  rot=[(0,30,0),(0,90,0),(0,150,0),(0,210,0),(0,270,0),(0,330,0)],
+  name="assembly_spine_id_band",group="ghost_ring_assembly/spine/hull_casing/markings")

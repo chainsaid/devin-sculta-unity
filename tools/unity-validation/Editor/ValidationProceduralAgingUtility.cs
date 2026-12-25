@@ -252,7 +252,7 @@ namespace DeepOrbitValidation
                     albedoPx[idx] = new Color32(ToByte(r), ToByte(g), ToByte(b), 255);
 
                     // Linear MetallicRoughness map (G=roughness, B=metallic).
-                    float cleanRough = Mathf.Lerp(0.62f, 0.72f, microPit);
+                    float cleanRough = Mathf.Lerp(0.68f, 0.78f, microPit);
                     float roughness = Mathf.Lerp(cleanRough, Mathf.Lerp(0.86f, 0.96f, macro), Mathf.Clamp01(grimeMix * 1.1f + rustMask * 0.9f));
                     roughness = Mathf.Lerp(roughness, Mathf.Lerp(0.34f, 0.44f, microPit), chipMask);
 
@@ -584,8 +584,8 @@ namespace DeepOrbitValidation
                             float ry = dx * sa + dy * ca;
                             su += (rx - dx);
                             sv += (ry - dy) / 0.62f;
-                            float eyeCut = SmoothRange(0.03f, 0.20f, rNorm);
-                            spiralBoost = Mathf.Max(spiralBoost, falloff * eyeCut * 0.30f);
+                            float eyeSoft = 0.58f + 0.42f * SmoothRange(0.02f, 0.26f, rNorm);
+                            spiralBoost = Mathf.Max(spiralBoost, falloff * eyeSoft * 0.26f);
                         }
                     }
 
@@ -607,8 +607,8 @@ namespace DeepOrbitValidation
                     Color landArid = new Color(0.360f, 0.320f, 0.230f, 1f);
 
                     Color surface = Color.Lerp(oceanDeep, oceanMid, SmoothRange(0.26f, 0.72f, oceanVar));
-                    float shoalMask = SmoothRange(0.56f, 0.68f, continentNoise) * (1f - SmoothRange(0.68f, 0.74f, continentNoise));
-                    surface = Color.Lerp(surface, shoalCyan, shoalMask * 0.85f);
+                    float shoalMask = SmoothRange(0.53f, 0.67f, continentNoise) * (1f - SmoothRange(0.67f, 0.74f, continentNoise));
+                    surface = Color.Lerp(surface, shoalCyan, shoalMask * 0.90f);
 
                     float landMask = SmoothRange(0.66f, 0.71f, continentNoise);
                     float aridMix = SmoothRange(0.38f, 0.72f, Fbm01(u * 2f + warpU * 0.2f, v * 2f + warpV * 0.2f, 5209));
@@ -618,21 +618,21 @@ namespace DeepOrbitValidation
 
                     // Multi-octave cumulus & swirling cyclone cloud deck with crisp orbital edges.
                     float cloudBase =
-                        TileableNoise(cu * 4f, cv * 4f, 4, 4, 8111) * 0.22f +
-                        TileableNoise(cu * 8f, cv * 8f, 8, 8, 8112) * 0.22f +
-                        TileableNoise(cu * 16f, cv * 16f, 16, 16, 8113) * 0.19f +
-                        TileableNoise(cu * 32f, cv * 32f, 32, 32, 8114) * 0.15f +
-                        TileableNoise(cu * 64f, cv * 64f, 64, 64, 8115) * 0.11f +
-                        TileableNoise(cu * 128f, cv * 128f, 128, 128, 8116) * 0.07f +
-                        TileableNoise(cu * 256f, cv * 256f, 256, 256, 8117) * 0.04f;
+                        TileableNoise(cu * 4f, cv * 4f, 4, 4, 8111) * 0.16f +
+                        TileableNoise(cu * 8f, cv * 8f, 8, 8, 8112) * 0.18f +
+                        TileableNoise(cu * 16f, cv * 16f, 16, 16, 8113) * 0.20f +
+                        TileableNoise(cu * 32f, cv * 32f, 32, 32, 8114) * 0.18f +
+                        TileableNoise(cu * 64f, cv * 64f, 64, 64, 8115) * 0.14f +
+                        TileableNoise(cu * 128f, cv * 128f, 128, 128, 8116) * 0.09f +
+                        TileableNoise(cu * 256f, cv * 256f, 256, 256, 8117) * 0.05f;
                     float cloudBand = TileableNoise(cu * 5f, cv * 10f, 5, 10, 8827);
-                    float cloudBillow = TileableNoise(cu * 32f, cv * 64f, 32, 64, 9101);
-                    float cloudWisp = TileableNoise(cu * 96f, cv * 128f, 96, 128, 9287);
+                    float cloudBillow = TileableNoise(cu * 36f + warpU * 4f, cv * 72f + warpV * 4f, 36, 72, 9101);
+                    float cloudWisp = TileableNoise(cu * 112f, cv * 160f, 112, 160, 9287);
 
-                    float cloudDensity = cloudBase * 0.78f + cloudBand * 0.22f + spiralBoost * 0.90f;
-                    float cloudMask = SmoothRange(0.54f, 0.70f, cloudDensity);
-                    cloudMask = Mathf.Clamp01(cloudMask + (cloudBillow - 0.5f) * 0.42f * SmoothRange(0.05f, 0.65f, cloudMask) + (cloudWisp - 0.5f) * 0.24f * SmoothRange(0.05f, 0.55f, cloudMask));
-                    cloudMask = SmoothRange(0.18f, 0.72f, cloudMask);
+                    float cloudDensity = cloudBase * 0.80f + cloudBand * 0.20f + spiralBoost * 0.85f;
+                    float cloudMask = SmoothRange(0.555f, 0.705f, cloudDensity);
+                    cloudMask = Mathf.Clamp01(cloudMask + (cloudBillow - 0.5f) * 0.44f * SmoothRange(0.05f, 0.60f, cloudMask) + (cloudWisp - 0.5f) * 0.28f * SmoothRange(0.05f, 0.55f, cloudMask));
+                    cloudMask = SmoothRange(0.20f, 0.70f, cloudMask);
 
                     // Subtle cloud cast shadow on underlying ocean/land for crisp orbital relief.
                     float shadowSample = TileableNoise((cu + 0.008f) * 8f, (cv - 0.006f) * 8f, 8, 8, 8112) * 0.6f +
@@ -652,6 +652,75 @@ namespace DeepOrbitValidation
             }
             texture.SetPixels32(pixels);
             texture.Apply(true, false);
+            return texture;
+        }
+
+        public static Texture2D CreateValidationStarfieldTexture()
+        {
+            const int width = 4096;
+            const int height = 2048;
+            // Disable mipmaps so 1px pinpoint stars remain crisp instead of blurring out.
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false, false)
+            {
+                name = "validation procedural deep space starfield",
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear,
+                anisoLevel = 1
+            };
+            var pixels = new Color32[width * height];
+            var bg = new Color32(0, 1, 3, 255);
+            for (int i = 0; i < pixels.Length; i++)
+                pixels[i] = bg;
+
+            const int starCount = 3000;
+            for (int i = 0; i < starCount; i++)
+            {
+                float fx = LatticeHash(i, 17, 6113);
+                float fy = LatticeHash(i, 31, 6197);
+                float lumRand = LatticeHash(i, 53, 6271);
+                float tempRand = LatticeHash(i, 79, 6353);
+
+                int px = Mathf.Clamp(Mathf.FloorToInt(fx * width), 0, width - 1);
+                int py = Mathf.Clamp(Mathf.FloorToInt(fy * height), 0, height - 1);
+
+                float brightness = Mathf.Lerp(0.18f, 0.85f, lumRand * lumRand * lumRand);
+                Color tint;
+                if (tempRand < 0.28f)
+                    tint = new Color(0.76f, 0.86f, 1.00f, 1f);
+                else if (tempRand > 0.78f)
+                    tint = new Color(1.00f, 0.88f, 0.70f, 1f);
+                else
+                    tint = new Color(0.96f, 0.96f, 0.98f, 1f);
+
+                int idx = py * width + px;
+                pixels[idx] = new Color32(
+                    ToByte(Mathf.Clamp01(pixels[idx].r / 255f + tint.r * brightness)),
+                    ToByte(Mathf.Clamp01(pixels[idx].g / 255f + tint.g * brightness)),
+                    ToByte(Mathf.Clamp01(pixels[idx].b / 255f + tint.b * brightness)),
+                    255);
+
+                // Ultra-rare brighter stars get a faint 1px cross halo.
+                if (lumRand > 0.992f)
+                {
+                    float halo = brightness * 0.18f;
+                    int[] dx = { -1, 1, 0, 0 };
+                    int[] dy = { 0, 0, -1, 1 };
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int nx = (px + dx[k] + width) % width;
+                        int ny = Mathf.Clamp(py + dy[k], 0, height - 1);
+                        int nidx = ny * width + nx;
+                        pixels[nidx] = new Color32(
+                            ToByte(Mathf.Clamp01(pixels[nidx].r / 255f + tint.r * halo)),
+                            ToByte(Mathf.Clamp01(pixels[nidx].g / 255f + tint.g * halo)),
+                            ToByte(Mathf.Clamp01(pixels[nidx].b / 255f + tint.b * halo)),
+                            255);
+                    }
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
             return texture;
         }
 

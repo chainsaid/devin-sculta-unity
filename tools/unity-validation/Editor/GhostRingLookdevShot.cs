@@ -55,6 +55,7 @@ namespace DeepOrbitValidation
                 throw new InvalidDataException("ghost ring assembly has no mesh bounds");
             Debug.Log("GhostRingLookdev bounds center=" + Vec(bounds.center) + " size=" + Vec(bounds.size));
 
+            CreateStarfieldBackdrop(root);
             CreateEarthBackdrop(root);
             SetupLighting(root, bounds);
             CreatePostVolume(root);
@@ -142,7 +143,90 @@ namespace DeepOrbitValidation
                 34f,
                 Path.Combine(outRoot, "ghost_ring_unity_tank_close.png"));
 
+            // Reference-01-like framing from the thick -Z spine bay with ochre ID band
+            // looking past all three receding rings toward the far tapering spire over Earth.
+            RenderShot(
+                root,
+                "ghost_ring_unity_ref01_framing.png",
+                bounds.center + new Vector3(-92f, 26f, -158f),
+                bounds.center + new Vector3(4f, 0f, 18f),
+                48f,
+                Path.Combine(outRoot, "ghost_ring_unity_ref01_framing.png"));
+
             AssetDatabase.SaveAssets();
+        }
+
+        private static void CreateStarfieldBackdrop(GameObject root)
+        {
+            Mesh domeMesh = ValidationProceduralAgingUtility.CreateHighResSphereMesh(
+                "ghost ring validation starfield dome mesh", 96, 48, 0.5f);
+            var dome = new GameObject("ghost ring validation starfield dome");
+            dome.transform.SetParent(root.transform, false);
+            dome.transform.position = Vector3.zero;
+            dome.transform.localScale = Vector3.one * 3400f;
+            dome.AddComponent<MeshFilter>().sharedMesh = domeMesh;
+            var domeRenderer = dome.AddComponent<MeshRenderer>();
+            domeRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            domeRenderer.receiveShadows = false;
+
+            Texture2D starTex = ValidationProceduralAgingUtility.CreateValidationStarfieldTexture();
+            const string shaderSource = @"Shader ""Hidden/DeepOrbit/StarfieldDome""
+{
+    Properties
+    {
+        _MainTex (""Starfield"", 2D) = ""black"" {}
+    }
+    SubShader
+    {
+        Tags { ""RenderType""=""Background"" ""Queue""=""Background"" ""RenderPipeline""=""UniversalPipeline"" }
+        Pass
+        {
+            Cull Front
+            ZWrite Off
+            ZTest LEqual
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl""
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
+            Varyings vert(Attributes input)
+            {
+                Varyings output;
+                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.uv = input.uv;
+                return output;
+            }
+            half4 frag(Varyings input) : SV_Target
+            {
+                half3 col = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).rgb;
+                return half4(col, 1.0);
+            }
+            ENDHLSL
+        }
+    }
+}";
+            Shader shader = ShaderUtil.CreateShaderAsset(shaderSource);
+            Material mat;
+            if (shader != null && !ShaderUtil.ShaderHasError(shader) && shader.isSupported)
+            {
+                mat = new Material(shader) { name = "ghost ring validation starfield material" };
+                mat.SetTexture("_MainTex", starTex);
+                mat.renderQueue = (int)RenderQueue.Background;
+                Debug.Log("GhostRingLookdev compiled starfield shader Hidden/DeepOrbit/StarfieldDome");
+            }
+            else
+            {
+                Shader fallback = Shader.Find("Universal Render Pipeline/Unlit");
+                mat = new Material(fallback) { name = "ghost ring validation starfield fallback material" };
+                if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", starTex);
+                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
+                mat.renderQueue = (int)RenderQueue.Background;
+                Debug.LogWarning("GhostRingLookdev starfield shader failed; using URP Unlit fallback.");
+            }
+            domeRenderer.sharedMaterial = mat;
         }
 
 
@@ -392,7 +476,7 @@ namespace DeepOrbitValidation
             rimGo.transform.rotation = Quaternion.Euler(38f, -42f, 8f);
 
             // Broad low-intensity interior practicals make the inhabited window rows contribute
-            // to nearby structure without pretending that the static emissive lenses are final lights.
+            // to nearby structure without creating peach specular blowouts.
             int practicalIndex = 0;
             foreach (float ringZ in new[] { -43.2f, 0f, 43.2f })
             {
@@ -407,9 +491,27 @@ namespace DeepOrbitValidation
                     go.transform.position = bounds.center + new Vector3(x, y, z);
                     var light = go.AddComponent<Light>();
                     light.type = LightType.Point;
-                    light.color = new Color(1.0f, 0.56f, 0.25f, 1.0f);
-                    light.range = 18f;
-                    light.intensity = j % 2 == 0 ? 560.0f : 380.0f;
+                    light.color = new Color(1.0f, 0.62f, 0.28f, 1.0f);
+                    light.range = 14f;
+                    light.intensity = j % 2 == 0 ? 95.0f : 68.0f;
+                    light.shadows = LightShadows.None;
+                }
+            }
+
+            // Subtle warm amber bounce practicals along the spine strip-light stations.
+            int spinePracticalIndex = 0;
+            foreach (float spineZ in new[] { -64.8f, -21.6f, 21.6f })
+            {
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var go = new GameObject("spine amber practical " + spinePracticalIndex++);
+                    go.transform.SetParent(root.transform, false);
+                    go.transform.position = bounds.center + new Vector3(side * 5.8f, side * 3.2f, spineZ);
+                    var light = go.AddComponent<Light>();
+                    light.type = LightType.Point;
+                    light.color = new Color(1.0f, 0.56f, 0.18f, 1.0f);
+                    light.range = 11f;
+                    light.intensity = 42.0f;
                     light.shadows = LightShadows.None;
                 }
             }
@@ -581,6 +683,7 @@ namespace DeepOrbitValidation
             out bool isHab,
             out bool isSpineAny,
             out bool isSpineCladding,
+            out bool isSpineIdBand,
             out bool isArmor,
             out bool isArmorEdge,
             out bool isPatchOrRepair,
@@ -591,9 +694,14 @@ namespace DeepOrbitValidation
             isSpineAny = lowerName.Contains("spine_") || lowerName.Contains("bay_core") ||
                 lowerName.Contains("node_core") || lowerName.Contains("node_patch") ||
                 lowerName.Contains("taper_plate") || lowerName.Contains("tip_patch");
-            isSpineCladding = lowerName.Contains("spine_casing_ivory") || lowerName.Contains("spine_patch_light") ||
-                lowerName.Contains("taper_plate_light") || lowerName.Contains("bay_core_worn_ivory") ||
-                lowerName.Contains("node_core_ivory") || lowerName.Contains("spine_service_ivory");
+            isSpineIdBand = lowerName.Contains("spine_id_band") && !lowerName.Contains("_edge");
+            isSpineCladding = lowerName.Contains("spine_casing_ivory") || lowerName.Contains("spine_casing_worn") ||
+                lowerName.Contains("spine_patch_light") || lowerName.Contains("taper_plate_light") ||
+                lowerName.Contains("bay_core_worn_ivory") || lowerName.Contains("node_core_ivory") ||
+                lowerName.Contains("spine_service_ivory") || lowerName.Contains("spine_taper_ivory") ||
+                lowerName.Contains("spine_tile_light") || lowerName.Contains("spine_tile_mid") ||
+                lowerName.Contains("spine_variant_tile_light") || lowerName.Contains("bay_core_tile_light") ||
+                lowerName.Contains("bay_core_tile_mid") || lowerName.Contains("bay_core_tile_worn");
             isTank = lowerName.Contains("tank") || lowerName.Contains("dome") || lowerName.Contains("collar");
             isInnerRim = !isHab && !isSpineAny &&
                 (lowerName.Contains("inner_rim") || (lowerName.Contains("inner_tile") && !lowerName.Contains("_edge")));
@@ -628,10 +736,26 @@ namespace DeepOrbitValidation
                 n.Contains("park") || n.Contains("green_glass") || n.Contains("_veg_") || n.Contains("_garden"))
                 return false;
 
-            ClassifySurface(n, out bool isHab, out bool isSpineAny, out bool _, out bool isArmor, out bool isArmorEdge, out bool isPatchOrRepair, out bool isInnerRim, out bool isTank);
+            ClassifySurface(n, out bool isHab, out bool isSpineAny, out bool _, out bool isSpineIdBand, out bool isArmor, out bool isArmorEdge, out bool isPatchOrRepair, out bool isInnerRim, out bool isTank);
 
             if (isArmorEdge)
                 return false;
+
+            if (isSpineIdBand)
+            {
+                profile = new AgingProfile
+                {
+                    UvScale = 0.14f,
+                    UsePolarRingUv = false,
+                    Albedo = textures.SpineHull.Albedo,
+                    MetallicRoughness = textures.SpineHull.MetallicRoughness,
+                    Normal = textures.SpineHull.Normal,
+                    NormalScale = 0.44f,
+                    Occlusion = textures.SpineHull.Occlusion,
+                    OcclusionStrength = 0.52f
+                };
+                return true;
+            }
 
             if (isInnerRim)
             {
@@ -737,7 +861,7 @@ namespace DeepOrbitValidation
             float hash = (bucket + 0.5f) / 8f;
             Color baseColor = GetBaseColor(source);
 
-            ClassifySurface(n, out bool habitatArchitecture, out bool isSpineAny, out bool isSpineCladding, out bool armor, out bool isArmorEdge, out bool isPatchOrRepair, out bool isInnerRim, out bool _);
+            ClassifySurface(n, out bool habitatArchitecture, out bool isSpineAny, out bool isSpineCladding, out bool isSpineIdBand, out bool armor, out bool isArmorEdge, out bool isPatchOrRepair, out bool isInnerRim, out bool _);
 
             bool largeArchitecturalGlow = n.Contains("facade_substrate") || n.Contains("window_backing");
             bool emissive = IsEmissiveSource(source, n);
@@ -834,10 +958,23 @@ namespace DeepOrbitValidation
                 SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.76f, 0.88f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.02f, 0.06f, 1f - hash));
             }
+            else if (isSpineIdBand)
+            {
+                tuned = new Color(
+                    Mathf.Clamp01(0.78f * valueJitter),
+                    Mathf.Clamp01(0.54f * valueJitter),
+                    Mathf.Clamp01(0.16f * valueJitter),
+                    baseColor.a);
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.70f, 0.82f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.03f, 0.07f, 1f - hash));
+            }
             else if (isSpineCladding)
             {
                 float lum = 0.2126f * baseColor.r + 0.7152f * baseColor.g + 0.0722f * baseColor.b;
-                float target = Mathf.Clamp(Mathf.Lerp(0.68f, 0.85f, Mathf.InverseLerp(0.45f, 0.78f, lum)) * valueJitter, 0.62f, 0.91f);
+                bool isLightCladding = n.Contains("light") || n.Contains("ivory");
+                float target = isLightCladding
+                    ? Mathf.Clamp(Mathf.Lerp(0.70f, 0.86f, Mathf.InverseLerp(0.35f, 0.78f, lum)) * valueJitter, 0.64f, 0.91f)
+                    : Mathf.Clamp(Mathf.Lerp(0.50f, 0.64f, Mathf.InverseLerp(0.20f, 0.55f, lum)) * valueJitter, 0.45f, 0.70f);
                 tuned = new Color(
                     Mathf.Clamp01(target * (1.00f + hueWarmth * 0.6f)),
                     Mathf.Clamp01(target * (0.995f + hueWarmth * 0.2f)),
@@ -932,14 +1069,14 @@ namespace DeepOrbitValidation
             }
             else if (vegetation)
             {
-                float canopyLift = Mathf.Lerp(0.82f, 1.18f, hash);
+                float canopyLift = Mathf.Lerp(0.84f, 1.14f, hash);
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * 1.25f + 0.020f * canopyLift),
-                    Mathf.Clamp01(baseColor.g * 1.65f + 0.050f * canopyLift),
-                    Mathf.Clamp01(baseColor.b * 1.10f + 0.014f * canopyLift),
+                    Mathf.Clamp01((baseColor.r * 0.90f + 0.036f) * canopyLift),
+                    Mathf.Clamp01((baseColor.g * 0.90f + 0.048f) * canopyLift),
+                    Mathf.Clamp01((baseColor.b * 0.72f + 0.018f) * canopyLift),
                     baseColor.a);
                 SetFloatIfPresent(material, "_Metallic", 0.0f);
-                SetFloatIfPresent(material, "_Smoothness", 0.30f);
+                SetFloatIfPresent(material, "_Smoothness", 0.14f);
             }
             else if (rubber)
             {
@@ -957,26 +1094,45 @@ namespace DeepOrbitValidation
 
             if (emissive)
             {
-                tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * 1.15f),
-                    Mathf.Clamp01(baseColor.g * 1.08f),
-                    Mathf.Clamp01(baseColor.b),
-                    baseColor.a);
-                SetFloatIfPresent(material, "_Smoothness", 0.20f);
-                Color emission = material.HasProperty("_BaseColor") || material.HasProperty("baseColorFactor") ? tuned : baseColor;
-                float emissionBoost = largeArchitecturalGlow
-                    ? Mathf.Lerp(0.42f, 0.82f, hash)
-                    : n.Contains("strip_light")
-                        ? Mathf.Lerp(5.2f, 7.5f, hash)
-                        : n.Contains("small_window") || n.Contains("point_window")
-                            ? Mathf.Lerp(3.0f, 4.2f, hash)
-                            : Mathf.Lerp(1.3f, 2.4f, hash);
-                if (material.HasProperty("emissiveFactor"))
-                    material.SetColor("emissiveFactor", emission * emissionBoost);
-                if (material.HasProperty("_EmissionColor"))
+                bool isSpineStrip = n.Contains("spine_strip_light") || n.Contains("spine_core_strip_light");
+                if (isSpineStrip)
                 {
-                    material.SetColor("_EmissionColor", emission * emissionBoost);
-                    material.EnableKeyword("_EMISSION");
+                    // Keep spine strip lenses saturated amber below ACES white-out threshold.
+                    tuned = new Color(1.0f, 0.44f, 0.08f, baseColor.a);
+                    SetFloatIfPresent(material, "_Smoothness", 0.16f);
+                    Color amberEmission = new Color(1.0f, 0.34f, 0.035f, 1.0f);
+                    float amberBoost = Mathf.Lerp(2.4f, 3.2f, hash);
+                    if (material.HasProperty("emissiveFactor"))
+                        material.SetColor("emissiveFactor", amberEmission * amberBoost);
+                    if (material.HasProperty("_EmissionColor"))
+                    {
+                        material.SetColor("_EmissionColor", amberEmission * amberBoost);
+                        material.EnableKeyword("_EMISSION");
+                    }
+                }
+                else
+                {
+                    tuned = new Color(
+                        Mathf.Clamp01(baseColor.r * 1.15f),
+                        Mathf.Clamp01(baseColor.g * 1.08f),
+                        Mathf.Clamp01(baseColor.b),
+                        baseColor.a);
+                    SetFloatIfPresent(material, "_Smoothness", 0.20f);
+                    Color emission = material.HasProperty("_BaseColor") || material.HasProperty("baseColorFactor") ? tuned : baseColor;
+                    float emissionBoost = largeArchitecturalGlow
+                        ? Mathf.Lerp(0.42f, 0.82f, hash)
+                        : n.Contains("strip_light")
+                            ? Mathf.Lerp(2.6f, 3.6f, hash)
+                            : n.Contains("small_window") || n.Contains("point_window")
+                                ? Mathf.Lerp(3.0f, 4.2f, hash)
+                                : Mathf.Lerp(1.3f, 2.4f, hash);
+                    if (material.HasProperty("emissiveFactor"))
+                        material.SetColor("emissiveFactor", emission * emissionBoost);
+                    if (material.HasProperty("_EmissionColor"))
+                    {
+                        material.SetColor("_EmissionColor", emission * emissionBoost);
+                        material.EnableKeyword("_EMISSION");
+                    }
                 }
             }
 
@@ -1037,9 +1193,9 @@ namespace DeepOrbitValidation
             colorAdjustments.saturation.value = -8f;
 
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.value = 0.72f;
-            bloom.intensity.value = 0.62f;
-            bloom.scatter.value = 0.58f;
+            bloom.threshold.value = 1.18f;
+            bloom.intensity.value = 0.52f;
+            bloom.scatter.value = 0.55f;
             bloom.highQualityFiltering.value = true;
 
             var vignette = profile.Add<Vignette>(true);
@@ -1061,7 +1217,7 @@ namespace DeepOrbitValidation
             var camera = cameraGo.AddComponent<Camera>();
             camera.fieldOfView = fov;
             camera.nearClipPlane = 0.05f;
-            camera.farClipPlane = 2000f;
+            camera.farClipPlane = 2600f;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.0015f, 0.0025f, 0.006f, 1.0f);
             camera.allowHDR = true;

@@ -180,7 +180,12 @@ divided gray/ivory outer plates, ribs, rim, asymmetric service pockets
 and buttresses outside the ochre armor. The current camera, inner
 geometry and lights are retained. 38/38 strict and 36/36 regression
 tests pass. See `production/asset-review-cloud-reference02-context.md`.
-A full irregular surrounding station bulkhead is still separate.
+The next exterior bulkhead pass adds continuous raked boundary beams,
+full-height backing cheeks, trim, segmented access panels and an
+asymmetric conduit. 38/38 strict and 37/37 regression passed. See
+`production/asset-review-cloud-reference02-bulkhead.md`.
+The full irregular station architecture and final material/Unity
+integration remain separate.
 
 ## Immediate next independent work
 

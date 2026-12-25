@@ -89,6 +89,22 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
         self.assertTrue(any(k.startswith("context_service_left") for k in context))
         self.assertTrue(any(k.startswith("context_service_right") for k in context))
 
+    def test_bulkhead_cheeks_are_continuous_and_asymmetric(self):
+        # Actual export must have two long outer supports and separate trim,
+        # access covers, and a conduit rather than floating isolated tabs.
+        for side in ("left", "right"):
+            base = self.scene[f"context_bulkhead_{side}"]
+            beam = self.scene[f"context_bulkhead_{side}_beam"]
+            trim = self.scene[f"context_bulkhead_{side}_trim"]
+            for points in (base, beam, trim):
+                lo, hi = bounds(points)
+                self.assertGreater(hi[1]-lo[1],6.5)
+                self.assertTrue(all(math.hypot(v[0],v[1])>3.06 for v in points))
+            self.assertGreater(bounds(beam)[1][0]-bounds(beam)[0][0],1.0)
+        self.assertEqual(sum(k.startswith("context_bulkhead_access_") for k in self.scene),6)
+        self.assertEqual(sum(k.startswith("context_bulkhead_divider_") for k in self.scene),12)
+        self.assertIn("context_bulkhead_left_conduit",self.scene)
+
     def test_mouth_lenses_follow_inner_annulus(self):
         housings = [k for k in self.scene if k.startswith("band_strip_housing_")]
         lenses = [k for k in self.scene if k.startswith("band_strip_lens_")]

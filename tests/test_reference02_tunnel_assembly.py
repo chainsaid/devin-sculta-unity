@@ -72,11 +72,30 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                         self.assertAlmostEqual(actual_bound[i], local_bound[i]+offset,
                                                places=4, msg=target)
         extra = set(self.scene) - expected_names
-        self.assertEqual(len(extra), 560)
+        self.assertEqual(len(extra), 632)
         self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_")) for k in extra))
         self.assertEqual(len(expected_names), 1854)
         self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
         self.assertNotIn("mouth__damage_hanging_red_cable", self.scene)
+
+    def test_expanded_service_routes_are_layered_and_leave_center_clear(self):
+        traces = {k: v for k,v in self.scene.items() if k.startswith("harness_fine_")}
+        self.assertEqual(len(traces), 26)
+        self.assertEqual(sum(k.startswith("harness_route_clip_") for k in self.scene),23)
+        self.assertEqual(sum(k.startswith("harness_anchor_") for k in self.scene),23)
+        # Each routed cable has its own real 3-D path, not a surface decal.
+        self.assertTrue(all(len(v) > 100 for v in traces.values()))
+        for name, points in traces.items():
+            for x,z,minus_y in points:
+                self.assertLess(math.hypot(x,z), 2.47, name)
+                self.assertGreater(-minus_y,-.38, name)
+                self.assertLess(-minus_y,8.82, name)
+                self.assertFalse(abs(x)<.68 and -.84<z<1.26, name)
+        self.assertTrue(any(max(v[2] for v in p)-min(v[2] for v in p)>3.2
+                            for p in traces.values()))
+        self.assertTrue(any(k.startswith("harness_fine_left_") for k in traces))
+        self.assertTrue(any(k.startswith("harness_fine_right_") for k in traces))
+        self.assertTrue(any(k.startswith("harness_fine_crown_") for k in traces))
 
     def test_module_splices_and_gate_alignment(self):
         # glTF coordinates: X, source Z, -source Y.

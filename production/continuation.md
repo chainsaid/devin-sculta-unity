@@ -135,9 +135,15 @@ liner and an independent Embree environmental preview with neutral
 foreground, warmer rear lighting, localized radial steel grime and
 bounded dust scattering. See
 `production/asset-review-cloud-reference02-atmosphere.md`.
-No native asset geometry changed in this environmental pass. The
-remaining major tunnel gap is finer irregular cable trajectories and
-surface detail; full cockpit/hull integration is still separate.
+The next assembly-local geometry pass adds 26 distinct small-gauge
+routed NURBS strands, 23 mounting clips and 23 supporting feet, while
+subduing the two heavy foreground lines. 38/38 masters and 30/30
+regression tests pass; approach and mouth same-camera Embree comparisons
+verify increased depth and cable grouping. See
+`production/asset-review-cloud-reference02-fine-harness.md`.
+The remaining major tunnel gaps are the finer exposed metal cage,
+irregular surface damage and suspended hardware; full cockpit/hull
+integration is still separate.
 
 ## Immediate next independent work
 

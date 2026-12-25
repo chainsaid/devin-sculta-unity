@@ -72,7 +72,7 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                         self.assertAlmostEqual(actual_bound[i], local_bound[i]+offset,
                                                places=4, msg=target)
         extra = set(self.scene) - expected_names
-        self.assertEqual(len(extra - {k for k in extra if k.startswith("context_")}), 1035)
+        self.assertEqual(len(extra - {k for k in extra if k.startswith("context_")}), 1075)
         self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_", "cage_", "context_")) for k in extra))
         self.assertEqual(len(expected_names), 1770)
         self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
@@ -321,7 +321,8 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
         self.assertGreater(hi[2],5.55)
         self.assertLess(hi[1],-.86)
         self.assertGreater(lo[0],-1.61)
-        self.assertLess(hi[0],1.61)
+        self.assertLess(hi[0],.86)
+        self.assertGreater(lo[0],-.86)
         plates=[k for k in self.scene if k.startswith("walk_forecourt_plate_")]
         self.assertEqual(len(plates),12)
         for p in plates:
@@ -332,6 +333,20 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
             a,b=bounds(self.scene[f"walk_forecourt_edge_{side}"])
             self.assertGreater(b[2]-a[2],4.7)
             self.assertTrue(a[0]>.63 if side=="right" else b[0]<-.63)
+
+    def test_forecourt_has_layered_near_sill_without_blocking_distant_view(self):
+        lo,hi=bounds(self.scene["walk_forecourt_sill_center"])
+        self.assertLess(lo[0],-.45)
+        self.assertGreater(hi[0],.45)
+        self.assertTrue(-.60<hi[1]<-.40)
+        self.assertTrue(5.55<lo[2]<hi[2]<5.95)
+        for side in ("left","right"):
+            a,b=bounds(self.scene[f"walk_forecourt_sill_{side}"])
+            self.assertLess(b[1],hi[1]+.01)
+            self.assertGreater(b[0]-a[0],.65)
+        self.assertEqual(sum(k.startswith("walk_forecourt_sill_bolt_") for k in self.scene),8)
+        self.assertEqual(sum(k.startswith("walk_forecourt_sill_lens_") for k in self.scene),3)
+        self.assertEqual(sum(k.startswith("walk_forecourt_deck_stud_") for k in self.scene),24)
 
     def test_endframe_has_real_openings_and_layered_recess_depth(self):
         points=self.scene["bridge_gate_bulkhead"]

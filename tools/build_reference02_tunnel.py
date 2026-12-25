@@ -23,7 +23,7 @@ FUNCTION = re.compile(r"^def\s+([A-Za-z_]\w*)\(")
 TOKENS = re.compile(r'(?:"(?:[^"\\]|\\.)*"|\#.*$|[A-Za-z_]\w*)', re.M)
 INSTANCE = re.compile(r"^([A-Za-z_]\w*)\s*=\s*inst\(")
 # All current named solid assignments begin with one of these native calls.
-SOLID_START = re.compile(r"^(?:box|cyl|cone|sphere|pipe|torus|tube|sheet|union|intersect|cut|lathe|extrude|sweep|hull|far_ring_panel|text3d)\s*\(")
+SOLID_START = re.compile(r"^(?:box|cyl|cone|sphere|pipe|torus|tube|sheet|union|intersect|cut|lathe|extrude|sweep|hull|far_ring_panel|text3d|ring_panel|arc_strip|torn_ring_sheet|radial_beam|face_beacon|skin|arc_lamp)\s*\(")
 
 
 def statements(text: str) -> list[str]:
@@ -81,6 +81,12 @@ def module_source(module: dict) -> str:
         raise ValueError(f"Invalid module id: {prefix}")
     source = ASSETS / (module["asset"] + ".sculta")
     code = statements(source.read_text())
+    omitted = set(module.get("omit_parts", []))
+    if omitted:
+        present = {m[1] for line in code if (m := ASSIGN.match(line))}
+        if not omitted <= present:
+            raise ValueError(f"Unknown excluded parts in {prefix}: {omitted-present}")
+        code = [line for line in code if not ((m := ASSIGN.match(line)) and m[1] in omitted)]
     if module.get("subset") == "transfer_deck":
         # Include original scalar/material definitions plus exact original
         # phase-3 deck parts, omitting all shell, liner, floor and wall geometry.
@@ -133,7 +139,9 @@ def build(out: Path, previews: bool = True) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     script = out / "reference02_tunnel.sculta"
     pieces = ['units("m")'] + [module_source(module) for module in recipe["modules"]]
-    pieces.append((RECIPE.parent / recipe["local_adapter"]).read_text())
+    for adapter in recipe.get("local_adapters", [recipe.get("local_adapter")]):
+        if adapter:
+            pieces.append((RECIPE.parent / adapter).read_text())
     script.write_text("\n\n".join(pieces) + "\n")
     with (out / "reference02_tunnel.log").open("w") as log:
         subprocess.run(["sculta", "eval", "--strict", "--scene", "--out",

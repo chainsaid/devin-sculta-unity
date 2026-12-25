@@ -34,12 +34,12 @@ class Reference02LookdevTests(unittest.TestCase):
     def test_exact_native_mesh_and_material_counts(self):
         import numpy as np
         vertices, normals, triangles, ids, materials, lights = self.data
-        self.assertEqual(len(triangles), 100480)
-        self.assertEqual(len(vertices), 148141)
+        self.assertEqual(len(triangles), 115624)
+        self.assertEqual(len(vertices), 164955)
         self.assertEqual(len(vertices), len(normals))
         self.assertEqual(len(ids), len(triangles))
-        self.assertEqual(len(materials), 164)
-        self.assertEqual(len(lights), 165)
+        self.assertEqual(len(materials), 236)
+        self.assertEqual(len(lights), 141)
         self.assertTrue(np.isfinite(vertices).all())
         self.assertTrue(np.isfinite(normals).all())
         self.assertLess(int(triangles.max()), len(vertices))

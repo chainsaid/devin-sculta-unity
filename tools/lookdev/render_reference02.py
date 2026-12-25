@@ -175,8 +175,14 @@ def render(args):
                            *source_point(cam["up"]),cam["fov_y_degrees"]],dtype=np.float32)
         rgb=np.zeros((height,width,3),np.float32)
         start=monotonic()
+        extra = settings["views"][view].get("additional_lights", [])
+        view_lights = lights
+        if extra:
+            view_lights = np.ascontiguousarray(np.concatenate([lights, np.asarray([
+                [*source_point(l["position"]),*l["color"],l["power"],l["radius"],l["range"]]
+                for l in extra], dtype=np.float32)]))
         result=lib.render_reference02(verts,norms,len(verts),tris,matids,len(tris),
-            mats,lights,len(lights),camera,width,height,args.samples,args.ao,rgb)
+            mats,view_lights,len(view_lights),camera,width,height,args.samples,args.ao,rgb)
         if result != 0 or not np.isfinite(rgb).all() or rgb.max()<=0:
             raise RuntimeError(f"Embree failed: status={result}")
         print(f"{view}: {width}x{height}, {args.samples} spp, {args.ao} AO, {monotonic()-start:.2f}s; range {rgb.min():.4f}..{rgb.max():.4f}",flush=True)

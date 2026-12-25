@@ -1,0 +1,23 @@
+# Scene-local asymmetric draped service cables, source metres, +Y inward.
+# Connect several pitches visibly without putting decorative clutter in the
+# central transfer deck. Branches taper in diameter and cluster at real mounts.
+harness_left_gold=tube(nurbs([(-1.42,0.15,1.79),(-1.57,0.27,1.54),(-1.70,0.40,1.13),(-1.74,0.51,0.71),(-1.80,0.74,0.21),(-1.89,1.05,-0.27),(-1.89,1.38,-0.59),(-1.74,1.70,-0.81),(-1.54,1.97,-1.08)],degree=3,segs=40),r=0.022)
+  | mat("harness_aged_gold",color=(0.61,0.34,0.045),metallic=0.16,roughness=0.73)
+  | group("reference02/harness/left")
+harness_left_black=tube(nurbs([(-1.47,0.18,1.78),(-1.61,0.31,1.50),(-1.73,0.43,1.12),(-1.78,0.57,0.68),(-1.86,0.82,0.18),(-1.95,1.05,-0.30),(-1.98,1.39,-0.58),(-1.83,1.70,-0.80),(-1.68,1.99,-1.12)],degree=3,segs=40),r=0.012)
+  | mat("harness_dark_rubber",color=(0.033,0.038,0.039),metallic=0.04,roughness=0.83)
+  | group("reference02/harness/left")
+harness_left_branch=tube(nurbs([(-1.81,0.77,0.20),(-1.76,0.92,-0.09),(-1.64,1.05,-0.45),(-1.56,1.20,-0.70),(-1.51,1.30,-0.76)],degree=3,segs=40),r=0.010)
+  | mat("harness_old_red",color=(0.38,0.072,0.042),metallic=0.08,roughness=0.78)
+  | group("reference02/harness/left")
+# Right lower loop hangs between structural ribs and the wall.
+harness_right_copper=tube(nurbs([(2.17,1.98,0.75),(2.02,2.22,0.37),(1.84,2.45,-0.11),(1.75,2.77,-0.55),(1.77,3.13,-0.80),(1.90,3.44,-0.62),(2.08,3.70,-0.27),(2.17,3.86,0.13)],degree=3,segs=40),r=0.023)
+  | mat("harness_aged_copper",color=(0.48,0.24,0.091),metallic=0.53,roughness=0.60)
+  | group("reference02/harness/right")
+harness_right_thin=tube(nurbs([(2.20,2.00,0.73),(2.11,2.20,0.32),(1.93,2.49,-0.19),(1.85,2.80,-0.62),(1.94,3.17,-0.85),(2.07,3.46,-0.54),(2.13,3.73,-0.19)],degree=3,segs=40),r=0.012)
+  | mat("harness_dark_rubber",color=(0.033,0.038,0.039),metallic=0.04,roughness=0.83)
+  | group("reference02/harness/right")
+# Repeated ties are actual small clamps with distinct orientation.
+_harness_tie=box(0.105,0.075,0.068) | bevel(all,0.007,segs=1)
+  | mat("harness_clamp_steel",color=(0.12,0.14,0.14),metallic=0.78,roughness=0.49)
+harness_ties=inst(_harness_tie,at=[(-1.4450,0.1650,1.7850),(-1.7310,0.4698,0.9396),(-1.8286,0.7698,0.2278),(-1.9210,1.2013,-0.4122),(-1.6100,1.9800,-1.1000),(2.1850,1.9900,0.7400),(1.8657,2.5759,-0.2837),(1.8601,3.1146,-0.7274),(2.1500,3.7950,-0.0300)],rot=[(0,0,0),(0,20,0),(0,10,0),(0,-20,0),(0,15,0),(0,0,0),(0,25,0),(0,-18,0),(0,5,0)],name="harness_tie",group="reference02/harness/anchors")

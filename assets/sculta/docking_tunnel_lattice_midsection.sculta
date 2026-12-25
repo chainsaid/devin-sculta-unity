@@ -1,0 +1,119 @@
+# Deep Orbit — exposed structural frame tunnel, Reference 02.
+# Metres, Z up. Art-directed replacement for ONE 0.98 m plain tile.
+# Same splice planes/radii; the separate phase-3 transfer deck fits unchanged.
+# The actual pressure backing remains whole, but the cosmetic liner is
+# discontinuous: individual skins, dark recessed bays and open metal frames.
+units("m")
+ivory=(0.53,0.55,0.51)
+gray=(0.36,0.39,0.37)
+dark=(0.085,0.10,0.105)
+steel=(0.30,0.32,0.31)
+bright=(0.48,0.50,0.48)
+rubber=(0.025,0.030,0.032)
+ochre=(0.71,0.42,0.065)
+copper=(0.49,0.23,0.065)
+red=(0.32,0.045,0.032)
+
+# Protected external envelope and dark internal pressure backing.
+lattice_pressure_back=pipe(2.62,2.48,0.76,segs=24) | rot(90,0,0)
+  | mat("lattice_pressure_ivory",color=ivory,metallic=0.25,roughness=0.65)
+  | mat("lattice_recess_back",color=(0.075,0.082,0.08),metallic=0.68,roughness=0.57,faces="bore")
+  | group("lattice/shell")
+lattice_front_splice=pipe(2.70,2.38,0.110,segs=24) | rot(90,0,0) | move(0,-0.435,0)
+  | mat("lattice_splice_steel",color=steel,metallic=0.79,roughness=0.43)
+  | group("lattice/interfaces")
+lattice_rear_splice=pipe(2.70,2.38,0.110,segs=24) | rot(90,0,0) | move(0,0.435,0)
+  | mat("lattice_splice_steel",color=steel,metallic=0.79,roughness=0.43)
+  | group("lattice/interfaces")
+_collar=pipe(2.69,2.60,0.09,segs=24) | rot(90,0,0)
+  | mat("lattice_collar_ochre",color=ochre,metallic=0.16,roughness=0.64)
+collars=inst(_collar,at=[(0,-0.335,0),(0,0.335,0)],name="lattice_collar",group="lattice/interfaces")
+_gasket=pipe(2.415,2.335,0.045,segs=24) | rot(90,0,0)
+  | mat("lattice_rubber",color=rubber,metallic=0,roughness=0.82)
+gaskets=inst(_gasket,at=[(0,-0.46,0),(0,0.46,0)],name="lattice_gasket",group="lattice/interfaces")
+_bolt=cyl(0.021,0.03,segs=12,axis=y)
+  | mat("lattice_fastener",color=(0.13,0.14,0.13),metallic=0.85,roughness=0.4)
+splice_bolts=inst(_bolt,at=[(2.54*cos(2*pi*i/20),-0.46,2.54*sin(2*pi*i/20)) for i in range(20)]+[(2.54*cos(2*pi*i/20),0.46,2.54*sin(2*pi*i/20)) for i in range(20)],name="lattice_splice_bolt",group="lattice/interfaces/fasteners")
+
+# Real circumferential inner hoops and radial webs, not bands painted on the liner.
+_hoop=pipe(2.465,2.305,0.075,segs=24) | rot(90,0,0)
+  | mat("lattice_hoop_steel",color=steel,metallic=0.72,roughness=0.43)
+hoops=inst(_hoop,at=[(0,-0.267,0),(0,0.267,0)],name="lattice_hoop",group="lattice/frame")
+_middle_skin_hoop=pipe(2.45,2.37,0.045,segs=24) | rot(90,0,0)
+  | mat("lattice_middle_hoop",color=dark,metallic=0.78,roughness=0.43)
+middle_hoops=inst(_middle_skin_hoop,at=[(0,0,0)],name="lattice_middle_hoop",group="lattice/frame")
+_web=box(0.16,0.82,0.062) | bevel(all,0.006,segs=1)
+  | mat("lattice_web_steel",color=(0.22,0.24,0.23),metallic=0.76,roughness=0.47)
+web_angles=[15*i for i in range(24)]
+longitudinal_webs=inst(_web,at=[(2.39*cos(a*pi/180),0,2.39*sin(a*pi/180)) for a in web_angles],rot=[(0,-a,0) for a in web_angles],name="lattice_web",group="lattice/frame")
+_web_cap=box(0.045,0.54,0.11) | bevel(all,0.004,segs=1)
+  | mat("lattice_wear_cap",color=(0.39,0.40,0.38),metallic=0.85,roughness=0.4)
+cap_angles=[0,30,60,120,150,180,240,270,300,330]
+web_caps=inst(_web_cap,at=[(2.303*cos(a*pi/180),0,2.303*sin(a*pi/180)) for a in cap_angles],rot=[(0,-a,0) for a in cap_angles],name="lattice_web_cap",group="lattice/frame")
+# Bolted gussets reinforce the panel grid at the front and rear inner hoops.
+_gusset=box(0.065,0.15,0.13) | bevel(all,0.008,segs=1)
+  | mat("lattice_gusset_steel",color=(0.30,0.31,0.29),metallic=0.78,roughness=0.43)
+gussets=inst(_gusset,at=[(2.36*cos(a*pi/180),-0.265,2.36*sin(a*pi/180)) for a in cap_angles]+[(2.36*cos(a*pi/180),0.265,2.36*sin(a*pi/180)) for a in cap_angles],rot=[(0,-a,0) for a in cap_angles]+[(0,-a,0) for a in cap_angles],name="lattice_gusset",group="lattice/frame/gussets")
+
+# Individual curved cladding leaves. Dimensions vary across two axial rows,
+# deliberately leaving exposed dark structure in several different sectors.
+def skin(a0,a1,y0,y1,r,t)=sheet([
+  [(r*cos((a0+(a1-a0)*j/4)*pi/180),y0,r*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)],
+  [(r*cos((a0+(a1-a0)*j/4)*pi/180),y1,r*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)]
+],t=t)
+_skin_short=skin(-5.7,5.7,-0.207,-0.045,2.415,0.035)
+  | mat("lattice_skin_gray",color=gray,metallic=0.35,roughness=0.62)
+_skin_long=skin(-5.6,5.6,0.034,0.207,2.415,0.035)
+  | mat("lattice_skin_ivory",color=ivory,metallic=0.30,roughness=0.61)
+_skin_patch=skin(-5.0,5.0,-0.205,0.21,2.415,0.035)
+  | mat("lattice_skin_patch",color=(0.28,0.31,0.30),metallic=0.47,roughness=0.65)
+short_angles=[7.5,37.5,52.5,82.5,112.5,127.5,172.5,187.5,217.5,247.5,277.5,307.5,337.5]
+long_angles=[7.5,22.5,67.5,97.5,127.5,157.5,187.5,232.5,247.5,277.5,322.5]
+patch_angles=[142.5,202.5,292.5]
+skins_front=inst(_skin_short,at=[(0,0,0) for a in short_angles],rot=[(0,-a,0) for a in short_angles],name="lattice_skin_short",group="lattice/cladding/front")
+skins_rear=inst(_skin_long,at=[(0,0,0) for a in long_angles],rot=[(0,-a,0) for a in long_angles],name="lattice_skin_long",group="lattice/cladding/rear")
+skins_patch=inst(_skin_patch,at=[(0,0,0) for a in patch_angles],rot=[(0,-a,0) for a in patch_angles],name="lattice_skin_patch",group="lattice/cladding/full")
+# Narrow service support grids occupy several exposed recesses.
+_grill=box(0.045,0.032,0.39)
+  | mat("lattice_recess_grille",color=(0.21,0.24,0.23),metallic=0.74,roughness=0.51)
+grill_angles=[22.5,67.5,97.5,157.5,232.5,322.5]
+grille_front=inst(_grill,at=[(2.43*cos(a*pi/180),-0.14,2.43*sin(a*pi/180)) for a in grill_angles],rot=[(0,-a,0) for a in grill_angles],name="lattice_recess_grille_front",group="lattice/cladding/open")
+grille_rear=inst(_grill,at=[(2.43*cos(a*pi/180),0.14,2.43*sin(a*pi/180)) for a in [37.5,82.5,112.5,172.5,217.5,337.5]],rot=[(0,-a,0) for a in [37.5,82.5,112.5,172.5,217.5,337.5]],name="lattice_recess_grille_rear",group="lattice/cladding/open")
+# Crossed metal stays give a visible open skeletal bay, several are omitted.
+_diag_a=tube([(2.365,-0.220,0),(2.365,0.220,0.33)],r=0.022)
+  | mat("lattice_cross_stay",color=(0.24,0.26,0.24),metallic=0.80,roughness=0.40)
+_diag_b=tube([(2.365,0.220,0),(2.365,-0.220,0.33)],r=0.022)
+  | mat("lattice_cross_stay",color=(0.24,0.26,0.24),metallic=0.80,roughness=0.40)
+diagonal_stays_a=inst(_diag_a,at=[(0,0,0) for a in [30,105,180,255,315]],rot=[(0,-a,0) for a in [30,105,180,255,315]],name="lattice_diag_a",group="lattice/frame/stays")
+diagonal_stays_b=inst(_diag_b,at=[(0,0,0) for a in [60,135,210,285]],rot=[(0,-a,0) for a in [60,135,210,285]],name="lattice_diag_b",group="lattice/frame/stays")
+# Tangential arc practicals on the forward hoop face. Unlike radial dots, these
+# read as spaced bright circumferential strips in the reference composition.
+def arc_lamp(r0,r1,a0,a1,y,t)=sheet([
+  [(r0*cos((a0+(a1-a0)*j/6)*pi/180),y,r0*sin((a0+(a1-a0)*j/6)*pi/180)) for j in range(7)],
+  [(r1*cos((a0+(a1-a0)*j/6)*pi/180),y,r1*sin((a0+(a1-a0)*j/6)*pi/180)) for j in range(7)]
+],t=t)
+_lamp=arc_lamp(2.26,2.37,-6.1,6.1,-0.308,0.065)
+  | mat("lattice_lamp_housing",color=(0.10,0.11,0.11),metallic=0.70,roughness=0.46)
+_lens=arc_lamp(2.285,2.338,-5.0,5.0,-0.352,0.021)
+  | mat("lattice_lens_cold",color=(0.78,0.90,1.0),metallic=0,roughness=0.19,emissive=(0.55,0.80,1.0),emissive_strength=2.2)
+lamp_angles=[10,50,88,132,170,210,252,290,330]
+lens_angles=[10,50,88,132,170,210,290,330]
+lamp_housings=inst(_lamp,at=[(0,0,0) for a in lamp_angles],rot=[(0,-a,0) for a in lamp_angles],name="lattice_arc_housing",group="lattice/lighting")
+lamp_lenses=inst(_lens,at=[(0,0,0) for a in lens_angles],rot=[(0,-a,0) for a in lens_angles],name="lattice_arc_lens",group="lattice/lighting")
+# Small utility plate and two genuine pipe runs, deliberately asymmetric.
+lattice_service_plate=box(0.105,0.37,0.45) | rot(0,-155,0) | move(-2.08,0.045,0.97)
+  | mat("lattice_service_plate",color=(0.35,0.37,0.34),metallic=0.48,roughness=0.63)
+  | group("lattice/services")
+lattice_red_line=tube([(-2.08,-0.39,-0.80),(-2.14,-0.12,-0.77),(-2.17,0.19,-0.73),(-2.16,0.39,-0.70)],r=0.034)
+  | mat("lattice_pipe_red",color=red,metallic=0.10,roughness=0.74)
+  | group("lattice/services")
+lattice_copper_line=tube([(1.94,-0.39,-1.15),(1.98,-0.08,-1.14),(2.02,0.21,-1.11),(2.03,0.39,-1.09)],r=0.026)
+  | mat("lattice_pipe_copper",color=copper,metallic=0.69,roughness=0.52)
+  | group("lattice/services")
+# Preserve lower guide system datum; elevated transfer-deck overlay is separate.
+lattice_floor=box(0.84,0.90,0.095,at=(0,0,-2.25))
+  | mat("lattice_floor_steel",color=(0.14,0.16,0.15),metallic=0.70,roughness=0.53)
+  | group("lattice/lower_track")
+_lower_rail=box(0.052,0.88,0.070) | bevel(all,0.004,segs=1)
+  | mat("lattice_collar_ochre",color=ochre,metallic=0.16,roughness=0.64)
+lower_rails=inst(_lower_rail,at=[(-0.325,0,-2.105),(0.325,0,-2.105)],name="lattice_lower_rail",group="lattice/lower_track")

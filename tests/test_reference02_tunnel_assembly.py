@@ -44,7 +44,7 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
             subset = module.get("subset")
             source = self.masters[module["asset"]]
             for name, points in source.items():
-                if subset and "transfer_" not in name:
+                if (subset and "transfer_" not in name) or name in module.get("omit_parts", []):
                     continue
                 target = module["id"] + "__" + name
                 expected_names.add(target)
@@ -56,24 +56,28 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                         self.assertAlmostEqual(actual_bound[i], local_bound[i]+offset,
                                                places=4, msg=target)
         extra = set(self.scene) - expected_names
-        self.assertEqual(len(extra), 15)
-        self.assertTrue(all(k.startswith("bridge_") for k in extra))
-        self.assertEqual(len(expected_names), 2066)
+        self.assertEqual(len(extra), 29)
+        self.assertTrue(all(k.startswith(("bridge_", "harness_")) for k in extra))
+        self.assertEqual(len(expected_names), 2176)
+        self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
+        self.assertNotIn("mouth__damage_hanging_red_cable", self.scene)
 
     def test_module_splices_and_gate_alignment(self):
         # glTF coordinates: X, source Z, -source Y.
         limits = [
-            ("plain_01__front_splice_frame", "plain_01__rear_splice_frame", 0.0, 0.98),
+            ("lattice_01__lattice_front_splice", "lattice_01__lattice_rear_splice", 0.0, 0.98),
             ("peeled__peeled_front_splice", "peeled__peeled_rear_splice", 0.98, 2.94),
-            ("plain_04__front_splice_frame", "plain_04__rear_splice_frame", 2.94, 3.92),
+            ("lattice_04__lattice_front_splice", "lattice_04__lattice_rear_splice", 2.94, 3.92),
             ("bay__bay_front_splice", "bay__bay_rear_splice", 3.92, 5.88),
-            ("plain_07__front_splice_frame", "plain_07__rear_splice_frame", 5.88, 6.86),
+            ("lattice_07__lattice_front_splice", "lattice_07__lattice_rear_splice", 5.88, 6.86),
             ("plain_08__front_splice_frame", "plain_08__rear_splice_frame", 6.86, 7.84),
             ("plain_09__front_splice_frame", "plain_09__rear_splice_frame", 7.84, 8.82),
         ]
         for front, rear, y0, y1 in limits:
             self.assertAlmostEqual(bounds(self.scene[front])[1][2], -y0, places=4)
             self.assertAlmostEqual(bounds(self.scene[rear])[0][2], -y1, places=4)
+        self.assertAlmostEqual(bounds(self.scene["mouth__rear_interface_flange"])[0][2],
+                               0.0, places=4)
         self.assertAlmostEqual(bounds(self.scene["gate__far_interface_ring"])[1][2],
                                -8.82, places=4)
         self.assertAlmostEqual(bounds(self.scene["gate__throat_left_wall"])[0][2],
@@ -82,7 +86,9 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                                -9.83, places=4)
 
     def test_deck_continuity_and_bridge(self):
-        for name in ["plain_01__mid_transfer_deck_guide_rail_0",
+        for name in ["latticedeck_01__mid_transfer_deck_guide_rail_0",
+                     "latticedeck_04__mid_transfer_deck_guide_rail_0",
+                     "latticedeck_07__mid_transfer_deck_guide_rail_0",
                      "peeled__peel_deck_rail_0", "baydeck_05__mid_transfer_deck_guide_rail_0",
                      "baydeck_06__mid_transfer_deck_guide_rail_0", "plain_09__mid_transfer_deck_guide_rail_0"]:
             self.assertAlmostEqual(bounds(self.scene[name])[1][1], -0.773, places=4)

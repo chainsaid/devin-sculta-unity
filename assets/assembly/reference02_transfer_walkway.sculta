@@ -46,8 +46,11 @@ _walk_border=box(0.13,0.478,0.042)
   | mat("walk_border_dark_steel",color=(0.21,0.23,0.23),metallic=0.77,roughness=0.56)
 walk_borders=inst(_walk_border,at=[(-0.613,0.245+0.49*i,-0.875) for i in range(18)]+[(0.613,0.245+0.49*i,-0.875) for i in range(18)],name="walk_border",group="reference02/walkway/borders")
 _walk_center_a=box(0.534,0.468,0.038) | bevel(all,0.005,segs=1)
+  | cut(box(0.350,0.298,0.014,at=(0,0,0.023)))
   | mat("walk_plate_aged_a",color=(0.37,0.39,0.38),metallic=0.73,roughness=0.57)
 _walk_center_b=box(0.534,0.468,0.038) | bevel(all,0.005,segs=1)
+  | cut(box(0.391,0.158,0.020,at=(0,0.083,0.024)))
+  | cut(box(0.391,0.110,0.020,at=(0,-0.089,0.024)))
   | mat("walk_plate_aged_b",color=(0.29,0.32,0.32),metallic=0.72,roughness=0.61)
 _walk_center_c=box(0.534,0.468,0.038) | bevel(all,0.005,segs=1)
   | mat("walk_plate_aged_c",color=(0.42,0.43,0.41),metallic=0.72,roughness=0.54)
@@ -60,8 +63,8 @@ walk_right_dark=inst(_walk_center_b,at=[(0.274,0.245+0.49*i,-0.873) for i in [2,
 walk_right_repair=inst(_walk_center_c,at=[(0.274,0.245+0.49*i,-0.873) for i in [7,12]],name="walk_right_repair_plate",group="reference02/walkway/plating")
 # Narrow worn guide strips shifted toward the outer sides. Upper surface
 # remains at the prior Z=-0.773m datum; the color is no longer vivid gold.
-_walk_edge_guide=box(0.042,0.466,0.054) | bevel(all,0.004,segs=1)
-  | mat("walk_edge_guide_worn",color=(0.43,0.31,0.10),metallic=0.45,roughness=0.60)
+_walk_edge_guide=box(0.028,0.466,0.054) | bevel(all,0.004,segs=1)
+  | mat("walk_edge_guide_worn",color=(0.26,0.205,0.10),metallic=0.45,roughness=0.60)
 walk_edge_guides=inst(_walk_edge_guide,at=[(-0.565,0.245+0.49*i,-0.800) for i in range(18)]+[(0.565,0.245+0.49*i,-0.800) for i in range(18)],name="walk_edge_guide",group="reference02/walkway/guides")
 _walk_guide_seat=box(0.061,0.466,0.028) | bevel(all,0.003,segs=1)
   | mat("walk_border_dark_steel",color=(0.21,0.23,0.23),metallic=0.77,roughness=0.56)
@@ -72,11 +75,11 @@ walk_entry_guide_seat_left=tube([(-0.66,-0.75,-0.84),(-0.64,-0.40,-0.84),(-0.565
 walk_entry_guide_seat_right=tube([(0.66,-0.75,-0.84),(0.64,-0.40,-0.84),(0.565,0.006,-0.84)],r=0.014)
   | mat("walk_border_dark_steel",color=(0.21,0.23,0.23),metallic=0.77,roughness=0.56)
   | group("reference02/walkway/guides")
-walk_entry_guide_left=tube([(-0.66,-0.75,-0.800),(-0.64,-0.40,-0.800),(-0.565,0.006,-0.800)],r=0.027)
-  | mat("walk_edge_guide_worn",color=(0.43,0.31,0.10),metallic=0.45,roughness=0.60)
+walk_entry_guide_left=tube([(-0.66,-0.75,-0.800),(-0.64,-0.40,-0.800),(-0.565,0.006,-0.800)],r=0.018)
+  | mat("walk_edge_guide_worn",color=(0.26,0.205,0.10),metallic=0.45,roughness=0.60)
   | group("reference02/walkway/guides")
-walk_entry_guide_right=tube([(0.66,-0.75,-0.800),(0.64,-0.40,-0.800),(0.565,0.006,-0.800)],r=0.027)
-  | mat("walk_edge_guide_worn",color=(0.43,0.31,0.10),metallic=0.45,roughness=0.60)
+walk_entry_guide_right=tube([(0.66,-0.75,-0.800),(0.64,-0.40,-0.800),(0.565,0.006,-0.800)],r=0.018)
+  | mat("walk_edge_guide_worn",color=(0.26,0.205,0.10),metallic=0.45,roughness=0.60)
   | group("reference02/walkway/guides")
 # Slender actual frame beams under flared front threshold, tucked outside
 # the center line rather than adding an unrelated second walkway.
@@ -96,3 +99,34 @@ walk_access_covers=inst(_walk_access_cover,at=[(-0.29,0.31,-0.844),(0.29,2.77,-0
 _walk_threshold_bar=box(0.23,0.018,0.018)
   | mat("walk_border_dark_steel",color=(0.21,0.23,0.23),metallic=0.77,roughness=0.56)
 walk_threshold_bars=inst(_walk_threshold_bar,at=[(-0.68,-0.69+0.07*i,-0.840) for i in range(7)]+[(0.68,-0.69+0.07*i,-0.840) for i in range(7)],name="walk_threshold_bar",group="reference02/walkway/threshold")
+
+
+# Layered lower service galleries: thin outboard cap rails attached to
+# transverse seats, partial cable-tray spans over the open lower tube.
+# They read as a continuous manufactured edge, not a second floor.
+_walk_side_cap=box(0.032,0.454,0.026) | bevel(all,0.003,segs=1)
+  | mat("walk_cap_worn_metal",color=(0.33,0.35,0.34),metallic=0.84,roughness=0.46)
+walk_side_caps=inst(_walk_side_cap,at=[(-0.682,0.245+0.49*i,-0.867) for i in range(18)]+[(0.682,0.245+0.49*i,-0.867) for i in range(18)],name="walk_side_cap",group="reference02/walkway/service_gallery")
+_walk_side_bracket=box(0.272,0.049,0.069) | bevel(all,0.005,segs=1)
+  | mat("walk_gallery_bracket",color=(0.17,0.19,0.18),metallic=0.85,roughness=0.55)
+walk_gallery_seats=inst(_walk_side_bracket,at=[(-0.758,0.210+0.49*i,-0.927) for i in range(18)]+[(0.758,0.210+0.49*i,-0.927) for i in range(18)],name="walk_gallery_seat",group="reference02/walkway/service_gallery")
+_walk_gallery_rail=box(0.035,0.473,0.058) | bevel(all,0.003,segs=1)
+  | mat("walk_gallery_bracket",color=(0.17,0.19,0.18),metallic=0.85,roughness=0.55)
+walk_gallery_outer_rails=inst(_walk_gallery_rail,at=[(-0.868,0.245+0.49*i,-0.916) for i in range(18)]+[(0.868,0.245+0.49*i,-0.916) for i in range(18)],name="walk_gallery_outer_rail",group="reference02/walkway/service_gallery")
+# Intermittent metal covers leave open dark spaces over exposed service ribs.
+_walk_gallery_cover=box(0.185,0.251,0.019) | bevel(all,0.003,segs=1)
+  | mat("walk_gallery_cover",color=(0.25,0.28,0.26),metallic=0.78,roughness=0.52)
+walk_gallery_left_covers=inst(_walk_gallery_cover,at=[(-0.76,0.228+0.49*i,-0.887) for i in [0,2,3,5,8,9,12,14,16]],name="walk_gallery_cover_left",group="reference02/walkway/service_gallery")
+walk_gallery_right_covers=inst(_walk_gallery_cover,at=[(0.76,0.228+0.49*i,-0.887) for i in [1,2,4,6,7,10,12,13,17]],name="walk_gallery_cover_right",group="reference02/walkway/service_gallery")
+_walk_gallery_rib=box(0.190,0.016,0.017)
+  | mat("walk_cap_worn_metal",color=(0.33,0.35,0.34),metallic=0.84,roughness=0.46)
+walk_gallery_left_ribs=inst(_walk_gallery_rib,at=[(-0.76,0.128+0.49*i,-0.886) for i in [1,4,6,7,10,11,13,15,17]]+[(-0.76,0.208+0.49*i,-0.886) for i in [1,4,6,7,10,11,13,15,17]]+ [(-0.76,0.288+0.49*i,-0.886) for i in [1,4,6,7,10,11,13,15,17]],name="walk_gallery_rib_left",group="reference02/walkway/service_gallery")
+walk_gallery_right_ribs=inst(_walk_gallery_rib,at=[(0.76,0.128+0.49*i,-0.886) for i in [0,3,5,8,9,11,14,15,16]]+[(0.76,0.208+0.49*i,-0.886) for i in [0,3,5,8,9,11,14,15,16]]+ [(0.76,0.288+0.49*i,-0.886) for i in [0,3,5,8,9,11,14,15,16]],name="walk_gallery_rib_right",group="reference02/walkway/service_gallery")
+# A few cream-white hoodless lamps near the mouth connect the viewer to
+# the existing warmer edge lamps in depth. They sit on actual side seats.
+_walk_near_beacon_base=cyl(0.039,0.050,segs=12,axis=z)
+  | mat("walk_gallery_bracket",color=(0.17,0.19,0.18),metallic=0.85,roughness=0.55)
+_walk_near_beacon_lens=cyl(0.021,0.014,segs=12,axis=z)
+  | mat("walk_deck_beacon_lens",color=(0.93,0.82,0.58),metallic=0.0,roughness=0.27,emissive=(1.0,0.69,0.31),emissive_strength=2.3)
+walk_near_beacon_bases=inst(_walk_near_beacon_base,at=[(-0.766,0.21,-0.861),(0.766,0.21,-0.861),(-0.766,1.19,-0.861),(0.766,1.68,-0.861),(-0.766,2.66,-0.861),(0.766,3.15,-0.861),(-0.766,4.13,-0.861),(0.766,4.62,-0.861)],name="walk_near_beacon_base",group="reference02/walkway/service_gallery")
+walk_near_beacon_lenses=inst(_walk_near_beacon_lens,at=[(-0.766,0.21,-0.829),(0.766,0.21,-0.829),(-0.766,1.19,-0.829),(0.766,1.68,-0.829),(-0.766,2.66,-0.829),(0.766,3.15,-0.829),(-0.766,4.13,-0.829),(0.766,4.62,-0.829)],name="walk_near_beacon_lens",group="reference02/walkway/service_gallery")

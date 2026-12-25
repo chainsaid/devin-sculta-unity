@@ -149,6 +149,14 @@ remain unchanged; 38/38 strict and 31/31 tests pass. See
 `production/asset-review-cloud-reference02-open-cage.md`. The remaining
 major gaps are irregular surface damage, more suspended hardware and
 side/underfloor details; full cockpit/hull integration is still separate.
+The next lower walkway pass uses actual recessed plates, narrow muted
+guide strips, two organized outboard service galleries, alternating
+closed covers/open ribs and low beacons with real metal support
+geometry. The Embree wear profile is refined for the lower steel surface.
+38/38 strict and 32/32 regression tests pass. See
+`production/asset-review-cloud-reference02-walkway.md`. The
+original still contains finer irregular debris and surface wear; the
+surrounding cockpit/hull scene remains a separate integration task.
 
 ## Immediate next independent work
 

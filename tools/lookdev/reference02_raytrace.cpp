@@ -159,9 +159,22 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
         float stains=noise(V{p.x*8.5f,p.y*11.f,p.z*2.9f});
         float lane=std::exp(-std::pow((std::abs(p.x)-.23f)/.19f,2.f));
         float abrasion2=sat((stride-.55f)*2.5f)*lane;
-        base=base*(.84f+.27f*stains);
-        base=mix(base,V{.29f,.31f,.31f},abrasion2*.23f);
-        roughness=std::clamp(roughness+(.5f-stains)*.25f-abrasion2*.16f,.24f,.87f);
+        // Coarse, directional traffic burnish over local dark deposit;
+        // narrower longitudinal scrape lines appear only in damaged patches.
+        float coarse=noise(p*6.2f+V{5.1f,12.8f,2.7f});
+        float flecks=noise(V{p.x*112.f,p.y*28.f,p.z*13.f});
+        float wearGroup=sat((coarse-.44f)*3.5f);
+        float streak=sat((flecks-.76f)*10.f)*wearGroup*lane;
+        float tileY=(-p.z)-.49f*std::floor((-p.z)/.49f);
+        float crossEdge=1.f-sat((std::min(tileY,.49f-tileY)-.012f)*22.f);
+        float sideEdge=1.f-sat((.267f-std::abs(std::abs(p.x)-.274f))*24.f);
+        float exposed=sat((std::max(crossEdge,sideEdge)*(.35f+.65f*noise(p*39.f))-.37f)*2.0f);
+        float deposit=sat((.53f-noise(p*5.8f+V{12,7,3}))*3.7f)*(1-.6f*lane);
+        base=base*(.78f+.32f*stains-.18f*deposit);
+        base=mix(base,V{.35f,.36f,.335f},abrasion2*.34f);
+        base=mix(base,V{.44f,.45f,.43f},std::max(streak*.42f,exposed*.43f));
+        base=mix(base,V{.104f,.073f,.045f},deposit*.24f);
+        roughness=std::clamp(roughness+(.5f-stains)*.27f-abrasion2*.20f-streak*.21f+.17f*deposit,.24f,.87f);
     }
     // Damaged pale panel profile: larger clustered torn paint patches,
     // elongated oxide traces down the hanging skin, and small exposed metal

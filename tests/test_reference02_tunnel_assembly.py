@@ -72,7 +72,7 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                         self.assertAlmostEqual(actual_bound[i], local_bound[i]+offset,
                                                places=4, msg=target)
         extra = set(self.scene) - expected_names
-        self.assertEqual(len(extra), 765)
+        self.assertEqual(len(extra), 961)
         self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_", "cage_")) for k in extra))
         self.assertEqual(len(expected_names), 1806)
         self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
@@ -223,6 +223,41 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
         # The 8 mm threshold-to-first-panel seam never produces a coplanar overlap.
         threshold_end=-bounds(self.scene["walk_entry_threshold_left_rear"])[0][2]
         self.assertAlmostEqual(.011-threshold_end,.008,places=4)
+
+    def test_walkway_recessed_panels_and_open_side_galleries(self):
+        """Inspect native GLB faces and connected outboard layers, not a decal."""
+        for side, x in (("left", -.274), ("right", .274)):
+            for kind, depth in (("plate", -.857), ("dark_plate", -.859)):
+                names=[k for k in self.scene if k.startswith(f"walk_{side}_{kind}_")]
+                self.assertTrue(names)
+                for name in names:
+                    self.assertTrue(any(abs(v[0]-x)<.20 and abs(v[1]-depth)<1e-5
+                                        for v in self.scene[name]), name)
+        caps=[k for k in self.scene if k.startswith("walk_side_cap_")]
+        seats=[k for k in self.scene if k.startswith("walk_gallery_seat_")]
+        rails=[k for k in self.scene if k.startswith("walk_gallery_outer_rail_")]
+        covers=[k for k in self.scene if k.startswith("walk_gallery_cover_")]
+        ribs=[k for k in self.scene if k.startswith("walk_gallery_rib_")]
+        self.assertEqual(tuple(map(len,(caps,seats,rails,covers,ribs))), (36,36,36,18,54))
+        def overlap(a,b):
+            alo,ahi=bounds(self.scene[a])
+            blo,bhi=bounds(self.scene[b])
+            return all(ahi[i]>=blo[i]-1e-5 and bhi[i]>=alo[i]-1e-5 for i in range(3))
+        for name in rails:
+            self.assertTrue(any(overlap(name,k) for k in seats),name)
+        for name in covers+ribs:
+            self.assertTrue(any(overlap(name,k) for k in rails),name)
+            self.assertTrue(any(overlap(name,k) for k in caps),name)
+        bases=[k for k in self.scene if k.startswith("walk_near_beacon_base_")]
+        lenses=[k for k in self.scene if k.startswith("walk_near_beacon_lens_")]
+        self.assertEqual((len(bases),len(lenses)),(8,8))
+        for name in bases:
+            self.assertTrue(any(overlap(name,k) for k in covers+ribs),name)
+        for name in lenses:
+            self.assertTrue(any(overlap(name,k) for k in bases),name)
+        for name in seats+rails+covers+ribs+bases+lenses:
+            self.assertTrue(all(abs(v[0])>.609 for v in self.scene[name]),name)
+            self.assertTrue(all(-.963<v[1]<-.820 for v in self.scene[name]),name)
 
     def test_endframe_has_real_openings_and_layered_recess_depth(self):
         points=self.scene["bridge_gate_bulkhead"]

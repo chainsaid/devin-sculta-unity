@@ -45,6 +45,20 @@ def bent_ring_fragment(r0,r1,a0,a1,y,lift,t) = sheet([
   ] for i in range(3)
 ],t=t)
 
+def cavity_chip(r0,r1,a0,a1,y,seed) = sheet([
+  [
+    ((r0+(r1-r0)*(i/2)*(0.58+0.32*abs(sin((j+1)*(seed+2)))))*cos((a0+(a1-a0)*j/4+0.10*sin((j+2)*(seed+3)))*pi/180), y+0.035*(i/2)*sin((j+2)*(seed+5)), (r0+(r1-r0)*(i/2)*(0.58+0.32*abs(sin((j+1)*(seed+2)))))*sin((a0+(a1-a0)*j/4+0.10*sin((j+2)*(seed+3)))*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=0.052)
+
+def cavity_pipe_stub(radius,y,a0,a1,dr,dy,r) = tube([
+  (radius*cos(a0*pi/180),y,radius*sin(a0*pi/180)),
+  ((radius+dr*0.45)*cos((a0+(a1-a0)*0.52)*pi/180),y+dy*0.55,(radius+dr*0.45)*sin((a0+(a1-a0)*0.52)*pi/180)),
+  ((radius+dr)*cos(a1*pi/180),y+dy,(radius+dr)*sin(a1*pi/180))
+],r=r)
+
+def front_cavity_notch(radius,angle,dr,dz,sx,sz) = box(sx,1.24,sz,at=(radius+dr,front_y,dz)) | rot(0,angle,0)
+
 def rim_panel(radius,a0,a1,y0,y1,t) = sheet([
   [
     (radius*cos((a0+(a1-a0)*j/4)*pi/180), y0+(y1-y0)*i/2, radius*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
@@ -72,14 +86,35 @@ def arc_pipe(radius,y,a0,a1,r) = tube([
 # damage pattern while still giving missing plates real backing depth.
 _front_missing_tile_cutters = [
   box(2.00,1.20,2.40,at=(50.50,front_y,0)) | rot(0,-8.90,0),
+  front_cavity_notch(50.50,-8.90,-0.92,-0.82,0.56,0.72),
+  front_cavity_notch(50.50,-8.90,0.82,0.88,0.46,0.58),
   box(2.20,1.20,4.80,at=(50.50,front_y,0)) | rot(0,0.55,0),
+  front_cavity_notch(50.50,0.55,-1.00,-1.75,0.62,0.92),
+  front_cavity_notch(50.50,0.55,0.88,1.62,0.54,0.80),
+  front_cavity_notch(50.50,0.55,-0.72,2.05,0.46,0.54),
   box(2.10,1.20,3.20,at=(50.50,front_y,0)) | rot(0,9.75,0),
+  front_cavity_notch(50.50,9.75,-0.94,-1.10,0.58,0.76),
+  front_cavity_notch(50.50,9.75,0.84,1.12,0.50,0.66),
   box(2.30,1.20,2.40,at=(53.60,front_y,0)) | rot(0,-8.90,0),
+  front_cavity_notch(53.60,-8.90,-1.02,0.78,0.58,0.70),
+  front_cavity_notch(53.60,-8.90,0.94,-0.86,0.50,0.62),
   box(2.45,1.20,4.80,at=(53.60,front_y,0)) | rot(0,0.55,0),
+  front_cavity_notch(53.60,0.55,-1.08,1.70,0.64,0.88),
+  front_cavity_notch(53.60,0.55,1.00,-1.68,0.56,0.82),
+  front_cavity_notch(53.60,0.55,0.74,2.02,0.48,0.56),
   box(2.35,1.20,3.20,at=(53.60,front_y,0)) | rot(0,9.75,0),
+  front_cavity_notch(53.60,9.75,-1.02,1.02,0.58,0.72),
+  front_cavity_notch(53.60,9.75,0.92,-1.08,0.52,0.68),
   box(2.40,1.20,2.40,at=(57.00,front_y,0)) | rot(0,-8.90,0),
+  front_cavity_notch(57.00,-8.90,-1.06,-0.76,0.60,0.72),
+  front_cavity_notch(57.00,-8.90,0.96,0.84,0.52,0.64),
   box(2.55,1.20,4.80,at=(57.00,front_y,0)) | rot(0,0.55,0),
-  box(2.45,1.20,3.20,at=(57.00,front_y,0)) | rot(0,9.75,0)
+  front_cavity_notch(57.00,0.55,-1.12,-1.66,0.66,0.90),
+  front_cavity_notch(57.00,0.55,1.04,1.62,0.58,0.84),
+  front_cavity_notch(57.00,0.55,-0.78,2.00,0.50,0.58),
+  box(2.45,1.20,3.20,at=(57.00,front_y,0)) | rot(0,9.75,0),
+  front_cavity_notch(57.00,9.75,-1.06,1.00,0.60,0.74),
+  front_cavity_notch(57.00,9.75,0.96,-1.04,0.54,0.70)
 ]
 
 _front_panel_proto = ring_panel(ring_ri+0.30,ring_ro-0.30,-14.86,14.86,front_y,0.30)
@@ -878,74 +913,236 @@ _front_exposed_outer_2_proto = union([
   box(3.06,0.115,0.155,at=(56.97,front_y+0.170,0)) | rot(0,-1.64,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34),
   box(3.06,0.115,0.155,at=(56.97,front_y+0.170,0)) | rot(0,1.64,0) | mat("assembly_front_exposed_rib_steel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
 ])
-assembly_front_exposed_understructure_inner_0 = inst(_front_exposed_inner_0_proto,
-  at=[
+_front_exposed_inner_0_ats = [
        (0,ring_y0,0),
-       (0,ring_y0+2*ring_spacing,0)],
-  rot=[
+       (0,ring_y0+2*ring_spacing,0)]
+_front_exposed_inner_0_rots = [
        (0,-190.28,0),
-       (0,-109.32,0)],
+       (0,-109.32,0)]
+assembly_front_exposed_understructure_inner_0 = inst(_front_exposed_inner_0_proto,
+  at=_front_exposed_inner_0_ats,
+  rot=_front_exposed_inner_0_rots,
   name="assembly_front_exposed_understructure_inner_0",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
-assembly_front_exposed_understructure_inner_1 = inst(_front_exposed_inner_1_proto,
-  at=[
+_front_exposed_inner_1_ats = [
        (0,ring_y0+ring_spacing,0),
-       (0,ring_y0+2*ring_spacing,0)],
-  rot=[
+       (0,ring_y0+2*ring_spacing,0)]
+_front_exposed_inner_1_rots = [
        (0,9.59,0),
-       (0,20.55,0)],
+       (0,20.55,0)]
+assembly_front_exposed_understructure_inner_1 = inst(_front_exposed_inner_1_proto,
+  at=_front_exposed_inner_1_ats,
+  rot=_front_exposed_inner_1_rots,
   name="assembly_front_exposed_understructure_inner_1",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
-assembly_front_exposed_understructure_inner_2 = inst(_front_exposed_inner_2_proto,
-  at=[
+_front_exposed_inner_2_ats = [
        (0,ring_y0,0),
-       (0,ring_y0+ring_spacing,0)],
-  rot=[
+       (0,ring_y0+ring_spacing,0)]
+_front_exposed_inner_2_rots = [
        (0,-140.79,0),
-       (0,-41.27,0)],
+       (0,-41.27,0)]
+assembly_front_exposed_understructure_inner_2 = inst(_front_exposed_inner_2_proto,
+  at=_front_exposed_inner_2_ats,
+  rot=_front_exposed_inner_2_rots,
   name="assembly_front_exposed_understructure_inner_2",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
-assembly_front_exposed_understructure_mid_0 = inst(_front_exposed_mid_0_proto,
-  at=[
+_front_exposed_mid_0_ats = [
        (0,ring_y0,0),
-       (0,ring_y0,0)],
-  rot=[
+       (0,ring_y0,0)]
+_front_exposed_mid_0_rots = [
        (0,-188.60,0),
-       (0,-309.08,0)],
+       (0,-309.08,0)]
+assembly_front_exposed_understructure_mid_0 = inst(_front_exposed_mid_0_proto,
+  at=_front_exposed_mid_0_ats,
+  rot=_front_exposed_mid_0_rots,
   name="assembly_front_exposed_understructure_mid_0",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+_front_exposed_mid_1_ats = [
+       (0,ring_y0+ring_spacing,0)]
+_front_exposed_mid_1_rots = [
+       (0,-229.21,0)]
 assembly_front_exposed_understructure_mid_1 = inst(_front_exposed_mid_1_proto,
-  at=[
-       (0,ring_y0+ring_spacing,0)],
-  rot=[
-       (0,-229.21,0)],
+  at=_front_exposed_mid_1_ats,
+  rot=_front_exposed_mid_1_rots,
   name="assembly_front_exposed_understructure_mid_1",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
-assembly_front_exposed_understructure_mid_2 = inst(_front_exposed_mid_2_proto,
-  at=[
+_front_exposed_mid_2_ats = [
        (0,ring_y0+ring_spacing,0),
-       (0,ring_y0+ring_spacing,0)],
-  rot=[
+       (0,ring_y0+ring_spacing,0)]
+_front_exposed_mid_2_rots = [
        (0,-39.59,0),
-       (0,-250.07,0)],
+       (0,-250.07,0)]
+assembly_front_exposed_understructure_mid_2 = inst(_front_exposed_mid_2_proto,
+  at=_front_exposed_mid_2_ats,
+  rot=_front_exposed_mid_2_rots,
   name="assembly_front_exposed_understructure_mid_2",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
-assembly_front_exposed_understructure_outer_0 = inst(_front_exposed_outer_0_proto,
-  at=[
+_front_exposed_outer_0_ats = [
        (0,ring_y0,0),
-       (0,ring_y0,0)],
-  rot=[
+       (0,ring_y0,0)]
+_front_exposed_outer_0_rots = [
        (0,-309.08,0),
-       (0,-7.88,0)],
+       (0,-7.88,0)]
+assembly_front_exposed_understructure_outer_0 = inst(_front_exposed_outer_0_proto,
+  at=_front_exposed_outer_0_ats,
+  rot=_front_exposed_outer_0_rots,
   name="assembly_front_exposed_understructure_outer_0",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+_front_exposed_outer_1_ats = [
+       (0,ring_y0+ring_spacing,0)]
+_front_exposed_outer_1_rots = [
+       (0,-19.69,0)]
 assembly_front_exposed_understructure_outer_1 = inst(_front_exposed_outer_1_proto,
-  at=[
-       (0,ring_y0+ring_spacing,0)],
-  rot=[
-       (0,-19.69,0)],
+  at=_front_exposed_outer_1_ats,
+  rot=_front_exposed_outer_1_rots,
   name="assembly_front_exposed_understructure_outer_1",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
-assembly_front_exposed_understructure_outer_2 = inst(_front_exposed_outer_2_proto,
-  at=[
+_front_exposed_outer_2_ats = [
        (0,ring_y0+ring_spacing,0),
-       (0,ring_y0+ring_spacing,0)],
-  rot=[
+       (0,ring_y0+ring_spacing,0)]
+_front_exposed_outer_2_rots = [
        (0,-250.07,0),
-       (0,-309.40,0)],
+       (0,-309.40,0)]
+assembly_front_exposed_understructure_outer_2 = inst(_front_exposed_outer_2_proto,
+  at=_front_exposed_outer_2_ats,
+  rot=_front_exposed_outer_2_rots,
   name="assembly_front_exposed_understructure_outer_2",group="ghost_ring_assembly/rings/front_armor_tiles/exposed_understructure")
+_front_cavity_chip_inner_0_proto = cavity_chip(49.30,49.88,-1.72,1.58,front_y-0.032,51)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_chip_inner_0 = inst(_front_cavity_chip_inner_0_proto,
+  at=_front_exposed_inner_0_ats,
+  rot=_front_exposed_inner_0_rots,
+  name="assembly_front_cavity_chip_inner_0",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_pipe_inner_0_proto = cavity_pipe_stub(50.02,front_y+0.185,-1.35,0.42,0.30,-0.225,0.046)
+  | mat("assembly_front_cavity_pipe_darksteel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+assembly_front_cavity_pipe_inner_0 = inst(_front_cavity_pipe_inner_0_proto,
+  at=_front_exposed_inner_0_ats,
+  rot=_front_exposed_inner_0_rots,
+  name="assembly_front_cavity_pipe_inner_0",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_chip_inner_1_proto = cavity_chip(51.18,51.82,-4.05,3.62,front_y-0.032,52)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_chip_inner_1 = inst(_front_cavity_chip_inner_1_proto,
+  at=_front_exposed_inner_1_ats,
+  rot=_front_exposed_inner_1_rots,
+  name="assembly_front_cavity_chip_inner_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_pipe_inner_1_proto = cavity_pipe_stub(50.88,front_y+0.185,-2.80,1.55,-0.34,-0.239,0.039)
+  | mat("assembly_front_cavity_pipe_copper",color=(0.42,0.12,0.035),metallic=0.72,roughness=0.38)
+assembly_front_cavity_pipe_inner_1 = inst(_front_cavity_pipe_inner_1_proto,
+  at=_front_exposed_inner_1_ats,
+  rot=_front_exposed_inner_1_rots,
+  name="assembly_front_cavity_pipe_inner_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_end_chip_inner_1_proto = bent_ring_fragment(50.00,51.08,4.28,4.74,front_y-0.028,-0.10,0.052)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_end_chip_inner_1 = inst(_front_cavity_end_chip_inner_1_proto,
+  at=_front_exposed_inner_1_ats,
+  rot=_front_exposed_inner_1_rots,
+  name="assembly_front_cavity_end_chip_inner_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_cable_inner_1_proto = cavity_pipe_stub(50.35,front_y+0.190,2.55,4.28,0.20,-0.210,0.030)
+  | mat("assembly_front_cavity_pipe_rubber",color=(0.018,0.023,0.022),metallic=0.08,roughness=0.68)
+assembly_front_cavity_cable_inner_1 = inst(_front_cavity_cable_inner_1_proto,
+  at=_front_exposed_inner_1_ats,
+  rot=_front_exposed_inner_1_rots,
+  name="assembly_front_cavity_cable_inner_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_chip_inner_2_proto = cavity_chip(49.24,49.84,-2.68,2.42,front_y-0.032,54)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_chip_inner_2 = inst(_front_cavity_chip_inner_2_proto,
+  at=_front_exposed_inner_2_ats,
+  rot=_front_exposed_inner_2_rots,
+  name="assembly_front_cavity_chip_inner_2",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_pipe_inner_2_proto = cavity_pipe_stub(50.56,front_y+0.185,-1.72,1.35,-0.28,-0.217,0.037)
+  | mat("assembly_front_cavity_pipe_copper",color=(0.42,0.12,0.035),metallic=0.72,roughness=0.38)
+assembly_front_cavity_pipe_inner_2 = inst(_front_cavity_pipe_inner_2_proto,
+  at=_front_exposed_inner_2_ats,
+  rot=_front_exposed_inner_2_rots,
+  name="assembly_front_cavity_pipe_inner_2",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_chip_mid_0_proto = cavity_chip(54.18,54.84,-1.70,1.55,front_y-0.032,55)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_chip_mid_0 = inst(_front_cavity_chip_mid_0_proto,
+  at=_front_exposed_mid_0_ats,
+  rot=_front_exposed_mid_0_rots,
+  name="assembly_front_cavity_chip_mid_0",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_pipe_mid_0_proto = cavity_pipe_stub(53.00,front_y+0.185,-1.30,0.48,0.33,-0.229,0.047)
+  | mat("assembly_front_cavity_pipe_darksteel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+assembly_front_cavity_pipe_mid_0 = inst(_front_cavity_pipe_mid_0_proto,
+  at=_front_exposed_mid_0_ats,
+  rot=_front_exposed_mid_0_rots,
+  name="assembly_front_cavity_pipe_mid_0",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_chip_mid_1_proto = cavity_chip(52.46,53.08,-4.18,3.72,front_y-0.032,56)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_chip_mid_1 = inst(_front_cavity_chip_mid_1_proto,
+  at=_front_exposed_mid_1_ats,
+  rot=_front_exposed_mid_1_rots,
+  name="assembly_front_cavity_chip_mid_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_pipe_mid_1_proto = cavity_pipe_stub(54.02,front_y+0.185,-2.65,1.70,-0.35,-0.244,0.040)
+  | mat("assembly_front_cavity_pipe_copper",color=(0.42,0.12,0.035),metallic=0.72,roughness=0.38)
+assembly_front_cavity_pipe_mid_1 = inst(_front_cavity_pipe_mid_1_proto,
+  at=_front_exposed_mid_1_ats,
+  rot=_front_exposed_mid_1_rots,
+  name="assembly_front_cavity_pipe_mid_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_end_chip_mid_1_proto = bent_ring_fragment(53.18,54.28,4.25,4.72,front_y-0.028,-0.10,0.052)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_end_chip_mid_1 = inst(_front_cavity_end_chip_mid_1_proto,
+  at=_front_exposed_mid_1_ats,
+  rot=_front_exposed_mid_1_rots,
+  name="assembly_front_cavity_end_chip_mid_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_cable_mid_1_proto = cavity_pipe_stub(53.48,front_y+0.190,2.45,4.22,0.20,-0.212,0.030)
+  | mat("assembly_front_cavity_pipe_rubber",color=(0.018,0.023,0.022),metallic=0.08,roughness=0.68)
+assembly_front_cavity_cable_mid_1 = inst(_front_cavity_cable_mid_1_proto,
+  at=_front_exposed_mid_1_ats,
+  rot=_front_exposed_mid_1_rots,
+  name="assembly_front_cavity_cable_mid_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_chip_mid_2_proto = cavity_chip(54.30,54.94,-2.62,2.36,front_y-0.032,58)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_chip_mid_2 = inst(_front_cavity_chip_mid_2_proto,
+  at=_front_exposed_mid_2_ats,
+  rot=_front_exposed_mid_2_rots,
+  name="assembly_front_cavity_chip_mid_2",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_pipe_mid_2_proto = cavity_pipe_stub(53.78,front_y+0.185,-1.62,1.42,-0.30,-0.220,0.038)
+  | mat("assembly_front_cavity_pipe_copper",color=(0.42,0.12,0.035),metallic=0.72,roughness=0.38)
+assembly_front_cavity_pipe_mid_2 = inst(_front_cavity_pipe_mid_2_proto,
+  at=_front_exposed_mid_2_ats,
+  rot=_front_exposed_mid_2_rots,
+  name="assembly_front_cavity_pipe_mid_2",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_chip_outer_0_proto = cavity_chip(55.54,56.16,-1.70,1.56,front_y-0.032,59)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_chip_outer_0 = inst(_front_cavity_chip_outer_0_proto,
+  at=_front_exposed_outer_0_ats,
+  rot=_front_exposed_outer_0_rots,
+  name="assembly_front_cavity_chip_outer_0",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_pipe_outer_0_proto = cavity_pipe_stub(56.30,front_y+0.185,-1.32,0.52,0.34,-0.232,0.048)
+  | mat("assembly_front_cavity_pipe_darksteel",color=(0.30,0.32,0.30),metallic=0.82,roughness=0.34)
+assembly_front_cavity_pipe_outer_0 = inst(_front_cavity_pipe_outer_0_proto,
+  at=_front_exposed_outer_0_ats,
+  rot=_front_exposed_outer_0_rots,
+  name="assembly_front_cavity_pipe_outer_0",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_chip_outer_1_proto = cavity_chip(57.88,58.52,-4.10,3.72,front_y-0.032,60)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_chip_outer_1 = inst(_front_cavity_chip_outer_1_proto,
+  at=_front_exposed_outer_1_ats,
+  rot=_front_exposed_outer_1_rots,
+  name="assembly_front_cavity_chip_outer_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_pipe_outer_1_proto = cavity_pipe_stub(57.28,front_y+0.185,-2.70,1.72,-0.36,-0.246,0.040)
+  | mat("assembly_front_cavity_pipe_copper",color=(0.42,0.12,0.035),metallic=0.72,roughness=0.38)
+assembly_front_cavity_pipe_outer_1 = inst(_front_cavity_pipe_outer_1_proto,
+  at=_front_exposed_outer_1_ats,
+  rot=_front_exposed_outer_1_rots,
+  name="assembly_front_cavity_pipe_outer_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_end_chip_outer_1_proto = bent_ring_fragment(56.42,57.55,4.25,4.73,front_y-0.028,-0.10,0.052)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_end_chip_outer_1 = inst(_front_cavity_end_chip_outer_1_proto,
+  at=_front_exposed_outer_1_ats,
+  rot=_front_exposed_outer_1_rots,
+  name="assembly_front_cavity_end_chip_outer_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_cable_outer_1_proto = cavity_pipe_stub(56.76,front_y+0.190,2.48,4.24,0.20,-0.215,0.031)
+  | mat("assembly_front_cavity_pipe_rubber",color=(0.018,0.023,0.022),metallic=0.08,roughness=0.68)
+assembly_front_cavity_cable_outer_1 = inst(_front_cavity_cable_outer_1_proto,
+  at=_front_exposed_outer_1_ats,
+  rot=_front_exposed_outer_1_rots,
+  name="assembly_front_cavity_cable_outer_1",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_chip_outer_2_proto = cavity_chip(55.56,56.18,-2.66,2.40,front_y-0.032,62)
+  | mat("assembly_front_cavity_chip_armor",color=(0.36,0.35,0.31),metallic=0.46,roughness=0.66) | mat("assembly_front_cavity_chip_edge",color=(0.14,0.14,0.125),metallic=0.64,roughness=0.48,faces=rim)
+assembly_front_cavity_chip_outer_2 = inst(_front_cavity_chip_outer_2_proto,
+  at=_front_exposed_outer_2_ats,
+  rot=_front_exposed_outer_2_rots,
+  name="assembly_front_cavity_chip_outer_2",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
+_front_cavity_pipe_outer_2_proto = cavity_pipe_stub(57.12,front_y+0.185,-1.64,1.44,-0.31,-0.223,0.038)
+  | mat("assembly_front_cavity_pipe_copper",color=(0.42,0.12,0.035),metallic=0.72,roughness=0.38)
+assembly_front_cavity_pipe_outer_2 = inst(_front_cavity_pipe_outer_2_proto,
+  at=_front_exposed_outer_2_ats,
+  rot=_front_exposed_outer_2_rots,
+  name="assembly_front_cavity_pipe_outer_2",group="ghost_ring_assembly/rings/front_armor_tiles/cavity_damage")
 # Lifted/bent plate lips around the sparse missing-tile cavities. They are
 # small validation fragments, not final debris simulation or fracture meshes.
 _front_lifted_fragment_inner_proto = bent_ring_fragment(49.42,50.42,-0.72,0.72,front_y-0.020,-0.16,0.058)

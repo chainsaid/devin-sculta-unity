@@ -233,7 +233,7 @@ namespace DeepOrbitValidation
             keyGo.transform.SetParent(root.transform, false);
             var key = keyGo.AddComponent<Light>();
             key.type = LightType.Directional;
-            key.color = new Color(1.0f, 0.93f, 0.82f, 1.0f);
+            key.color = new Color(1.0f, 0.955f, 0.895f, 1.0f);
             key.intensity = 2.00f;
             key.shadows = LightShadows.Soft;
             key.shadowStrength = 0.84f;
@@ -284,14 +284,25 @@ namespace DeepOrbitValidation
 
         private sealed class AgingTextures
         {
-            public Texture2D Heavy;
-            public Texture2D HeavyMr;
-            public Texture2D Medium;
-            public Texture2D MediumMr;
+            public ValidationProceduralAgingUtility.ProceduralWeatheringSet ArmorPrimary;
+            public ValidationProceduralAgingUtility.ProceduralWeatheringSet ArmorPatch;
+            public ValidationProceduralAgingUtility.ProceduralWeatheringSet SpineHull;
             public Texture2D Tank;
             public Texture2D TankMr;
             public Texture2D Subtle;
             public Texture2D SubtleMr;
+        }
+
+        private struct AgingProfile
+        {
+            public float UvScale;
+            public bool UsePolarRingUv;
+            public Texture2D Albedo;
+            public Texture2D MetallicRoughness;
+            public Texture2D Normal;
+            public float NormalScale;
+            public Texture2D Occlusion;
+            public float OcclusionStrength;
         }
 
         private static void ApplyLookdevMaterials(GameObject assembly)
@@ -300,10 +311,9 @@ namespace DeepOrbitValidation
             var cache = new Dictionary<string, Material>();
             var agingTextures = new AgingTextures
             {
-                Heavy = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation heavy hull grime", 2311, 0.22f),
-                HeavyMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation heavy hull roughness", 2311, 0.22f),
-                Medium = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation medium industrial grime", 7331, 0.12f),
-                MediumMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation medium industrial roughness", 7331, 0.12f),
+                ArmorPrimary = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation primary hull armor", 2311, 0.62f, 0.56f, 0.88f),
+                ArmorPatch = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation patch hull armor", 5179, 0.52f, 0.44f, 0.74f),
+                SpineHull = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation spine hull cladding", 7331, 0.56f, 0.46f, 0.78f),
                 Tank = ValidationProceduralAgingUtility.CreateOxidizedMetalTexture("ghost ring validation oxidized tank grime", 4217, 0.30f),
                 TankMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation oxidized tank roughness", 4217, 0.20f),
                 Subtle = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation subtle metal grime", 9173, 0.08f),
@@ -312,6 +322,7 @@ namespace DeepOrbitValidation
             var agedUvMeshes = new Dictionary<string, Mesh>();
             int tunedSlots = 0;
             int agedMeshes = 0;
+            int polarUvMeshes = 0;
             int authoredUvMeshes = 0;
             foreach (var renderer in renderers)
             {
@@ -321,6 +332,7 @@ namespace DeepOrbitValidation
                 int bucket = Mathf.FloorToInt(StableHash01(TransformPath(renderer.transform)) * 7.999f);
                 Material[] tuned = new Material[source.Length];
                 float rendererUvScale = 0f;
+                bool rendererUsePolarUv = false;
                 bool rendererNeedsAgingMesh = false;
                 for (int i = 0; i < source.Length; i++)
                 {
@@ -330,30 +342,22 @@ namespace DeepOrbitValidation
                     if (!cache.TryGetValue(key, out Material material))
                     {
                         material = TuneMaterial(source[i], bucket);
-                        if (TryGetAgingProfile(source[i].name, out float uvScale, out Texture2D grime, out Texture2D mrGrime, agingTextures) &&
+                        if (TryGetAgingProfile(source[i], out AgingProfile profile, agingTextures) &&
                             material.HasProperty("baseColorTexture"))
                         {
-                            float ox = StableHash01(key + "/ageox");
-                            float oy = StableHash01(key + "/ageoy");
-                            float tileScale = Mathf.Lerp(0.90f, 1.12f, StableHash01(key + "/agetile"));
-                            material.SetTexture("baseColorTexture", grime);
-                            if (material.HasProperty("metallicRoughnessTexture"))
-                                material.SetTexture("metallicRoughnessTexture", mrGrime);
-                            if (material.HasProperty("baseColorTexture_ST"))
-                                material.SetVector("baseColorTexture_ST", new Vector4(tileScale, tileScale, ox, oy));
-                            if (material.HasProperty("metallicRoughnessTexture_ST"))
-                                material.SetVector("metallicRoughnessTexture_ST", new Vector4(tileScale, tileScale, ox, oy));
+                            ApplyAgingTextureSet(material, profile, key);
                         }
                         cache[key] = material;
                     }
                     tuned[i] = material;
                     tunedSlots++;
                     if (!rendererNeedsAgingMesh &&
-                        TryGetAgingProfile(source[i].name, out float slotUvScale, out Texture2D _, out Texture2D _, agingTextures) &&
+                        TryGetAgingProfile(source[i], out AgingProfile slotProfile, agingTextures) &&
                         source[i].HasProperty("baseColorTexture"))
                     {
                         rendererNeedsAgingMesh = true;
-                        rendererUvScale = slotUvScale;
+                        rendererUvScale = slotProfile.UvScale;
+                        rendererUsePolarUv = slotProfile.UsePolarRingUv;
                     }
                 }
                 renderer.sharedMaterials = tuned;
@@ -366,67 +370,209 @@ namespace DeepOrbitValidation
                         if (hasAuthoredUv)
                             authoredUvMeshes++;
                         // Authored Sculta UVs prove that the export path can carry TEXCOORD_0,
-                        // but their per-island texel density is still inconsistent. For this
-                        // assembly-scale aging preview use world-scale planar UV clones even
-                        // when authored UVs exist; otherwise the same grime texture compresses
-                        // into noisy speckle on some armor tiles and broad blotches on others.
-                        int scaleKey = Mathf.RoundToInt(rendererUvScale * 100f);
-                        string meshKey = filter.sharedMesh.GetEntityId() + ":" + scaleKey;
+                        // but their per-island texel density is inconsistent. Use metric polar
+                        // UVs on curved ring armor and planar world-scale UVs on spine/other
+                        // geometry, with tangents recalculated for tangent-space normal maps.
+                        int scaleKey = Mathf.RoundToInt(rendererUvScale * 1000f);
+                        string meshKey = filter.sharedMesh.GetEntityId() + ":" + scaleKey + ":" + (rendererUsePolarUv ? "P" : "F");
                         if (!agedUvMeshes.TryGetValue(meshKey, out Mesh uvMesh))
                         {
-                            uvMesh = ValidationProceduralAgingUtility.CreatePlanarUvMesh(filter.sharedMesh, rendererUvScale);
+                            uvMesh = rendererUsePolarUv
+                                ? ValidationProceduralAgingUtility.CreateRingPolarUvMesh(filter.sharedMesh, rendererUvScale)
+                                : ValidationProceduralAgingUtility.CreatePlanarUvMesh(filter.sharedMesh, rendererUvScale);
                             agedUvMeshes[meshKey] = uvMesh;
                         }
                         filter.sharedMesh = uvMesh;
                         agedMeshes++;
+                        if (rendererUsePolarUv)
+                            polarUvMeshes++;
                     }
                 }
             }
-            Debug.Log("GhostRingLookdev tuned renderers=" + renderers.Length + " slots=" + tunedSlots + " material variants=" + cache.Count + " aged meshes=" + agedMeshes + " authored uv source meshes=" + authoredUvMeshes + " (planar aging override)");
+            Debug.Log("GhostRingLookdev tuned renderers=" + renderers.Length + " slots=" + tunedSlots + " material variants=" + cache.Count + " aged meshes=" + agedMeshes + " polar uv meshes=" + polarUvMeshes + " authored uv source meshes=" + authoredUvMeshes + " (polar/planar weathering override)");
         }
 
-        private static bool TryGetAgingProfile(string materialName, out float uvScale, out Texture2D texture, out Texture2D mrTexture, AgingTextures textures)
+        private static void ApplyAgingTextureSet(Material material, AgingProfile profile, string key)
         {
-            string n = materialName.ToLowerInvariant();
-            uvScale = 0f;
-            texture = null;
-            mrTexture = null;
-            if (n.Contains("window") || n.Contains("light") || n.Contains("status") || n.Contains("vegetation") ||
-                n.Contains("park") || n.Contains("green_glass") || n.Contains("small_window"))
+            float ox = StableHash01(key + "/ageox");
+            float oy = StableHash01(key + "/ageoy");
+            float tileScale = Mathf.Lerp(0.90f, 1.12f, StableHash01(key + "/agetile"));
+            Vector4 st = new Vector4(tileScale, tileScale, ox, oy);
+            Vector2 scale = new Vector2(tileScale, tileScale);
+            Vector2 offset = new Vector2(ox, oy);
+
+            // glTFast ignores *_ST vectors unless _TEXTURE_TRANSFORM is enabled.
+            material.EnableKeyword("_TEXTURE_TRANSFORM");
+
+            material.SetTexture("baseColorTexture", profile.Albedo);
+            material.SetTextureScale("baseColorTexture", scale);
+            material.SetTextureOffset("baseColorTexture", offset);
+            if (material.HasProperty("baseColorTexture_ST"))
+                material.SetVector("baseColorTexture_ST", st);
+
+            if (profile.MetallicRoughness != null && material.HasProperty("metallicRoughnessTexture"))
+            {
+                material.SetTexture("metallicRoughnessTexture", profile.MetallicRoughness);
+                material.SetTextureScale("metallicRoughnessTexture", scale);
+                material.SetTextureOffset("metallicRoughnessTexture", offset);
+                if (material.HasProperty("metallicRoughnessTexture_ST"))
+                    material.SetVector("metallicRoughnessTexture_ST", st);
+            }
+
+            if (profile.Normal != null && material.HasProperty("normalTexture"))
+            {
+                material.SetTexture("normalTexture", profile.Normal);
+                material.SetTextureScale("normalTexture", scale);
+                material.SetTextureOffset("normalTexture", offset);
+                if (material.HasProperty("normalTexture_ST"))
+                    material.SetVector("normalTexture_ST", st);
+                if (material.HasProperty("normalTexture_scale"))
+                    material.SetFloat("normalTexture_scale", profile.NormalScale);
+            }
+
+            if (profile.Occlusion != null && material.HasProperty("occlusionTexture"))
+            {
+                material.SetTexture("occlusionTexture", profile.Occlusion);
+                material.SetTextureScale("occlusionTexture", scale);
+                material.SetTextureOffset("occlusionTexture", offset);
+                if (material.HasProperty("occlusionTexture_ST"))
+                    material.SetVector("occlusionTexture_ST", st);
+                if (material.HasProperty("occlusionTexture_strength"))
+                    material.SetFloat("occlusionTexture_strength", profile.OcclusionStrength);
+                material.EnableKeyword("_OCCLUSION");
+            }
+        }
+
+        private static void ClassifySurface(
+            string lowerName,
+            out bool isHab,
+            out bool isSpineAny,
+            out bool isSpineCladding,
+            out bool isArmor,
+            out bool isArmorEdge,
+            out bool isPatchOrRepair,
+            out bool isTank)
+        {
+            isHab = lowerName.Contains("assembly_hab_") || lowerName.Contains("terrace_");
+            isSpineAny = lowerName.Contains("spine_") || lowerName.Contains("bay_core") ||
+                lowerName.Contains("node_core") || lowerName.Contains("node_patch") ||
+                lowerName.Contains("taper_plate") || lowerName.Contains("tip_patch");
+            isSpineCladding = lowerName.Contains("spine_casing_ivory") || lowerName.Contains("spine_patch_light") ||
+                lowerName.Contains("taper_plate_light") || lowerName.Contains("bay_core_worn_ivory") ||
+                lowerName.Contains("node_core_ivory") || lowerName.Contains("spine_service_ivory");
+            isTank = lowerName.Contains("tank") || lowerName.Contains("dome") || lowerName.Contains("collar");
+            isArmor = !isHab && !isSpineAny && !lowerName.Contains("seam_dark") &&
+                (lowerName.Contains("armor") || lowerName.Contains("ring_front") || lowerName.Contains("outer_rim") ||
+                 lowerName.Contains("outer_patch") || lowerName.Contains("repair_plate") || lowerName.Contains("oversize_plate") ||
+                 lowerName.Contains("hoop_lap") || lowerName.Contains("torn_sheet") || lowerName.Contains("torn_flap") ||
+                 lowerName.Contains("lifted_fragment") || lowerName.Contains("cavity_chip"));
+            isArmorEdge = isArmor && (lowerName.Contains("_edge") || lowerName.Contains("panel_seam"));
+            isPatchOrRepair = isArmor && !isArmorEdge &&
+                (lowerName.Contains("patch") || lowerName.Contains("repair") || lowerName.Contains("oversize") || lowerName.Contains("hoop_lap"));
+        }
+
+        private static bool IsEmissiveSource(Material source, string lowerName)
+        {
+            if (lowerName.Contains("facade_substrate") || lowerName.Contains("window_backing") ||
+                lowerName.Contains("open_habitat_green") || lowerName.Contains("window_dark") ||
+                lowerName.Contains("mullion"))
                 return false;
-            if (n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover") || n.Contains("hoop_lap"))
+            if (source.HasProperty("emissiveFactor") && source.GetColor("emissiveFactor").maxColorComponent > 0.001f)
+                return true;
+            if (source.HasProperty("_EmissionColor") && source.GetColor("_EmissionColor").maxColorComponent > 0.001f)
+                return true;
+            return false;
+        }
+
+        private static bool TryGetAgingProfile(Material source, out AgingProfile profile, AgingTextures textures)
+        {
+            string n = source.name.ToLowerInvariant();
+            profile = default;
+            if (IsEmissiveSource(source, n) || n.Contains("vegetation") ||
+                n.Contains("park") || n.Contains("green_glass") || n.Contains("_veg_") || n.Contains("_garden"))
+                return false;
+
+            ClassifySurface(n, out bool isHab, out bool isSpineAny, out bool _, out bool isArmor, out bool isArmorEdge, out bool isPatchOrRepair, out bool isTank);
+
+            if (isArmorEdge)
+                return false;
+
+            if (isPatchOrRepair)
             {
-                uvScale = 0.12f;
-                texture = textures.Heavy;
-                mrTexture = textures.HeavyMr;
+                profile = new AgingProfile
+                {
+                    UvScale = 0.11f,
+                    UsePolarRingUv = true,
+                    Albedo = textures.ArmorPatch.Albedo,
+                    MetallicRoughness = textures.ArmorPatch.MetallicRoughness,
+                    Normal = textures.ArmorPatch.Normal,
+                    NormalScale = 0.55f,
+                    Occlusion = textures.ArmorPatch.Occlusion,
+                    OcclusionStrength = 0.65f
+                };
                 return true;
             }
-            if (n.Contains("tank") || n.Contains("dome") || n.Contains("collar"))
+            if (isArmor)
             {
-                uvScale = 0.34f;
-                texture = textures.Tank;
-                mrTexture = textures.TankMr;
+                profile = new AgingProfile
+                {
+                    UvScale = 0.085f,
+                    UsePolarRingUv = true,
+                    Albedo = textures.ArmorPrimary.Albedo,
+                    MetallicRoughness = textures.ArmorPrimary.MetallicRoughness,
+                    Normal = textures.ArmorPrimary.Normal,
+                    NormalScale = 0.65f,
+                    Occlusion = textures.ArmorPrimary.Occlusion,
+                    OcclusionStrength = 0.72f
+                };
                 return true;
             }
-            if (n.Contains("spine") || n.Contains("casing"))
+            if (isTank)
             {
-                uvScale = 0.48f;
-                texture = textures.Medium;
-                mrTexture = textures.MediumMr;
+                profile = new AgingProfile
+                {
+                    UvScale = 0.34f,
+                    UsePolarRingUv = false,
+                    Albedo = textures.Tank,
+                    MetallicRoughness = textures.TankMr
+                };
+                return true;
+            }
+            if (isSpineAny && !n.Contains("_edge") && !n.Contains("truss") && !n.Contains("frame"))
+            {
+                profile = new AgingProfile
+                {
+                    UvScale = 0.18f,
+                    UsePolarRingUv = false,
+                    Albedo = textures.SpineHull.Albedo,
+                    MetallicRoughness = textures.SpineHull.MetallicRoughness,
+                    Normal = textures.SpineHull.Normal,
+                    NormalScale = 0.50f,
+                    Occlusion = textures.SpineHull.Occlusion,
+                    OcclusionStrength = 0.62f
+                };
+                return true;
+            }
+            if (isHab || n.Contains("deck") || n.Contains("tower"))
+            {
+                profile = new AgingProfile
+                {
+                    UvScale = 0.65f,
+                    UsePolarRingUv = false,
+                    Albedo = textures.Subtle,
+                    MetallicRoughness = textures.SubtleMr
+                };
                 return true;
             }
             if (n.Contains("truss") || n.Contains("frame") || n.Contains("hoop") || n.Contains("rib") || n.Contains("facade_substrate"))
             {
-                uvScale = 0.78f;
-                texture = textures.Subtle;
-                mrTexture = textures.SubtleMr;
-                return true;
-            }
-            if (n.Contains("habitat") || n.Contains("terrace") || n.Contains("deck") || n.Contains("tower"))
-            {
-                uvScale = 0.86f;
-                texture = textures.Subtle;
-                mrTexture = textures.SubtleMr;
+                profile = new AgingProfile
+                {
+                    UvScale = 0.78f,
+                    UsePolarRingUv = false,
+                    Albedo = textures.Subtle,
+                    MetallicRoughness = textures.SubtleMr
+                };
                 return true;
             }
             return false;
@@ -440,10 +586,10 @@ namespace DeepOrbitValidation
             float hash = (bucket + 0.5f) / 8f;
             Color baseColor = GetBaseColor(source);
 
+            ClassifySurface(n, out bool habitatArchitecture, out bool isSpineAny, out bool isSpineCladding, out bool armor, out bool isArmorEdge, out bool isPatchOrRepair, out bool _);
+
             bool largeArchitecturalGlow = n.Contains("facade_substrate") || n.Contains("window_backing");
-            bool emissive = !largeArchitecturalGlow &&
-                (n.Contains("window") || n.Contains("light") || n.Contains("status") || n.Contains("hab_row"));
-            bool armor = !n.Contains("assembly_hab_") && (n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover") || n.Contains("hoop_lap"));
+            bool emissive = IsEmissiveSource(source, n);
             bool primaryStructure = n.Contains("frame_worn") || n.Contains("frame_edge") || n.Contains("spoke_steel") ||
                 n.Contains("spoke_web_bright") || n.Contains("spoke_hoop_bright") || n.Contains("bay_leg_steel") ||
                 n.Contains("bay_hoop_steel") || n.Contains("bay_diag_bright") || n.Contains("open_depth_diag_bright") ||
@@ -459,12 +605,11 @@ namespace DeepOrbitValidation
                 n.Contains("open_equipment_ochre") || n.Contains("tank_dome_ochre");
             bool tankHardware = n.Contains("tank_band") || n.Contains("tank_collar") ||
                 n.Contains("tank_hoop") || n.Contains("tank_manifold") || n.Contains("tank_valve");
-            bool habitatArchitecture = n.Contains("assembly_hab_");
             bool vegetation = n.Contains("vegetation") || n.Contains("park") || n.Contains("green_glass") || n.Contains("_veg_") || n.Contains("_garden");
             bool rubber = n.Contains("rubber") || n.Contains("black");
 
-            float valueJitter = Mathf.Lerp(0.90f, 1.055f, hash);
-            float hueWarmth = Mathf.Lerp(-0.035f, 0.035f, StableHash01(source.name + "warm" + bucket));
+            float valueJitter = Mathf.Lerp(0.91f, 1.06f, hash);
+            float hueWarmth = Mathf.Lerp(-0.022f, 0.028f, StableHash01(source.name + "warm" + bucket));
             Color tuned = baseColor;
 
             if (tankCap)
@@ -477,25 +622,78 @@ namespace DeepOrbitValidation
                 SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.12f, 0.24f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.44f, hash));
             }
+            else if (isArmorEdge)
+            {
+                float edgeVal = Mathf.Lerp(0.24f, 0.32f, hash);
+                tuned = new Color(edgeVal, edgeVal * 0.99f, edgeVal * 0.98f, baseColor.a);
+                SetFloatIfPresent(material, "_Metallic", 0.28f);
+                SetFloatIfPresent(material, "_Smoothness", 0.24f);
+            }
+            else if (isPatchOrRepair)
+            {
+                float target;
+                float tr = 0.99f;
+                float tg = 1.00f;
+                float tb = 1.01f;
+                if (n.Contains("dark"))
+                {
+                    target = Mathf.Lerp(0.40f, 0.50f, hash);
+                    tr = 0.95f;
+                    tg = 0.98f;
+                    tb = 1.04f;
+                }
+                else if (n.Contains("warm"))
+                {
+                    target = Mathf.Lerp(0.66f, 0.76f, hash);
+                    tr = 1.04f;
+                    tg = 0.99f;
+                    tb = 0.91f;
+                }
+                else if ((n.Contains("light") || n.Contains("pale")) && !n.Contains("shadow"))
+                {
+                    target = Mathf.Lerp(0.86f, 0.96f, hash);
+                    tr = 1.00f;
+                    tg = 0.995f;
+                    tb = 0.98f;
+                }
+                else
+                {
+                    target = Mathf.Lerp(0.58f, 0.68f, hash);
+                }
+                tuned = new Color(
+                    Mathf.Clamp01(target * tr * (1.00f + hueWarmth * 0.4f)),
+                    Mathf.Clamp01(target * tg * (1.00f + hueWarmth * 0.2f)),
+                    Mathf.Clamp01(target * tb * (1.00f - hueWarmth * 0.3f)),
+                    baseColor.a);
+                // Keep PBR factors near 1.0 so MetallicRoughness map drives chalky paint vs soot vs bare-metal chips.
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.76f, 0.88f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.02f, 0.06f, 1f - hash));
+            }
             else if (armor)
             {
+                // glTFast baseColorFactor is stored in sRGB (gamma); 0.70..0.90 maps to sunlit chalky off-white hull paint.
+                float lum = 0.2126f * baseColor.r + 0.7152f * baseColor.g + 0.0722f * baseColor.b;
+                float normLum = Mathf.InverseLerp(0.38f, 0.78f, lum);
+                float target = Mathf.Clamp(Mathf.Lerp(0.70f, 0.90f, normLum) * valueJitter, 0.64f, 0.96f);
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * valueJitter * (1.00f + hueWarmth * 0.5f)),
-                    Mathf.Clamp01(baseColor.g * valueJitter * (0.99f + hueWarmth * 0.2f)),
-                    Mathf.Clamp01(baseColor.b * valueJitter * (0.96f - hueWarmth * 0.1f)),
+                    Mathf.Clamp01(target * (1.00f + hueWarmth * 0.8f)),
+                    Mathf.Clamp01(target * (0.995f + hueWarmth * 0.3f)),
+                    Mathf.Clamp01(target * (0.980f - hueWarmth * 0.35f)),
                     baseColor.a);
-                if (n.Contains("armor_patch"))
-                {
-                    Color patchMid = new Color(0.50f, 0.49f, 0.44f, baseColor.a);
-                    tuned = Color.Lerp(tuned, patchMid, 0.30f);
-                }
-                if (n.Contains("armor_tile_edge") || n.Contains("panel_seam"))
-                {
-                    Color seamLift = new Color(0.38f, 0.37f, 0.32f, baseColor.a);
-                    tuned = Color.Lerp(tuned, seamLift, 0.34f);
-                }
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.08f, 0.24f, hash));
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.26f, 0.43f, 1f - hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.76f, 0.88f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.02f, 0.06f, 1f - hash));
+            }
+            else if (isSpineCladding)
+            {
+                float lum = 0.2126f * baseColor.r + 0.7152f * baseColor.g + 0.0722f * baseColor.b;
+                float target = Mathf.Clamp(Mathf.Lerp(0.68f, 0.88f, Mathf.InverseLerp(0.45f, 0.78f, lum)) * valueJitter, 0.62f, 0.94f);
+                tuned = new Color(
+                    Mathf.Clamp01(target * (1.00f + hueWarmth * 0.6f)),
+                    Mathf.Clamp01(target * (0.995f + hueWarmth * 0.2f)),
+                    Mathf.Clamp01(target * (0.982f - hueWarmth * 0.3f)),
+                    baseColor.a);
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.72f, 0.84f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.04f, 0.08f, 1f - hash));
             }
             else if (habitatArchitecture)
             {

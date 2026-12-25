@@ -4,10 +4,20 @@ namespace DeepOrbitValidation
 {
     public static class ValidationProceduralAgingUtility
     {
+        public sealed class ProceduralWeatheringSet
+        {
+            public Texture2D Albedo;
+            public Texture2D MetallicRoughness;
+            public Texture2D Normal;
+            public Texture2D Occlusion;
+        }
+
         public static Mesh CreatePlanarUvMesh(Mesh source, float uvScale)
         {
             var copy = Object.Instantiate(source);
             copy.name = source.name + " validation planar grime UV";
+            if (copy.normals == null || copy.normals.Length != copy.vertexCount)
+                copy.RecalculateNormals();
             Vector3[] vertices = copy.vertices;
             Vector3[] normals = copy.normals;
             var uvs = new Vector2[vertices.Length];
@@ -24,7 +34,308 @@ namespace DeepOrbitValidation
                     uvs[i] = new Vector2(p.x, p.y) * uvScale;
             }
             copy.uv = uvs;
+            copy.RecalculateTangents();
             return copy;
+        }
+
+        public static Mesh CreateRingPolarUvMesh(Mesh source, float uvScale)
+        {
+            var copy = Object.Instantiate(source);
+            copy.name = source.name + " validation polar ring UV";
+            if (copy.normals == null || copy.normals.Length != copy.vertexCount)
+                copy.RecalculateNormals();
+            Vector3[] vertices = copy.vertices;
+            Vector3[] normals = copy.normals;
+            var uvs = new Vector2[vertices.Length];
+            if (vertices.Length == 0)
+            {
+                copy.uv = uvs;
+                return copy;
+            }
+
+            float sumX = 0f;
+            float sumY = 0f;
+            float sumR = 0f;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 p = vertices[i];
+                sumX += p.x;
+                sumY += p.y;
+                sumR += Mathf.Sqrt(p.x * p.x + p.y * p.y);
+            }
+            float meanR = sumR / vertices.Length;
+            if (meanR > 25f)
+            {
+                float cx = sumX / vertices.Length;
+                float cy = sumY / vertices.Length;
+                float baseAngleDeg = Mathf.Atan2(cy, cx) * Mathf.Rad2Deg;
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    Vector3 p = vertices[i];
+                    Vector3 normal = i < normals.Length ? normals[i] : Vector3.forward;
+                    float r = Mathf.Sqrt(p.x * p.x + p.y * p.y);
+                    float dAngleRad = Mathf.DeltaAngle(baseAngleDeg, Mathf.Atan2(p.y, p.x) * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+                    float arcS = 54f * dAngleRad;
+                    if (Mathf.Abs(normal.z) >= Mathf.Max(Mathf.Abs(normal.x), Mathf.Abs(normal.y)))
+                        uvs[i] = new Vector2((r - 48f) * uvScale, arcS * uvScale);
+                    else
+                        uvs[i] = new Vector2(p.z * uvScale, arcS * uvScale);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    Vector3 normal = i < normals.Length ? normals[i] : Vector3.up;
+                    Vector3 a = new Vector3(Mathf.Abs(normal.x), Mathf.Abs(normal.y), Mathf.Abs(normal.z));
+                    Vector3 p = vertices[i];
+                    if (a.x >= a.y && a.x >= a.z)
+                        uvs[i] = new Vector2(p.y, p.z) * uvScale;
+                    else if (a.y >= a.z)
+                        uvs[i] = new Vector2(p.x, p.z) * uvScale;
+                    else
+                        uvs[i] = new Vector2(p.x, p.y) * uvScale;
+                }
+            }
+
+            copy.uv = uvs;
+            copy.RecalculateTangents();
+            return copy;
+        }
+
+        public static ProceduralWeatheringSet CreateHullArmorWeatheringSet(
+            string namePrefix,
+            int seed,
+            float grimeStrength,
+            float rustStrength,
+            float seamStrength)
+        {
+            const int size = 512;
+            var albedo = CreateRepeatTexture(namePrefix + " albedo", size, false);
+            var mr = CreateRepeatTexture(namePrefix + " mr", size, true);
+            var normal = CreateRepeatTexture(namePrefix + " normal", size, true);
+            var occlusion = CreateRepeatTexture(namePrefix + " ao", size, true);
+
+            var albedoPx = new Color32[size * size];
+            var mrPx = new Color32[size * size];
+            var normalPx = new Color32[size * size];
+            var aoPx = new Color32[size * size];
+            var heights = new float[size * size];
+
+            float[] uSeams = { 0.0f, 0.24f, 0.53f, 0.79f };
+            float[][] vSeamsByBand =
+            {
+                new[] { 0.05f, 0.36f, 0.68f },
+                new[] { 0.19f, 0.48f, 0.83f },
+                new[] { 0.09f, 0.41f, 0.73f, 0.94f },
+                new[] { 0.26f, 0.57f, 0.88f }
+            };
+
+            for (int y = 0; y < size; y++)
+            {
+                float v = y / (float)size;
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size;
+
+                    // Brick-staggered radial/circumferential hull sub-panel layout.
+                    int bandIdx = 3;
+                    for (int bi = 0; bi < uSeams.Length; bi++)
+                    {
+                        float next = bi + 1 < uSeams.Length ? uSeams[bi + 1] : 1.0f;
+                        if (u >= uSeams[bi] && u < next)
+                        {
+                            bandIdx = bi;
+                            break;
+                        }
+                    }
+
+                    float duSeam = 1f;
+                    for (int bi = 0; bi < uSeams.Length; bi++)
+                        duSeam = Mathf.Min(duSeam, WrappedDist01(u, uSeams[bi]));
+
+                    float[] bandV = vSeamsByBand[bandIdx];
+                    float dvSeam = 1f;
+                    int cellIdx = bandV.Length - 1;
+                    for (int k = 0; k < bandV.Length; k++)
+                    {
+                        dvSeam = Mathf.Min(dvSeam, WrappedDist01(v, bandV[k]));
+                        if (v >= bandV[k])
+                            cellIdx = k;
+                    }
+
+                    float seamDist = Mathf.Min(duSeam, dvSeam);
+                    float seamGroove = 1f - SmoothRange(0.0018f, 0.0052f, seamDist);
+                    float seamHalo = 1f - SmoothRange(0.003f, 0.055f, seamDist);
+                    float cornerProx = Mathf.Clamp01(1f - Mathf.Max(duSeam, dvSeam) / 0.065f);
+
+                    float cellHash = LatticeHash(bandIdx, cellIdx, seed + 211);
+                    float cellWarmHash = LatticeHash(bandIdx + 17, cellIdx + 9, seed + 277);
+                    float subPanelTone = Mathf.Lerp(0.94f, 1.045f, cellHash);
+                    float subPanelWarm = Mathf.Lerp(-0.018f, 0.018f, cellWarmHash);
+
+                    // Subtle weathered fastener dimples hugging both sides of plate joints.
+                    float rivetBandU = 1f - SmoothRange(0.0018f, 0.0044f, Mathf.Abs(duSeam - 0.0115f));
+                    float rivetDotV = 1f - SmoothRange(0.06f, 0.16f, WrappedDist01(Mathf.Repeat(v * 22f, 1f), 0.5f));
+                    float rivetBandV = 1f - SmoothRange(0.0018f, 0.0044f, Mathf.Abs(dvSeam - 0.0115f));
+                    float rivetDotU = 1f - SmoothRange(0.06f, 0.16f, WrappedDist01(Mathf.Repeat(u * 22f, 1f), 0.5f));
+                    float rivetNoise = TileableNoise(u * 48f, v * 48f, 48, 48, seed + 307);
+                    float rivetMask = Mathf.Clamp01(Mathf.Max(rivetBandU * rivetDotV, rivetBandV * rivetDotU)) *
+                        Mathf.Lerp(0.55f, 1.0f, rivetNoise);
+
+                    // Domain-warped multi-scale orbital weathering & directional runoff streaks.
+                    float warpU = (Fbm01(u, v, seed + 101) - 0.5f) * 0.11f;
+                    float warpV = (Fbm01(u, v, seed + 149) - 0.5f) * 0.11f;
+                    float wu = u + warpU;
+                    float wv = v + warpV;
+
+                    float macroRaw = FbmLow01(wu, wv, seed) * 0.62f + Fbm01(wu, wv, seed + 13) * 0.38f;
+                    float macro = SmoothRange(0.42f, 0.66f, macroRaw);
+                    float mediumRaw = Fbm01(wu * 2f, wv * 2f, seed + 67);
+                    float medium = SmoothRange(0.45f, 0.68f, mediumRaw);
+
+                    float radialStreakRaw =
+                        TileableNoise(wu * 3f, wv * 28f, 3, 28, seed + 31) * 0.58f +
+                        TileableNoise(wu * 6f, wv * 44f, 6, 44, seed + 53) * 0.42f;
+                    float radialStreak = SmoothRange(0.50f, 0.74f, radialStreakRaw) *
+                        Mathf.Clamp01(SmoothRange(0.38f, 0.66f, macroRaw) * 0.85f + seamHalo * 0.75f);
+
+                    float hoopStreakRaw = TileableNoise(wu * 26f, wv * 4f, 26, 4, seed + 47);
+                    float hoopStreak = SmoothRange(0.52f, 0.76f, hoopStreakRaw) *
+                        Mathf.Clamp01(SmoothRange(0.42f, 0.68f, mediumRaw) * 0.75f + seamHalo * 0.55f);
+
+                    float fineChip =
+                        TileableNoise(wu * 32f, wv * 32f, 32, 32, seed + 83) * 0.55f +
+                        TileableNoise(wu * 64f, wv * 64f, 64, 64, seed + 97) * 0.45f;
+                    float chipMask = SmoothRange(0.42f, 0.68f, fineChip * (seamHalo * 0.95f + cornerProx * 0.60f + macro * 0.20f));
+
+                    float oilCanning = FbmLow01(u * 2f, v * 2f, seed + 193) - 0.5f;
+                    float microPit = TileableNoise(u * 64f, v * 64f, 64, 64, seed + 229);
+
+                    float sootCore = Mathf.Clamp01(macro * 0.46f + medium * 0.26f + radialStreak * 0.72f + hoopStreak * 0.42f + seamHalo * 0.48f + cornerProx * 0.38f);
+                    float grimeMix = Mathf.Clamp01(sootCore * grimeStrength);
+                    float rustMask = Mathf.Clamp01((radialStreak * 0.85f + hoopStreak * 0.42f + seamHalo * 0.55f + rivetMask * 0.48f) *
+                        Mathf.Lerp(0.28f, 1.0f, macro) * rustStrength);
+
+                    // Albedo in sRGB space: sun-bleached chalky off-white base, charcoal soot, burnt-umber rust, bare steel chips.
+                    float baseR = Mathf.Clamp01(subPanelTone * (1.0f + subPanelWarm));
+                    float baseG = Mathf.Clamp01(subPanelTone * (1.0f + subPanelWarm * 0.3f));
+                    float baseB = Mathf.Clamp01(subPanelTone * (1.0f - subPanelWarm * 0.6f));
+
+                    // Cool dark charcoal soot/grime (avoids muddy pitch black crush).
+                    float r = Mathf.Lerp(baseR, 0.22f, grimeMix * 0.84f);
+                    float g = Mathf.Lerp(baseG, 0.215f, grimeMix * 0.84f);
+                    float b = Mathf.Lerp(baseB, 0.22f, grimeMix * 0.82f);
+
+                    // Oxidized rust runoff staining.
+                    r = Mathf.Lerp(r, 0.50f, rustMask * 0.76f);
+                    g = Mathf.Lerp(g, 0.28f, rustMask * 0.76f);
+                    b = Mathf.Lerp(b, 0.15f, rustMask * 0.76f);
+
+                    // Dark fastener bleed and seam groove.
+                    float seamDarken = Mathf.Clamp01((seamGroove * 0.82f + rivetMask * 0.40f) * seamStrength);
+                    r = Mathf.Lerp(r, 0.12f, seamDarken);
+                    g = Mathf.Lerp(g, 0.115f, seamDarken);
+                    b = Mathf.Lerp(b, 0.11f, seamDarken);
+
+                    // Chipped bare-metal plate edges.
+                    r = Mathf.Lerp(r, 0.45f, chipMask * 0.82f);
+                    g = Mathf.Lerp(g, 0.46f, chipMask * 0.82f);
+                    b = Mathf.Lerp(b, 0.49f, chipMask * 0.82f);
+
+                    // Subtle micro variation.
+                    float microShade = Mathf.Lerp(0.96f, 1.02f, microPit);
+                    r = Mathf.Clamp01(r * microShade);
+                    g = Mathf.Clamp01(g * microShade);
+                    b = Mathf.Clamp01(b * microShade);
+
+                    int idx = y * size + x;
+                    albedoPx[idx] = new Color32(ToByte(r), ToByte(g), ToByte(b), 255);
+
+                    // Linear MetallicRoughness map (G=roughness, B=metallic).
+                    float cleanRough = Mathf.Lerp(0.60f, 0.70f, microPit);
+                    float roughness = Mathf.Lerp(cleanRough, Mathf.Lerp(0.86f, 0.96f, macro), Mathf.Clamp01(grimeMix * 1.1f + rustMask * 0.9f));
+                    roughness = Mathf.Lerp(roughness, Mathf.Lerp(0.32f, 0.42f, microPit), chipMask);
+
+                    float metallic = Mathf.Lerp(0.10f, 0.03f, Mathf.Clamp01(grimeMix + rustMask));
+                    metallic = Mathf.Lerp(metallic, 0.86f, chipMask);
+                    mrPx[idx] = new Color32(255, ToByte(roughness), ToByte(metallic), 255);
+
+                    // Linear Ambient Occlusion map.
+                    float ao = Mathf.Clamp01(1.0f - seamGroove * seamStrength * 0.58f - seamHalo * 0.18f - cornerProx * 0.20f - rivetMask * 0.24f - sootCore * 0.14f);
+                    byte aoB = ToByte(ao);
+                    aoPx[idx] = new Color32(aoB, aoB, aoB, 255);
+
+                    // Height field for crisp panel seams/rivets without hammered orange-peel noise.
+                    heights[idx] = oilCanning * 0.045f - seamGroove * seamStrength * 0.85f - rivetMask * seamStrength * 0.40f - chipMask * 0.22f - microPit * 0.015f;
+                }
+            }
+
+            // Compute wrapped central-difference tangent-space normal matching glTFast Normal.cginc.
+            const float slopeScale = 2.0f;
+            for (int y = 0; y < size; y++)
+            {
+                int ym = (y - 1 + size) % size;
+                int yp = (y + 1) % size;
+                for (int x = 0; x < size; x++)
+                {
+                    int xm = (x - 1 + size) % size;
+                    int xp = (x + 1) % size;
+                    float dhdu = (heights[y * size + xp] - heights[y * size + xm]) * slopeScale;
+                    float dhdv = (heights[yp * size + x] - heights[ym * size + x]) * slopeScale;
+                    Vector3 n = new Vector3(-dhdu, -dhdv, 1.0f).normalized;
+                    normalPx[y * size + x] = new Color32(
+                        ToByte(n.x * 0.5f + 0.5f),
+                        ToByte(n.y * 0.5f + 0.5f),
+                        ToByte(n.z * 0.5f + 0.5f),
+                        255);
+                }
+            }
+
+            albedo.SetPixels32(albedoPx);
+            albedo.Apply(true, false);
+            mr.SetPixels32(mrPx);
+            mr.Apply(true, false);
+            normal.SetPixels32(normalPx);
+            normal.Apply(true, false);
+            occlusion.SetPixels32(aoPx);
+            occlusion.Apply(true, false);
+
+            return new ProceduralWeatheringSet
+            {
+                Albedo = albedo,
+                MetallicRoughness = mr,
+                Normal = normal,
+                Occlusion = occlusion
+            };
+        }
+
+        private static Texture2D CreateRepeatTexture(string name, int size, bool linear)
+        {
+            return new Texture2D(size, size, TextureFormat.RGBA32, true, linear)
+            {
+                name = name,
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear,
+                anisoLevel = 4
+            };
+        }
+
+        private static float WrappedDist01(float a, float b)
+        {
+            float d = Mathf.Abs(a - b);
+            return d > 0.5f ? 1f - d : d;
+        }
+
+        private static float SmoothRange(float edge0, float edge1, float x)
+        {
+            float t = Mathf.Clamp01((x - edge0) / (edge1 - edge0));
+            return t * t * (3f - 2f * t);
+        }
+
+        private static byte ToByte(float value)
+        {
+            return (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value), 0, 255);
         }
 
         public static Texture2D CreateGrimeTexture(string name, int seed, float amplitude)

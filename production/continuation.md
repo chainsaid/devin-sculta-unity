@@ -194,6 +194,13 @@ regression 38/38 passed. See `production/asset-review-cloud-reference02-exterior
 The original's tighter surrounding hull and higher architectural detail
 still require further modeling.
 
+The subsequent enclosure pass builds native upper and lower exterior
+headers connecting the side cheeks, with separate steel trim and a
+small amber status pair. Aperture clearance is verified in the actual
+native export. See `production/asset-review-cloud-reference02-header.md`.
+The close reference camera and deeper exterior equipment density remain
+separate.
+
 ## Immediate next independent work
 
 The material audit established that all current 1,805 GLB primitives lack UV0 and tangents, but native Sculta 0.4.7 can export both after `unwrap()`. The next material checkpoint is an explicit semantic profile mapping and a small, rendered validation pilot, not another one-off composition tweak. See `production/material-audit-001.md`.

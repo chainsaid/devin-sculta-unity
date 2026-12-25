@@ -105,6 +105,20 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
         self.assertEqual(sum(k.startswith("context_bulkhead_divider_") for k in self.scene),12)
         self.assertIn("context_bulkhead_left_conduit",self.scene)
 
+    def test_upper_lower_context_headers_enclose_without_occlusion(self):
+        for side in ("upper", "lower"):
+            beam = self.scene[f"context_header_{side}"]
+            facing = self.scene[f"context_header_{side}_trim"]
+            for points in (beam, facing):
+                lo, hi = bounds(points)
+                self.assertGreater(hi[0]-lo[0], 7.0)
+                self.assertTrue(all(math.hypot(v[0],v[1]) > 3.06 for v in points))
+                self.assertTrue(all(v[1] > 3.1 if side == "upper" else v[1] < -3.1
+                                    for v in points))
+        self.assertEqual(sum(k.startswith("context_header_fastener_") for k in self.scene), 8)
+        self.assertIn("context_header_status", self.scene)
+        self.assertEqual(sum(k.startswith("context_header_indicator_") for k in self.scene), 2)
+
     def test_mouth_lenses_follow_inner_annulus(self):
         housings = [k for k in self.scene if k.startswith("band_strip_housing_")]
         lenses = [k for k in self.scene if k.startswith("band_strip_lens_")]

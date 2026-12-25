@@ -1,0 +1,41 @@
+# Reference-02 scene-local exposed secondary cage. Visual scenery only.
+# A few thin paired steel flanges and cross-members stand slightly inboard of
+# the original full structural hoops. The open cells show actual recesses,
+# rather than adding patterned marks to the old cosmetic skin. No native
+# masters, boundary flanges, deck, fixtures or suspended leaf are altered.
+def cage_arc(r0,r1,a0,a1,yy,t)=sheet([
+  [(r0*cos((a0+(a1-a0)*j/16)*pi/180),yy,r0*sin((a0+(a1-a0)*j/16)*pi/180)) for j in range(17)],
+  [(r1*cos((a0+(a1-a0)*j/16)*pi/180),yy,r1*sin((a0+(a1-a0)*j/16)*pi/180)) for j in range(17)]
+],t=t)
+# Three distinct modular arc lengths, each with separate front and rear face.
+_cage_quarter=cage_arc(2.229,2.274,-31,31,0,0.022)
+  | mat("cage_steel_oxidized",color=(0.31,0.295,0.255),metallic=0.76,roughness=0.59)
+_cage_mid_arc=cage_arc(2.228,2.271,-19,19,0,0.022)
+  | mat("cage_steel_oxidized",color=(0.31,0.295,0.255),metallic=0.76,roughness=0.59)
+_cage_short_arc=cage_arc(2.227,2.27,-10,10,0,0.024)
+  | mat("cage_steel_worn",color=(0.39,0.38,0.32),metallic=0.78,roughness=0.48)
+# Pair members with slight unequal interrupted ends. Angular sectors are
+# arranged in families (upper-left, left side, right side, foot wall), with
+# the existing hanging broken plate left as a distinct silhouette.
+cage_major_places=[(115,0.125),(183,0.125),(115,0.344),(183,0.344),(95,0.55),(163,0.55),(229,0.55),(95,0.73),(163,0.73),(229,0.73),(142,1.39),(142,1.64),(175,1.91),(175,2.18),(18,3.15),(82,3.15),(152,3.15),(18,3.34),(82,3.34),(152,3.34),(174,3.66),(240,3.66),(174,3.84),(240,3.84)]
+cage_major=inst(_cage_quarter,at=[(0,yy,0) for (a,yy) in cage_major_places],rot=[(0,-a,0) for (a,yy) in cage_major_places],name="cage_major_arc",group="reference02/secondary_cage/major")
+cage_minor_places=[(25,0.125),(25,0.344),(307,0.125),(307,0.344),(338,0.55),(338,0.73),(205,1.39),(205,1.64),(318,1.39),(318,1.64),(247,1.91),(247,2.18),(335,1.91),(335,2.18),(307,3.15),(307,3.34),(14,3.66),(14,3.84),(98,3.66),(98,3.84),(139,6.10),(139,6.29),(319,6.10),(319,6.29)]
+cage_minor=inst(_cage_mid_arc,at=[(0,yy,0) for (a,yy) in cage_minor_places],rot=[(0,-a,0) for (a,yy) in cage_minor_places],name="cage_minor_arc",group="reference02/secondary_cage/minor")
+cage_repair_places=[(58,0.344),(277,0.55),(285,0.73),(98,1.64),(114,1.91),(217,2.18),(244,3.34),(44,3.84),(81,6.29),(185,6.10)]
+cage_repairs=inst(_cage_short_arc,at=[(0,yy,0) for (a,yy) in cage_repair_places],rot=[(0,-a,0) for (a,yy) in cage_repair_places],name="cage_repair_arc",group="reference02/secondary_cage/repair")
+# Slender rectangular axial ties span a pair of arc faces. Three span
+# families follow the unequal lengths above, not a repeated random pile.
+_cage_tie_a=box(0.039,0.25,0.027) | bevel(all,0.005,segs=1)
+  | mat("cage_steel_worn",color=(0.39,0.38,0.32),metallic=0.78,roughness=0.48)
+_cage_tie_b=box(0.037,0.32,0.026) | bevel(all,0.004,segs=1)
+  | mat("cage_steel_oxidized",color=(0.31,0.295,0.255),metallic=0.76,roughness=0.59)
+cage_tie_a_places=[(93,0.2345),(115,0.2345),(140,0.2345),(165,0.2345),(193,0.2345),(25,0.2345),(41,0.2345),(301,0.2345),(321,0.2345),(80,0.64),(110,0.64),(151,0.64),(182,0.64),(214,0.64),(249,0.64),(329,0.64),(355,0.64),(17,3.245),(39,3.245),(70,3.245),(93,3.245),(132,3.245),(158,3.245),(300,3.245),(321,3.245),(6,3.75),(23,3.75),(84,3.75),(109,3.75),(155,3.75),(195,3.75),(217,3.75),(246,3.75),(128,6.195),(150,6.195),(307,6.195),(330,6.195)]
+cage_axial_a=inst(_cage_tie_a,at=[(2.252*cos(a*pi/180),yy,2.252*sin(a*pi/180)) for (a,yy) in cage_tie_a_places],rot=[(0,-a,0) for (a,yy) in cage_tie_a_places],name="cage_axial_tie_a",group="reference02/secondary_cage/ties")
+cage_tie_b_places=[(122,1.515),(144,1.515),(163,1.515),(191,1.515),(218,1.515),(301,1.515),(327,1.515),(152,2.045),(179,2.045),(200,2.045),(235,2.045),(259,2.045),(324,2.045),(349,2.045)]
+cage_axial_b=inst(_cage_tie_b,at=[(2.252*cos(a*pi/180),yy,2.252*sin(a*pi/180)) for (a,yy) in cage_tie_b_places],rot=[(0,-a,0) for (a,yy) in cage_tie_b_places],name="cage_axial_tie_b",group="reference02/secondary_cage/ties")
+# Discrete radial spacers locate the thin cage relative to the thicker
+# backing/hoops. No floating trim: each contact reaches original wall range.
+_cage_foot=box(0.26,0.061,0.045) | bevel(all,0.006,segs=1)
+  | mat("cage_steel_dark_mount",color=(0.18,0.18,0.16),metallic=0.78,roughness=0.58)
+cage_foot_places=[(115,0.125),(165,0.344),(307,0.344),(25,0.125),(95,0.55),(182,0.73),(229,0.55),(338,0.73),(142,1.39),(205,1.64),(318,1.64),(175,1.91),(247,2.18),(335,2.18),(18,3.15),(82,3.34),(152,3.15),(307,3.34),(14,3.66),(98,3.84),(180,3.66),(228,3.84),(139,6.10),(319,6.29)]
+cage_feet=inst(_cage_foot,at=[(2.37*cos(a*pi/180),yy,2.37*sin(a*pi/180)) for (a,yy) in cage_foot_places],rot=[(0,-a,0) for (a,yy) in cage_foot_places],name="cage_radial_foot",group="reference02/secondary_cage/mounts")

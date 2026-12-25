@@ -72,11 +72,54 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                         self.assertAlmostEqual(actual_bound[i], local_bound[i]+offset,
                                                places=4, msg=target)
         extra = set(self.scene) - expected_names
-        self.assertEqual(len(extra), 632)
-        self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_")) for k in extra))
-        self.assertEqual(len(expected_names), 1854)
+        self.assertEqual(len(extra), 765)
+        self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_", "cage_")) for k in extra))
+        self.assertEqual(len(expected_names), 1806)
         self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
         self.assertNotIn("mouth__damage_hanging_red_cable", self.scene)
+
+    def test_secondary_cage_is_open_connected_and_preserves_lights(self):
+        """Check the actual exported arcs, mounting radii and cosmetic-only omissions."""
+        arcs = {k:v for k,v in self.scene.items() if k.startswith(("cage_major_arc_", "cage_minor_arc_", "cage_repair_arc_"))}
+        ties = {k:v for k,v in self.scene.items() if k.startswith("cage_axial_tie_")}
+        feet = {k:v for k,v in self.scene.items() if k.startswith("cage_radial_foot_")}
+        self.assertEqual((len(arcs),len(ties),len(feet)),(58,51,24))
+        def circum(points):
+            angles=[math.atan2(v[1],v[0]) for v in points]
+            mid=math.atan2(sum(math.sin(a) for a in angles),sum(math.cos(a) for a in angles))
+            spread=max(abs((a-mid+math.pi)%(2*math.pi)-math.pi) for a in angles)
+            lo,hi=bounds(points)
+            return mid,spread,-hi[2],-lo[2]
+        sectors={name:circum(pts) for name,pts in arcs.items()}
+        for name,(a,extent,lo,hi) in sectors.items():
+            self.assertTrue(math.radians(9)<extent<math.radians(32),name)
+            self.assertTrue(all(2.20<math.hypot(v[0],v[1])<2.28 for v in arcs[name]),name)
+            for other,(b,reach,y0,y1) in sectors.items():
+                if other<=name or hi<=y0 or y1<=lo: continue
+                self.assertGreater(abs((a-b+math.pi)%(2*math.pi)-math.pi),extent+reach,name)
+        for name,points in ties.items():
+            a,extent,lo,hi=circum(points)
+            supports=[k for k,(b,reach,y0,y1) in sectors.items()
+                      if lo<y1 and y0<hi and abs((a-b+math.pi)%(2*math.pi)-math.pi)<reach]
+            self.assertEqual(len(supports),2,name)
+        for name,points in feet.items():
+            a,extent,lo,hi=circum(points)
+            radii=[math.hypot(v[0],v[1]) for v in points]
+            self.assertLess(min(radii),2.27,name)
+            self.assertGreater(max(radii),2.49,name)
+            self.assertTrue(any(lo<y1 and y0<hi and abs((a-b+math.pi)%(2*math.pi)-math.pi)<reach
+                                for b,reach,y0,y1 in sectors.values()),name)
+        for name,points in {**arcs,**ties,**feet}.items():
+            self.assertTrue(all(not (abs(x)<.68 and -.84<z<1.26) for x,z,_ in points),name)
+        # Only two cosmetic skin rows are removed. The real original pressure
+        # backing, fixtures and later module's cladding are retained.
+        for module in ("lattice_01", "lattice_04"):
+            self.assertIn(module+"__lattice_pressure_back",self.scene)
+            self.assertFalse(any(k.startswith(module+"__lattice_skin_short_") for k in self.scene))
+            self.assertFalse(any(k.startswith(module+"__lattice_skin_long_") for k in self.scene))
+            self.assertEqual(sum(k.startswith(module+"__lattice_arc_lens_") for k in self.scene),8)
+            self.assertEqual(sum(k.startswith(module+"__lattice_skin_patch_") for k in self.scene),3)
+        self.assertEqual(sum(k.startswith("lattice_07__lattice_skin_short_") for k in self.scene),13)
 
     def test_expanded_service_routes_are_layered_and_leave_center_clear(self):
         traces = {k: v for k,v in self.scene.items() if k.startswith("harness_fine_")}

@@ -2,10 +2,10 @@
   "description": "Reference 02 axial tunnel/interior segment with continuous divided ochre entrance armor, wider plated transfer walkway, alternately exposed frame/plain tiles, asymmetric service drapes and deep chamber.",
   "modules": [
     {"id": "mouth","asset": "docking_mouth_armor_collar","y": -0.4,"omit_parts": ["damage_hanging_black_cable","damage_hanging_red_cable","damage_hanging_insulation_tongue","damaged_gold_insulation_main","damaged_dark_insulation_flap","damaged_panel_edge_low","damaged_panel_edge_high","damage_exposed_radial_ribs","damage_inner_hoop_exposed","damage_mid_hoop_exposed","damage_outer_hoop_exposed","outer_ochre_armor_panels","inner_ochre_armor_panels","outer_ivory_replacement_panels","inner_ivory_replacement_panels","radial_panel_seams","outer_panel_center_ribs","inner_panel_center_ribs","armor_fastener_sets","damage_empty_studs"]},
-    {"id": "lattice_01","asset": "docking_tunnel_lattice_midsection","y": 0.49,"omit_parts": ["lower_rails"]},
+    {"id": "lattice_01","asset": "docking_tunnel_lattice_midsection","y": 0.49,"omit_parts": ["lower_rails","skins_front","skins_rear"]},
     {"id": "latticedeck_01","asset": "docking_tunnel_midsection","y": 0.49,"subset": "transfer_deck","omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners"]},
     {"id": "peeled","asset": "docking_tunnel_peeled_liner","y": 1.96,"omit_parts": ["peeled_deck_cross_grate","peeled_deck_long_grate","peeled_deck_rails","peeled_floor_rails"]},
-    {"id": "lattice_04","asset": "docking_tunnel_lattice_midsection","y": 3.43,"omit_parts": ["lower_rails"]},
+    {"id": "lattice_04","asset": "docking_tunnel_lattice_midsection","y": 3.43,"omit_parts": ["lower_rails","skins_front","skins_rear"]},
     {"id": "latticedeck_04","asset": "docking_tunnel_midsection","y": 3.43,"subset": "transfer_deck","omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners"]},
     {"id": "bay","asset": "docking_tunnel_side_bay","y": 4.9,"omit_parts": ["bay_guide_rail_left","bay_guide_rail_right"]},
     {"id": "baydeck_05","asset": "docking_tunnel_midsection","y": 4.41,"subset": "transfer_deck","omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners"]},
@@ -17,7 +17,7 @@
     {"id": "gate","asset": "docking_tunnel_far_end_gate","y": 8.99,"omit_parts": ["gate_upper_machine_body","gate_upper_machine_cover","far_black_cable"]},
     {"id": "chamber","asset": "docking_gate_deep_service_chamber","y": 8.99,"omit_parts": ["recess_end_cladding","recess_end_ribs"]}
   ],
-  "local_adapters": ["reference02_gate_deck_bridge.sculta","reference02_service_harness.sculta","reference02_entrance_band.sculta","reference02_transfer_walkway.sculta","reference02_endframe_facilities.sculta"],
+  "local_adapters": ["reference02_gate_deck_bridge.sculta","reference02_service_harness.sculta","reference02_trim_cage.sculta","reference02_entrance_band.sculta","reference02_transfer_walkway.sculta","reference02_endframe_facilities.sculta"],
   "cameras": {
     "approach": {"eye": [0,-2.4,0.17],"target": [0,8.99,0.0],"up": [0,0,1],"width": 1600,"height": 1100,"fov_y_degrees": 64},
     "peeled": {"eye": [0.03,0.2,0.4],"target": [1.3,1.65,1.5],"up": [0,0,1],"width": 1400,"height": 1000,"fov_y_degrees": 54},

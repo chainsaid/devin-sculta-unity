@@ -141,9 +141,14 @@ subduing the two heavy foreground lines. 38/38 masters and 30/30
 regression tests pass; approach and mouth same-camera Embree comparisons
 verify increased depth and cable grouping. See
 `production/asset-review-cloud-reference02-fine-harness.md`.
-The remaining major tunnel gaps are the finer exposed metal cage,
-irregular surface damage and suspended hardware; full cockpit/hull
-integration is still separate.
+The next assembly-local cage pass opens 48 cosmetic panels in two
+lattice modules and introduces 58 thin paired annular segments, 51
+axial ties and 24 radial mounting feet, with actual native mesh interval,
+contact and visual clearance checks. Master scripts and existing fixtures
+remain unchanged; 38/38 strict and 31/31 tests pass. See
+`production/asset-review-cloud-reference02-open-cage.md`. The remaining
+major gaps are irregular surface damage, more suspended hardware and
+side/underfloor details; full cockpit/hull integration is still separate.
 
 ## Immediate next independent work
 

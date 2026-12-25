@@ -58,6 +58,8 @@ def material_table(materials):
         wear = 0.78
         if name.startswith("band_armor_ochre"):
             wear = 1.6 # localized chipping/metal exposure profile
+        elif name in ("peel_liner_leaf_ivory", "peel_secondary_leaf_aged"):
+            wear = 2.7 # torn pale cladding with localized elongated corrosion
         elif name.startswith(("walk_plate_", "walk_threshold_")):
             wear = 2.0 # directionally worn transfer-deck steel
         elif "rubber" in name or "cable" in name:

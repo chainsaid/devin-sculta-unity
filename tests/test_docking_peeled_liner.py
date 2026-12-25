@@ -49,13 +49,25 @@ class DockingPeeledLinerTests(unittest.TestCase):
         points = self.points
         main = points["peeled_main_leaf"]
         self.assertLess(min(v[1] for v in main), 0.80)
-        self.assertGreater(max(v[1] for v in main), 2.25)
-        self.assertGreater(min(v[0] for v in main), 0.58)
+        self.assertGreater(max(v[1] for v in main), 1.90)
+        self.assertLess(max(v[1] for v in main), 2.04)
+        self.assertGreater(min(v[0] for v in main), 0.30)
+        self.assertGreater(max(v[0] for v in main)-min(v[0] for v in main), 1.65)
+        self.assertTrue(1.10 < max(v[1] for v in main)-min(v[1] for v in main) < 1.25)
+        # The main panel hangs below the hoop, while separate supporting
+        # ties extend above it. No left edge enters the lower passage.
+        self.assertFalse(any(v[0] < .48 and v[1] < 1.25 for v in main))
+        self.assertGreater(max(v[1] for v in points["peeled_upper_left_tie"]), 2.25)
+        self.assertGreater(max(v[1] for v in points["peeled_upper_mid_tie"]), 2.1)
         for name in ("peeled_secondary_leaf", "peeled_foil_fringe",
                      "peeled_roof_loop", "peeled_parallel_loop",
-                     "peeled_side_loop", "peeled_failed_lamp_case"):
+                     "peeled_side_loop", "peeled_failed_lamp_case",
+                     "peeled_foil_ochre_strip_a", "peeled_foil_ochre_strip_b",
+                     "peeled_foil_ochre_strip_c", "peeled_lower_fine_drop",
+                     "peeled_leaf_seam_vertical_right"):
             self.assertIn(name, points)
         self.assertEqual(sum(k.startswith("peel_light_lens_") for k in points), 8)
+        self.assertLess(min(v[1] for v in points["peeled_foil_fringe"]), .50)
 
 
 if __name__ == "__main__":

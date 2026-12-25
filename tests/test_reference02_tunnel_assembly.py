@@ -74,7 +74,7 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
         extra = set(self.scene) - expected_names
         self.assertEqual(len(extra), 560)
         self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_")) for k in extra))
-        self.assertEqual(len(expected_names), 1846)
+        self.assertEqual(len(expected_names), 1854)
         self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
         self.assertNotIn("mouth__damage_hanging_red_cable", self.scene)
 
@@ -202,6 +202,35 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
         self.assertNotIn("gate__gate_upper_machine_body",self.scene)
         self.assertNotIn("gate__gate_upper_machine_cover",self.scene)
         self.assertFalse(any(k.startswith("chamber__deep_backplate_") for k in self.scene))
+
+    def test_fixed_approach_panel_has_broad_reference_silhouette(self):
+        # Project the actual imported vertices using the fixed camera. This
+        # catches a return to an elongated narrow panel even if world bounds
+        # still fall within the same two pitch envelope.
+        camera=self.recipe["cameras"]["approach"]
+        def cv(p):return (p[0],p[2],-p[1])
+        def sub(a,b):return tuple(x-y for x,y in zip(a,b))
+        def dot(a,b):return sum(x*y for x,y in zip(a,b))
+        def cross(a,b):return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+        def unit(v):
+            norm=math.sqrt(dot(v,v))
+            return tuple(x/norm for x in v)
+        eye=cv(camera["eye"])
+        forward=unit(sub(cv(camera["target"]),eye))
+        right=unit(cross(forward,cv(camera["up"])))
+        up=cross(right,forward)
+        h=math.tan(math.radians(camera["fov_y_degrees"])/2)
+        w=h*camera["width"]/camera["height"]
+        xy=[]
+        for vertex in self.scene["peeled__peeled_main_leaf"]:
+            delta=sub(vertex,eye)
+            depth=dot(delta,forward)
+            self.assertGreater(depth,0.0)
+            xy.append((dot(delta,right)/(depth*w),dot(delta,up)/(depth*h)))
+        xspan=max(v[0] for v in xy)-min(v[0] for v in xy)
+        yspan=max(v[1] for v in xy)-min(v[1] for v in xy)
+        pixel_aspect=xspan/yspan*camera["width"]/camera["height"]
+        self.assertTrue(1.40 < pixel_aspect < 1.75)
 
 
 if __name__ == "__main__":

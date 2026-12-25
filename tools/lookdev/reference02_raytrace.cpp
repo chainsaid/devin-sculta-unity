@@ -119,7 +119,8 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
     V base=load(m), emission=load(m+3);
     float metallic=m[6],roughness=m[7],wear=m[8];
     bool entrancePaint=wear>1.1f && wear<1.9f;
-    bool walkPlate=wear>=1.9f;
+    bool walkPlate=wear>=1.9f && wear<2.5f;
+    bool peeledSkin=wear>=2.5f;
     wear=std::min(wear,1.f);
     // Deterministic world-space paint wear: broad mottling plus localized
     // fine oxidation/grain; no image projection or new geometry.
@@ -160,6 +161,36 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
         base=base*(.84f+.27f*stains);
         base=mix(base,V{.29f,.31f,.31f},abrasion2*.23f);
         roughness=std::clamp(roughness+(.5f-stains)*.25f-abrasion2*.16f,.24f,.87f);
+    }
+    // Damaged pale panel profile: larger clustered torn paint patches,
+    // elongated oxide traces down the hanging skin, and small exposed metal
+    // grains. Distinct from the small ochre entrance-band chipping.
+    if(peeledSkin){
+        float cluster=noise(p*4.8f+V{8.1f,2.7f,13.2f});
+        float mask=sat((cluster-.30f)*2.6f);
+        float streaks=noise(V{p.x*15.5f+4.2f,p.y*3.8f,p.z*13.2f});
+        float rust=sat((streaks-(.68f-.24f*mask))*6.0f)*mask;
+        // Fracture edges and joints retain slightly darker, elongated
+        // oxide traces instead of a uniform artificial noise overlay.
+        float edge=std::max(std::max(sat((1.13f-p.y)*4.f),sat((p.y-1.78f)*3.2f)),
+                            std::max(sat((.58f-p.x)*4.f),sat((p.x-1.72f)*4.f)));
+        float edgeStain=edge*sat((noise(p*19.f+V{4,8,1})-.38f)*4.f);
+        float seamLeft=std::abs(p.x-(.65f+.45f*(1.81f-p.y)));
+        float seamRight=std::abs(p.x-(1.22f+.55f*(1.93f-p.y)));
+        float seamCross=std::abs(p.y-(1.30f+.060f*sat((p.x-.52f)/1.3f)));
+        float joint=std::max(std::max(sat((.055f-seamLeft)*18.f),sat((.055f-seamRight)*18.f)),
+                             sat((.045f-seamCross)*22.f));
+        float jointStain=joint*sat((noise(p*26.f+V{2,12,5})-.36f)*3.f);
+        rust=std::max(rust,std::max(edgeStain*.85f,jointStain*.72f));
+        float broad=noise(p*10.5f+V{4.1f,5.7f,1.9f});
+        float fine=noise(p*41.5f+V{12.1f,1.7f,8.5f});
+        float chip=sat((.67f*broad+.33f*fine-(.72f-.19f*mask))*18.f)*mask;
+        float scorch=sat((noise(p*6.5f+V{2.9f,3.3f,6.6f})-.73f)*8.f);
+        base=mix(base,V{.083f,.038f,.014f},rust*.87f);
+        base=mix(base,V{.10f,.11f,.105f},chip*.82f);
+        base=mix(base,V{.095f,.056f,.027f},scorch*.48f);
+        metallic=mix(metallic,.70f,chip);
+        roughness=std::clamp(roughness+.16f*rust-.12f*chip,.36f,.88f);
     }
     float ao=0;
     for(int k=0;k<aosamples;k++){

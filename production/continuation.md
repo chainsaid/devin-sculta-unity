@@ -167,6 +167,14 @@ isolated groups; geometry and lighting are unchanged. 38/38 strict and
 authoring and surrounding scene integration remain separate.
 
 
+The subsequent mouth-lighting pass replaces the assembly's short radial
+markers with elongated tangential inner-lip strips and independently
+modeled housing/clamp geometry; the Embree preview distributes the
+neutral light across the actual strip span. 38/38 strict and 35/35
+regression tests pass. See
+`production/asset-review-cloud-reference02-mouth-strips.md`.
+The other ring geometry, material wear and fixed cameras are preserved.
+
 ## Immediate next independent work
 
 The material audit established that all current 1,805 GLB primitives lack UV0 and tangents, but native Sculta 0.4.7 can export both after `unwrap()`. The next material checkpoint is an explicit semantic profile mapping and a small, rendered validation pilot, not another one-off composition tweak. See `production/material-audit-001.md`.

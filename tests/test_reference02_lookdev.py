@@ -35,16 +35,27 @@ class Reference02LookdevTests(unittest.TestCase):
     def test_exact_native_mesh_and_material_counts(self):
         import numpy as np
         vertices, normals, triangles, ids, materials, lights = self.data
-        self.assertEqual(len(triangles), 180560)
-        self.assertEqual(len(vertices), 231480)
+        self.assertEqual(len(triangles), 183164)
+        self.assertEqual(len(vertices), 233112)
         self.assertEqual(len(vertices), len(normals))
         self.assertEqual(len(ids), len(triangles))
         self.assertEqual(len(materials), 254)
-        self.assertEqual(len(lights), 157)
+        self.assertEqual(len(lights), 178)
         self.assertTrue(np.isfinite(vertices).all())
         self.assertTrue(np.isfinite(normals).all())
         self.assertLess(int(triangles.max()), len(vertices))
         self.assertLess(int(ids.max()), len(materials))
+
+    def test_mouth_strip_emissions_have_distributed_sources(self):
+        import numpy as np
+        lights = self.data[-1]
+        # Exactly eleven live strips with three distributed neutral emitters each.
+        neutral = lights[np.all(np.isclose(lights[:,3:6], [.95,.97,1.]),axis=1)]
+        self.assertEqual(neutral.shape,(33,9))
+        for group in neutral.reshape(11,3,9):
+            self.assertAlmostEqual(float(np.linalg.norm(group[0,:3]-group[2,:3])),.38,places=4)
+            np.testing.assert_allclose(group[1,:3],(group[0,:3]+group[2,:3])/2,atol=1e-5)
+            self.assertTrue(np.all(group[:,6]>0))
 
     def test_radial_material_profiles_are_explicit_and_render(self):
         import numpy as np

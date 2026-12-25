@@ -72,11 +72,26 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                         self.assertAlmostEqual(actual_bound[i], local_bound[i]+offset,
                                                places=4, msg=target)
         extra = set(self.scene) - expected_names
-        self.assertEqual(len(extra), 961)
+        self.assertEqual(len(extra), 1008)
         self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_", "cage_")) for k in extra))
-        self.assertEqual(len(expected_names), 1806)
+        self.assertEqual(len(expected_names), 1770)
         self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
         self.assertNotIn("mouth__damage_hanging_red_cable", self.scene)
+
+    def test_mouth_lenses_follow_inner_annulus(self):
+        housings = [k for k in self.scene if k.startswith("band_strip_housing_")]
+        lenses = [k for k in self.scene if k.startswith("band_strip_lens_")]
+        clamps = [k for k in self.scene if k.startswith("band_strip_clamp_")]
+        self.assertEqual((len(housings),len(lenses),len(clamps)),(12,11,24))
+        self.assertFalse(any(k.startswith("mouth__mouth_strip_light_") for k in self.scene))
+        for name in lenses:
+            points = self.scene[name]
+            angles = [math.atan2(v[1],v[0]) for v in points]
+            mid = math.atan2(sum(math.sin(a) for a in angles),sum(math.cos(a) for a in angles))
+            span = max(abs((a-mid+math.pi)%(2*math.pi)-math.pi) for a in angles)
+            self.assertTrue(math.radians(6.9)<span<math.radians(7.1),name)
+            self.assertTrue(all(2.42<math.hypot(v[0],v[1])<2.50 for v in points),name)
+            self.assertTrue(all(.835<v[2]<.865 for v in points),name)
 
     def test_secondary_cage_is_open_connected_and_preserves_lights(self):
         """Check the actual exported arcs, mounting radii and cosmetic-only omissions."""

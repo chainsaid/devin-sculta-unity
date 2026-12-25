@@ -158,7 +158,17 @@ def flatten(glb, settings):
                     power *= 0.40 + 0.60*(phase+1.0)/2.0
                     # Interior recesses receive less cool light than the mouth.
                     power *= 1.0-.42*np.clip((-center[2]-3.0)/4.0,0,1)
-                lights.append([*(center+inward*(rr+.055)), *light_color, power, rr, reach])
+                if matname == "mouth_strip_lens_neutral":
+                    # Spread the same strip's emitted energy across its arc
+                    # rather than inventing one intense pinpoint at its center.
+                    # Three samples lie within the actual tangential lens span.
+                    tangent = np.asarray([-center[1],center[0],0.0])
+                    tangent = normalize(tangent)
+                    for offset in (-.19,0.,.19):
+                        lights.append([*(center+inward*(rr+.055)+offset*tangent),
+                                       .95,.97,1.,power*.45,.075,reach])
+                else:
+                    lights.append([*(center+inward*(rr+.055)), *light_color, power, rr, reach])
         for child in node.get("children", []):
             walk(child, world)
 

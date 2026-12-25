@@ -128,6 +128,17 @@ The twelfth rendered validation pass is documented in `production/unity-validati
 
 Windows player/gameplay acceptance remains a later optional phase and cannot be claimed from macOS editor work alone. Unity visual/import validation likewise does not replace later collision, articulation, lighting or interactive grazing-angle checks.
 
+## Cloud Reference-02 isolated environment checkpoint
+
+The native modular tunnel assembly now has a widened suspended damaged
+liner and an independent Embree environmental preview with neutral
+foreground, warmer rear lighting, localized radial steel grime and
+bounded dust scattering. See
+`production/asset-review-cloud-reference02-atmosphere.md`.
+No native asset geometry changed in this environmental pass. The
+remaining major tunnel gap is finer irregular cable trajectories and
+surface detail; full cockpit/hull integration is still separate.
+
 ## Immediate next independent work
 
 The material audit established that all current 1,805 GLB primitives lack UV0 and tangents, but native Sculta 0.4.7 can export both after `unwrap()`. The next material checkpoint is an explicit semantic profile mapping and a small, rendered validation pilot, not another one-off composition tweak. See `production/material-audit-001.md`.

@@ -45,25 +45,40 @@ class Reference02LookdevTests(unittest.TestCase):
         self.assertLess(int(triangles.max()), len(vertices))
         self.assertLess(int(ids.max()), len(materials))
 
+    def test_environment_payload_validates_native_abi(self):
+        import copy
+        from render_reference02 import environment_table
+        self.assertEqual(environment_table(self.settings).shape,(21,))
+        invalid=copy.deepcopy(self.settings)
+        invalid["environment"]["dust_lights"].pop()
+        with self.assertRaises(ValueError):
+            environment_table(invalid)
+
     def test_actual_raytraced_light_contributes_and_is_deterministic(self):
         import numpy as np
-        from render_reference02 import source_point
+        from render_reference02 import source_point, environment_table
         vertices, normals, triangles, ids, materials, lights = self.data
         camera = np.asarray([*source_point((0,-2.4,.17)),
                              *source_point((0,8.99,0)),
                              *source_point((0,0,1)),64],dtype=np.float32)
-        def render(nlights):
+        def render(nlights,dust=True):
             out=np.zeros((82,120,3),np.float32)
+            env=environment_table(self.settings)
+            if not dust: env[3]=0
             ret=self.lib.render_reference02(vertices,normals,len(vertices),triangles,ids,
-                len(triangles),materials,lights,nlights,camera,120,82,2,2,out)
+                len(triangles),materials,lights,nlights,camera,env,120,82,2,2,out)
             self.assertEqual(ret,0)
             self.assertTrue(np.isfinite(out).all())
             return out
-        dark = render(0)
+        dark = render(0,False)
         lit = render(len(lights))
         self.assertGreater(float(lit.mean()), float(dark.mean())*1.4)
         self.assertGreater(float(lit.max()), 1.0)
         np.testing.assert_array_equal(lit,render(len(lights)))
+        clear=render(len(lights),False)
+        self.assertGreater(float(np.abs(lit-clear).mean()),.0001)
+        # Nearest outer corners should be outside the dust volume.
+        np.testing.assert_array_equal(lit[:4,:4],clear[:4,:4])
 
 
 if __name__ == "__main__":

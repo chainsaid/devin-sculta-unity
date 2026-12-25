@@ -1,13 +1,13 @@
 {
-  "description": "Lighting-only inspection of native assembled GLB: fixture emitters and cinematic fill. Source-space metres, Z up.",
-  "fixture_power": {"tunnel_ring": 0.62,"deck": 0.15,"gate": 0.7,"chamber": 2.0,"status": 0.035},
+  "description": "Material, fixture lighting and bounded dust inspection of native assembled GLB. Source-space metres, Z up.",
+  "fixture_power": {"tunnel_ring": 0.48,"deck": 0.15,"gate": 0.7,"chamber": 2.0,"status": 0.035},
   "fill_lights": [
-    {"position": [-0.9,-1.1,1.3],"color": [0.62,0.79,1.0],"power": 15.0,"radius": 0.6,"range": 5.5},
-    {"position": [0.1,0.87,1.25],"color": [0.77,0.86,1.0],"power": 3.6,"radius": 0.38,"range": 3.8},
-    {"position": [-0.55,2.83,0.5],"color": [0.76,0.83,1.0],"power": 2.1,"radius": 0.34,"range": 3.7},
-    {"position": [0.6,4.2,0.4],"color": [1.0,0.74,0.44],"power": 2.4,"radius": 0.24,"range": 3.0},
-    {"position": [0.0,6.9,1.25],"color": [0.61,0.76,1.0],"power": 2.0,"radius": 0.32,"range": 3.8},
-    {"position": [0.0,8.3,0.7],"color": [0.61,0.78,1.0],"power": 2.6,"radius": 0.28,"range": 3.5},
+    {"position": [-0.9,-1.1,1.3],"color": [0.88,0.91,1.0],"power": 14.0,"radius": 0.6,"range": 5.5},
+    {"position": [0.1,0.87,1.25],"color": [0.86,0.86,0.79],"power": 2.088,"radius": 0.38,"range": 3.8},
+    {"position": [-0.55,2.83,0.5],"color": [0.86,0.86,0.79],"power": 1.218,"radius": 0.34,"range": 3.7},
+    {"position": [0.6,4.2,0.4],"color": [1.0,0.74,0.44],"power": 2.16,"radius": 0.24,"range": 3.0},
+    {"position": [0.0,6.9,1.25],"color": [1,0.75,0.42],"power": 1.5,"radius": 0.32,"range": 3.8},
+    {"position": [0.0,8.3,0.7],"color": [1,0.75,0.42],"power": 1.95,"radius": 0.28,"range": 3.5},
     {"position": [0.12,10.2,0.6],"color": [0.62,0.79,1.0],"power": 1.35,"radius": 0.15,"range": 2.9},
     {"position": [0.38,12.45,0.72],"color": [1.0,0.71,0.4],"power": 1.85,"radius": 0.22,"range": 3.2},
     {"position": [0.2,14.45,0.55],"color": [1.0,0.57,0.27],"power": 1.35,"radius": 0.15,"range": 2.8}
@@ -22,5 +22,14 @@
     "walkway": {"exposure": 1.25},
     "endframe": {"exposure": 1.42}
   },
-  "bloom": {"threshold": 1.1,"intensity": 0.08,"radius": 6.0}
+  "bloom": {"threshold": 1.1,"intensity": 0.055,"radius": 6.0},
+  "environment": {
+    "ambient": [0.108,0.117,0.121],
+    "dust_extinction": 0.038,
+    "dust_ambient": [0.045,0.036,0.026],
+    "dust_lights": [
+      {"position": [0.1,8.1,0.7],"color": [1,0.55,0.22],"power": 0.68},
+      {"position": [0.2,12.2,0.6],"color": [1,0.63,0.3],"power": 0.54}
+    ]
+  }
 }

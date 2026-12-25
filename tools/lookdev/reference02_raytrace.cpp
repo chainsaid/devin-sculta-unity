@@ -104,6 +104,7 @@ struct Context {
     const float* material_data;
     const float* light_data;
     int lights;
+    const float* environment;
 };
 V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,int aosamples){
     // The source GLB normals are interpolated rather than replacing them.
@@ -199,10 +200,26 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
         ao+=visible(c.scene,safe,d,.65f)?1.f:0.f;
     }
     ao= aosamples ? ao/aosamples : 1.f;
-    float aomix=.27f+.73f*ao;
-    V ambient=V{.12f,.16f,.20f}*base*(.82f-.35f*metallic)*aomix;
+    float aomix=.18f+.82f*ao;
+    // Layered, gravity-independent service grime: dark deposit on radial
+    // tunnel structure, clustered oxidation and fine surface roughness.
+    // Distinguish bare structural metal from luminous fixtures and painted
+    // hero armor; avoid applying a single noise overlay to every material.
+    if(!entrancePaint && !walkPlate && !peeledSkin && wear>.5f && len(emission)<.001f){
+        float radial=std::sqrt(p.x*p.x+p.y*p.y);
+        float region=sat((radial-1.45f)*1.35f);
+        float warped=noise(p*2.8f+V{noise(p*5.4f)*1.7f,0,1.4f});
+        float deposit=sat((.57f-warped)*4.3f)*region;
+        float fine=noise(V{p.x*54.f,p.y*61.f,p.z*22.f});
+        float oxid=sat((noise(p*13.8f+V{7,11,3})-.61f)*4.f)*deposit;
+        base=base*(1-.34f*deposit-.10f*(1-fine)*region);
+        base=mix(base,V{.100f,.066f,.032f},oxid*.40f);
+        roughness=std::clamp(roughness+.18f*deposit-.09f*fine,.22f,.94f);
+    }
+    const float* env=c.environment;
+    V ambient=load(env)*base*(.82f-.35f*metallic)*aomix;
     // Low-energy reflected interior fill; slightly warm floor and cool roof.
-    V result=ambient+base*V{.075f,.055f,.040f}*(.35f+.65f*sat(-n.y))*aomix;
+    V result=ambient+base*V{.065f,.053f,.035f}*(.35f+.65f*sat(-n.y))*aomix;
     V view=-direction;
     float ndv=std::max(.035f,dot(n,view));
     V f0=mix(V{.04f,.04f,.04f},base,metallic);
@@ -237,11 +254,50 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
     return result+emission*2.0f;
 }
 
+// A bounded artistic dust-scattering preview in the existing tunnel.
+// Integrate optical depth along the actual visible ray; stop at mesh hits.
+// Only two far-service filling sources contribute, with true shadow rays.
+// The medium never creates or changes native geometry or exterior space.
+V atmosphere(const Context& c,V eye,V dir,float distance,V surface){
+    const float* e=c.environment;
+    float density=e[3];
+    if(density<=0 || distance<=0)return surface;
+    float transmission=1.f;
+    V scatter;
+    const int steps=12;
+    float ds=distance/steps;
+    for(int i=0;i<steps;i++){
+        V p=eye+dir*((i+.5f)*ds);
+        float depth=-p.z;
+        float radius=std::sqrt(p.x*p.x+p.y*p.y);
+        // Fade in beyond entrance and fade out at the end of the service bay.
+        float volume=sat((depth-1.7f)/3.f)*sat((15.0f-depth)/2.5f)*sat((2.45f-radius)*2.0f);
+        float extinction=density*volume*(.75f+.25f*noise(p*1.8f));
+        float loss=1-std::exp(-extinction*ds);
+        if(loss<.00001f)continue;
+        V illumination=load(e+4);
+        for(int j=0;j<2;j++){
+            const float* l=e+7+j*7;
+            V delta=load(l)-p;
+            float d=len(delta);
+            if(d>4.0f || d<.001f)continue;
+            V ld=delta/d;
+            if(visible(c.scene,p,ld,d)){
+                float phase=.5f+.5f*sat(dot(dir,ld));
+                illumination+=load(l+3)*(l[6]*phase/(.4f+d*d));
+            }
+        }
+        scatter+=illumination*(transmission*loss);
+        transmission*=1-loss;
+    }
+    return surface*transmission+scatter;
+}
+
 extern "C" int render_reference02(
     const float* vertices,const float* normals,int nverts,
     const uint32_t* indices,const uint32_t* matids,int ntris,
     const float* materials,const float* lights,int nlights,
-    const float* camera,int width,int height,int spp,int aosamples,
+    const float* camera,const float* environment,int width,int height,int spp,int aosamples,
     float* output) {
     Handle device=rtcNewDevice(nullptr);if(!device)return 1;
     Handle scene=rtcNewScene(device);
@@ -255,7 +311,7 @@ extern "C" int render_reference02(
     rtcCommitGeometry(geom);rtcAttachGeometry(scene,geom);rtcReleaseGeometry(geom);
     rtcCommitScene(scene);
     if(rtcGetDeviceError(device)!=0){rtcReleaseScene(scene);rtcReleaseDevice(device);return 3;}
-    Context c{scene,normals,indices,matids,materials,lights,nlights};
+    Context c{scene,normals,indices,matids,materials,lights,nlights,environment};
     V eye=load(camera),target=load(camera+3),up=load(camera+6);
     V forward=normal(target-eye),right=normal(cross(forward,up)),vertical=cross(right,forward);
     float halfH=std::tan(camera[9]*PI/360.f),halfW=halfH*width/height;
@@ -270,7 +326,7 @@ extern "C" int render_reference02(
                 float w=(1.f-2.f*(y+rand01(rng))/height)*halfH;
                 V dir=normal(forward+right*u+vertical*w);
                 RayHit rh;
-                if(trace(scene,eye,dir,rh))accum+=shade(c,rh,eye,dir,rng,aosamples);
+                if(trace(scene,eye,dir,rh))accum+=atmosphere(c,eye,dir,rh.ray.tfar,shade(c,rh,eye,dir,rng,aosamples));
                 else accum+=V{.003f,.005f,.010f}; // unlit space, not a bright studio backdrop
             }
             accum=accum/float(ns);

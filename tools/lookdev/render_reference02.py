@@ -125,11 +125,13 @@ def flatten(glb, settings):
                 if "screen" in matname or "status" in matname:
                     power, rr, reach = powers["status"], .02, .5
                 is_cool = m[5] > m[3]
-                light_color = [0.72,0.83,1.0] if is_cool else [1.0,0.76,0.43]
-                if matname.startswith("mid_") and "status" not in matname:
+                light_color = [0.90,0.95,1.0] if is_cool else [1.0,0.69,0.32]
+                if is_cool and "status" not in matname:
                     # Periodic fixture wear/optics breaks identical repeating pools.
                     phase = np.sin(float(center[2])*9.1+float(center[0])*3.7+float(center[1])*6.3)
-                    power *= 0.68 + 0.32*(phase+1.0)/2.0
+                    power *= 0.40 + 0.60*(phase+1.0)/2.0
+                    # Interior recesses receive less cool light than the mouth.
+                    power *= 1.0-.42*np.clip((-center[2]-3.0)/4.0,0,1)
                 lights.append([*(center+inward*(rr+.055)), *light_color, power, rr, reach])
         for child in node.get("children", []):
             walk(child, world)
@@ -155,9 +157,21 @@ def compile_native(out):
     fp = np.ctypeslib.ndpointer(dtype=np.float32, flags="C_CONTIGUOUS")
     ip = np.ctypeslib.ndpointer(dtype=np.uint32, flags="C_CONTIGUOUS")
     lib.render_reference02.argtypes = [fp,fp,C.c_int,ip,ip,C.c_int,fp,fp,C.c_int,
-                                     fp,C.c_int,C.c_int,C.c_int,C.c_int,fp]
+                                     fp,fp,C.c_int,C.c_int,C.c_int,C.c_int,fp]
     lib.render_reference02.restype = C.c_int
     return lib
+
+
+def environment_table(settings):
+    env=settings["environment"]
+    data=np.asarray([*env["ambient"],env["dust_extinction"],
+        *env["dust_ambient"],*[
+            value for light in env["dust_lights"] for value in
+            [*source_point(light["position"]),*light["color"],light["power"]]
+        ]],dtype=np.float32)
+    if data.shape != (21,) or not np.isfinite(data).all() or data[3]<0:
+        raise ValueError("Environment requires ambient RGB, nonnegative extinction, dust RGB and exactly two finite 7-value lights")
+    return data
 
 
 def grade(hdr, exposure, bloom):
@@ -193,7 +207,7 @@ def render(args):
                 [*source_point(l["position"]),*l["color"],l["power"],l["radius"],l["range"]]
                 for l in extra], dtype=np.float32)]))
         result=lib.render_reference02(verts,norms,len(verts),tris,matids,len(tris),
-            mats,view_lights,len(view_lights),camera,width,height,args.samples,args.ao,rgb)
+            mats,view_lights,len(view_lights),camera,environment_table(settings),width,height,args.samples,args.ao,rgb)
         if result != 0 or not np.isfinite(rgb).all() or rgb.max()<=0:
             raise RuntimeError(f"Embree failed: status={result}")
         print(f"{view}: {width}x{height}, {args.samples} spp, {args.ao} AO, {monotonic()-start:.2f}s; range {rgb.min():.4f}..{rgb.max():.4f}",flush=True)

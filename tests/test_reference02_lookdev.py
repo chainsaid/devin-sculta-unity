@@ -35,8 +35,8 @@ class Reference02LookdevTests(unittest.TestCase):
     def test_exact_native_mesh_and_material_counts(self):
         import numpy as np
         vertices, normals, triangles, ids, materials, lights = self.data
-        self.assertEqual(len(triangles), 194168)
-        self.assertEqual(len(vertices), 248454)
+        self.assertEqual(len(triangles), 195568)
+        self.assertEqual(len(vertices), 250744)
         self.assertEqual(len(vertices), len(normals))
         self.assertEqual(len(ids), len(triangles))
         self.assertEqual(len(materials), 261)
@@ -111,10 +111,16 @@ class Reference02LookdevTests(unittest.TestCase):
             self.assertLess(light["position"][1],-1)
             self.assertLessEqual(light["range"],3.5)
             self.assertGreater(light["radius"],.65)
-        sill=self.settings["views"]["mouth"]["additional_lights"][4:]
+        sill=self.settings["views"]["mouth"]["additional_lights"][4:5]
         self.assertEqual(len(sill),1)
         self.assertLess(sill[0]["position"][1],-6.0)
         self.assertLessEqual(sill[0]["range"],1.65)
+        left=self.settings["views"]["mouth"]["additional_lights"][5:]
+        self.assertEqual(len(left),2)
+        for light in left:
+            self.assertLess(light["position"][0],-4.8)
+            self.assertLess(light["position"][1],-1)
+            self.assertLessEqual(light["range"],3.8)
         for view, settings in self.settings["views"].items():
             if view!="mouth":
                 self.assertFalse(settings.get("additional_lights"))

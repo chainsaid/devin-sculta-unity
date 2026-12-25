@@ -105,6 +105,18 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
         self.assertEqual(sum(k.startswith("context_bulkhead_divider_") for k in self.scene),12)
         self.assertIn("context_bulkhead_left_conduit",self.scene)
 
+    def test_segmented_exterior_faceplates_and_recessed_service_rail(self):
+        panels = [k for k in self.scene if k.startswith("context_cheek_panel_")]
+        fasteners = [k for k in self.scene if k.startswith("context_cheek_stud_")]
+        self.assertEqual(len(panels), 7)
+        self.assertEqual(len(fasteners), 14)
+        self.assertIn("context_cheek_service_rail", self.scene)
+        for name in panels + fasteners + ["context_cheek_service_rail"]:
+            lo, hi = bounds(self.scene[name])
+            self.assertTrue(lo[0] > 3.9 or hi[0] < -3.9, name)
+            self.assertTrue(all(math.hypot(v[0],v[1]) > 3.9 for v in self.scene[name]),name)
+        self.assertGreater(sum(bounds(self.scene[n])[1][1] > 1 for n in panels), 1)
+
     def test_upper_lower_context_headers_enclose_without_occlusion(self):
         for side in ("upper", "lower"):
             beam = self.scene[f"context_header_{side}"]

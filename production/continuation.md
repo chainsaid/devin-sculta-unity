@@ -59,7 +59,6 @@ Completed locally:
 49. Reference-02 sixth-phase repetition/aging/hull/canopy/earth convergence: `production/asset-review-031.md`.
 50. Twelfth rendered Unity repetition/aging/hull/canopy/earth validation pass: `production/unity-validation-012.md`.
 51. Material/UV export readiness audit and native Sculta unwrap probe: `production/material-audit-001.md`; reusable CLI `tools/audit_sculta_materials.py` and regression tests. No Unity material treatment changed in this checkpoint.
-52. Independent GF-731 curved hull shoulder module: `production/asset-review-032.md`; 20-degree sector, 8 m centerline radius, staggered cladding and service grille, mated to the legacy flat wall in a strict native preview. All 34 masters passed. Unity validation is deferred to the PC.
 
 Current Sculta masters:
 
@@ -88,7 +87,6 @@ Current Sculta masters:
 - `assets/sculta/gf731_wayfinding_kit.sculta`
 - `assets/sculta/gf731_curved_wayfinding_variant.sculta`
 - `assets/sculta/gf731_hull_service_wall.sculta`
-- `assets/sculta/gf731_hull_shoulder_module.sculta`
 - `assets/sculta/ghost_ring_exterior_segment.sculta`
 - `assets/sculta/hull_breach_fragment_kit.sculta`
 - `assets/sculta/hull_breach_noncircular_variant.sculta`
@@ -146,7 +144,7 @@ These can continue without blocking on further engine setup:
 8. Wayfinding follow-up: optional continuous-stroke block-letter library or radius variants if hero placement requires them; current segmented text is validated as readable and correctly oriented.
 9. Cryo follow-up: single-pod export/layout if needed plus production canopy lift-strut/latch kinematics; static gauge/valve/connector/latch detail is already present.
 10. Docking/airlock follow-up: optional damage states for other modules or additional selective damage/collision treatment; plain/no-window and damaged/light-out corridor variants are already closed.
-11. GF-731 hull follow-up: the first right-hand curved shoulder module now provides a strict-validated 20-degree adjacent sector (see `production/asset-review-032.md`). Extend the neighboring module system or add an irregular service recess; preserve the original 7.20 m flat wall and use the documented mating datum.
+11. GF-731 hull follow-up: either wrap/extend the flat service-wall language into a curved fuselage shell or build neighboring hull modules so the wall does not remain a shot-specific slice.
 12. Perform collision/traversability validation separately; Unity validation 007 was visual/import/hierarchy validation, not gameplay collision validation.
 13. Optional interactive/video grazing-angle pass for adapter interfaces, damaged corridors, hull tear presets, the collar damage sector or the ring segment if any become hero camera routes.
 
@@ -158,7 +156,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-032.md`; the Unity close-up, interface, articulation, grazing-angle, adapter-closure, static-variant, hero-static-asset and reference-composition interpretations are in `production/unity-validation-001.md` through `production/unity-validation-012.md`.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-031.md`; the Unity close-up, interface, articulation, grazing-angle, adapter-closure, static-variant, hero-static-asset and reference-composition interpretations are in `production/unity-validation-001.md` through `production/unity-validation-012.md`.
 
 ## Important interaction rule
 

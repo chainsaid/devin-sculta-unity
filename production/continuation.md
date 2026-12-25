@@ -175,6 +175,13 @@ regression tests pass. See
 `production/asset-review-cloud-reference02-mouth-strips.md`.
 The other ring geometry, material wear and fixed cameras are preserved.
 
+The next mouth context pass adds recessed annular mounting structure,
+divided gray/ivory outer plates, ribs, rim, asymmetric service pockets
+and buttresses outside the ochre armor. The current camera, inner
+geometry and lights are retained. 38/38 strict and 36/36 regression
+tests pass. See `production/asset-review-cloud-reference02-context.md`.
+A full irregular surrounding station bulkhead is still separate.
+
 ## Immediate next independent work
 
 The material audit established that all current 1,805 GLB primitives lack UV0 and tangents, but native Sculta 0.4.7 can export both after `unwrap()`. The next material checkpoint is an explicit semantic profile mapping and a small, rendered validation pilot, not another one-off composition tweak. See `production/material-audit-001.md`.

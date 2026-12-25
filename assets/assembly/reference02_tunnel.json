@@ -17,7 +17,7 @@
     {"id": "gate","asset": "docking_tunnel_far_end_gate","y": 8.99,"omit_parts": ["gate_upper_machine_body","gate_upper_machine_cover","far_black_cable"]},
     {"id": "chamber","asset": "docking_gate_deep_service_chamber","y": 8.99,"omit_parts": ["recess_end_cladding","recess_end_ribs"]}
   ],
-  "local_adapters": ["reference02_gate_deck_bridge.sculta","reference02_service_harness.sculta","reference02_trim_cage.sculta","reference02_entrance_band.sculta","reference02_mouth_strips.sculta","reference02_transfer_walkway.sculta","reference02_endframe_facilities.sculta"],
+  "local_adapters": ["reference02_gate_deck_bridge.sculta","reference02_service_harness.sculta","reference02_trim_cage.sculta","reference02_entrance_band.sculta","reference02_mouth_strips.sculta","reference02_mouth_context.sculta","reference02_transfer_walkway.sculta","reference02_endframe_facilities.sculta"],
   "cameras": {
     "approach": {"eye": [0,-2.4,0.17],"target": [0,8.99,0.0],"up": [0,0,1],"width": 1600,"height": 1100,"fov_y_degrees": 64},
     "peeled": {"eye": [0.03,0.2,0.4],"target": [1.3,1.65,1.5],"up": [0,0,1],"width": 1400,"height": 1000,"fov_y_degrees": 54},

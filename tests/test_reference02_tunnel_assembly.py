@@ -72,11 +72,22 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                         self.assertAlmostEqual(actual_bound[i], local_bound[i]+offset,
                                                places=4, msg=target)
         extra = set(self.scene) - expected_names
-        self.assertEqual(len(extra), 1008)
-        self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_", "cage_")) for k in extra))
+        self.assertEqual(len(extra - {k for k in extra if k.startswith("context_")}), 1008)
+        self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_", "cage_", "context_")) for k in extra))
         self.assertEqual(len(expected_names), 1770)
         self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
         self.assertNotIn("mouth__damage_hanging_red_cable", self.scene)
+
+    def test_exterior_context_extends_mount_without_occluding_mouth(self):
+        context = {k:v for k,v in self.scene.items() if k.startswith("context_")}
+        self.assertGreaterEqual(len(context), 45)
+        for name, points in context.items():
+            self.assertTrue(all(math.hypot(v[0],v[1])>3.06 for v in points),name)
+            self.assertTrue(all(-.65 < v[2] < .70 for v in points),name)
+        self.assertTrue(any(math.hypot(v[0],v[1])>4.3
+                            for pts in context.values() for v in pts))
+        self.assertTrue(any(k.startswith("context_service_left") for k in context))
+        self.assertTrue(any(k.startswith("context_service_right") for k in context))
 
     def test_mouth_lenses_follow_inner_annulus(self):
         housings = [k for k in self.scene if k.startswith("band_strip_housing_")]

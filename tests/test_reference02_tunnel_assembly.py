@@ -72,7 +72,7 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                         self.assertAlmostEqual(actual_bound[i], local_bound[i]+offset,
                                                places=4, msg=target)
         extra = set(self.scene) - expected_names
-        self.assertEqual(len(extra - {k for k in extra if k.startswith("context_")}), 1008)
+        self.assertEqual(len(extra - {k for k in extra if k.startswith("context_")}), 1035)
         self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_", "cage_", "context_")) for k in extra))
         self.assertEqual(len(expected_names), 1770)
         self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
@@ -314,6 +314,24 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
         for name in seats+rails+covers+ribs+bases+lenses:
             self.assertTrue(all(abs(v[0])>.609 for v in self.scene[name]),name)
             self.assertTrue(all(-.963<v[1]<-.820 for v in self.scene[name]),name)
+
+    def test_foreground_deck_continues_existing_threshold(self):
+        lo,hi=bounds(self.scene["walk_forecourt_bedding"])
+        self.assertAlmostEqual(lo[2],.755,places=3)
+        self.assertGreater(hi[2],5.55)
+        self.assertLess(hi[1],-.86)
+        self.assertGreater(lo[0],-1.61)
+        self.assertLess(hi[0],1.61)
+        plates=[k for k in self.scene if k.startswith("walk_forecourt_plate_")]
+        self.assertEqual(len(plates),12)
+        for p in plates:
+            a,b=bounds(self.scene[p])
+            self.assertTrue(-.90<a[1]<b[1]<-.83,p)
+            self.assertGreater(a[2],.75,p)
+        for side in ("left","right"):
+            a,b=bounds(self.scene[f"walk_forecourt_edge_{side}"])
+            self.assertGreater(b[2]-a[2],4.7)
+            self.assertTrue(a[0]>.63 if side=="right" else b[0]<-.63)
 
     def test_endframe_has_real_openings_and_layered_recess_depth(self):
         points=self.scene["bridge_gate_bulkhead"]

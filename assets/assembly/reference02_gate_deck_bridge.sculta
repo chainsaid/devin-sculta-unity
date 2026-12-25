@@ -28,6 +28,9 @@ bridge_seat_right=tube([(0.565,8.806,-0.840),(0.37,9.24,-0.871),(0.29,9.84,-0.91
 # keeping the isolated gate geometry unchanged and eliminating a bright void.
 bridge_gate_bulkhead=cyl(2.40,0.090,segs=48,axis=y,at=(0,9.105,0))
   | cut(box(1.48,0.20,2.07,at=(0,9.105,0.025)))
+  | cut(box(0.86,0.20,1.18,at=(-1.45,9.105,0.48)))
+  | cut(box(0.94,0.20,1.38,at=(1.43,9.105,-0.22)))
+  | cut(box(1.68,0.20,0.52,at=(0,9.105,1.72)))
   | mat("assembly_gate_cladding",color=(0.20,0.22,0.22),metallic=0.60,roughness=0.58)
   | group("reference02/bridge/gate_cladding")
 # Narrow top closure follows the narrower downstream entry behind the

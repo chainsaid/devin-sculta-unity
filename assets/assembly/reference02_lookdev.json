@@ -19,7 +19,8 @@
     "gate": {"exposure": 1.42},
     "chamber": {"exposure": 1.42},
     "mouth": {"exposure": 1.32,"additional_lights": [{"position": [-2.4,-4.0,2.7],"color": [1.0,0.89,0.75],"power": 24.0,"radius": 0.8,"range": 7.0},{"position": [2.6,-4.2,-1.4],"color": [0.91,0.89,0.81],"power": 10.5,"radius": 0.9,"range": 6.8}]},
-    "walkway": {"exposure": 1.25}
+    "walkway": {"exposure": 1.25},
+    "endframe": {"exposure": 1.42}
   },
   "bloom": {"threshold": 1.1,"intensity": 0.08,"radius": 6.0}
 }

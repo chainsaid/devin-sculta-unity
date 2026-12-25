@@ -106,6 +106,11 @@ def flatten(glb, settings):
                 if matname.startswith("deep_"):
                     inward = np.asarray([0,-1,0],float) if center[1] > .6 else np.asarray([0,0,1],float)
                     power, rr, reach = powers["chamber"], .08, 2.8
+                elif matname.startswith("endframe"):
+                    # New fixtures face the approach from inside real side
+                    # pockets and upper shelf, rather than radial wall lights.
+                    inward = np.asarray([0,0,1],float)
+                    power, rr, reach = powers["gate"]*.75, .035, 1.45
                 elif matname.startswith("far_gate"):
                     inward = np.asarray([0,0,1],float)
                     power, rr, reach = powers["gate"], .04, 1.8

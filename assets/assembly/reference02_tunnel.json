@@ -14,10 +14,10 @@
     {"id": "latticedeck_07","asset": "docking_tunnel_midsection","y": 6.37,"subset": "transfer_deck","omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners"]},
     {"id": "plain_08","asset": "docking_tunnel_midsection","y": 7.35,"omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners","cargo_guide_rails","rectangular_guide_rails"]},
     {"id": "plain_09","asset": "docking_tunnel_midsection","y": 8.33,"omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners","cargo_guide_rails","rectangular_guide_rails"]},
-    {"id": "gate","asset": "docking_tunnel_far_end_gate","y": 8.99},
-    {"id": "chamber","asset": "docking_gate_deep_service_chamber","y": 8.99}
+    {"id": "gate","asset": "docking_tunnel_far_end_gate","y": 8.99,"omit_parts": ["gate_upper_machine_body","gate_upper_machine_cover","far_black_cable"]},
+    {"id": "chamber","asset": "docking_gate_deep_service_chamber","y": 8.99,"omit_parts": ["recess_end_cladding","recess_end_ribs"]}
   ],
-  "local_adapters": ["reference02_gate_deck_bridge.sculta","reference02_service_harness.sculta","reference02_entrance_band.sculta","reference02_transfer_walkway.sculta"],
+  "local_adapters": ["reference02_gate_deck_bridge.sculta","reference02_service_harness.sculta","reference02_entrance_band.sculta","reference02_transfer_walkway.sculta","reference02_endframe_facilities.sculta"],
   "cameras": {
     "approach": {"eye": [0,-2.4,0.17],"target": [0,8.99,0.0],"up": [0,0,1],"width": 1600,"height": 1100,"fov_y_degrees": 64},
     "peeled": {"eye": [0.03,0.2,0.4],"target": [1.3,1.65,1.5],"up": [0,0,1],"width": 1400,"height": 1000,"fov_y_degrees": 54},
@@ -25,6 +25,7 @@
     "gate": {"eye": [0.0,6.45,-0.1],"target": [0.04,11.8,-0.1],"up": [0,0,1],"width": 1400,"height": 1000,"fov_y_degrees": 52},
     "chamber": {"eye": [0.03,11.04,0.2],"target": [0.18,14.54,0.02],"up": [0,0,1],"width": 1400,"height": 1000,"fov_y_degrees": 65},
     "mouth": {"eye": [0.05,-7.3,0.14],"target": [0.02,8.99,0.04],"up": [0,0,1],"width": 1600,"height": 1100,"fov_y_degrees": 56},
-    "walkway": {"eye": [0.0,-1.65,-0.23],"target": [0.0,6.0,-0.8],"up": [0,0,1],"width": 1600,"height": 1100,"fov_y_degrees": 54}
+    "walkway": {"eye": [0.0,-1.65,-0.23],"target": [0.0,6.0,-0.8],"up": [0,0,1],"width": 1600,"height": 1100,"fov_y_degrees": 54},
+    "endframe": {"eye": [0.0,5.1,-0.1],"target": [0.02,9.15,0.1],"up": [0,0,1],"width": 1400,"height": 1000,"fov_y_degrees": 64}
   }
 }

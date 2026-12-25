@@ -72,9 +72,9 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                         self.assertAlmostEqual(actual_bound[i], local_bound[i]+offset,
                                                places=4, msg=target)
         extra = set(self.scene) - expected_names
-        self.assertEqual(len(extra), 445)
-        self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_")) for k in extra))
-        self.assertEqual(len(expected_names), 1863)
+        self.assertEqual(len(extra), 560)
+        self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_")) for k in extra))
+        self.assertEqual(len(expected_names), 1846)
         self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
         self.assertNotIn("mouth__damage_hanging_red_cable", self.scene)
 
@@ -161,6 +161,47 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
         # The 8 mm threshold-to-first-panel seam never produces a coplanar overlap.
         threshold_end=-bounds(self.scene["walk_entry_threshold_left_rear"])[0][2]
         self.assertAlmostEqual(.011-threshold_end,.008,places=4)
+
+    def test_endframe_has_real_openings_and_layered_recess_depth(self):
+        points=self.scene["bridge_gate_bulkhead"]
+        # Each opening has real native boolean boundary vertices, not a sticker.
+        for x,z in [(-1.88,-.11),(-1.02,1.07),(.96,-.91),(1.90,.47),
+                    (-.84,1.46),(.84,1.98),(-.74,-1.01),(.74,1.06)]:
+            self.assertTrue(any(abs(v[0]-x)<1e-4 and abs(v[1]-z)<1e-4
+                                for v in points),(x,z))
+        for side,minimum_depth in [("left",.64),("right",.68),("upper",.75)]:
+            return_lo,return_hi=bounds(self.scene[f"endframe_{side}_return"])
+            back_lo,back_hi=bounds(self.scene[f"endframe_{side}_back"])
+            self.assertGreater(return_hi[2]-return_lo[2],minimum_depth)
+            # Rear cladding meets the return (right side has a deliberate
+            # 7.5mm joint) and never projects into the front opening.
+            self.assertLess(abs(back_hi[2]-return_lo[2]),.009)
+            self.assertLess(back_hi[2],-9.75)
+        front=bounds(self.scene["endframe_truss_chord_0"])
+        rear=bounds(self.scene["endframe_truss_chord_2"])
+        self.assertAlmostEqual(front[0][2]-rear[0][2],.385,places=4)
+        self.assertEqual(sum(k.startswith("endframe_truss_post_") for k in self.scene),12)
+        self.assertEqual(sum(k.startswith("endframe_upper_hanger_") for k in self.scene),6)
+        self.assertEqual(sum(k.startswith("endframe_side_lamp_lens_") for k in self.scene),4)
+        self.assertEqual(sum(k.startswith("endframe_upper_lamp_lens_") for k in self.scene),2)
+
+    def test_new_endframe_keeps_center_gate_passage_open(self):
+        # Conservative AABB clearance for new front-frame scenery only.
+        # Keep x ±0.48 and z -0.83..1.25 clear at source Y=8.55..9.95.
+        assets=[k for k in self.scene if k.startswith("endframe_")]
+        self.assertEqual(len(assets),115)
+        for name in assets:
+            lo,hi=bounds(self.scene[name])
+            if hi[2]<-9.95 or lo[2]>-8.55:
+                continue
+            intersects=lo[0]<.48 and hi[0]>-.48 and lo[1]<1.25 and hi[1]>-.83
+            self.assertFalse(intersects,name)
+        # The asymmetrical furniture in the back recess leaves a visible
+        # continuation along its left side rather than filling both halves.
+        self.assertGreater(bounds(self.scene["endframe_terminal_cabinet"])[0][0],.33)
+        self.assertNotIn("gate__gate_upper_machine_body",self.scene)
+        self.assertNotIn("gate__gate_upper_machine_cover",self.scene)
+        self.assertFalse(any(k.startswith("chamber__deep_backplate_") for k in self.scene))
 
 
 if __name__ == "__main__":

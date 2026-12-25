@@ -104,9 +104,9 @@ namespace DeepOrbitValidation
                     float streak = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((axialStreak - 0.72f) / 0.20f));
                     float scratch = fine > 0.992f ? 0.012f : 0.0f;
                     float value = Mathf.Clamp01(1.0f - amplitude * (oxidation * 0.42f + streak * 0.30f + scratch));
-                    float redFactor = Mathf.Clamp01(1.0f - oxidation * 0.26f - streak * 0.08f);
-                    float greenFactor = Mathf.Clamp01(1.0f - oxidation * 0.10f - streak * 0.025f);
-                    float blueFactor = Mathf.Clamp01(1.0f + oxidation * 0.10f + streak * 0.025f);
+                    float redFactor = Mathf.Clamp01(1.0f - oxidation * 0.18f - streak * 0.055f);
+                    float greenFactor = Mathf.Clamp01(1.0f - oxidation * 0.065f - streak * 0.018f);
+                    float blueFactor = Mathf.Clamp01(1.0f + oxidation * 0.040f + streak * 0.012f);
                     byte r = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * redFactor), 0, 255);
                     byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * greenFactor), 0, 255);
                     byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * value * blueFactor), 0, 255);

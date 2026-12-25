@@ -37,7 +37,7 @@ namespace DeepOrbitValidation
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.085f, 0.096f, 0.126f, 1.0f);
+            RenderSettings.ambientLight = new Color(0.140f, 0.130f, 0.128f, 1.0f);
             RenderSettings.fog = false;
             QualitySettings.shadowDistance = 420f;
 
@@ -236,7 +236,7 @@ namespace DeepOrbitValidation
             key.color = new Color(1.0f, 0.93f, 0.82f, 1.0f);
             key.intensity = 2.00f;
             key.shadows = LightShadows.Soft;
-            key.shadowStrength = 0.88f;
+            key.shadowStrength = 0.84f;
             keyGo.transform.rotation = Quaternion.Euler(38f, 138f, 8f);
             RenderSettings.sun = key;
 
@@ -245,7 +245,7 @@ namespace DeepOrbitValidation
             var earthshine = earthshineGo.AddComponent<Light>();
             earthshine.type = LightType.Directional;
             earthshine.color = new Color(0.22f, 0.42f, 0.72f, 1.0f);
-            earthshine.intensity = 0.32f;
+            earthshine.intensity = 0.55f;
             earthshine.shadows = LightShadows.None;
             earthshineGo.transform.rotation = Quaternion.Euler(-68f, 24f, -6f);
 
@@ -254,7 +254,7 @@ namespace DeepOrbitValidation
             var rim = rimGo.AddComponent<Light>();
             rim.type = LightType.Directional;
             rim.color = new Color(0.55f, 0.60f, 0.68f, 1.0f);
-            rim.intensity = 0.42f;
+            rim.intensity = 0.90f;
             rim.shadows = LightShadows.None;
             rimGo.transform.rotation = Quaternion.Euler(38f, -42f, 8f);
 
@@ -304,7 +304,7 @@ namespace DeepOrbitValidation
                 HeavyMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation heavy hull roughness", 2311, 0.22f),
                 Medium = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation medium industrial grime", 7331, 0.12f),
                 MediumMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation medium industrial roughness", 7331, 0.12f),
-                Tank = ValidationProceduralAgingUtility.CreateOxidizedMetalTexture("ghost ring validation oxidized tank grime", 4217, 0.34f),
+                Tank = ValidationProceduralAgingUtility.CreateOxidizedMetalTexture("ghost ring validation oxidized tank grime", 4217, 0.30f),
                 TankMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation oxidized tank roughness", 4217, 0.20f),
                 Subtle = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation subtle metal grime", 9173, 0.08f),
                 SubtleMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation subtle metal roughness", 9173, 0.08f)
@@ -474,7 +474,7 @@ namespace DeepOrbitValidation
                     Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.86f, 1.00f, hash)),
                     Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.92f, 1.06f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.18f, 0.32f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.12f, 0.24f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.44f, hash));
             }
             else if (armor)
@@ -516,7 +516,7 @@ namespace DeepOrbitValidation
                     Mathf.Clamp01(baseColor.g * lift),
                     Mathf.Clamp01(baseColor.b * lift * (0.98f - hueWarmth * 0.10f)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.26f, 0.44f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.20f, 0.34f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.32f, 0.48f, hash));
             }
             else if (secondaryLattice)
@@ -527,7 +527,7 @@ namespace DeepOrbitValidation
                     Mathf.Clamp01(baseColor.g * lift),
                     Mathf.Clamp01(baseColor.b * lift * 1.03f),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.18f, 0.34f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.14f, 0.26f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.30f, 0.46f, hash));
             }
             else if (tankHardware)
@@ -537,27 +537,27 @@ namespace DeepOrbitValidation
                     Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.82f, 1.00f, hash)),
                     Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.58f, 0.78f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.34f, 0.56f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.24f, 0.44f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.26f, 0.42f, hash));
             }
             else if (darkMetal)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.72f, 1.04f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.74f, 1.05f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.78f, 1.08f, hash)),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(0.88f, 1.18f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.90f, 1.19f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.94f, 1.22f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.52f, 0.84f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.28f, 0.52f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.22f, 0.42f, hash));
             }
             else if (tankEquipment)
             {
                 tuned = new Color(
-                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(1.04f, 1.18f, hash)),
-                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.98f, 1.10f, hash)),
-                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.72f, 0.90f, hash)),
+                    Mathf.Clamp01(baseColor.r * Mathf.Lerp(1.10f, 1.24f, hash)),
+                    Mathf.Clamp01(baseColor.g * Mathf.Lerp(1.02f, 1.14f, hash)),
+                    Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.82f, 0.96f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.20f, 0.34f, hash));
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.12f, 0.24f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.32f, 0.46f, hash));
             }
             else if (copper)
@@ -567,7 +567,7 @@ namespace DeepOrbitValidation
                     Mathf.Clamp01(baseColor.g * Mathf.Lerp(0.58f, 0.86f, hash)),
                     Mathf.Clamp01(baseColor.b * Mathf.Lerp(0.50f, 0.76f, hash)),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", 0.42f);
+                SetFloatIfPresent(material, "_Metallic", 0.30f);
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.24f, 0.36f, hash));
             }
             else if (vegetation)
@@ -673,7 +673,7 @@ namespace DeepOrbitValidation
 
             var colorAdjustments = profile.Add<ColorAdjustments>(true);
             colorAdjustments.postExposure.value = 0.26f;
-            colorAdjustments.contrast.value = 18f;
+            colorAdjustments.contrast.value = 14f;
             colorAdjustments.saturation.value = -8f;
 
             var bloom = profile.Add<Bloom>(true);

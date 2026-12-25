@@ -148,16 +148,17 @@ namespace DeepOrbitValidation
 
         private static void CreateEarthBackdrop(GameObject root)
         {
-            var earth = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            earth.name = "ghost ring validation curved earth backdrop";
+            Mesh sphereMesh = ValidationProceduralAgingUtility.CreateHighResSphereMesh(
+                "ghost ring validation highres sphere mesh", 160, 80, 0.5f);
+
+            var earth = new GameObject("ghost ring validation curved earth backdrop");
             earth.transform.SetParent(root.transform, false);
             earth.transform.position = new Vector3(0f, -685f, 0f);
             earth.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             earth.transform.localScale = Vector3.one * 1200f;
-            var earthCollider = earth.GetComponent<Collider>();
-            if (earthCollider != null)
-                UnityEngine.Object.DestroyImmediate(earthCollider);
-            var earthRenderer = earth.GetComponent<MeshRenderer>();
+            var earthFilter = earth.AddComponent<MeshFilter>();
+            earthFilter.sharedMesh = sphereMesh;
+            var earthRenderer = earth.AddComponent<MeshRenderer>();
             earthRenderer.shadowCastingMode = ShadowCastingMode.Off;
             earthRenderer.receiveShadows = false;
 
@@ -175,25 +176,157 @@ namespace DeepOrbitValidation
             if (earthMaterial.HasProperty("_MainTex"))
                 earthMaterial.SetTexture("_MainTex", earthTexture);
             if (earthMaterial.HasProperty("_BaseMap_ST"))
-                earthMaterial.SetVector("_BaseMap_ST", new Vector4(5.0f, 3.0f, 0.05f, 0.12f));
+                earthMaterial.SetVector("_BaseMap_ST", new Vector4(4.0f, 2.2f, 0.12f, 0.16f));
             if (earthMaterial.HasProperty("_MainTex_ST"))
-                earthMaterial.SetVector("_MainTex_ST", new Vector4(5.0f, 3.0f, 0.05f, 0.12f));
+                earthMaterial.SetVector("_MainTex_ST", new Vector4(4.0f, 2.2f, 0.12f, 0.16f));
             earthRenderer.sharedMaterial = earthMaterial;
 
-            var atmosphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            atmosphere.name = "ghost ring validation thin atmosphere shell";
-            atmosphere.transform.SetParent(root.transform, false);
-            atmosphere.transform.position = earth.transform.position;
-            atmosphere.transform.localScale = Vector3.one * 1260f;
-            var atmosphereCollider = atmosphere.GetComponent<Collider>();
-            if (atmosphereCollider != null)
-                UnityEngine.Object.DestroyImmediate(atmosphereCollider);
-            var atmosphereRenderer = atmosphere.GetComponent<MeshRenderer>();
-            atmosphereRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            atmosphereRenderer.receiveShadows = false;
-            atmosphereRenderer.sharedMaterial = MakeTransparentUnlitValidationMaterial(
-                "ghost ring validation atmosphere material",
-                new Color(0.15f, 0.45f, 1.0f, 0.115f));
+            // Inner Rayleigh horizon rim scatter (additive Back-culled shell just above surface).
+            var innerAtmo = new GameObject("ghost ring validation rayleigh rim atmosphere");
+            innerAtmo.transform.SetParent(root.transform, false);
+            innerAtmo.transform.position = earth.transform.position;
+            innerAtmo.transform.localScale = Vector3.one * 1205f;
+            innerAtmo.AddComponent<MeshFilter>().sharedMesh = sphereMesh;
+            var innerRenderer = innerAtmo.AddComponent<MeshRenderer>();
+            innerRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            innerRenderer.receiveShadows = false;
+            innerRenderer.sharedMaterial = CreateAtmosphereMaterial(
+                "ghost ring validation rayleigh inner material",
+                isOuterHalo: false,
+                new Color(0.16f, 0.52f, 1.0f, 0.14f));
+
+            // Outer space-fade halo (additive Front-culled shell fading smoothly to 0 at boundary).
+            var outerAtmo = new GameObject("ghost ring validation outer atmosphere halo");
+            outerAtmo.transform.SetParent(root.transform, false);
+            outerAtmo.transform.position = earth.transform.position;
+            outerAtmo.transform.localScale = Vector3.one * 1242f;
+            outerAtmo.AddComponent<MeshFilter>().sharedMesh = sphereMesh;
+            var outerRenderer = outerAtmo.AddComponent<MeshRenderer>();
+            outerRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            outerRenderer.receiveShadows = false;
+            outerRenderer.sharedMaterial = CreateAtmosphereMaterial(
+                "ghost ring validation rayleigh outer halo material",
+                isOuterHalo: true,
+                new Color(0.14f, 0.45f, 0.98f, 0.08f));
+        }
+
+        private static Material CreateAtmosphereMaterial(string name, bool isOuterHalo, Color fallbackColor)
+        {
+            string shaderName = isOuterHalo
+                ? "Hidden/DeepOrbit/OuterAtmosphereHalo"
+                : "Hidden/DeepOrbit/InnerRayleighRim";
+            string shaderSource = isOuterHalo
+                ? @"Shader ""Hidden/DeepOrbit/OuterAtmosphereHalo""
+{
+    Properties
+    {
+        _InnerColor (""Inner Color"", Color) = (0.68, 0.90, 1.0, 1.0)
+        _OuterColor (""Outer Color"", Color) = (0.08, 0.34, 0.95, 1.0)
+        _Intensity (""Intensity"", Float) = 0.85
+    }
+    SubShader
+    {
+        Tags { ""RenderType""=""Transparent"" ""Queue""=""Transparent+10"" ""RenderPipeline""=""UniversalPipeline"" }
+        Pass
+        {
+            Cull Front
+            ZWrite Off
+            ZTest LEqual
+            Blend SrcAlpha One
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl""
+            CBUFFER_START(UnityPerMaterial)
+                half4 _InnerColor;
+                half4 _OuterColor;
+                half _Intensity;
+            CBUFFER_END
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float3 positionWS : TEXCOORD1; };
+            Varyings vert(Attributes input)
+            {
+                Varyings output;
+                float3 posWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionWS = posWS;
+                output.positionCS = TransformWorldToHClip(posWS);
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                return output;
+            }
+            half4 frag(Varyings input) : SV_Target
+            {
+                float3 N = normalize(input.normalWS);
+                float3 V = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                float ndotv = saturate(dot(-N, V));
+                float fade = smoothstep(0.0, 0.26, ndotv);
+                float glow = pow(fade, 2.6) * _Intensity;
+                half3 col = lerp(_OuterColor.rgb, _InnerColor.rgb, pow(fade, 1.4));
+                return half4(col * glow, saturate(glow));
+            }
+            ENDHLSL
+        }
+    }
+}"
+                : @"Shader ""Hidden/DeepOrbit/InnerRayleighRim""
+{
+    Properties
+    {
+        _MidColor (""Mid Color"", Color) = (0.16, 0.52, 1.0, 1.0)
+        _RimColor (""Rim Color"", Color) = (0.76, 0.94, 1.0, 1.0)
+        _Intensity (""Intensity"", Float) = 1.10
+    }
+    SubShader
+    {
+        Tags { ""RenderType""=""Transparent"" ""Queue""=""Transparent"" ""RenderPipeline""=""UniversalPipeline"" }
+        Pass
+        {
+            Cull Back
+            ZWrite Off
+            ZTest LEqual
+            Blend SrcAlpha One
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl""
+            CBUFFER_START(UnityPerMaterial)
+                half4 _MidColor;
+                half4 _RimColor;
+                half _Intensity;
+            CBUFFER_END
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float3 positionWS : TEXCOORD1; };
+            Varyings vert(Attributes input)
+            {
+                Varyings output;
+                float3 posWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionWS = posWS;
+                output.positionCS = TransformWorldToHClip(posWS);
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                return output;
+            }
+            half4 frag(Varyings input) : SV_Target
+            {
+                float3 N = normalize(input.normalWS);
+                float3 V = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                float rim = pow(1.0 - saturate(dot(N, V)), 4.2);
+                float glow = rim * _Intensity;
+                half3 col = lerp(_MidColor.rgb, _RimColor.rgb, pow(rim, 1.5));
+                return half4(col * glow, saturate(glow));
+            }
+            ENDHLSL
+        }
+    }
+}";
+
+            Shader shader = ShaderUtil.CreateShaderAsset(shaderSource);
+            if (shader != null && !ShaderUtil.ShaderHasError(shader) && shader.isSupported)
+            {
+                var mat = new Material(shader) { name = name };
+                Debug.Log("GhostRingLookdev compiled atmosphere shader " + shaderName);
+                return mat;
+            }
+            Debug.LogWarning("GhostRingLookdev atmosphere shader failed for " + shaderName + "; falling back to flat transparent unlit.");
+            return MakeTransparentUnlitValidationMaterial(name, fallbackColor);
         }
 
         private static Material MakeTransparentUnlitValidationMaterial(string name, Color color)
@@ -311,9 +444,9 @@ namespace DeepOrbitValidation
             var cache = new Dictionary<string, Material>();
             var agingTextures = new AgingTextures
             {
-                ArmorPrimary = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation primary hull armor", 2311, 0.62f, 0.56f, 0.88f),
-                ArmorPatch = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation patch hull armor", 5179, 0.52f, 0.44f, 0.74f),
-                SpineHull = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation spine hull cladding", 7331, 0.56f, 0.46f, 0.78f),
+                ArmorPrimary = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation primary hull armor", 2311, 0.54f, 0.50f, 0.72f),
+                ArmorPatch = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation patch hull armor", 5179, 0.56f, 0.52f, 0.66f),
+                SpineHull = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation spine hull cladding", 7331, 0.56f, 0.48f, 0.68f),
                 Tank = ValidationProceduralAgingUtility.CreateOxidizedMetalTexture("ghost ring validation oxidized tank grime", 4217, 0.30f),
                 TankMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation oxidized tank roughness", 4217, 0.20f),
                 Subtle = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation subtle metal grime", 9173, 0.08f),
@@ -451,6 +584,7 @@ namespace DeepOrbitValidation
             out bool isArmor,
             out bool isArmorEdge,
             out bool isPatchOrRepair,
+            out bool isInnerRim,
             out bool isTank)
         {
             isHab = lowerName.Contains("assembly_hab_") || lowerName.Contains("terrace_");
@@ -461,11 +595,13 @@ namespace DeepOrbitValidation
                 lowerName.Contains("taper_plate_light") || lowerName.Contains("bay_core_worn_ivory") ||
                 lowerName.Contains("node_core_ivory") || lowerName.Contains("spine_service_ivory");
             isTank = lowerName.Contains("tank") || lowerName.Contains("dome") || lowerName.Contains("collar");
+            isInnerRim = !isHab && !isSpineAny &&
+                (lowerName.Contains("inner_rim") || (lowerName.Contains("inner_tile") && !lowerName.Contains("_edge")));
             isArmor = !isHab && !isSpineAny && !lowerName.Contains("seam_dark") &&
-                (lowerName.Contains("armor") || lowerName.Contains("ring_front") || lowerName.Contains("outer_rim") ||
-                 lowerName.Contains("outer_patch") || lowerName.Contains("repair_plate") || lowerName.Contains("oversize_plate") ||
-                 lowerName.Contains("hoop_lap") || lowerName.Contains("torn_sheet") || lowerName.Contains("torn_flap") ||
-                 lowerName.Contains("lifted_fragment") || lowerName.Contains("cavity_chip"));
+                (lowerName.Contains("armor") || lowerName.Contains("ring_front") || lowerName.Contains("ring_rear") ||
+                 lowerName.Contains("outer_rim") || lowerName.Contains("outer_patch") || lowerName.Contains("repair_plate") ||
+                 lowerName.Contains("oversize_plate") || lowerName.Contains("hoop_lap") || lowerName.Contains("torn_sheet") ||
+                 lowerName.Contains("torn_flap") || lowerName.Contains("lifted_fragment") || lowerName.Contains("cavity_chip"));
             isArmorEdge = isArmor && (lowerName.Contains("_edge") || lowerName.Contains("panel_seam"));
             isPatchOrRepair = isArmor && !isArmorEdge &&
                 (lowerName.Contains("patch") || lowerName.Contains("repair") || lowerName.Contains("oversize") || lowerName.Contains("hoop_lap"));
@@ -492,23 +628,38 @@ namespace DeepOrbitValidation
                 n.Contains("park") || n.Contains("green_glass") || n.Contains("_veg_") || n.Contains("_garden"))
                 return false;
 
-            ClassifySurface(n, out bool isHab, out bool isSpineAny, out bool _, out bool isArmor, out bool isArmorEdge, out bool isPatchOrRepair, out bool isTank);
+            ClassifySurface(n, out bool isHab, out bool isSpineAny, out bool _, out bool isArmor, out bool isArmorEdge, out bool isPatchOrRepair, out bool isInnerRim, out bool isTank);
 
             if (isArmorEdge)
                 return false;
 
-            if (isPatchOrRepair)
+            if (isInnerRim)
             {
                 profile = new AgingProfile
                 {
-                    UvScale = 0.11f,
+                    UvScale = 0.085f,
                     UsePolarRingUv = true,
                     Albedo = textures.ArmorPatch.Albedo,
                     MetallicRoughness = textures.ArmorPatch.MetallicRoughness,
                     Normal = textures.ArmorPatch.Normal,
-                    NormalScale = 0.55f,
+                    NormalScale = 0.58f,
                     Occlusion = textures.ArmorPatch.Occlusion,
-                    OcclusionStrength = 0.65f
+                    OcclusionStrength = 0.64f
+                };
+                return true;
+            }
+            if (isPatchOrRepair)
+            {
+                profile = new AgingProfile
+                {
+                    UvScale = 0.085f,
+                    UsePolarRingUv = true,
+                    Albedo = textures.ArmorPatch.Albedo,
+                    MetallicRoughness = textures.ArmorPatch.MetallicRoughness,
+                    Normal = textures.ArmorPatch.Normal,
+                    NormalScale = 0.56f,
+                    Occlusion = textures.ArmorPatch.Occlusion,
+                    OcclusionStrength = 0.60f
                 };
                 return true;
             }
@@ -516,14 +667,14 @@ namespace DeepOrbitValidation
             {
                 profile = new AgingProfile
                 {
-                    UvScale = 0.085f,
+                    UvScale = 0.068f,
                     UsePolarRingUv = true,
                     Albedo = textures.ArmorPrimary.Albedo,
                     MetallicRoughness = textures.ArmorPrimary.MetallicRoughness,
                     Normal = textures.ArmorPrimary.Normal,
-                    NormalScale = 0.65f,
+                    NormalScale = 0.62f,
                     Occlusion = textures.ArmorPrimary.Occlusion,
-                    OcclusionStrength = 0.72f
+                    OcclusionStrength = 0.66f
                 };
                 return true;
             }
@@ -542,14 +693,14 @@ namespace DeepOrbitValidation
             {
                 profile = new AgingProfile
                 {
-                    UvScale = 0.18f,
+                    UvScale = 0.135f,
                     UsePolarRingUv = false,
                     Albedo = textures.SpineHull.Albedo,
                     MetallicRoughness = textures.SpineHull.MetallicRoughness,
                     Normal = textures.SpineHull.Normal,
-                    NormalScale = 0.50f,
+                    NormalScale = 0.44f,
                     Occlusion = textures.SpineHull.Occlusion,
-                    OcclusionStrength = 0.62f
+                    OcclusionStrength = 0.50f
                 };
                 return true;
             }
@@ -586,7 +737,7 @@ namespace DeepOrbitValidation
             float hash = (bucket + 0.5f) / 8f;
             Color baseColor = GetBaseColor(source);
 
-            ClassifySurface(n, out bool habitatArchitecture, out bool isSpineAny, out bool isSpineCladding, out bool armor, out bool isArmorEdge, out bool isPatchOrRepair, out bool _);
+            ClassifySurface(n, out bool habitatArchitecture, out bool isSpineAny, out bool isSpineCladding, out bool armor, out bool isArmorEdge, out bool isPatchOrRepair, out bool isInnerRim, out bool _);
 
             bool largeArchitecturalGlow = n.Contains("facade_substrate") || n.Contains("window_backing");
             bool emissive = IsEmissiveSource(source, n);
@@ -671,10 +822,10 @@ namespace DeepOrbitValidation
             }
             else if (armor)
             {
-                // glTFast baseColorFactor is stored in sRGB (gamma); 0.70..0.90 maps to sunlit chalky off-white hull paint.
+                // glTFast baseColorFactor is stored in sRGB (gamma); 0.70..0.88 maps to sunlit chalky off-white hull paint without clipping.
                 float lum = 0.2126f * baseColor.r + 0.7152f * baseColor.g + 0.0722f * baseColor.b;
                 float normLum = Mathf.InverseLerp(0.38f, 0.78f, lum);
-                float target = Mathf.Clamp(Mathf.Lerp(0.70f, 0.90f, normLum) * valueJitter, 0.64f, 0.96f);
+                float target = Mathf.Clamp(Mathf.Lerp(0.70f, 0.88f, normLum) * valueJitter, 0.64f, 0.93f);
                 tuned = new Color(
                     Mathf.Clamp01(target * (1.00f + hueWarmth * 0.8f)),
                     Mathf.Clamp01(target * (0.995f + hueWarmth * 0.3f)),
@@ -686,7 +837,7 @@ namespace DeepOrbitValidation
             else if (isSpineCladding)
             {
                 float lum = 0.2126f * baseColor.r + 0.7152f * baseColor.g + 0.0722f * baseColor.b;
-                float target = Mathf.Clamp(Mathf.Lerp(0.68f, 0.88f, Mathf.InverseLerp(0.45f, 0.78f, lum)) * valueJitter, 0.62f, 0.94f);
+                float target = Mathf.Clamp(Mathf.Lerp(0.68f, 0.85f, Mathf.InverseLerp(0.45f, 0.78f, lum)) * valueJitter, 0.62f, 0.91f);
                 tuned = new Color(
                     Mathf.Clamp01(target * (1.00f + hueWarmth * 0.6f)),
                     Mathf.Clamp01(target * (0.995f + hueWarmth * 0.2f)),
@@ -737,6 +888,17 @@ namespace DeepOrbitValidation
                     baseColor.a);
                 SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.24f, 0.44f, hash));
                 SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.26f, 0.42f, hash));
+            }
+            else if (isInnerRim)
+            {
+                float target = Mathf.Lerp(0.28f, 0.38f, hash);
+                tuned = new Color(
+                    Mathf.Clamp01(target * 0.96f),
+                    Mathf.Clamp01(target * 0.98f),
+                    Mathf.Clamp01(target * 1.02f),
+                    baseColor.a);
+                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.68f, 0.80f, hash));
+                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.02f, 0.06f, 1f - hash));
             }
             else if (darkMetal)
             {

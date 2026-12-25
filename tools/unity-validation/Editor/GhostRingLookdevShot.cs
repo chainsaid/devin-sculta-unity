@@ -394,7 +394,7 @@ namespace DeepOrbitValidation
             if (n.Contains("window") || n.Contains("light") || n.Contains("status") || n.Contains("vegetation") ||
                 n.Contains("park") || n.Contains("green_glass") || n.Contains("small_window"))
                 return false;
-            if (n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover"))
+            if (n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover") || n.Contains("hoop_lap"))
             {
                 uvScale = 0.12f;
                 texture = textures.Heavy;
@@ -443,7 +443,7 @@ namespace DeepOrbitValidation
             bool largeArchitecturalGlow = n.Contains("facade_substrate") || n.Contains("window_backing");
             bool emissive = !largeArchitecturalGlow &&
                 (n.Contains("window") || n.Contains("light") || n.Contains("status") || n.Contains("hab_row"));
-            bool armor = !n.Contains("assembly_hab_") && (n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover"));
+            bool armor = !n.Contains("assembly_hab_") && (n.Contains("armor") || n.Contains("ivory") || n.Contains("patch") || n.Contains("plate") || n.Contains("hull") || n.Contains("cover") || n.Contains("hoop_lap"));
             bool primaryStructure = n.Contains("frame_worn") || n.Contains("frame_edge") || n.Contains("spoke_steel") ||
                 n.Contains("spoke_web_bright") || n.Contains("spoke_hoop_bright") || n.Contains("bay_leg_steel") ||
                 n.Contains("bay_hoop_steel") || n.Contains("bay_diag_bright") || n.Contains("open_depth_diag_bright") ||

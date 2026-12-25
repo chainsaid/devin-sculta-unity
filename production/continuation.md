@@ -187,6 +187,13 @@ asymmetric conduit. 38/38 strict and 37/37 regression passed. See
 The full irregular station architecture and final material/Unity
 integration remain separate.
 
+The exterior lookdev pass reveals the dark right cheek with bounded
+mouth-view fills and semantic coating/frame weathering. The inner aperture
+crop is pixel-identical in native same-camera render. Strict 38/38 and
+regression 38/38 passed. See `production/asset-review-cloud-reference02-exterior-lookdev.md`.
+The original's tighter surrounding hull and higher architectural detail
+still require further modeling.
+
 ## Immediate next independent work
 
 The material audit established that all current 1,805 GLB primitives lack UV0 and tangents, but native Sculta 0.4.7 can export both after `unwrap()`. The next material checkpoint is an explicit semantic profile mapping and a small, rendered validation pilot, not another one-off composition tweak. See `production/material-audit-001.md`.

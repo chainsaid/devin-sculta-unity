@@ -56,6 +56,7 @@ RADIAL_PAINT = frozenset({
     "peel_inner_liner_worn", "bay_inner_liner_worn",
     "bay_pressure_shell_ivory", "mouth_outer_rim_ivory",
     "mouth_outer_bumper_ivory", "mouth_service_cover_ivory",
+    "context_worn_ivory", "context_worn_gray",
 })
 RADIAL_STEEL = frozenset({
     "cage_steel_worn", "cage_steel_oxidized", "cage_steel_dark_mount",
@@ -66,6 +67,7 @@ RADIAL_STEEL = frozenset({
     "peel_splice_darksteel", "mouth_backing_worn_steel",
     "mouth_front_lip_dark", "mouth_inner_wiper_steel",
     "band_trim_worn_metal", "band_edge_aged_metal",
+    "context_recess_dark", "context_frame_steel",
 })
 
 

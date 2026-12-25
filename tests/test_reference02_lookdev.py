@@ -90,6 +90,31 @@ class Reference02LookdevTests(unittest.TestCase):
         self.assertGreater(float(difference.mean()),.0001)
         self.assertGreater(float(np.quantile(difference,.95)),.0005)
 
+    def test_exterior_coating_and_bounded_mouth_fill(self):
+        import numpy as np
+        names=self.material_names
+        materials=self.data[4]
+        for name in ("context_worn_ivory", "context_worn_gray"):
+            rows=materials[np.array([n == name for n in names])]
+            self.assertTrue(len(rows))
+            self.assertTrue(np.all(np.isclose(rows[:,8],3.2)))
+        for name in ("context_frame_steel", "context_recess_dark"):
+            rows=materials[np.array([n == name for n in names])]
+            self.assertTrue(len(rows))
+            self.assertTrue(np.all(np.isclose(rows[:,8],3.6)))
+        # Additional grazing fills should be exterior only and never enabled
+        # for the interior inspection cameras.
+        extra=self.settings["views"]["mouth"]["additional_lights"][2:]
+        self.assertEqual(len(extra),2)
+        for light in extra:
+            self.assertGreater(light["position"][0],4.8)
+            self.assertLess(light["position"][1],-1)
+            self.assertLessEqual(light["range"],3.5)
+            self.assertGreater(light["radius"],.65)
+        for view, settings in self.settings["views"].items():
+            if view!="mouth":
+                self.assertFalse(settings.get("additional_lights"))
+
     def test_environment_payload_validates_native_abi(self):
         import copy
         from render_reference02 import environment_table

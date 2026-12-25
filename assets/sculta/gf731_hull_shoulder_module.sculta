@@ -1,0 +1,159 @@
+# Deep Orbit — GF-731 curved hull shoulder, right-hand continuation.
+# Meters, Z-up; local origin is the existing wall's right mating edge (X=3.68 m).
+# Visible surface faces -Y at that plane, curving away as +X increases.
+# The 20-degree sector has an 8 m centerline radius, 4.4 m pressure shell height,
+# and 0.16 m backing thickness, matching the flat service-wall interface.
+# Material colors are preview identifiers, not final Unity surface treatment.
+
+units("m")
+
+hull_r = 8.0
+shoulder_mount_x = 0.0 # Set to 3.68 only in a flat-wall assembly preview.
+arc_end = 20.0
+shell_t = 0.16
+wall_h = 4.40
+cladding_r = hull_r+0.108
+band_r = hull_r+0.139
+ivory = (0.64,0.63,0.57)
+ivory_warm = (0.56,0.55,0.49)
+dark_steel = (0.105,0.120,0.118)
+worn_steel = (0.31,0.33,0.32)
+bright_steel = (0.52,0.54,0.52)
+ochre = (0.76,0.43,0.055)
+ochre_dark = (0.53,0.25,0.030)
+
+# Closed annular-sector solids, extruded vertically. Both radial boundaries use
+# actual circular coordinates, not slanted flat armor cards. The 0-degree cap
+# has exactly X=0, so the backing mates to the original end-rib outer face.
+def arc_solid(r0,r1,a0,a1,z0,z1,n=16) = extrude2d(
+  [(shoulder_mount_x+r1*sin((a0+(a1-a0)*i/n)*pi/180),
+    hull_r-r1*cos((a0+(a1-a0)*i/n)*pi/180)) for i in range(n+1)]
+  + [(shoulder_mount_x+r0*sin((a1-(a1-a0)*i/n)*pi/180),
+      hull_r-r0*cos((a1-(a1-a0)*i/n)*pi/180)) for i in range(n+1)],
+  z0,z1)
+
+def arc_point(r,a,z) = (shoulder_mount_x+r*sin(a*pi/180),hull_r-r*cos(a*pi/180),z)
+
+def armor_panel(a0,a1,z0,z1) = arc_solid(cladding_r-0.0225,cladding_r+0.0225,a0,a1,z0,z1,8)
+
+def band_panel(a0,a1) = arc_solid(band_r-0.019,band_r+0.019,a0,a1,-0.060,0.620,8)
+
+shoulder_pressure_shell = arc_solid(hull_r-shell_t/2,hull_r+shell_t/2,0,arc_end,-wall_h/2,wall_h/2,32)
+  | mat("shoulder_pressure_backing_dark",color=(0.075,0.085,0.084),metallic=0.66,roughness=0.42)
+  | group("gf731_shoulder/pressure_structure")
+
+# Pressure rails retain the old wall's Z=+/-2.20 m centers and 0.24 m radial depth.
+# A far end rib defines the next attachment datum without adding a cap over the
+# visible armor. The start interface instead uses the existing service-wall rib.
+shoulder_top_rail = arc_solid(hull_r-0.100,hull_r+0.140,0,arc_end,2.12,2.28,32)
+  | mat("shoulder_longitudinal_rib_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_shoulder/pressure_structure")
+shoulder_bottom_rail = arc_solid(hull_r-0.100,hull_r+0.140,0,arc_end,-2.28,-2.12,32)
+  | mat("shoulder_longitudinal_rib_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_shoulder/pressure_structure")
+shoulder_far_end_rib = arc_solid(hull_r-0.100,hull_r+0.140,18.85,arc_end,-2.12,2.12,4)
+  | mat("shoulder_end_rib_dark",color=dark_steel,metallic=0.82,roughness=0.32)
+  | group("gf731_shoulder/pressure_structure")
+
+# Intentionally staggered plate boundaries, with open narrow seams revealing the
+# dark pressure backing. The lower second row omits a bay for the service grille.
+shoulder_lower_plate_a = armor_panel(0.35,6.20,-2.11,-1.61)
+  | mat("shoulder_panel_ivory",color=ivory,metallic=0.24,roughness=0.55)
+  | group("gf731_shoulder/cladding/lower")
+shoulder_lower_plate_b = armor_panel(6.48,12.75,-2.11,-1.61)
+  | mat("shoulder_panel_warm_ivory",color=ivory_warm,metallic=0.27,roughness=0.58)
+  | group("gf731_shoulder/cladding/lower")
+shoulder_lower_plate_c = armor_panel(13.03,18.50,-2.11,-1.61)
+  | mat("shoulder_panel_ivory",color=ivory,metallic=0.24,roughness=0.55)
+  | group("gf731_shoulder/cladding/lower")
+shoulder_service_flank_left = armor_panel(0.35,8.15,-1.40,-0.66)
+  | mat("shoulder_panel_ivory",color=ivory,metallic=0.24,roughness=0.55)
+  | group("gf731_shoulder/cladding/service_row")
+shoulder_service_flank_right = armor_panel(14.70,18.50,-1.40,-0.66)
+  | mat("shoulder_panel_warm_ivory",color=ivory_warm,metallic=0.27,roughness=0.58)
+  | group("gf731_shoulder/cladding/service_row")
+shoulder_service_strip_a = armor_panel(0.35,9.20,-0.56,-0.10)
+  | mat("shoulder_panel_warm_ivory",color=ivory_warm,metallic=0.27,roughness=0.58)
+  | group("gf731_shoulder/cladding/service_row")
+shoulder_service_strip_b = armor_panel(9.48,18.50,-0.56,-0.10)
+  | mat("shoulder_panel_ivory",color=ivory,metallic=0.24,roughness=0.55)
+  | group("gf731_shoulder/cladding/service_row")
+
+# The yellow identity band retains the original wall's vertical span, without
+# duplicating the original GF-731 typography. The seam across the mating frame
+# remains visible so this is an adjacent module, not a seamless painted plane.
+shoulder_identity_band_a = band_panel(0.35,6.85)
+  | mat("shoulder_identity_band_ochre",color=ochre,metallic=0.10,roughness=0.62)
+  | group("gf731_shoulder/identity_band/panels")
+shoulder_identity_band_b = band_panel(7.13,12.70)
+  | mat("shoulder_identity_band_ochre",color=ochre,metallic=0.10,roughness=0.62)
+  | group("gf731_shoulder/identity_band/panels")
+shoulder_identity_band_c = band_panel(12.98,18.50)
+  | mat("shoulder_identity_band_ochre",color=ochre,metallic=0.10,roughness=0.62)
+  | group("gf731_shoulder/identity_band/panels")
+shoulder_band_top_seam = arc_solid(8.138,8.168,0.35,18.50,0.6225,0.6675,24)
+  | mat("shoulder_identity_edge_dark",color=ochre_dark,metallic=0.28,roughness=0.52)
+  | group("gf731_shoulder/identity_band/rails")
+shoulder_band_bottom_seam = arc_solid(8.138,8.168,0.35,18.50,-0.1075,-0.0625,24)
+  | mat("shoulder_identity_edge_dark",color=ochre_dark,metallic=0.28,roughness=0.52)
+  | group("gf731_shoulder/identity_band/rails")
+
+shoulder_upper_plate_a = armor_panel(0.35,6.90,0.785,1.455)
+  | mat("shoulder_panel_ivory",color=ivory,metallic=0.24,roughness=0.55)
+  | group("gf731_shoulder/cladding/upper")
+shoulder_upper_plate_b = armor_panel(7.18,13.25,0.785,1.455)
+  | mat("shoulder_panel_warm_ivory",color=ivory_warm,metallic=0.27,roughness=0.58)
+  | group("gf731_shoulder/cladding/upper")
+shoulder_upper_plate_c = armor_panel(13.53,18.50,0.785,1.455)
+  | mat("shoulder_panel_ivory",color=ivory,metallic=0.24,roughness=0.55)
+  | group("gf731_shoulder/cladding/upper")
+shoulder_crown_plate_a = armor_panel(0.35,8.60,1.575,2.105)
+  | mat("shoulder_panel_warm_ivory",color=ivory_warm,metallic=0.27,roughness=0.58)
+  | group("gf731_shoulder/cladding/upper")
+shoulder_crown_plate_b = armor_panel(8.88,14.05,1.575,2.105)
+  | mat("shoulder_panel_ivory",color=ivory,metallic=0.24,roughness=0.55)
+  | group("gf731_shoulder/cladding/upper")
+shoulder_crown_plate_c = armor_panel(14.33,18.50,1.575,2.105)
+  | mat("shoulder_panel_ivory",color=ivory,metallic=0.24,roughness=0.55)
+  | group("gf731_shoulder/cladding/upper")
+
+# A non-pressure-penetrating recessed service grille beneath the yellow band.
+# The removable armor row has a gap; the pressure backing remains continuous.
+# The bezel opening is a physical boolean aperture with a separate dark backing
+# and separate curved slats, rather than a painted-on dark rectangle.
+shoulder_vent_bezel = arc_solid(8.100,8.190,8.40,14.45,-1.40,-0.66,16)
+  | cut(arc_solid(8.070,8.220,8.96,13.89,-1.33,-0.73,16))
+  | mat("shoulder_vent_frame_dark",color=dark_steel,metallic=0.78,roughness=0.36)
+  | group("gf731_shoulder/service_grille")
+shoulder_vent_backing = arc_solid(8.080,8.110,8.95,13.90,-1.34,-0.72,12)
+  | mat("shoulder_vent_backing_black",color=(0.028,0.032,0.032),metallic=0.50,roughness=0.50)
+  | group("gf731_shoulder/service_grille")
+_louvre_proto = arc_solid(8.150,8.190,8.94,13.91,-0.023,0.023,12)
+  | mat("shoulder_vent_louvre_worn",color=worn_steel,metallic=0.78,roughness=0.40)
+shoulder_louvres = inst(_louvre_proto,
+  at=[(0,0,-1.27+0.108*i) for i in range(6)],
+  name="shoulder_louvre",group="gf731_shoulder/service_grille")
+
+# Reusable small radial fasteners along selected plate corners and the band,
+# rotated with the local surface normal rather than remaining flat to world Y.
+_fastener_proto = cyl(0.024,0.020,segs=16,axis=y)
+  | mat("shoulder_fastener_bright",color=bright_steel,metallic=0.88,roughness=0.30)
+lower_fastener_angles = [0.72,5.86,6.83,12.42,13.38,18.15]
+upper_fastener_angles = [0.72,6.55,7.53,12.90,13.88,18.15]
+crown_fastener_angles = [0.72,8.25,9.22,13.70,14.68,18.15]
+shoulder_fasteners = inst(_fastener_proto,
+  at=[arc_point(8.137,a,-1.87) for a in lower_fastener_angles] + [arc_point(8.137,a,1.12) for a in upper_fastener_angles] + [arc_point(8.137,a,1.87) for a in crown_fastener_angles],
+  rot=[(0,0,a) for a in lower_fastener_angles+upper_fastener_angles+crown_fastener_angles],
+  name="shoulder_fastener",group="gf731_shoulder/fasteners")
+band_fastener_angles = [0.72,6.48,7.50,12.35,13.35,18.15]
+shoulder_band_fasteners = inst(_fastener_proto,
+  at=[arc_point(8.165,a,0.01) for a in band_fastener_angles] + [arc_point(8.165,a,0.55) for a in band_fastener_angles],
+  rot=[(0,0,a) for a in band_fastener_angles+band_fastener_angles],
+  name="shoulder_band_fastener",group="gf731_shoulder/fasteners")
+_vent_fastener_proto = cyl(0.018,0.020,segs=16,axis=y)
+  | mat("shoulder_fastener_bright",color=bright_steel,metallic=0.88,roughness=0.30)
+shoulder_vent_fasteners = inst(_vent_fastener_proto,
+  at=[arc_point(8.197,8.68,-1.365),arc_point(8.197,14.17,-1.365),
+      arc_point(8.197,8.68,-0.695),arc_point(8.197,14.17,-0.695)],
+  rot=[(0,0,8.68),(0,0,14.17),(0,0,8.68),(0,0,14.17)],
+  name="shoulder_vent_fastener",group="gf731_shoulder/service_grille")

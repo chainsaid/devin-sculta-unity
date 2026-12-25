@@ -1,0 +1,167 @@
+# Reference-01 ghost-ring exterior service pallet / work platform.
+# Coordinate convention matches the ring masters: ring plane XZ, outward normal Y.
+# Root datum is the center of the underside mounting plane at Y=0.
+
+# Palette
+deck_dark=(0.09,0.11,0.11)
+deck_worn=(0.34,0.36,0.34)
+frame_steel=(0.48,0.50,0.47)
+bright_steel=(0.62,0.65,0.63)
+crate_olive=(0.28,0.30,0.22)
+crate_ivory=(0.66,0.62,0.52)
+rubber_black=(0.025,0.030,0.030)
+copper=(0.48,0.20,0.075)
+cable_red=(0.46,0.055,0.035)
+oxidized_yellow=(0.74,0.48,0.09)
+service_green=(0.10,0.72,0.24)
+warm_light=(1.0,0.36,0.06)
+
+# Thick beveled deck and underside mounting pads. The pallet is a bolted external
+# work platform, not a floating collection of equipment.
+service_pallet_deck = box(6.20,0.28,4.20,at=(0,0.28,0))
+  | bevel(all,0.075,segs=1)
+  | mat("pallet_deck_dark",color=deck_dark,metallic=0.74,roughness=0.38)
+  | group("ghost_ring_service_pallet/deck/plate")
+
+_mount_pad_proto = box(0.72,0.18,0.58,at=(0,0,0))
+  | bevel(all,0.055,segs=1)
+  | mat("pallet_mount_pad",color=bright_steel,metallic=0.90,roughness=0.25)
+service_mount_pads = inst(_mount_pad_proto,
+  at=[(-2.65,0.09,-1.72),(2.65,0.09,-1.72),(-2.65,0.09,1.72),(2.65,0.09,1.72)],
+  name="service_mount_pad",group="ghost_ring_service_pallet/root/pads")
+
+# Deck anti-slip strips and edge thickness cues.
+_deck_strip_proto = box(1.68,0.045,0.12,at=(0,0,0))
+  | mat("pallet_deck_strip",color=deck_worn,metallic=0.54,roughness=0.58)
+service_deck_strips = inst(_deck_strip_proto,
+  at=[(-1.85,0.445,-1.55),(0.0,0.445,-1.55),(1.85,0.445,-1.55),(-1.85,0.445,-0.78),(0.0,0.445,-0.78),(1.85,0.445,-0.78),(-1.85,0.445,0.0),(0.0,0.445,0.0),(1.85,0.445,0.0),(-1.85,0.445,0.78),(0.0,0.445,0.78),(1.85,0.445,0.78),(-1.85,0.445,1.55),(0.0,0.445,1.55),(1.85,0.445,1.55)],
+  name="service_deck_strip_segment",group="ghost_ring_service_pallet/deck/strips")
+
+# Perimeter frame below the removable handrail.
+_frame_long_proto = tube([(-3.05,0.52,0),(3.05,0.52,0)],r=0.13)
+  | mat("pallet_frame_steel",color=frame_steel,metallic=0.86,roughness=0.30)
+service_frame_long = inst(_frame_long_proto,
+  at=[(0,0,-2.02),(0,0,2.02)],
+  name="service_frame_long",group="ghost_ring_service_pallet/frame/perimeter")
+_frame_short_proto = tube([(0,0.52,-2.02),(0,0.52,2.02)],r=0.13)
+  | mat("pallet_frame_steel",color=frame_steel,metallic=0.86,roughness=0.30)
+service_frame_short = inst(_frame_short_proto,
+  at=[(-3.05,0,0),(3.05,0,0)],
+  name="service_frame_short",group="ghost_ring_service_pallet/frame/perimeter")
+
+# Yellow EVA handrail: chunky posts and segmented rails with a deliberate opening
+# on the positive-Z side for equipment transfer.
+_rail_post_proto = tube([(0,0.52,0),(0,1.42,0)],r=0.095)
+  | mat("eva_rail_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+service_rail_posts = inst(_rail_post_proto,
+  at=[(-2.95,0,-1.95),(0,0,-1.95),(2.95,0,-1.95),(-2.95,0,1.95),(2.95,0,1.95),(-2.95,0,0),(2.95,0,0)],
+  name="service_rail_post",group="ghost_ring_service_pallet/eva_rail/posts")
+_rail_x_proto = tube([(-1.48,1.42,0),(1.48,1.42,0)],r=0.085)
+  | mat("eva_rail_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+service_rail_x_segments = inst(_rail_x_proto,
+  at=[(-1.48,0,-1.95),(1.48,0,-1.95),(-1.48,0,1.95),(1.48,0,1.95)],
+  name="service_rail_x_segment",group="ghost_ring_service_pallet/eva_rail/rails")
+_rail_z_proto = tube([(0,1.42,-0.98),(0,1.42,0.98)],r=0.085)
+  | mat("eva_rail_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+service_rail_z_segments = inst(_rail_z_proto,
+  at=[(-2.95,0,-0.98),(-2.95,0,0.98),(2.95,0,-0.98)],
+  name="service_rail_z_segment",group="ghost_ring_service_pallet/eva_rail/rails")
+
+# Equipment cabinet, two removable supply crates and a compact control pedestal.
+service_tool_cabinet = box(1.28,1.05,0.78,at=(-2.12,0.98,-1.22))
+  | bevel(all,0.07,segs=1)
+  | mat("tool_cabinet_olive",color=crate_olive,metallic=0.42,roughness=0.52)
+  | group("ghost_ring_service_pallet/equipment/cabinet")
+service_cabinet_face = box(1.05,0.68,0.055,at=(-2.12,1.02,-1.625))
+  | bevel(all,0.035,segs=1)
+  | mat("cabinet_face_dark",color=deck_dark,metallic=0.70,roughness=0.40)
+  | group("ghost_ring_service_pallet/equipment/cabinet")
+
+_crate_proto = box(0.92,0.62,0.82,at=(0,0,0))
+  | bevel(all,0.065,segs=1)
+  | mat("supply_crate_ivory",color=crate_ivory,metallic=0.24,roughness=0.58)
+service_supply_crates = inst(_crate_proto,
+  at=[(-0.55,0.76,-1.28),(0.58,0.76,-1.28)],
+  name="service_supply_crate",group="ghost_ring_service_pallet/equipment/crates")
+_crate_band_proto = box(0.98,0.10,0.88,at=(0,0,0))
+  | mat("crate_band_dark",color=deck_dark,metallic=0.72,roughness=0.36)
+service_crate_bands = inst(_crate_band_proto,
+  at=[(-0.55,0.88,-1.28),(0.58,0.88,-1.28)],
+  name="service_crate_band",group="ghost_ring_service_pallet/equipment/crates")
+
+service_control_pedestal = box(0.62,0.92,0.54,at=(2.35,0.91,-1.35))
+  | bevel(all,0.06,segs=1)
+  | mat("control_pedestal_worn",color=deck_worn,metallic=0.54,roughness=0.46)
+  | group("ghost_ring_service_pallet/equipment/control")
+service_control_face = box(0.46,0.34,0.055,at=(2.35,1.18,-1.645))
+  | mat("control_face_black",color=rubber_black,metallic=0.08,roughness=0.70)
+  | group("ghost_ring_service_pallet/equipment/control")
+
+# Cable reel with flanges, wound dark cable and copper feed tail.
+service_cable_reel_core = cyl(0.42,0.62,segs=32,axis=x,at=(-1.55,1.00,0.88))
+  | mat("reel_core_copper",color=copper,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_service_pallet/equipment/cable_reel")
+service_cable_reel_wind = cyl(0.64,0.48,segs=40,axis=x,at=(-1.55,1.00,0.88))
+  | mat("reel_cable_black",color=rubber_black,metallic=0.06,roughness=0.76)
+  | group("ghost_ring_service_pallet/equipment/cable_reel")
+_reel_flange_proto = cyl(0.76,0.10,segs=40,axis=x)
+  | mat("reel_flange_steel",color=frame_steel,metallic=0.86,roughness=0.30)
+service_reel_flanges = inst(_reel_flange_proto,
+  at=[(-1.91,1.00,0.88),(-1.19,1.00,0.88)],
+  name="service_reel_flange",group="ghost_ring_service_pallet/equipment/cable_reel")
+_reel_support_proto = tube([(0,0.46,0),(0,1.00,0)],r=0.085)
+  | mat("reel_support_steel",color=frame_steel,metallic=0.86,roughness=0.30)
+service_reel_supports = inst(_reel_support_proto,
+  at=[(-1.91,0,0.88),(-1.19,0,0.88)],
+  name="service_reel_support",group="ghost_ring_service_pallet/equipment/cable_reel")
+service_cable_tail = tube([(-1.18,1.00,0.88),(-0.55,0.56,1.30),(0.35,0.49,1.52)],r=0.075)
+  | mat("service_cable_red",color=cable_red,metallic=0.08,roughness=0.68)
+  | group("ghost_ring_service_pallet/equipment/cable_reel")
+
+# Compact articulated crane: outward mast, elbow joint and segmented boom.
+crane_base = cyl(0.42,0.22,segs=28,axis=y,at=(1.72,0.55,0.78))
+  | mat("crane_base_dark",color=deck_dark,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_service_pallet/crane/base")
+crane_mast_lower = cyl(0.18,1.05,segs=20,axis=y,at=(1.72,1.12,0.78))
+  | mat("crane_mast_steel",color=frame_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_service_pallet/crane/mast")
+crane_mast_upper = cyl(0.15,0.88,segs=20,axis=y,at=(1.72,2.02,0.78))
+  | mat("crane_mast_steel",color=frame_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_service_pallet/crane/mast")
+crane_elbow_joint = sphere(0.28,segs=24)
+  | move(1.72,2.48,0.78)
+  | mat("crane_joint_dark",color=deck_dark,metallic=0.86,roughness=0.28)
+  | group("ghost_ring_service_pallet/crane/joints")
+crane_boom_inner = tube([(1.72,2.48,0.78),(0.95,2.82,1.55),(0.15,2.62,2.10)],r=0.15)
+  | mat("crane_boom_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+  | group("ghost_ring_service_pallet/crane/boom")
+crane_hook_cable = tube([(0.15,2.62,2.10),(0.15,1.42,2.10)],r=0.045)
+  | mat("crane_hook_cable",color=rubber_black,metallic=0.05,roughness=0.76)
+  | group("ghost_ring_service_pallet/crane/hook")
+crane_hook_block = box(0.22,0.28,0.16,at=(0.15,1.28,2.10))
+  | bevel(all,0.035,segs=1)
+  | mat("crane_hook_dark",color=deck_dark,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_service_pallet/crane/hook")
+
+# Tie-down points, warning plates and practical lights.
+_tiedown_proto = torus(0.18,0.035,segs=22,rings=6)
+  | rot(90,0,0)
+  | mat("tiedown_steel",color=bright_steel,metallic=0.90,roughness=0.25)
+service_tiedowns = inst(_tiedown_proto,
+  at=[(-2.55,0.52,1.72),(2.55,0.52,1.72),(-2.55,0.52,-0.05),(2.55,0.52,-0.05)],
+  name="service_tiedown",group="ghost_ring_service_pallet/deck/tiedowns")
+
+_warning_plate_proto = box(0.52,0.045,0.22,at=(0,0,0))
+  | mat("pallet_warning_yellow",color=oxidized_yellow,metallic=0.20,roughness=0.50)
+service_warning_plates = inst(_warning_plate_proto,
+  at=[(-2.50,0.46,-1.95),(2.50,0.46,-1.95),(0.0,0.46,1.95)],
+  name="service_warning_plate",group="ghost_ring_service_pallet/markings/warnings")
+
+_status_light = box(0.14,0.18,0.10,at=(2.35,1.34,-1.66))
+  | mat("pallet_status_green",color=service_green,metallic=0.0,roughness=0.25,emissive=(0.02,0.45,0.09),emissive_strength=1.6)
+  | group("ghost_ring_service_pallet/lights")
+_work_light_proto = box(0.18,0.14,0.12,at=(0,0,0))
+  | mat("pallet_work_light",color=warm_light,metallic=0.0,roughness=0.24,emissive=(1.0,0.28,0.035),emissive_strength=1.7)
+service_work_lights = inst(_work_light_proto,
+  at=[(-2.95,1.48,-1.95),(2.95,1.48,-1.95),(1.72,2.18,0.78)],
+  name="service_work_light",group="ghost_ring_service_pallet/lights")

@@ -1,0 +1,142 @@
+# Reference-01 ghost-ring exterior pressure-tank cluster.
+# Coordinate convention matches the ring masters: ring plane XZ, spine axis Y.
+# Root datum is the center of the structural mounting frame.
+
+
+# Palette: warm ochre pressure vessels, pale insulation, dark structural cradle.
+tank_ochre=(0.64,0.42,0.13)
+tank_ivory=(0.72,0.66,0.52)
+dark_steel=(0.10,0.12,0.12)
+worn_steel=(0.40,0.42,0.40)
+bright_steel=(0.62,0.65,0.63)
+rubber_black=(0.025,0.030,0.030)
+cable_red=(0.46,0.055,0.035)
+copper=(0.48,0.20,0.075)
+oxidized_yellow=(0.74,0.48,0.09)
+service_green=(0.10,0.72,0.24)
+warm_light=(1.0,0.44,0.10)
+
+# Three parallel pressure vessels form a triangular, mechanically plausible cluster.
+# The cylinders are independent shells with shallow ellipsoidal end domes.
+tank_centers=[(-1.18,0.0,0.0),(1.18,0.0,0.0),(0.0,0.0,1.92)]
+
+_tank_body_proto = cyl(1.05,8.60,segs=48,axis=y)
+  | mat("tank_shell_ochre",color=tank_ochre,metallic=0.56,roughness=0.34)
+tank_pressure_shells = inst(_tank_body_proto,
+  at=tank_centers,
+  name="tank_pressure_shell",group="ghost_ring_tank_cluster/pressure_vessels/shells")
+
+_tank_dome_proto = sphere(1.05,segs=32)
+  | scale(1.0,0.34,1.0)
+  | mat("tank_dome_ivory",color=tank_ivory,metallic=0.46,roughness=0.40)
+tank_positive_domes = inst(_tank_dome_proto,
+  at=[(-1.18,4.30,0.0),(1.18,4.30,0.0),(0.0,4.30,1.92)],
+  name="tank_positive_dome",group="ghost_ring_tank_cluster/pressure_vessels/end_domes")
+tank_negative_domes = inst(_tank_dome_proto,
+  at=[(-1.18,-4.30,0.0),(1.18,-4.30,0.0),(0.0,-4.30,1.92)],
+  name="tank_negative_dome",group="ghost_ring_tank_cluster/pressure_vessels/end_domes")
+
+# Reinforcing hoop bands and pale insulation strips prevent the tanks from reading as plain cans.
+_tank_hoop_proto = torus(1.065,0.070,segs=44,rings=8)
+  | rot(90,0,0)
+  | mat("tank_hoop_dark",color=dark_steel,metallic=0.84,roughness=0.28)
+tank_reinforcing_hoops = inst(_tank_hoop_proto,
+  at=[(-1.18,-3.25,0.0),(-1.18,-1.35,0.0),(-1.18,1.35,0.0),(-1.18,3.25,0.0),
+      (1.18,-3.25,0.0),(1.18,-1.35,0.0),(1.18,1.35,0.0),(1.18,3.25,0.0),
+      (0.0,-3.25,1.92),(0.0,-1.35,1.92),(0.0,1.35,1.92),(0.0,3.25,1.92)],
+  name="tank_reinforcing_hoop",group="ghost_ring_tank_cluster/pressure_vessels/hoops")
+
+_tank_insulation_band_proto = torus(1.072,0.038,segs=44,rings=7)
+  | rot(90,0,0)
+  | mat("tank_insulation_ivory",color=tank_ivory,metallic=0.20,roughness=0.58)
+tank_insulation_bands = inst(_tank_insulation_band_proto,
+  at=[(-1.18,-0.35,0.0),(1.18,0.35,0.0),(0.0,0.0,1.92)],
+  name="tank_insulation_band",group="ghost_ring_tank_cluster/pressure_vessels/insulation")
+
+# Structural cradle: low longitudinal beams and transverse saddle beams. The cradle
+# supports the tanks without hiding them inside a cage; in the reference the exposed
+# ochre pressure vessels remain the dominant silhouette.
+_cradle_longeron_proto = tube([(0,-5.15,-1.42),(0,5.15,-1.42)],r=0.18)
+  | mat("cradle_dark_steel",color=dark_steel,metallic=0.86,roughness=0.28)
+tank_cradle_longerons = inst(_cradle_longeron_proto,
+  at=[(-2.15,0,0),(2.15,0,0)],
+  name="tank_cradle_longeron",group="ghost_ring_tank_cluster/cradle/frame")
+
+_cradle_crossbeam_proto = tube([(-2.35,0,-1.42),(2.35,0,-1.42)],r=0.18)
+  | mat("cradle_dark_steel",color=dark_steel,metallic=0.86,roughness=0.28)
+tank_cradle_crossbeams = inst(_cradle_crossbeam_proto,
+  at=[(0,-5.15,0),(0,-2.60,0),(0,0,0),(0,2.60,0),(0,5.15,0)],
+  name="tank_cradle_crossbeam",group="ghost_ring_tank_cluster/cradle/frame")
+
+# Short end stops keep the vessels axially registered while leaving the end domes visible.
+_end_stop_proto = box(0.34,0.72,0.82,at=(0,0,-0.96))
+  | bevel(all,0.07,segs=1)
+  | mat("cradle_end_stop",color=worn_steel,metallic=0.84,roughness=0.30)
+tank_cradle_end_stops = inst(_end_stop_proto,
+  at=[(-1.18,-5.03,0),(1.18,-5.03,0),(-1.18,5.03,0),(1.18,5.03,0),(0,-5.03,1.92),(0,5.03,1.92)],
+  name="tank_cradle_end_stop",group="ghost_ring_tank_cluster/cradle/end_stops")
+
+# Tank saddle blocks visibly transfer load into the cradle.
+_saddle_proto = box(2.35,0.42,0.58,at=(0,0,-1.16))
+  | bevel(all,0.12,segs=2)
+  | mat("saddle_dark",color=dark_steel,metallic=0.80,roughness=0.34)
+tank_saddles = inst(_saddle_proto,
+  at=[(-1.18,-3.05,0),(1.18,-3.05,0),(-1.18,3.05,0),(1.18,3.05,0),(0,-3.05,1.92),(0,3.05,1.92)],
+  name="tank_saddle",group="ghost_ring_tank_cluster/cradle/saddles")
+
+# Positive-end manifold connects all three tanks into a service junction.
+tank_manifold_main = tube([(-1.18,4.92,0.0),(1.18,4.92,0.0)],r=0.15)
+  | mat("manifold_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_tank_cluster/manifold/pipes")
+tank_manifold_upper = tube([(0.0,4.92,0.0),(0.0,4.92,1.92)],r=0.15)
+  | mat("manifold_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_tank_cluster/manifold/pipes")
+tank_manifold_outlet = tube([(0.0,4.92,0.0),(0.0,5.58,-1.15)],r=0.14)
+  | mat("manifold_red",color=cable_red,metallic=0.10,roughness=0.62)
+  | group("ghost_ring_tank_cluster/manifold/pipes")
+
+# Tank necks, valve bodies and hand wheels are intentionally chunky at station scale.
+_valve_neck_proto = cyl(0.22,0.52,segs=20,axis=y)
+  | mat("valve_neck_steel",color=bright_steel,metallic=0.90,roughness=0.24)
+tank_valve_necks = inst(_valve_neck_proto,
+  at=[(-1.18,4.62,0.0),(1.18,4.62,0.0),(0.0,4.62,1.92)],
+  name="tank_valve_neck",group="ghost_ring_tank_cluster/manifold/valves")
+
+_valve_body_proto = box(0.46,0.30,0.38,at=(0,0,0))
+  | bevel(all,0.07,segs=1)
+  | mat("valve_body_dark",color=dark_steel,metallic=0.84,roughness=0.28)
+tank_valve_bodies = inst(_valve_body_proto,
+  at=[(-1.18,4.92,0.0),(1.18,4.92,0.0),(0.0,4.92,1.92)],
+  name="tank_valve_body",group="ghost_ring_tank_cluster/manifold/valves")
+
+_valve_wheel_proto = torus(0.24,0.035,segs=22,rings=6)
+  | rot(0,90,0)
+  | mat("valve_wheel_red",color=cable_red,metallic=0.28,roughness=0.48)
+tank_valve_wheels = inst(_valve_wheel_proto,
+  at=[(-1.18,5.10,0.0),(1.18,5.10,0.0),(0.0,5.10,1.92)],
+  name="tank_valve_wheel",group="ghost_ring_tank_cluster/manifold/valves")
+
+# Restrained safety markings, inspection panels and practical lamps.
+_hazard_plate_proto = box(0.62,0.30,0.045,at=(0,0,0))
+  | bevel(all,0.035,segs=1)
+  | mat("hazard_yellow",color=oxidized_yellow,metallic=0.22,roughness=0.50)
+tank_hazard_plates = inst(_hazard_plate_proto,
+  at=[(-1.18,1.10,-1.055),(1.18,0.55,-1.055),(0.0,-1.10,0.87)],
+  name="tank_hazard_plate",group="ghost_ring_tank_cluster/markings/hazard")
+
+_inspection_panel_proto = box(0.48,0.64,0.055,at=(0,0,0))
+  | bevel(all,0.045,segs=1)
+  | mat("inspection_panel_worn",color=worn_steel,metallic=0.48,roughness=0.46)
+tank_inspection_panels = inst(_inspection_panel_proto,
+  at=[(-1.18,-2.05,-1.055),(1.18,2.05,-1.055),(0.0,1.85,0.87)],
+  name="tank_inspection_panel",group="ghost_ring_tank_cluster/access/panels")
+
+_status_lamp_proto = box(0.16,0.20,0.10,at=(0,0,0))
+  | mat("tank_status_green",color=service_green,metallic=0.0,roughness=0.25,emissive=(0.02,0.44,0.09),emissive_strength=1.8)
+tank_status_lamps = inst(_status_lamp_proto,
+  at=[(-2.72,-4.75,-1.15),(2.72,4.75,-1.15)],
+  name="tank_status_lamp",group="ghost_ring_tank_cluster/access/lights")
+tank_warm_marker = box(0.18,0.28,0.10,at=(0,5.18,-1.25))
+  | mat("tank_marker_warm",color=warm_light,metallic=0.0,roughness=0.25,emissive=(1.0,0.22,0.025),emissive_strength=1.5)
+  | group("ghost_ring_tank_cluster/access/lights")
+

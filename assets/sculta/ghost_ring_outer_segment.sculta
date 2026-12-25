@@ -1,0 +1,294 @@
+units("m")
+
+# Reference-01 full-size annular ring module standard.
+# Ring plane is source XZ; spine/ring axis is source Y.
+ring_ri = 48.0
+ring_ro = 60.0
+ring_rm = 54.0
+ring_depth = 9.6
+front_y = -ring_depth / 2
+rear_y = ring_depth / 2
+sector_end = 15.0
+
+ivory = (0.62,0.61,0.55)
+ivory_worn = (0.48,0.49,0.45)
+ivory_dark = (0.34,0.35,0.32)
+dark_steel = (0.09,0.105,0.105)
+worn_steel = (0.31,0.33,0.32)
+bright_steel = (0.54,0.56,0.54)
+copper = (0.67,0.24,0.055)
+cable_red = (0.39,0.030,0.018)
+rubber_black = (0.022,0.028,0.030)
+warm_window = (1.0,0.55,0.13)
+service_green = (0.06,0.42,0.22)
+oxidized_yellow = (0.72,0.42,0.055)
+
+# Curved annular plate helper. The prototype is centered on source +X and then Y-rotated.
+def ring_panel(r0,r1,a0,a1,y,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos((a0+(a1-a0)*j/4)*pi/180), y, (r0+(r1-r0)*i/2)*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
+def rim_panel(radius,a0,a1,y0,y1,t) = sheet([
+  [
+    (radius*cos((a0+(a1-a0)*j/4)*pi/180), y0+(y1-y0)*i/2, radius*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
+def end_cap(angle,r0,r1,y0,y1,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos(angle*pi/180), y0+(y1-y0)*j/2, (r0+(r1-r0)*i/2)*sin(angle*pi/180)) for j in range(3)
+  ] for i in range(3)
+],t=t)
+
+def radial_beam(r0,r1,a,y,depth,width) = box(r1-r0,depth,width,at=((r0+r1)/2,0,0))
+  | rot(0,-a,0)
+  | move(0,y,0)
+
+def arc_pipe(radius,y,a0,a1,r) = tube([
+  (radius*cos((a0+(a1-a0)*i/24)*pi/180), y, radius*sin((a0+(a1-a0)*i/24)*pi/180)) for i in range(25)
+],r=r)
+
+# Front skin: six manufactured curved panels per 30 degree module. One prototype is
+# plain, one is subtly darker, and one carries a service/habitat opening.
+_front_panel_proto = ring_panel(ring_ri+0.28,ring_ro-0.30,-2.32,2.32,front_y,0.32)
+  | mat("ring_outer_skin_ivory",color=ivory,metallic=0.25,roughness=0.55)
+  | mat("ring_panel_edge_dark",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
+front_skin_panels = inst(_front_panel_proto,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-12.5,0),(0,-2.5,0),(0,12.5,0)],
+  name="front_skin_panel",group="ghost_ring_outer_segment/front_skin")
+
+_front_panel_worn_proto = ring_panel(ring_ri+0.28,ring_ro-0.30,-2.32,2.32,front_y,0.32)
+  | mat("ring_outer_skin_worn",color=ivory_worn,metallic=0.30,roughness=0.60)
+  | mat("ring_panel_edge_dark",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
+front_skin_panels_worn = inst(_front_panel_worn_proto,
+  at=[(0,0,0)],
+  rot=[(0,2.5,0)],
+  name="front_skin_panel_worn",group="ghost_ring_outer_segment/front_skin")
+
+_front_panel_bay_proto = ring_panel(ring_ri+0.28,ring_ro-0.30,-2.32,2.32,front_y,0.32)
+  | cut(box(3.40,1.20,2.55,at=(ring_rm,front_y,0)))
+  | mat("ring_outer_skin_ivory",color=ivory,metallic=0.25,roughness=0.55)
+  | mat("ring_cut_edge_bright",color=bright_steel,metallic=0.90,roughness=0.25,faces=rim)
+front_skin_panels_bay = inst(_front_panel_bay_proto,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,-7.5,0),(0,7.5,0)],
+  name="front_skin_panel_bay",group="ghost_ring_outer_segment/front_skin")
+
+# Rear skin is simpler but still panelized. Alternating worn values break up the huge arc.
+_rear_panel_proto = ring_panel(ring_ri+0.28,ring_ro-0.30,-2.32,2.32,rear_y,0.28)
+  | mat("ring_rear_skin_worn",color=ivory_dark,metallic=0.32,roughness=0.58)
+  | mat("ring_panel_edge_dark",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
+rear_skin_panels = inst(_rear_panel_proto,
+  at=[(0,0,0) for i in range(6)],
+  rot=[(0,-12.5,0),(0,-7.5,0),(0,-2.5,0),(0,2.5,0),(0,7.5,0),(0,12.5,0)],
+  name="rear_skin_panel",group="ghost_ring_outer_segment/rear_skin")
+
+# Inner/outer rim shell panels establish the real radial thickness of the ring.
+_outer_rim_proto = rim_panel(ring_ro,-2.32,2.32,front_y,rear_y,0.30)
+  | mat("ring_outer_rim_ivory",color=(0.53,0.53,0.49),metallic=0.34,roughness=0.53)
+  | mat("ring_rim_edge_dark",color=ivory_dark,metallic=0.50,roughness=0.42,faces=rim)
+outer_rim_panels = inst(_outer_rim_proto,
+  at=[(0,0,0) for i in range(6)],
+  rot=[(0,-12.5,0),(0,-7.5,0),(0,-2.5,0),(0,2.5,0),(0,7.5,0),(0,12.5,0)],
+  name="outer_rim_panel",group="ghost_ring_outer_segment/outer_rim")
+_inner_rim_proto = rim_panel(ring_ri,-2.32,2.32,front_y,rear_y,0.26)
+  | mat("ring_inner_rim_dark",color=dark_steel,metallic=0.78,roughness=0.38)
+inner_rim_panels = inst(_inner_rim_proto,
+  at=[(0,0,0) for i in range(6)],
+  rot=[(0,-12.5,0),(0,-7.5,0),(0,-2.5,0),(0,2.5,0),(0,7.5,0),(0,12.5,0)],
+  name="inner_rim_panel",group="ghost_ring_outer_segment/inner_rim")
+
+# End interface bulkheads. They are the mating datums for neighboring 30 degree modules.
+end_cap_negative = end_cap(-sector_end,ring_ri,ring_ro,front_y,rear_y,0.30)
+  | mat("ring_endcap_interface_dark",color=dark_steel,metallic=0.82,roughness=0.34)
+  | group("ghost_ring_outer_segment/end_interfaces/negative")
+end_cap_positive = end_cap(sector_end,ring_ri,ring_ro,front_y,rear_y,0.30)
+  | mat("ring_endcap_interface_dark",color=dark_steel,metallic=0.82,roughness=0.34)
+  | group("ghost_ring_outer_segment/end_interfaces/positive")
+
+# Raised radial interface ribs make the end planes readable as bolted structural bulkheads.
+interface_rib_negative_low = radial_beam(48.35,59.65,-sector_end,-3.55,0.42,0.32)
+  | bevel(all,0.055,segs=1)
+  | mat("interface_rib_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+  | group("ghost_ring_outer_segment/end_interfaces/negative/ribs")
+interface_rib_negative_mid = radial_beam(48.35,59.65,-sector_end,0.0,0.42,0.32)
+  | bevel(all,0.055,segs=1)
+  | mat("interface_rib_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_outer_segment/end_interfaces/negative/ribs")
+interface_rib_negative_high = radial_beam(48.35,59.65,-sector_end,3.55,0.42,0.32)
+  | bevel(all,0.055,segs=1)
+  | mat("interface_rib_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+  | group("ghost_ring_outer_segment/end_interfaces/negative/ribs")
+interface_rib_positive_low = radial_beam(48.35,59.65,sector_end,-3.55,0.42,0.32)
+  | bevel(all,0.055,segs=1)
+  | mat("interface_rib_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+  | group("ghost_ring_outer_segment/end_interfaces/positive/ribs")
+interface_rib_positive_mid = radial_beam(48.35,59.65,sector_end,0.0,0.42,0.32)
+  | bevel(all,0.055,segs=1)
+  | mat("interface_rib_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_outer_segment/end_interfaces/positive/ribs")
+interface_rib_positive_high = radial_beam(48.35,59.65,sector_end,3.55,0.42,0.32)
+  | bevel(all,0.055,segs=1)
+  | mat("interface_rib_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+  | group("ghost_ring_outer_segment/end_interfaces/positive/ribs")
+
+# Spherical fasteners sit half-embedded in both mating bulkheads. Spheres avoid orientation
+# ambiguity while preserving the bolted-interface read at assembly scale.
+_interface_bolt = sphere(0.115,segs=16,rings=8)
+  | mat("interface_bolt_bright",color=bright_steel,metallic=0.92,roughness=0.24)
+interface_bolts = inst(_interface_bolt,
+  at=[
+    (49.2*cos(sector_end*pi/180),-3.55,49.2*sin(sector_end*pi/180)),
+    (54.0*cos(sector_end*pi/180),-3.55,54.0*sin(sector_end*pi/180)),
+    (58.8*cos(sector_end*pi/180),-3.55,58.8*sin(sector_end*pi/180)),
+    (49.2*cos(sector_end*pi/180),0.0,49.2*sin(sector_end*pi/180)),
+    (54.0*cos(sector_end*pi/180),0.0,54.0*sin(sector_end*pi/180)),
+    (58.8*cos(sector_end*pi/180),0.0,58.8*sin(sector_end*pi/180)),
+    (49.2*cos(sector_end*pi/180),3.55,49.2*sin(sector_end*pi/180)),
+    (54.0*cos(sector_end*pi/180),3.55,54.0*sin(sector_end*pi/180)),
+    (58.8*cos(sector_end*pi/180),3.55,58.8*sin(sector_end*pi/180)),
+    (49.2*cos(-sector_end*pi/180),-3.55,49.2*sin(-sector_end*pi/180)),
+    (54.0*cos(-sector_end*pi/180),-3.55,54.0*sin(-sector_end*pi/180)),
+    (58.8*cos(-sector_end*pi/180),-3.55,58.8*sin(-sector_end*pi/180)),
+    (49.2*cos(-sector_end*pi/180),0.0,49.2*sin(-sector_end*pi/180)),
+    (54.0*cos(-sector_end*pi/180),0.0,54.0*sin(-sector_end*pi/180)),
+    (58.8*cos(-sector_end*pi/180),0.0,58.8*sin(-sector_end*pi/180)),
+    (49.2*cos(-sector_end*pi/180),3.55,49.2*sin(-sector_end*pi/180)),
+    (54.0*cos(-sector_end*pi/180),3.55,54.0*sin(-sector_end*pi/180)),
+    (58.8*cos(-sector_end*pi/180),3.55,58.8*sin(-sector_end*pi/180))
+  ],
+  name="interface_bolt",group="ghost_ring_outer_segment/end_interfaces/fasteners")
+
+# Hoop structural beams and service lines. They continue across module boundaries visually.
+front_outer_hoop = arc_pipe(59.62,front_y+0.42,-14.7,14.7,0.19)
+  | mat("hoop_outer_front_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_outer_segment/hoop_structure/front")
+front_inner_hoop = arc_pipe(48.42,front_y+0.42,-14.7,14.7,0.17)
+  | mat("hoop_inner_front_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_outer_segment/hoop_structure/front")
+rear_outer_hoop = arc_pipe(59.62,rear_y-0.42,-14.7,14.7,0.19)
+  | mat("hoop_outer_rear_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_outer_segment/hoop_structure/rear")
+rear_inner_hoop = arc_pipe(48.42,rear_y-0.42,-14.7,14.7,0.17)
+  | mat("hoop_inner_rear_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_outer_segment/hoop_structure/rear")
+
+# Open service/habitat bays: raised frames, recessed backing, deck hints and practical lights.
+_bay_frame = box(3.90,0.36,3.05,at=(ring_rm,front_y-0.25,0))
+  | bevel(all,0.07,segs=1)
+  | cut(box(3.30,0.72,2.48,at=(ring_rm,front_y-0.25,0)))
+  | mat("bay_frame_dark_steel",color=dark_steel,metallic=0.84,roughness=0.30)
+bay_frames = inst(_bay_frame,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,-7.5,0),(0,7.5,0)],
+  name="bay_frame",group="ghost_ring_outer_segment/open_bays/frames")
+_bay_backing = ring_panel(ring_ri+2.0,ring_ro-2.0,-2.0,2.0,front_y+1.35,0.22)
+  | mat("bay_backing_dark",color=(0.035,0.045,0.045),metallic=0.52,roughness=0.50)
+bay_backing_panels = inst(_bay_backing,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,-7.5,0),(0,7.5,0)],
+  name="bay_backing_panel",group="ghost_ring_outer_segment/open_bays/backing")
+_deck_grate = union([
+  box(2.65,0.24,0.16,at=(ring_rm,front_y+1.02,-0.82)),
+  box(2.65,0.24,0.16,at=(ring_rm,front_y+1.02,0.0)),
+  box(2.65,0.24,0.16,at=(ring_rm,front_y+1.02,0.82)),
+  box(0.18,0.24,1.82,at=(ring_rm-0.82,front_y+1.02,0)),
+  box(0.18,0.24,1.82,at=(ring_rm+0.82,front_y+1.02,0))
+])
+  | mat("bay_deck_grate_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+bay_deck_grates = inst(_deck_grate,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,-7.5,0),(0,7.5,0)],
+  name="bay_deck_grate",group="ghost_ring_outer_segment/open_bays/deck_hints")
+_bay_light = box(0.18,0.09,0.86,at=(ring_rm+1.52,front_y+0.72,0.88))
+  | mat("bay_service_light_green",color=service_green,metallic=0.0,roughness=0.24,emissive=(0.02,0.42,0.10),emissive_strength=1.7)
+bay_service_lights = inst(_bay_light,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,-7.5,0),(0,7.5,0)],
+  name="bay_service_light",group="ghost_ring_outer_segment/open_bays/lights")
+_bay_window = box(0.16,0.08,0.72,at=(ring_rm-1.48,front_y+0.82,-0.76))
+  | mat("bay_window_warm",color=warm_window,metallic=0.0,roughness=0.22,emissive=(1.0,0.28,0.03),emissive_strength=1.6)
+bay_warm_windows = inst(_bay_window,
+  at=[(0,0,0),(0,0,0)],
+  rot=[(0,-7.5,0),(0,7.5,0)],
+  name="bay_warm_window",group="ghost_ring_outer_segment/open_bays/lights")
+
+# Spoke receiver hardpoints on the inner rim. These are the module's structural interface
+# back to the central spine node; each has a dark socket and bright bolted cap plate.
+_spoke_socket = box(1.35,1.25,2.25,at=(47.72,0,0))
+  | bevel(all,0.10,segs=1)
+  | mat("spoke_socket_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+spoke_sockets = inst(_spoke_socket,
+  at=[(0,-3.05,0),(0,0,0),(0,3.05,0)],
+  rot=[(0,0,0),(0,0,0),(0,0,0)],
+  name="spoke_socket",group="ghost_ring_outer_segment/spoke_interfaces/sockets")
+_spoke_socket_cap = box(1.52,0.20,2.48,at=(47.55,0,0))
+  | bevel(all,0.08,segs=1)
+  | mat("spoke_socket_cap_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+spoke_socket_caps = inst(_spoke_socket_cap,
+  at=[(0,-3.05,0),(0,0,0),(0,3.05,0)],
+  rot=[(0,0,0),(0,0,0),(0,0,0)],
+  name="spoke_socket_cap",group="ghost_ring_outer_segment/spoke_interfaces/caps")
+
+# Exterior service pipe runs and clamps.
+outer_red_pipe = arc_pipe(59.35,front_y-0.40,-14.5,14.5,0.22)
+  | mat("ring_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+  | group("ghost_ring_outer_segment/exterior_services/pipes")
+outer_copper_pipe = arc_pipe(59.05,front_y-0.52,-14.5,14.5,0.22)
+  | mat("ring_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_outer_segment/exterior_services/pipes")
+inner_black_pipe = arc_pipe(48.72,front_y-0.42,-14.5,14.5,0.20)
+  | mat("ring_pipe_black",color=rubber_black,metallic=0.04,roughness=0.78)
+  | group("ghost_ring_outer_segment/exterior_services/pipes")
+_pipe_clamp = box(0.26,0.15,0.48,at=(59.28,front_y-0.24,0))
+  | bevel(all,0.025,segs=1)
+  | mat("pipe_clamp_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+outer_pipe_clamps = inst(_pipe_clamp,
+  at=[(0,0,0) for i in range(7)],
+  rot=[(0,-13.2,0),(0,-8.8,0),(0,-4.4,0),(0,0,0),(0,4.4,0),(0,8.8,0),(0,13.2,0)],
+  name="outer_pipe_clamp",group="ghost_ring_outer_segment/exterior_services/clamps")
+
+# Window evidence: varied sizes and lit/unlit states reduce smooth CGI repetition.
+_lit_window = box(0.20,0.08,0.92,at=(52.25,front_y-0.26,0))
+  | bevel(all,0.025,segs=1)
+  | mat("lit_window_warm",color=warm_window,metallic=0.0,roughness=0.20,emissive=(1.0,0.30,0.04),emissive_strength=1.8)
+lit_windows_inner_row = inst(_lit_window,
+  at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-13.1,0),(0,-5.6,0),(0,3.8,0),(0,11.9,0)],
+  name="lit_window_inner",group="ghost_ring_outer_segment/windows/lit")
+_lit_window_outer = box(0.20,0.08,0.74,at=(57.65,front_y-0.26,0))
+  | bevel(all,0.022,segs=1)
+  | mat("lit_window_warm",color=warm_window,metallic=0.0,roughness=0.20,emissive=(1.0,0.30,0.04),emissive_strength=1.8)
+lit_windows_outer_row = inst(_lit_window_outer,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-10.8,0),(0,0.8,0),(0,9.4,0)],
+  name="lit_window_outer",group="ghost_ring_outer_segment/windows/lit")
+_dark_window = box(0.19,0.07,0.76,at=(52.25,front_y-0.24,0))
+  | bevel(all,0.022,segs=1)
+  | mat("dark_window_glass",color=(0.018,0.038,0.045),metallic=0.16,roughness=0.24)
+dark_windows = inst(_dark_window,
+  at=[(0,0,0),(0,0,0),(0,0,0)],
+  rot=[(0,-10.4,0),(0,-0.8,0),(0,6.8,0)],
+  name="dark_window",group="ghost_ring_outer_segment/windows/unlit")
+
+# A small ochre rescue/service band fragment gives the segment identity without becoming text clutter.
+_service_band = ring_panel(58.65,59.45,-2.0,2.0,front_y-0.035,0.07)
+  | mat("service_band_ochre",color=oxidized_yellow,metallic=0.20,roughness=0.58)
+service_identity_band = inst(_service_band,
+  at=[(0,0,0)],
+  rot=[(0,-2.5,0)],
+  name="service_identity_band",group="ghost_ring_outer_segment/identity")
+
+# Panel fasteners on the front skin. They are sparse at this scale but visible in close inspection.
+_panel_fastener = cyl(0.070,0.055,segs=14,axis=y)
+  | mat("ring_panel_fastener_dark",color=(0.08,0.09,0.09),metallic=0.88,roughness=0.26)
+front_panel_fasteners = inst(_panel_fastener,
+  at=[(49.4*cos(a*pi/180),front_y-0.23,49.4*sin(a*pi/180)) for a in [-14.0,-11.0,-8.0,-5.0,-2.0,1.0,4.0,7.0,10.0,13.0]]
+   + [(58.6*cos(a*pi/180),front_y-0.23,58.6*sin(a*pi/180)) for a in [-14.0,-11.0,-5.0,-2.0,4.0,7.0,10.0,13.0]],
+  name="front_panel_fastener",group="ghost_ring_outer_segment/front_skin/fasteners")
+
+section(end_cap_positive,0)
+clearance(front_outer_hoop,outer_red_pipe)

@@ -1,6 +1,6 @@
 # Deep Orbit continuation notes
 
-Last updated: 2026-12-24
+Last updated: 2026-12-26
 
 ## Current production state
 
@@ -59,41 +59,91 @@ Completed locally:
 49. Reference-02 sixth-phase repetition/aging/hull/canopy/earth convergence: `production/asset-review-031.md`.
 50. Twelfth rendered Unity repetition/aging/hull/canopy/earth validation pass: `production/unity-validation-012.md`.
 51. Material/UV export readiness audit and native Sculta unwrap probe: `production/material-audit-001.md`; reusable CLI `tools/audit_sculta_materials.py` and regression tests. No Unity material treatment changed in this checkpoint.
+52. Ghost-ring branch assembly-scale densification through tank cradle/manifold hardware, facade balcony depth, authored-UV hybrid validation and reference-axis lighting correction: `production/ghost-ring-review-022.md`.
+53. Ghost-ring inhabited terrace continuity, architectural cage infill, spine equipment enlargement and glTF albedo/metallic-roughness validation repair: `production/ghost-ring-review-023.md`.
+54. Ghost-ring armor-shard, vegetation-scale, practical-light, spine-greeble and validation-grime refinement: `production/ghost-ring-review-024.md`.
+55. Ghost-ring spine manifolds, taper equipment and curved procedural Earth backdrop: `production/ghost-ring-review-025.md`.
+56. Ghost-ring habitat tower windows, organic vegetation clumps and balanced validation aging: `production/ghost-ring-review-026.md`.
+57. Ghost-ring trussed open frames, roof relief and denser garden continuity: `production/ghost-ring-review-027.md`.
+58. Ghost-ring broader planted terraces, segmented window scale and shadow-floor lighting: `production/ghost-ring-review-028.md`.
+59. Ghost-ring enlarged smooth spine pressure vessels, thinner armor seams, sparse large-scale validation aging and corrected procedural mip generation: `production/ghost-ring-review-029.md`.
+60. Ghost-ring axial habitat window fabric, high-rise facade grids and habitat diagnostic view: `production/ghost-ring-review-030.md`.
+61. Ghost-ring thinned lattice/spoke structure, reduced web density and segmented red/copper service runs: `production/ghost-ring-review-031.md`.
+62. Ghost-ring broader garden substrates and visible clustered front axial planter strips: `production/ghost-ring-review-032.md`.
+63. Ghost-ring squat spine pressure-vessel racks, bronze hardware and oxidized-brass validation treatment: `production/ghost-ring-review-033.md`.
+64. Ghost-ring broad low-frequency oxidation, softened/staggered armor-panel seams and irregular segmented service runs: `production/ghost-ring-review-034.md`.
+65. Ghost-ring high-rise/terrace radial, negative-axial and tangential facade service relief: `production/ghost-ring-review-035.md`.
+66. Ghost-ring irregular radial/axial service routing, branch lines, equipment junctions and a dedicated service-detail validation view: `production/ghost-ring-review-036.md`.
+67. Ghost-ring multi-size front armor tiles, real covered missing-plate cutouts, recessed cavity ribs, cross-row repair plates and a dedicated armor-detail validation view: `production/ghost-ring-review-037.md`.
+68. Ghost-ring service-line elbow ferrules, edge-hoop standoffs, junction-box mounts and uneven parallel service bundles: `production/ghost-ring-review-038.md`.
+69. Ghost-ring selective broken front radial armor seams and lifted/bent plate lips at missing-tile cavities: `production/ghost-ring-review-039.md`.
+70. Ghost-ring tank end valves, access hardware, hoop straps, X-braced cradle silhouettes and auxiliary micro-bottle clusters: `production/ghost-ring-review-040.md`.
+71. Ghost-ring five-per-ring slimmer spoke trusses, slimmer open-arc cage/depth ties and lifted validation structure materials: `production/ghost-ring-review-041.md`.
+72. Ghost-ring deep axial inhabited bays, exposed inward-stepping radial pod witnesses and a direction/occlusion diagnostic for open-arc facade depth: `production/ghost-ring-review-042.md`.
+73. Ghost-ring segmented/selectively omitted front, rear, outer-rim and inner-rim hoop armor seams: `production/ghost-ring-review-043.md`.
+74. Ghost-ring irregular missing-armor cutout silhouettes, cavity edge chips and internal pipe/cable stubs: `production/ghost-ring-review-044.md`.
+75. Ghost-ring validation-only fill-light/material rebalance for dark structure and oxidized tank hardware: `production/ghost-ring-review-045.md`.
+76. Ghost-ring oversized overlapped front armor replacement plates with tonal separation: `production/ghost-ring-review-046.md`.
+77. Ghost-ring sparse embedded front hoop-seam cover straps and corrected validation armor classification: `production/ghost-ring-review-047.md`.
+78. Ghost-ring stepped terrace backing/lattice planes plus sparse architectural positive/negative-face bays: `production/ghost-ring-review-048.md`.
+79. Ghost-ring large staggered base armor filler rows, a realigned central missing-tile cavity and a rejected checkerboard tile experiment: `production/ghost-ring-review-049.md`.
+80. Ghost-ring terminal end-wall inhabited bays and probe-validated open-arc wall orientation: `production/ghost-ring-review-050.md`.
+81. Ghost-ring sparse terminal room/balcony volumes with parameterized rail connectivity: `production/ghost-ring-review-051.md`.
+82. Ghost-ring recessed terminal rooms, positive-terminal variants and asymmetric secondary utility/balcony attachments: `production/ghost-ring-review-052.md`.
+83. Ghost-ring terminal and front-axial multi-story inhabited clusters with integrated planter trays, vegetation clumps and cantilevered maintenance catwalks: `production/ghost-ring-review-053.md`.
+84. Ghost-ring validation-only continuous outer armor and spine weathering pipeline (metric polar UVs, brick-staggered seams, soot/rust streaks, tangent-space normals, AO, PBR metallic/roughness, `IsEmissiveSource` fix and `SmoothRange` fix): `production/ghost-ring-review-054.md`.
 
 Current Sculta masters:
 
 - `assets/sculta/airlock_corridor_connection_trim.sculta`
+- `assets/sculta/airlock_corridor_damaged_variant.sculta`
 - `assets/sculta/airlock_corridor_module.sculta`
 - `assets/sculta/airlock_corridor_plain_variant.sculta`
-- `assets/sculta/airlock_corridor_damaged_variant.sculta`
 - `assets/sculta/airlock_door_corridor_adapter.sculta`
-- `assets/sculta/tunnel_corridor_transition_adapter.sculta`
 - `assets/sculta/airlock_pressure_door.sculta`
 - `assets/sculta/cargo_canister.sculta`
-- `assets/sculta/cockpit_console_canopy.sculta`
 - `assets/sculta/cockpit_canopy_service_kit.sculta`
+- `assets/sculta/cockpit_console_canopy.sculta`
 - `assets/sculta/cryo_pod.sculta`
-- `assets/sculta/data_core_rack.sculta`
 - `assets/sculta/data_core_lock_variants.sculta`
-- `assets/sculta/docking_tunnel_midsection.sculta`
-- `assets/sculta/docking_tunnel_ring.sculta`
+- `assets/sculta/data_core_rack.sculta`
+- `assets/sculta/docking_gate_deep_service_chamber.sculta`
+- `assets/sculta/docking_gate_downstream_bay.sculta`
 - `assets/sculta/docking_mouth_armor_collar.sculta`
 - `assets/sculta/docking_tunnel_far_end_gate.sculta`
+- `assets/sculta/docking_tunnel_lattice_midsection.sculta`
+- `assets/sculta/docking_tunnel_midsection.sculta`
+- `assets/sculta/docking_tunnel_peeled_liner.sculta`
+- `assets/sculta/docking_tunnel_ring.sculta`
 - `assets/sculta/docking_tunnel_service_dressing.sculta`
-- `assets/sculta/docking_gate_downstream_bay.sculta`
+- `assets/sculta/docking_tunnel_side_bay.sculta`
 - `assets/sculta/drone_workbench_kit.sculta`
 - `assets/sculta/eva_service_platform.sculta`
 - `assets/sculta/eva_tether_winch.sculta`
-- `assets/sculta/gf731_wayfinding_kit.sculta`
 - `assets/sculta/gf731_curved_wayfinding_variant.sculta`
 - `assets/sculta/gf731_hull_service_wall.sculta`
+- `assets/sculta/gf731_hull_shoulder_module.sculta`
+- `assets/sculta/gf731_wayfinding_kit.sculta`
+- `assets/sculta/ghost_ring_antenna_array.sculta`
+- `assets/sculta/ghost_ring_assembly_validation.sculta`
 - `assets/sculta/ghost_ring_exterior_segment.sculta`
+- `assets/sculta/ghost_ring_habitat_insert.sculta`
+- `assets/sculta/ghost_ring_interface_closeup.sculta`
+- `assets/sculta/ghost_ring_open_habitat_segment.sculta`
+- `assets/sculta/ghost_ring_outer_segment.sculta`
+- `assets/sculta/ghost_ring_radiator_wing.sculta`
+- `assets/sculta/ghost_ring_service_pallet.sculta`
+- `assets/sculta/ghost_ring_spine_node.sculta`
+- `assets/sculta/ghost_ring_spine_truss.sculta`
+- `assets/sculta/ghost_ring_spoke_truss.sculta`
+- `assets/sculta/ghost_ring_tank_cluster.sculta`
 - `assets/sculta/hull_breach_fragment_kit.sculta`
 - `assets/sculta/hull_breach_noncircular_variant.sculta`
 - `assets/sculta/hull_breach_tear_presets.sculta`
 - `assets/sculta/pilot_station_crew.sculta`
 - `assets/sculta/recovery_drone.sculta`
 - `assets/sculta/tiling_validation_assembly.sculta`
+- `assets/sculta/tunnel_corridor_transition_adapter.sculta`
 - `assets/sculta/unity_calibration_assembly.sculta`
 
 Generated GLB/PNG/log artifacts are disposable under ignored `build/sculta/`.
@@ -221,7 +271,7 @@ The material audit established that all current 1,805 GLB primitives lack UV0 an
 These can continue without blocking on further engine setup:
 
 1. Reference-02 integration follow-up: production material wear/grime/decals, authored UV/roughness/normal/AO workflows, final lighting and atmosphere; more irregular tunnel dressing/damage variation beyond the current staggered validation masks; deeper downstream interior; exact canopy/camera refinement; higher-quality hand anatomy, finger-webbing/cloth compression or rigged gloves; real HUD/screen shaders and glass/reflection treatment; curved GF-731 fuselage context; denser exterior station/debris construction; and cloth/flexible-cable replacement or simulation. The main hard-surface mouth/hull/far-gate masses, first-pass cockpit crew, padded pressure-glove refinement, transfer-guide path, improved repetition/aging validation preview and low-alpha canopy experiment are now present, but the image is still not the reference's final cinematic industrial state.
-2. Ring follow-up: extend the ghost-ring segment into adjacent segment interfaces or a larger partial arc, then add exterior tanks/antennae and denser interior deck/city layers only after the local construction language remains readable.
+2. Ring follow-up: continue from `production/ghost-ring-review-054.md`; soften the wide-distance seam/grime cobblestone read on `ArmorPrimary`/`SpineHull` (lighter seam halos, broader clean macro zones, verify smooth outer-rim strip classification in `hero.png`), then optionally expand scaffold bridges/riser ladders between open-arc terrace clusters and upgrade the validation Earth/atmosphere backdrop. The assembly now has partial armor shards, five-per-ring slimmer spoke trusses, thinner/selectively staggered cage structure, irregularly jogged/branching red/copper service runs with ferrules, edge-hoop standoffs, equipment junctions and uneven parallel bundles, multi-size front armor tiles with real covered missing-plate cutouts/recessed ribs, sparse cross-row repair plates, selective broken front radial seams and small lifted cavity fragments, broad layered garden substrates, visible clustered front axial planter strips, ellipsoid plus secondary vegetation canopy clumps, visible axial warm/cool habitat window grids on terrace rows and high-rise infill, tower roof/facade relief, corrected practical placement, dense spine greebles, ring-intersection manifold/bypass clusters, squat individual spine pressure vessels with cradle/manifold hardware and broad low-frequency oxidized-brass validation treatment, ring-tank end valves/access hardware/hoop straps/X-braced cradles and auxiliary micro-bottle clusters, taper-mounted equipment packs, softened/staggered armor-panel seams, balanced planar validation aging, irregular high-rise/terrace radial/axial/tangential service relief, deep axial inhabited bays plus inward-stepping radial pod witnesses, segmented/selectively omitted hoop armor seams, irregular missing-armor cavity edges plus internal pipe/cable stubs, validation-only neutralized fill lighting/lower-metallic dark-structure response plus warmer controlled tank oxidation, sparse oversized overlapped front armor replacement plates with tonal separation, sparse embedded front hoop-seam cover straps, segmented/radially stepped terrace backing and lattice planes, sparse architectural positive/negative-face fin/sunshade bays, large staggered base armor filler rows covering selected continuous shell expanses, sparse probe-validated terminal end-wall inhabited bays, sparse projecting/recessed positive-and-negative terminal room/balcony volumes with asymmetric secondary utility attachments, sparse non-overlapping stepped terminal (`±Z`) and front-axial (`-Y`) inhabited clusters with planter trays/vegetation/catwalks, validation-only polar-UV riveted/streaked hull armor and spine weathering PBR sets with fixed glTFast `_TEXTURE_TRANSFORM`/`_OCCLUSION`/`normalTexture` and `IsEmissiveSource` classification, and a curved procedural Earth backdrop, but remains far below Reference-01 quality.
 3. EVA/cargo follow-up: optional hand-authored sagging tether variants, cargo interior/latch-open states, or drone-grab contact staging; dynamic cable/constraint behavior remains outside the static Sculta masters.
 4. Workbench follow-up: optional tool-wall/pegboard, viewport bulkhead, cloth rag or additional drone-open-shell staging around the existing bench kit; organic cloth/wire dynamics remain downstream.
 5. Articulation follow-up: encode production telescoping constraints for drone leg hydraulics and docking clamp barrel/rod/hose behavior; then prepare cryo lift-strut/latch constraints and data-core spring/connector motion.

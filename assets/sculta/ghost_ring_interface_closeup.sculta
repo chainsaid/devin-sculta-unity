@@ -1,0 +1,198 @@
+units("m")
+
+# Reference-01 neighboring ring-module interface closeup.
+# This asset isolates one 30 degree seam so the mating relationship is inspectable
+# at useful visual scale. Ring plane is XZ; spine/ring axis is Y.
+
+ring_ri = 48.0
+ring_ro = 60.0
+ring_rm = 54.0
+ring_depth = 9.6
+front_y = -ring_depth / 2
+rear_y = ring_depth / 2
+
+ivory = (0.60,0.59,0.54)
+ivory_worn = (0.43,0.44,0.41)
+ivory_dark = (0.29,0.30,0.28)
+dark_steel = (0.075,0.090,0.090)
+worn_steel = (0.32,0.34,0.33)
+bright_steel = (0.56,0.58,0.56)
+copper = (0.55,0.18,0.055)
+cable_red = (0.40,0.030,0.018)
+rubber_black = (0.020,0.026,0.028)
+warm_window = (1.0,0.45,0.09)
+service_green = (0.05,0.45,0.18)
+oxidized_yellow = (0.72,0.42,0.055)
+
+def ring_panel(r0,r1,a0,a1,y,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos((a0+(a1-a0)*j/4)*pi/180), y, (r0+(r1-r0)*i/2)*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
+def rim_panel(radius,a0,a1,y0,y1,t) = sheet([
+  [
+    (radius*cos((a0+(a1-a0)*j/4)*pi/180), y0+(y1-y0)*i/2, radius*sin((a0+(a1-a0)*j/4)*pi/180)) for j in range(5)
+  ] for i in range(3)
+],t=t)
+
+def end_cap(angle,r0,r1,y0,y1,t) = sheet([
+  [
+    ((r0+(r1-r0)*i/2)*cos(angle*pi/180), y0+(y1-y0)*j/2, (r0+(r1-r0)*i/2)*sin(angle*pi/180)) for j in range(3)
+  ] for i in range(3)
+],t=t)
+
+def arc_pipe(radius,y,a0,a1,r) = tube([
+  (radius*cos((a0+(a1-a0)*i/24)*pi/180), y, radius*sin((a0+(a1-a0)*i/24)*pi/180)) for i in range(25)
+],r=r)
+
+# Two neighboring modules approach the zero-degree seam from negative and positive angles.
+# The 0.28 degree total angular gap is approximately 0.26 m at r=54 and is occupied by
+# the 0.30 m thick structural end bulkhead, producing deliberate hard-surface contact.
+closeup_front_panel_negative = ring_panel(ring_ri+0.30,ring_ro-0.30,-29.86,-0.14,front_y,0.30)
+  | mat("closeup_front_ivory",color=ivory,metallic=0.28,roughness=0.56)
+  | mat("closeup_panel_edge_dark",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
+  | group("ghost_ring_interface_closeup/modules/negative/front")
+closeup_front_panel_positive = ring_panel(ring_ri+0.30,ring_ro-0.30,0.14,29.86,front_y,0.30)
+  | mat("closeup_front_worn",color=ivory_worn,metallic=0.30,roughness=0.60)
+  | mat("closeup_panel_edge_dark",color=ivory_dark,metallic=0.48,roughness=0.44,faces=rim)
+  | group("ghost_ring_interface_closeup/modules/positive/front")
+closeup_rear_panel_negative = ring_panel(ring_ri+0.30,ring_ro-0.30,-29.86,-0.14,rear_y,0.26)
+  | mat("closeup_rear_worn",color=ivory_worn,metallic=0.32,roughness=0.60)
+  | group("ghost_ring_interface_closeup/modules/negative/rear")
+closeup_rear_panel_positive = ring_panel(ring_ri+0.30,ring_ro-0.30,0.14,29.86,rear_y,0.26)
+  | mat("closeup_rear_dark",color=ivory_dark,metallic=0.32,roughness=0.58)
+  | group("ghost_ring_interface_closeup/modules/positive/rear")
+
+# Inner/outer cylindrical rim thickness on both sides of the seam.
+closeup_outer_rim_negative = rim_panel(ring_ro,-29.86,-0.14,front_y,rear_y,0.28)
+  | mat("closeup_outer_rim_ivory",color=(0.49,0.49,0.46),metallic=0.38,roughness=0.54)
+  | group("ghost_ring_interface_closeup/modules/negative/outer_rim")
+closeup_outer_rim_positive = rim_panel(ring_ro,0.14,29.86,front_y,rear_y,0.28)
+  | mat("closeup_outer_rim_worn",color=(0.43,0.44,0.41),metallic=0.38,roughness=0.56)
+  | group("ghost_ring_interface_closeup/modules/positive/outer_rim")
+closeup_inner_rim_negative = rim_panel(ring_ri,-29.86,-0.14,front_y,rear_y,0.26)
+  | mat("closeup_inner_rim_dark",color=dark_steel,metallic=0.78,roughness=0.38)
+  | group("ghost_ring_interface_closeup/modules/negative/inner_rim")
+closeup_inner_rim_positive = rim_panel(ring_ri,0.14,29.86,front_y,rear_y,0.26)
+  | mat("closeup_inner_rim_dark",color=dark_steel,metallic=0.78,roughness=0.38)
+  | group("ghost_ring_interface_closeup/modules/positive/inner_rim")
+
+# Shared zero-degree structural end bulkhead. It is deliberately single-sided in ownership:
+# neither neighbor duplicates it, so the seam datum is unambiguous.
+closeup_seam_bulkhead = end_cap(0.0,ring_ri,ring_ro,front_y,rear_y,0.30)
+  | mat("closeup_seam_bulkhead_dark",color=dark_steel,metallic=0.82,roughness=0.34)
+  | group("ghost_ring_interface_closeup/seam/bulkhead")
+
+# Raised radial interface ribs on front/mid/rear axial planes.
+closeup_seam_rib_front = box(11.30,0.42,0.34,at=(54.0,-3.55,0))
+  | bevel(all,0.055,segs=1)
+  | mat("closeup_seam_rib_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+  | group("ghost_ring_interface_closeup/seam/ribs")
+closeup_seam_rib_mid = box(11.30,0.42,0.34,at=(54.0,0,0))
+  | bevel(all,0.055,segs=1)
+  | mat("closeup_seam_rib_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_interface_closeup/seam/ribs")
+closeup_seam_rib_rear = box(11.30,0.42,0.34,at=(54.0,3.55,0))
+  | bevel(all,0.055,segs=1)
+  | mat("closeup_seam_rib_steel",color=worn_steel,metallic=0.84,roughness=0.31)
+  | group("ghost_ring_interface_closeup/seam/ribs")
+
+# Seam fasteners at three radial heights and three axial rows.
+_seam_bolt_proto = sphere(0.13,segs=16,rings=8)
+  | mat("closeup_seam_bolt_bright",color=bright_steel,metallic=0.92,roughness=0.24)
+closeup_seam_bolts = inst(_seam_bolt_proto,
+  at=[(49.2,-3.55,0),(54.0,-3.55,0),(58.8,-3.55,0),
+      (49.2,0,0),(54.0,0,0),(58.8,0,0),
+      (49.2,3.55,0),(54.0,3.55,0),(58.8,3.55,0)],
+  name="closeup_seam_bolt",group="ghost_ring_interface_closeup/seam/fasteners")
+
+# Hoop/service lines stop at controlled setbacks from the bulkhead, as real manufactured arcs would.
+closeup_front_outer_hoop_negative = arc_pipe(59.62,front_y+0.42,-29.45,-0.65,0.18)
+  | mat("closeup_hoop_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_interface_closeup/modules/negative/hoops")
+closeup_front_outer_hoop_positive = arc_pipe(59.62,front_y+0.42,0.65,29.45,0.18)
+  | mat("closeup_hoop_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_interface_closeup/modules/positive/hoops")
+closeup_front_inner_hoop_negative = arc_pipe(48.43,front_y+0.42,-29.45,-0.65,0.16)
+  | mat("closeup_hoop_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_interface_closeup/modules/negative/hoops")
+closeup_front_inner_hoop_positive = arc_pipe(48.43,front_y+0.42,0.65,29.45,0.16)
+  | mat("closeup_hoop_dark",color=dark_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_interface_closeup/modules/positive/hoops")
+
+# Service pipes emphasize whether the seam is visually continuous or intentionally broken.
+closeup_red_pipe_negative = arc_pipe(59.35,front_y-0.40,-29.35,-0.82,0.21)
+  | mat("closeup_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+  | group("ghost_ring_interface_closeup/modules/negative/services")
+closeup_red_pipe_positive = arc_pipe(59.35,front_y-0.40,0.82,29.35,0.21)
+  | mat("closeup_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+  | group("ghost_ring_interface_closeup/modules/positive/services")
+closeup_copper_pipe_negative = arc_pipe(59.05,front_y-0.52,-29.35,-0.82,0.21)
+  | mat("closeup_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_interface_closeup/modules/negative/services")
+closeup_copper_pipe_positive = arc_pipe(59.05,front_y-0.52,0.82,29.35,0.21)
+  | mat("closeup_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_interface_closeup/modules/positive/services")
+
+# A spoke socket and short truss sample on the negative-angle module center at -15 degrees.
+# Geometry is authored along +X and rotated into the module-center radial direction.
+closeup_spoke_socket = box(1.35,1.25,2.25,at=(47.72,0,0))
+  | bevel(all,0.10,segs=1)
+  | rot(0,15,0)
+  | mat("closeup_spoke_socket_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_interface_closeup/spoke_interface/socket")
+closeup_spoke_socket_cap = box(1.52,0.20,2.48,at=(47.55,0,0))
+  | bevel(all,0.08,segs=1)
+  | rot(0,15,0)
+  | mat("closeup_spoke_socket_cap",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_interface_closeup/spoke_interface/socket_cap")
+
+# Short open truss witness from r=32 to the ring interface. It uses the same interface-corrected truss standard as the full assembly validation.
+closeup_spoke_leg_a = tube([(32,-0.36,-0.52),(47.8,-0.36,-0.52)],r=0.15)
+  | rot(0,15,0)
+  | mat("closeup_spoke_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_interface_closeup/spoke_interface/truss")
+closeup_spoke_leg_b = tube([(32,0.36,-0.52),(47.8,0.36,-0.52)],r=0.15)
+  | rot(0,15,0)
+  | mat("closeup_spoke_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_interface_closeup/spoke_interface/truss")
+closeup_spoke_leg_c = tube([(32,-0.36,0.52),(47.8,-0.36,0.52)],r=0.15)
+  | rot(0,15,0)
+  | mat("closeup_spoke_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_interface_closeup/spoke_interface/truss")
+closeup_spoke_leg_d = tube([(32,0.36,0.52),(47.8,0.36,0.52)],r=0.15)
+  | rot(0,15,0)
+  | mat("closeup_spoke_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_interface_closeup/spoke_interface/truss")
+closeup_spoke_hoop_inner = tube([(32,-0.36,-0.52),(32,0.36,-0.52),(32,0.36,0.52),(32,-0.36,0.52),(32,-0.36,-0.52)],r=0.12)
+  | rot(0,15,0)
+  | mat("closeup_spoke_hoop_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+  | group("ghost_ring_interface_closeup/spoke_interface/truss")
+closeup_spoke_hoop_mid = tube([(40,-0.36,-0.52),(40,0.36,-0.52),(40,0.36,0.52),(40,-0.36,0.52),(40,-0.36,-0.52)],r=0.12)
+  | rot(0,15,0)
+  | mat("closeup_spoke_hoop_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+  | group("ghost_ring_interface_closeup/spoke_interface/truss")
+closeup_spoke_hoop_outer = tube([(47.8,-0.36,-0.52),(47.8,0.36,-0.52),(47.8,0.36,0.52),(47.8,-0.36,0.52),(47.8,-0.36,-0.52)],r=0.12)
+  | rot(0,15,0)
+  | mat("closeup_spoke_hoop_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+  | group("ghost_ring_interface_closeup/spoke_interface/truss")
+closeup_spoke_diag_a = tube([(32,-0.36,-0.52),(40,0.36,-0.52),(47.8,-0.36,-0.52)],r=0.10)
+  | rot(0,15,0)
+  | mat("closeup_spoke_diag_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+  | group("ghost_ring_interface_closeup/spoke_interface/truss")
+closeup_spoke_diag_b = tube([(32,-0.36,0.52),(40,-0.36,-0.52),(47.8,-0.36,0.52)],r=0.10)
+  | rot(0,15,0)
+  | mat("closeup_spoke_diag_steel",color=worn_steel,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_interface_closeup/spoke_interface/truss")
+
+# Window/lamp scale witnesses near the seam.
+closeup_lit_window_negative = box(0.22,0.08,0.86,at=(52.25,front_y-0.27,-4.2))
+  | mat("closeup_window_warm",color=warm_window,metallic=0.0,roughness=0.22,emissive=(1.0,0.22,0.025),emissive_strength=1.8)
+  | group("ghost_ring_interface_closeup/modules/negative/windows")
+closeup_dark_window_positive = box(0.22,0.08,0.72,at=(55.85,front_y-0.27,4.2))
+  | mat("closeup_window_dark",color=(0.025,0.035,0.035),metallic=0.18,roughness=0.32)
+  | group("ghost_ring_interface_closeup/modules/positive/windows")
+closeup_seam_status_light = box(0.18,0.12,0.28,at=(48.55,-4.35,0.35))
+  | mat("closeup_status_green",color=service_green,metallic=0.0,roughness=0.24,emissive=(0.02,0.42,0.10),emissive_strength=1.7)
+  | group("ghost_ring_interface_closeup/seam/lights")

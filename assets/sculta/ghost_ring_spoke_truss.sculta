@@ -1,0 +1,349 @@
+units("m")
+
+# Reference-01 reusable radial spoke truss master.
+# One truss spans the validated interface gap from the spine-node datum r=9.5 m
+# to the ring inner-rim datum r=48 m. Ring plane is XZ; spine/ring axis is Y.
+# This is a single interchangeable axial-plane truss, not a triple-plane stack.
+
+spoke_r0 = 9.5
+spoke_r1 = 48.0
+
+ivory = (0.58,0.58,0.53)
+dark_steel = (0.075,0.090,0.090)
+worn_steel = (0.32,0.34,0.33)
+bright_steel = (0.56,0.58,0.56)
+copper = (0.55,0.18,0.055)
+cable_red = (0.40,0.030,0.018)
+rubber_black = (0.020,0.026,0.028)
+oxidized_yellow = (0.72,0.42,0.055)
+warm_light = (1.0,0.38,0.055)
+service_green = (0.05,0.45,0.18)
+
+# Interface plates match the dimensions established by the detailed node and the
+# ring-side socket. The node plate is narrower; the ring plate is larger and bolted.
+spoke_node_end_plate = box(0.34,1.05,1.38,at=(9.50,0,0))
+  | bevel(all,0.065,segs=1)
+  | mat("spoke_node_endplate_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_spoke_truss/interfaces/node_end")
+spoke_ring_end_plate = box(0.36,1.25,2.25,at=(48.02,0,0))
+  | bevel(all,0.075,segs=1)
+  | mat("spoke_ring_endplate_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_spoke_truss/interfaces/ring_end")
+
+# Bright backing collars make the load path visible at both ends.
+spoke_node_collar = box(0.52,0.82,1.12,at=(9.82,0,0))
+  | bevel(all,0.065,segs=1)
+  | mat("spoke_node_collar_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_spoke_truss/interfaces/node_end")
+spoke_ring_collar = box(0.54,0.96,1.82,at=(47.70,0,0))
+  | bevel(all,0.070,segs=1)
+  | mat("spoke_ring_collar_steel",color=worn_steel,metallic=0.86,roughness=0.31)
+  | group("ghost_ring_spoke_truss/interfaces/ring_end")
+
+# Bolted rows on both interface plates. Spheres are orientation-independent at
+# assembly scale and intentionally half-embed into the plates.
+_interface_bolt_proto = sphere(0.095,segs=16,rings=8)
+  | mat("spoke_interface_bolt_bright",color=bright_steel,metallic=0.92,roughness=0.24)
+spoke_interface_bolts = inst(_interface_bolt_proto,
+  at=[(9.28,-0.38,-0.48),(9.28,0.38,-0.48),(9.28,-0.38,0.48),(9.28,0.38,0.48),
+      (48.24,-0.46,-0.78),(48.24,0.46,-0.78),(48.24,-0.46,0.78),(48.24,0.46,0.78),
+      (48.24,0,-0.98),(48.24,0,0.98)],
+  name="spoke_interface_bolt",group="ghost_ring_spoke_truss/interfaces/fasteners")
+
+spoke_leg_c0_s0 = tube([(9.45,-0.36,-0.52),(17.2,-0.36,-0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c0_s1 = tube([(17.1,-0.36,-0.52),(24.9,-0.36,-0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c0_s2 = tube([(24.8,-0.36,-0.52),(32.6,-0.36,-0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c0_s3 = tube([(32.5,-0.36,-0.52),(40.3,-0.36,-0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c0_s4 = tube([(40.2,-0.36,-0.52),(48.05,-0.36,-0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c1_s0 = tube([(9.45,0.36,-0.52),(17.2,0.36,-0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c1_s1 = tube([(17.1,0.36,-0.52),(24.9,0.36,-0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c1_s2 = tube([(24.8,0.36,-0.52),(32.6,0.36,-0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c1_s3 = tube([(32.5,0.36,-0.52),(40.3,0.36,-0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c1_s4 = tube([(40.2,0.36,-0.52),(48.05,0.36,-0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c2_s0 = tube([(9.45,-0.36,0.52),(17.2,-0.36,0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c2_s1 = tube([(17.1,-0.36,0.52),(24.9,-0.36,0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c2_s2 = tube([(24.8,-0.36,0.52),(32.6,-0.36,0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c2_s3 = tube([(32.5,-0.36,0.52),(40.3,-0.36,0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c2_s4 = tube([(40.2,-0.36,0.52),(48.05,-0.36,0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c3_s0 = tube([(9.45,0.36,0.52),(17.2,0.36,0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c3_s1 = tube([(17.1,0.36,0.52),(24.9,0.36,0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c3_s2 = tube([(24.8,0.36,0.52),(32.6,0.36,0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c3_s3 = tube([(32.5,0.36,0.52),(40.3,0.36,0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_leg_c3_s4 = tube([(40.2,0.36,0.52),(48.05,0.36,0.52)],r=0.15)
+  | mat("spoke_leg_steel",color=worn_steel,metallic=0.87,roughness=0.30)
+  | group("ghost_ring_spoke_truss/lattice/longerons")
+
+spoke_hoop_0 = tube([(9.65,-0.36,-0.52),(9.65,0.36,-0.52),(9.65,0.36,0.52),(9.65,-0.36,0.52),(9.65,-0.36,-0.52)],r=0.115)
+  | mat("spoke_hoop_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+  | group("ghost_ring_spoke_truss/lattice/hoops")
+
+spoke_hoop_1 = tube([(17.2,-0.36,-0.52),(17.2,0.36,-0.52),(17.2,0.36,0.52),(17.2,-0.36,0.52),(17.2,-0.36,-0.52)],r=0.115)
+  | mat("spoke_hoop_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+  | group("ghost_ring_spoke_truss/lattice/hoops")
+
+spoke_hoop_2 = tube([(24.9,-0.36,-0.52),(24.9,0.36,-0.52),(24.9,0.36,0.52),(24.9,-0.36,0.52),(24.9,-0.36,-0.52)],r=0.115)
+  | mat("spoke_hoop_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+  | group("ghost_ring_spoke_truss/lattice/hoops")
+
+spoke_hoop_3 = tube([(32.6,-0.36,-0.52),(32.6,0.36,-0.52),(32.6,0.36,0.52),(32.6,-0.36,0.52),(32.6,-0.36,-0.52)],r=0.115)
+  | mat("spoke_hoop_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+  | group("ghost_ring_spoke_truss/lattice/hoops")
+
+spoke_hoop_4 = tube([(40.3,-0.36,-0.52),(40.3,0.36,-0.52),(40.3,0.36,0.52),(40.3,-0.36,0.52),(40.3,-0.36,-0.52)],r=0.115)
+  | mat("spoke_hoop_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+  | group("ghost_ring_spoke_truss/lattice/hoops")
+
+spoke_hoop_5 = tube([(47.85,-0.36,-0.52),(47.85,0.36,-0.52),(47.85,0.36,0.52),(47.85,-0.36,0.52),(47.85,-0.36,-0.52)],r=0.115)
+  | mat("spoke_hoop_bright",color=bright_steel,metallic=0.88,roughness=0.27)
+  | group("ghost_ring_spoke_truss/lattice/hoops")
+
+spoke_web_ya_0 = tube([(9.45,-0.36,-0.52),(13.325,0.36,-0.52),(17.2,-0.36,-0.52)],r=0.095)
+  | mat("spoke_web_bright",color=bright_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_yb_0 = tube([(9.45,0.36,0.52),(13.325,-0.36,0.52),(17.2,0.36,0.52)],r=0.095)
+  | mat("spoke_web_dark",color=dark_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_za_0 = tube([(9.45,-0.36,-0.52),(13.325,-0.36,0.52),(17.2,-0.36,-0.52)],r=0.095)
+  | mat("spoke_web_steel",color=worn_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_zb_0 = tube([(9.45,0.36,0.52),(13.325,0.36,-0.52),(17.2,0.36,0.52)],r=0.095)
+  | mat("spoke_web_dark",color=dark_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_ya_1 = tube([(17.1,0.36,-0.52),(21.0,-0.36,-0.52),(24.9,0.36,-0.52)],r=0.095)
+  | mat("spoke_web_bright",color=bright_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_yb_1 = tube([(17.1,-0.36,0.52),(21.0,0.36,0.52),(24.9,-0.36,0.52)],r=0.095)
+  | mat("spoke_web_dark",color=dark_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_za_1 = tube([(17.1,-0.36,0.52),(21.0,-0.36,-0.52),(24.9,-0.36,0.52)],r=0.095)
+  | mat("spoke_web_steel",color=worn_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_zb_1 = tube([(17.1,0.36,-0.52),(21.0,0.36,0.52),(24.9,0.36,-0.52)],r=0.095)
+  | mat("spoke_web_dark",color=dark_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_ya_2 = tube([(24.8,-0.36,-0.52),(28.700000000000003,0.36,-0.52),(32.6,-0.36,-0.52)],r=0.095)
+  | mat("spoke_web_bright",color=bright_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_yb_2 = tube([(24.8,0.36,0.52),(28.700000000000003,-0.36,0.52),(32.6,0.36,0.52)],r=0.095)
+  | mat("spoke_web_dark",color=dark_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_za_2 = tube([(24.8,-0.36,-0.52),(28.700000000000003,-0.36,0.52),(32.6,-0.36,-0.52)],r=0.095)
+  | mat("spoke_web_steel",color=worn_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_zb_2 = tube([(24.8,0.36,0.52),(28.700000000000003,0.36,-0.52),(32.6,0.36,0.52)],r=0.095)
+  | mat("spoke_web_dark",color=dark_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_ya_3 = tube([(32.5,0.36,-0.52),(36.4,-0.36,-0.52),(40.3,0.36,-0.52)],r=0.095)
+  | mat("spoke_web_bright",color=bright_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_yb_3 = tube([(32.5,-0.36,0.52),(36.4,0.36,0.52),(40.3,-0.36,0.52)],r=0.095)
+  | mat("spoke_web_dark",color=dark_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_za_3 = tube([(32.5,-0.36,0.52),(36.4,-0.36,-0.52),(40.3,-0.36,0.52)],r=0.095)
+  | mat("spoke_web_steel",color=worn_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_zb_3 = tube([(32.5,0.36,-0.52),(36.4,0.36,0.52),(40.3,0.36,-0.52)],r=0.095)
+  | mat("spoke_web_dark",color=dark_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_ya_4 = tube([(40.2,-0.36,-0.52),(44.125,0.36,-0.52),(48.05,-0.36,-0.52)],r=0.095)
+  | mat("spoke_web_bright",color=bright_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_yb_4 = tube([(40.2,0.36,0.52),(44.125,-0.36,0.52),(48.05,0.36,0.52)],r=0.095)
+  | mat("spoke_web_dark",color=dark_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_za_4 = tube([(40.2,-0.36,-0.52),(44.125,-0.36,0.52),(48.05,-0.36,-0.52)],r=0.095)
+  | mat("spoke_web_steel",color=worn_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_web_zb_4 = tube([(40.2,0.36,0.52),(44.125,0.36,-0.52),(48.05,0.36,0.52)],r=0.095)
+  | mat("spoke_web_dark",color=dark_steel,metallic=0.87,roughness=0.29)
+  | group("ghost_ring_spoke_truss/lattice/diagonals")
+
+spoke_copper_pipe_s0 = tube([(9.45,0.22,0.64),(17.2,0.22,0.64)],r=0.100)
+  | mat("spoke_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_spoke_truss/services/pipes")
+
+spoke_red_pipe_s0 = tube([(9.45,-0.10,0.64),(17.2,-0.10,0.64)],r=0.100)
+  | mat("spoke_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+  | group("ghost_ring_spoke_truss/services/pipes")
+
+spoke_copper_pipe_s1 = tube([(17.1,0.22,0.64),(24.9,0.22,0.64)],r=0.100)
+  | mat("spoke_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_spoke_truss/services/pipes")
+
+spoke_red_pipe_s1 = tube([(17.1,-0.10,0.64),(24.9,-0.10,0.64)],r=0.100)
+  | mat("spoke_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+  | group("ghost_ring_spoke_truss/services/pipes")
+
+spoke_copper_pipe_s2 = tube([(24.8,0.22,0.64),(32.6,0.22,0.64)],r=0.100)
+  | mat("spoke_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_spoke_truss/services/pipes")
+
+spoke_red_pipe_s2 = tube([(24.8,-0.10,0.64),(32.6,-0.10,0.64)],r=0.100)
+  | mat("spoke_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+  | group("ghost_ring_spoke_truss/services/pipes")
+
+spoke_copper_pipe_s3 = tube([(32.5,0.22,0.64),(40.3,0.22,0.64)],r=0.100)
+  | mat("spoke_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_spoke_truss/services/pipes")
+
+spoke_red_pipe_s3 = tube([(32.5,-0.10,0.64),(40.3,-0.10,0.64)],r=0.100)
+  | mat("spoke_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+  | group("ghost_ring_spoke_truss/services/pipes")
+
+spoke_copper_pipe_s4 = tube([(40.2,0.22,0.64),(48.05,0.22,0.64)],r=0.100)
+  | mat("spoke_pipe_copper",color=copper,metallic=0.86,roughness=0.30)
+  | group("ghost_ring_spoke_truss/services/pipes")
+
+spoke_red_pipe_s4 = tube([(40.2,-0.10,0.64),(48.05,-0.10,0.64)],r=0.100)
+  | mat("spoke_pipe_red",color=cable_red,metallic=0.08,roughness=0.68)
+  | group("ghost_ring_spoke_truss/services/pipes")
+
+spoke_eva_rail_s0 = tube([(9.45,0.58,-0.18),(17.2,0.58,-0.18)],r=0.095)
+  | mat("spoke_eva_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+  | group("ghost_ring_spoke_truss/eva/rail")
+
+spoke_eva_rail_s1 = tube([(17.1,0.58,-0.18),(24.9,0.58,-0.18)],r=0.095)
+  | mat("spoke_eva_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+  | group("ghost_ring_spoke_truss/eva/rail")
+
+spoke_eva_rail_s2 = tube([(24.8,0.58,-0.18),(32.6,0.58,-0.18)],r=0.095)
+  | mat("spoke_eva_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+  | group("ghost_ring_spoke_truss/eva/rail")
+
+spoke_eva_rail_s3 = tube([(32.5,0.58,-0.18),(40.3,0.58,-0.18)],r=0.095)
+  | mat("spoke_eva_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+  | group("ghost_ring_spoke_truss/eva/rail")
+
+spoke_eva_rail_s4 = tube([(40.2,0.58,-0.18),(48.05,0.58,-0.18)],r=0.095)
+  | mat("spoke_eva_yellow",color=oxidized_yellow,metallic=0.34,roughness=0.44)
+  | group("ghost_ring_spoke_truss/eva/rail")
+
+spoke_eva_standoff_0 = tube([(9.65,0.36,-0.18),(9.65,0.58,-0.18)],r=0.070)
+  | mat("spoke_eva_standoff_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_spoke_truss/eva/standoffs")
+
+spoke_eva_standoff_1 = tube([(17.2,0.36,-0.18),(17.2,0.58,-0.18)],r=0.070)
+  | mat("spoke_eva_standoff_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_spoke_truss/eva/standoffs")
+
+spoke_eva_standoff_2 = tube([(24.9,0.36,-0.18),(24.9,0.58,-0.18)],r=0.070)
+  | mat("spoke_eva_standoff_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_spoke_truss/eva/standoffs")
+
+spoke_eva_standoff_3 = tube([(32.6,0.36,-0.18),(32.6,0.58,-0.18)],r=0.070)
+  | mat("spoke_eva_standoff_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_spoke_truss/eva/standoffs")
+
+spoke_eva_standoff_4 = tube([(40.3,0.36,-0.18),(40.3,0.58,-0.18)],r=0.070)
+  | mat("spoke_eva_standoff_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_spoke_truss/eva/standoffs")
+
+spoke_eva_standoff_5 = tube([(47.85,0.36,-0.18),(47.85,0.58,-0.18)],r=0.070)
+  | mat("spoke_eva_standoff_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+  | group("ghost_ring_spoke_truss/eva/standoffs")
+
+# Pipe clamps at hoop stations. They are chunky enough to read as mechanical clamps
+# rather than texture-like thin strips.
+_pipe_clamp_proto = box(0.24,0.34,0.18,at=(0,0.06,0.66))
+  | bevel(all,0.030,segs=1)
+  | mat("spoke_pipe_clamp_dark",color=dark_steel,metallic=0.84,roughness=0.30)
+spoke_pipe_clamps = inst(_pipe_clamp_proto,
+  at=[(9.65,0,0),(17.20,0,0),(24.90,0,0),(32.60,0,0),(40.30,0,0),(47.85,0,0)],
+  name="spoke_pipe_clamp",group="ghost_ring_spoke_truss/services/clamps")
+
+# Inspection panels, small status lights and direction markers prevent the long truss
+# from becoming an untextured repetitive cage.
+_access_panel_proto = box(0.58,0.08,0.42,at=(0,0,0))
+  | bevel(all,0.040,segs=1)
+  | mat("spoke_access_panel_worn",color=(0.38,0.39,0.36),metallic=0.50,roughness=0.46)
+spoke_access_panels = inst(_access_panel_proto,
+  at=[(14.2,-0.48,-0.18),(29.8,-0.48,0.18),(43.6,-0.48,-0.18)],
+  name="spoke_access_panel",group="ghost_ring_spoke_truss/access/panels")
+
+_status_light_proto = box(0.16,0.10,0.20,at=(0,0,0))
+  | mat("spoke_status_green",color=service_green,metallic=0.0,roughness=0.24,emissive=(0.02,0.42,0.10),emissive_strength=1.7)
+spoke_status_lights = inst(_status_light_proto,
+  at=[(10.15,-0.54,0.42),(47.25,-0.54,-0.42)],
+  name="spoke_status_light",group="ghost_ring_spoke_truss/access/lights")
+_warning_plate = box(0.52,0.08,0.22,at=(47.35,0.53,0.0))
+  | mat("spoke_warning_yellow",color=oxidized_yellow,metallic=0.20,roughness=0.50)
+  | group("ghost_ring_spoke_truss/markings/warnings")
+_warm_marker = box(0.16,0.10,0.28,at=(24.90,0.55,-0.42))
+  | mat("spoke_marker_warm",color=warm_light,metallic=0.0,roughness=0.24,emissive=(1.0,0.18,0.02),emissive_strength=1.5)
+  | group("ghost_ring_spoke_truss/access/lights")

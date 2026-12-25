@@ -592,7 +592,6 @@ assembly_front_armor_tiles_inner_1 = inst(_front_tile_inner_1_proto,
        (0,ring_y0+ring_spacing,0),
        (0,ring_y0+ring_spacing,0),
        (0,ring_y0+ring_spacing,0),
-       (0,ring_y0+ring_spacing,0),
        (0,ring_y0+2*ring_spacing,0),
        (0,ring_y0+2*ring_spacing,0),
        (0,ring_y0+2*ring_spacing,0),
@@ -605,7 +604,6 @@ assembly_front_armor_tiles_inner_1 = inst(_front_tile_inner_1_proto,
        (0,-329.69,0),
        (0,0.07,0),
        (0,-150.17,0),
-       (0,-50.65,0),
        (0,-229.21,0),
        (0,-259.45,0),
        (0,-19.69,0),
@@ -700,7 +698,6 @@ assembly_front_armor_tiles_mid_1 = inst(_front_tile_mid_1_proto,
        (0,ring_y0+ring_spacing,0),
        (0,ring_y0+ring_spacing,0),
        (0,ring_y0+ring_spacing,0),
-       (0,ring_y0+ring_spacing,0),
        (0,ring_y0+2*ring_spacing,0),
        (0,ring_y0+2*ring_spacing,0),
        (0,ring_y0+2*ring_spacing,0),
@@ -715,7 +712,6 @@ assembly_front_armor_tiles_mid_1 = inst(_front_tile_mid_1_proto,
        (0,0.07,0),
        (0,-150.17,0),
        (0,11.27,0),
-       (0,-48.97,0),
        (0,-259.45,0),
        (0,-19.69,0),
        (0,-319.93,0),
@@ -810,7 +806,6 @@ assembly_front_armor_tiles_outer_1 = inst(_front_tile_outer_1_proto,
        (0,ring_y0+ring_spacing,0),
        (0,ring_y0+ring_spacing,0),
        (0,ring_y0+ring_spacing,0),
-       (0,ring_y0+ring_spacing,0),
        (0,ring_y0+2*ring_spacing,0),
        (0,ring_y0+2*ring_spacing,0),
        (0,ring_y0+2*ring_spacing,0),
@@ -825,7 +820,6 @@ assembly_front_armor_tiles_outer_1 = inst(_front_tile_outer_1_proto,
        (0,1.75,0),
        (0,-148.49,0),
        (0,11.27,0),
-       (0,-48.97,0),
        (0,-229.21,0),
        (0,-259.45,0),
        (0,-318.25,0),
@@ -872,6 +866,34 @@ assembly_front_armor_tiles_outer_2 = inst(_front_tile_outer_2_proto,
        (0,29.93,0),
        (0,-90.31,0)],
   name="assembly_front_armor_tile_outer_2",group="ghost_ring_assembly/rings/front_armor_tiles/outer")
+# Large base filler tiles cover selected expanses of continuous pressure shell. They are
+# part of the base armor rows rather than repair appliques: broad curved sheets, restrained
+# tones, brick-staggered hoop placement and slight radial/axial mismatch.
+_front_tile_inner_filler_proto = ring_panel(49.02,52.08,-4.40,4.40,front_y-0.118,0.100)
+  | unwrap()
+  | mat("assembly_front_armor_tile_filler_inner",color=(0.57,0.56,0.50),metallic=0.30,roughness=0.62)
+  | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
+_front_tile_mid_filler_proto = ring_panel(51.95,55.35,-4.80,4.80,front_y-0.120,0.100)
+  | unwrap()
+  | mat("assembly_front_armor_tile_filler_mid",color=(0.49,0.49,0.44),metallic=0.35,roughness=0.62)
+  | mat("assembly_front_armor_tile_edge",color=(0.29,0.29,0.26),metallic=0.52,roughness=0.49,faces=rim)
+_front_tile_outer_filler_proto = ring_panel(55.22,58.72,-4.60,4.60,front_y-0.118,0.100)
+  | unwrap()
+  | mat("assembly_front_armor_tile_filler_outer",color=(0.42,0.43,0.38),metallic=0.41,roughness=0.61)
+  | mat("assembly_front_armor_tile_edge_dark",color=(0.20,0.20,0.18),metallic=0.58,roughness=0.49,faces=rim)
+assembly_front_armor_tiles_inner_filler = inst(_front_tile_inner_filler_proto,
+  at=[(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0)],
+  rot=[(0,-185.00,0),(0,-205.00,0),(0,-305.00,0),(0,-50.00,0),(0,-38.50,0),(0,-61.50,0),(0,-235.00,0),(0,-75.00,0),(0,-125.00,0)],
+  name="assembly_front_armor_tile_inner_filler",group="ghost_ring_assembly/rings/front_armor_tiles/filler_rows")
+assembly_front_armor_tiles_mid_filler = inst(_front_tile_mid_filler_proto,
+  at=[(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0)],
+  rot=[(0,-181.00,0),(0,-211.00,0),(0,-301.00,0),(0,-52.00,0),(0,-39.00,0),(0,-64.00,0),(0,-231.00,0),(0,-71.00,0),(0,-127.00,0)],
+  name="assembly_front_armor_tile_mid_filler",group="ghost_ring_assembly/rings/front_armor_tiles/filler_rows")
+assembly_front_armor_tiles_outer_filler = inst(_front_tile_outer_filler_proto,
+  at=[(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0)],
+  rot=[(0,-190.50,0),(0,-202.00,0),(0,-308.00,0),(0,-48.00,0),(0,-36.50,0),(0,-59.50,0),(0,-238.00,0),(0,-78.00,0),(0,-122.00,0)],
+  name="assembly_front_armor_tile_outer_filler",group="ghost_ring_assembly/rings/front_armor_tiles/filler_rows")
+
 # Sparse cross-row repair plates break the remaining three-band armor grid.
 # They sit slightly proud of the smaller tiles and intentionally overlap them as
 # replaceable manufactured panels rather than continuous pressure-shell geometry.
@@ -974,7 +996,7 @@ assembly_front_oversize_plates_midouter = inst(_front_oversize_plate_midouter_pr
   rot=[
        (0,-208.00,0),
        (0,-151.00,0),
-       (0,-52.00,0),
+       (0,-262.00,0),
        (0,-319.00,0),
        (0,-72.00,0),
        (0,18.00,0)],

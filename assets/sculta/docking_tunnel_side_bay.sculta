@@ -1,0 +1,281 @@
+# Deep Orbit — two-pitch docking-tunnel recessed maintenance bay, Reference 02.
+# Meters, Z-up; axis Y. Replaces TWO 0.98 m tiles. End faces Y=±0.98.
+# Positive-X recessed equipment pocket has real cut openings in the liner
+# and pressure backing; the pocket is closed at X=3.37 and joined by jambs,
+# ceilings and base panels. This is visual scenery, not pressure engineering.
+
+units("m")
+pitch = 0.98
+bay_l = 2*pitch
+end_y = bay_l/2
+shell_ro = 2.62
+shell_ri = 2.48
+liner_ro = 2.46
+liner_ri = 2.38
+opening_w = 1.18
+opening_h = 1.36
+opening_z = 0.12
+bay_x = 2.76
+ivory = (0.59,0.59,0.54)
+old_ivory = (0.46,0.47,0.42)
+dark = (0.085,0.098,0.098)
+steel = (0.26,0.29,0.28)
+yellow = (0.73,0.43,0.05)
+copper = (0.55,0.22,0.075)
+rubber = (0.025,0.030,0.032)
+red = (0.34,0.045,0.03)
+
+# True cut window into the side of the cylindrical shell and liner.
+_bay_cut = box(1.4,opening_w,opening_h,at=(2.52,0,opening_z))
+bay_pressure_shell = pipe(shell_ro,shell_ri,1.74,segs=24)
+  | rot(90,0,0)
+  | cut(_bay_cut)
+  | mat("bay_pressure_shell_ivory",color=ivory,metallic=0.30,roughness=0.52)
+  | group("side_bay/shell")
+bay_inner_liner = pipe(liner_ro,liner_ri,1.78,segs=24)
+  | rot(90,0,0)
+  | cut(_bay_cut)
+  | mat("bay_inner_liner_worn",color=old_ivory,metallic=0.42,roughness=0.47)
+  | group("side_bay/shell")
+
+bay_front_splice = pipe(2.70,2.38,0.110,segs=24)
+  | rot(90,0,0) | move(0,-0.925,0)
+  | mat("bay_splice_steel",color=dark,metallic=0.82,roughness=0.34)
+  | group("side_bay/interfaces")
+bay_rear_splice = pipe(2.70,2.38,0.110,segs=24)
+  | rot(90,0,0) | move(0,0.925,0)
+  | mat("bay_splice_steel",color=dark,metallic=0.82,roughness=0.34)
+  | group("side_bay/interfaces")
+_identity_collar = pipe(2.69,2.60,0.090,segs=24) | rot(90,0,0)
+  | mat("bay_identity_ochre",color=yellow,metallic=0.16,roughness=0.58)
+bay_identity_collars = inst(_identity_collar,at=[(0,-0.825,0),(0,0.825,0)],
+  name="bay_identity_collar",group="side_bay/interfaces")
+_gasket = pipe(2.415,2.335,0.045,segs=24) | rot(90,0,0)
+  | mat("bay_aged_rubber",color=rubber,metallic=0.0,roughness=0.82)
+bay_compression_gaskets = inst(_gasket,at=[(0,-0.950,0),(0,0.950,0)],
+  name="bay_compression_gasket",group="side_bay/interfaces")
+_splice_bolt = cyl(0.022,0.032,segs=16,axis=y)
+  | mat("bay_splice_bolt",color=dark,metallic=0.88,roughness=0.26)
+bay_splice_bolts = inst(_splice_bolt,
+  at=[(2.54*cos(2*pi*i/16),-0.956,2.54*sin(2*pi*i/16)) for i in range(16)]
+   + [(2.54*cos(2*pi*i/16),0.956,2.54*sin(2*pi*i/16)) for i in range(16)],
+  name="bay_splice_bolt",group="side_bay/interfaces/fasteners")
+
+# Boxed pocket around the aperture, extending beyond the shell radius. Its
+# return faces have real thickness, and the rear panel closes the pocket.
+bay_enclosure_back = box(0.12,1.42,1.62,at=(3.31,0,0.12))
+  | mat("bay_exterior_back_ivory",color=ivory,metallic=0.32,roughness=0.58)
+  | group("side_bay/pocket/structure")
+bay_enclosure_side_left = box(1.12,0.12,1.50,at=(2.73,-0.65,0.12))
+  | mat("bay_exterior_side_ivory",color=old_ivory,metallic=0.40,roughness=0.55)
+  | group("side_bay/pocket/structure")
+bay_enclosure_side_right = box(1.12,0.12,1.50,at=(2.73,0.65,0.12))
+  | mat("bay_exterior_side_ivory",color=old_ivory,metallic=0.40,roughness=0.55)
+  | group("side_bay/pocket/structure")
+bay_enclosure_top = box(1.12,1.30,0.12,at=(2.73,0,0.86))
+  | mat("bay_exterior_side_ivory",color=old_ivory,metallic=0.40,roughness=0.55)
+  | group("side_bay/pocket/structure")
+bay_enclosure_base = box(1.12,1.30,0.12,at=(2.73,0,-0.62))
+  | mat("bay_exterior_side_ivory",color=old_ivory,metallic=0.40,roughness=0.55)
+  | group("side_bay/pocket/structure")
+
+# Inward-facing boxed aperture frame, with a real opening and an ochre lip
+# across part of the service edge. Offset inner return panels add depth.
+bay_portal_frame = box(0.15,1.31,1.51,at=(2.34,0,0.12))
+  | cut(box(0.30,1.05,1.24,at=(2.34,0,0.12)))
+  | bevel(all,0.008,segs=1)
+  | mat("bay_aperture_frame_steel",color=dark,metallic=0.78,roughness=0.38)
+  | group("side_bay/pocket/frame")
+bay_portal_sill_ochre = box(0.034,1.00,0.068,at=(2.247,0,-0.545))
+  | bevel(all,0.004,segs=1)
+  | mat("bay_identity_ochre",color=yellow,metallic=0.16,roughness=0.58)
+  | group("side_bay/pocket/frame")
+bay_portal_jamb_ochre = box(0.034,0.052,1.09,at=(2.247,-0.568,0.115))
+  | bevel(all,0.004,segs=1)
+  | mat("bay_identity_ochre",color=yellow,metallic=0.16,roughness=0.58)
+  | group("side_bay/pocket/frame")
+_jamb_bolt = cyl(0.019,0.026,segs=14,axis=x)
+  | mat("bay_frame_bolt_dark",color=(0.055,0.063,0.062),metallic=0.87,roughness=0.27)
+bay_jamb_bolts = inst(_jamb_bolt,
+  at=[(2.254,-0.605,-0.40+0.26*i) for i in range(5)]
+   + [(2.254,0.605,-0.40+0.26*i) for i in range(5)]
+   + [(2.254,-0.41+0.27*i,0.785) for i in range(4)],
+  name="bay_jamb_bolt",group="side_bay/pocket/frame/fasteners")
+
+# Recessed, non-traversal service shelf and actual open grating. No lower
+# ad-hoc surface on the central tunnel path; the platform is inside the pocket.
+_shelf_support = box(0.68,0.042,0.09)
+  | mat("bay_shelf_frame_dark",color=dark,metallic=0.82,roughness=0.40)
+bay_shelf_supports = inst(_shelf_support,at=[(2.77,-0.49,-0.51),(2.77,0.49,-0.51)],
+  name="bay_shelf_support",group="side_bay/pocket/deck")
+bay_shelf_rim = box(0.052,1.02,0.10,at=(2.43,0,-0.51))
+  | mat("bay_shelf_frame_dark",color=dark,metallic=0.82,roughness=0.40)
+  | group("side_bay/pocket/deck")
+_deck_slat = box(0.63,0.036,0.038)
+  | mat("bay_shelf_grating_worn",color=steel,metallic=0.83,roughness=0.44)
+bay_service_deck_slats = inst(_deck_slat,at=[(2.77,-0.45+0.09*i,-0.476) for i in range(11)],
+  name="bay_service_deck_slat",group="side_bay/pocket/deck/grating")
+
+# Asymmetric equipment stack behind the access aperture. Cabinet, removable
+# cover and short service connectors remain distinct pieces.
+bay_service_cabinet = box(0.25,0.52,0.67,at=(3.12,-0.22,0.08))
+  | bevel(all,0.012,segs=1)
+  | mat("bay_cabinet_dark_steel",color=dark,metallic=0.76,roughness=0.39)
+  | group("side_bay/pocket/cabinet")
+bay_service_cover = box(0.038,0.47,0.59,at=(2.985,-0.22,0.08))
+  | bevel(all,0.008,segs=1)
+  | mat("bay_cabinet_cover_worn_ivory",color=ivory,metallic=0.36,roughness=0.54)
+  | pivot((2.985,-0.455,0.08))
+  | group("side_bay/pocket/cabinet")
+bay_service_cover_inset = box(0.016,0.35,0.19,at=(2.961,-0.22,0.21))
+  | mat("bay_cabinet_inset_dark",color=dark,metallic=0.55,roughness=0.46)
+  | group("side_bay/pocket/cabinet/trim")
+bay_cabinet_handle = tube([(2.96,0.01,-0.12),(2.90,0.01,-0.12),(2.90,0.01,0.07),(2.96,0.01,0.07)],r=0.014)
+  | mat("bay_cabinet_handle_steel",color=steel,metallic=0.8,roughness=0.30)
+  | group("side_bay/pocket/cabinet")
+_panel_screw = cyl(0.008,0.014,segs=12,axis=x)
+  | mat("bay_frame_bolt_dark",color=(0.055,0.063,0.062),metallic=0.87,roughness=0.27)
+bay_panel_fasteners = inst(_panel_screw,at=[(2.962,-0.425,-0.18),(2.962,-0.015,-0.18),
+  (2.962,-0.425,0.34),(2.962,-0.015,0.34)],name="bay_panel_fastener",group="side_bay/pocket/cabinet/fasteners")
+bay_cabinet_status = box(0.012,0.082,0.022,at=(2.949,-0.36,0.22))
+  | mat("bay_cabinet_status_amber",color=(1.0,0.42,0.06),metallic=0.0,roughness=0.18,
+    emissive=(1.0,0.25,0.02),emissive_strength=1.3)
+  | group("side_bay/pocket/cabinet/lighting")
+bay_service_accumulator = cyl(0.155,0.43,segs=24,axis=z,at=(3.02,0.29,-0.14))
+  | mat("bay_accumulator_ivory",color=old_ivory,metallic=0.39,roughness=0.48)
+  | group("side_bay/pocket/services")
+bay_service_accumulator_cap = cyl(0.105,0.075,segs=20,axis=z,at=(3.02,0.29,0.104))
+  | mat("bay_service_steel",color=steel,metallic=0.84,roughness=0.32)
+  | group("side_bay/pocket/services")
+bay_service_copper_line = tube([(3.02,0.29,0.14),(3.02,0.29,0.48),(2.83,0.29,0.58),(2.52,0.29,0.58)],r=0.030)
+  | mat("bay_copper_pipe",color=copper,metallic=0.82,roughness=0.36)
+  | group("side_bay/pocket/services/routing")
+bay_cabinet_feed = tube([(3.065,-0.36,0.43),(3.065,-0.36,0.59),(2.83,-0.36,0.59),(2.48,-0.36,0.59)],r=0.021)
+  | mat("bay_feed_red",color=red,metallic=0.08,roughness=0.68)
+  | group("side_bay/pocket/services/routing")
+bay_loose_service_loop = tube([(2.60,-0.44,0.57),(2.49,-0.38,0.51),(2.40,-0.25,0.27),(2.45,-0.03,0.17),(2.58,0.29,0.27),(2.70,0.48,0.58)],r=0.020)
+  | mat("bay_aged_rubber",color=rubber,metallic=0.0,roughness=0.82)
+  | group("side_bay/pocket/services/routing")
+bay_recess_routing_tray = box(0.65,0.12,0.035,at=(2.78,-0.36,0.615))
+  | mat("bay_service_steel",color=steel,metallic=0.84,roughness=0.32)
+  | group("side_bay/pocket/services")
+bay_inspection_housing = box(0.11,0.53,0.053,at=(2.78,0.06,0.727))
+  | bevel(all,0.006,segs=1)
+  | mat("bay_inspection_dark",color=dark,metallic=0.78,roughness=0.42)
+  | group("side_bay/pocket/lighting")
+bay_inspection_lens = box(0.08,0.46,0.022,at=(2.78,0.06,0.69))
+  | mat("bay_inspection_warm",color=(1.0,0.62,0.2),metallic=0.0,roughness=0.20,emissive=(1.0,0.33,0.07),emissive_strength=1.6)
+  | group("side_bay/pocket/lighting")
+
+# Main axial track retains the regular midsection's floor height, rail x
+# offsets, and small inter-module clearance, so no extra transition is needed.
+bay_guide_base = box(0.84,1.86,0.095,at=(0,0,-2.25))
+  | mat("bay_guide_base_steel",color=dark,metallic=0.82,roughness=0.38)
+  | group("side_bay/guide_track")
+bay_walkway_plate = box(0.58,1.78,0.028,at=(0,0,-2.17))
+  | mat("bay_guide_floor_worn",color=(0.13,0.14,0.14),metallic=0.72,roughness=0.48)
+  | group("side_bay/guide_track")
+bay_guide_rail_left = box(0.052,1.82,0.070,at=(-0.325,0,-2.105))
+  | bevel(all,0.004,segs=1)
+  | mat("bay_identity_ochre",color=yellow,metallic=0.16,roughness=0.58)
+  | group("side_bay/guide_track")
+bay_guide_rail_right = box(0.052,1.82,0.070,at=(0.325,0,-2.105))
+  | bevel(all,0.004,segs=1)
+  | mat("bay_identity_ochre",color=yellow,metallic=0.16,roughness=0.58)
+  | group("side_bay/guide_track")
+_floor_marker = box(0.046,0.145,0.010)
+  | mat("bay_identity_ochre",color=yellow,metallic=0.16,roughness=0.58)
+bay_floor_markers = inst(_floor_marker,at=[(0,-0.72+0.48*i,-2.151) for i in range(4)],
+  name="bay_floor_marker",group="side_bay/guide_track/centerline")
+
+# Partial hoops at the bay ends; lighting is deliberately discontinuous.
+_inner_hoop = pipe(2.39,2.30,0.07,segs=24)
+  | rot(90,0,0)
+  | mat("bay_service_steel",color=steel,metallic=0.84,roughness=0.32)
+bay_inner_hoops = inst(_inner_hoop,at=[(0,-0.72,0),(0,0.72,0)],
+  name="bay_inner_hoop",group="side_bay/frame")
+_lamp_case = box(0.034,0.26,0.082)
+  | bevel(all,0.004,segs=1)
+  | mat("bay_inspection_dark",color=dark,metallic=0.78,roughness=0.42)
+_lamp_lens = box(0.016,0.23,0.058)
+  | mat("bay_axial_cold_lens",color=(0.65,0.84,1.0),metallic=0,roughness=0.18,
+    emissive=(0.33,0.62,1.0),emissive_strength=1.6)
+bay_lamp_cases = inst(_lamp_case,
+  at=[(2.295*cos(a*pi/180),yy,2.295*sin(a*pi/180)) for a,yy in [(45,-0.48),(90,0.16),(145,-0.32),(210,0.45),(300,-0.38)]],
+  rot=[(0,-a,0) for a in [45,90,145,210,300]],name="bay_lamp_case",group="side_bay/lighting")
+bay_lamp_lenses = inst(_lamp_lens,
+  at=[(2.274*cos(a*pi/180),yy,2.274*sin(a*pi/180)) for a,yy in [(45,-0.48),(90,0.16),(145,-0.32),(210,0.45),(300,-0.38)]],
+  rot=[(0,-a,0) for a in [45,90,145,210,300]],name="bay_lamp_lens",group="side_bay/lighting")
+
+# One staggered irregular service strip along the opposite liner rather
+# than filling both sides identically.
+bay_left_service_line = tube([(-2.20,-0.81,0.18),(-2.23,-0.44,0.22),(-2.18,-0.08,0.31),(-2.21,0.31,0.39),(-2.20,0.81,0.42)],r=0.027)
+  | mat("bay_copper_pipe",color=copper,metallic=0.82,roughness=0.36)
+  | group("side_bay/opposite_liner")
+bay_left_service_cable = tube([(-2.25,-0.80,-0.18),(-2.19,-0.45,-0.15),(-2.08,-0.08,-0.04),(-2.13,0.30,0.03),(-2.23,0.80,0.03)],r=0.018)
+  | mat("bay_aged_rubber",color=rubber,metallic=0.0,roughness=0.82)
+  | group("side_bay/opposite_liner")
+
+# Decisive contact and material breaks: bracketed mount, equipment feet,
+# seated gland ends, and a louver row. The loop remains an intentionally
+# rigid hard-surface representation, but each end is physically attached.
+bay_cabinet_mount = box(0.026,0.58,0.73,at=(3.246,-0.22,0.08))
+  | mat("bay_service_steel",color=steel,metallic=0.84,roughness=0.32)
+  | group("side_bay/pocket/cabinet/mount")
+bay_accumulator_pedestal = box(0.27,0.30,0.13,at=(3.02,0.29,-0.418))
+  | bevel(all,0.006,segs=1)
+  | mat("bay_service_steel",color=steel,metallic=0.84,roughness=0.32)
+  | group("side_bay/pocket/services/accumulator_mount")
+_accumulator_clamp = pipe(0.168,0.149,0.045,segs=24)
+  | mat("bay_service_steel",color=steel,metallic=0.84,roughness=0.32)
+bay_accumulator_clamps = inst(_accumulator_clamp,at=[(3.02,0.29,-0.27),(3.02,0.29,-0.04)],
+  name="bay_accumulator_clamp",group="side_bay/pocket/services/accumulator_mount")
+bay_accumulator_rear_brace = box(0.09,0.07,0.045,at=(3.218,0.29,-0.27))
+  | mat("bay_service_steel",color=steel,metallic=0.84,roughness=0.32)
+  | group("side_bay/pocket/services/accumulator_mount")
+bay_copper_terminal = box(0.082,0.095,0.24,at=(2.544,0.29,0.685))
+  | bevel(all,0.007,segs=1)
+  | mat("bay_service_steel",color=steel,metallic=0.84,roughness=0.32)
+  | group("side_bay/pocket/services/routing")
+bay_red_terminal = box(0.105,0.12,0.24,at=(2.48,-0.36,0.685))
+  | bevel(all,0.007,segs=1)
+  | mat("bay_cabinet_dark_steel",color=dark,metallic=0.76,roughness=0.39)
+  | group("side_bay/pocket/services/routing")
+bay_cable_loop_mount_left = box(0.082,0.09,0.24,at=(2.60,-0.44,0.685))
+  | bevel(all,0.005,segs=1)
+  | mat("bay_service_steel",color=steel,metallic=0.84,roughness=0.32)
+  | group("side_bay/pocket/services/routing")
+bay_cable_loop_mount_right = box(0.082,0.086,0.24,at=(2.70,0.48,0.685))
+  | bevel(all,0.005,segs=1)
+  | mat("bay_service_steel",color=steel,metallic=0.84,roughness=0.32)
+  | group("side_bay/pocket/services/routing")
+bay_inspection_mount = box(0.095,0.44,0.052,at=(2.78,0.06,0.779))
+  | mat("bay_service_steel",color=steel,metallic=0.84,roughness=0.32)
+  | group("side_bay/pocket/lighting")
+_vent_louvre = box(0.014,0.26,0.017)
+  | rot(0,20,0)
+  | mat("bay_cabinet_inset_dark",color=dark,metallic=0.55,roughness=0.46)
+bay_cover_vent_louvres = inst(_vent_louvre,
+  at=[(2.956,-0.24,-0.142+0.031*i) for i in range(5)],
+  name="bay_cover_vent_louvre",group="side_bay/pocket/cabinet/trim")
+bay_cabinet_data_plate = box(0.014,0.12,0.046,at=(2.960,-0.12,0.055))
+  | mat("bay_identity_ochre",color=yellow,metallic=0.16,roughness=0.58)
+  | group("side_bay/pocket/cabinet/trim")
+
+# Exterior access cladding stops short of the box perimeter; two stacked
+# removable plates have separate shallow return stiffeners and bolt heads.
+bay_exterior_access_upper = box(0.035,1.23,0.67,at=(3.38,0,0.48))
+  | bevel(all,0.006,segs=1)
+  | mat("bay_exterior_back_ivory",color=ivory,metallic=0.32,roughness=0.58)
+  | group("side_bay/pocket/exterior_cladding")
+bay_exterior_access_lower = box(0.035,1.23,0.68,at=(3.38,0,-0.27))
+  | bevel(all,0.006,segs=1)
+  | mat("bay_exterior_side_ivory",color=old_ivory,metallic=0.40,roughness=0.55)
+  | group("side_bay/pocket/exterior_cladding")
+_exterior_bolt = cyl(0.017,0.022,segs=14,axis=x)
+  | mat("bay_frame_bolt_dark",color=(0.055,0.063,0.062),metallic=0.87,roughness=0.27)
+bay_exterior_bolts = inst(_exterior_bolt,at=[(3.402,-0.56,zz) for zz in [-0.56,0.02,0.20,0.77]] + [(3.402,0.56,zz) for zz in [-0.56,0.02,0.20,0.77]],
+  name="bay_exterior_bolt",group="side_bay/pocket/exterior_cladding/fasteners")
+bay_exterior_identity_strip = box(0.022,0.47,0.087,at=(3.408,-0.29,0.48))
+  | mat("bay_identity_ochre",color=yellow,metallic=0.16,roughness=0.58)
+  | group("side_bay/pocket/exterior_cladding")

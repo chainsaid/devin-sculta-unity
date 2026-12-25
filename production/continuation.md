@@ -58,6 +58,7 @@ Completed locally:
 48. Eleventh rendered Unity lookdev-convergence validation pass: `production/unity-validation-011.md`.
 49. Reference-02 sixth-phase repetition/aging/hull/canopy/earth convergence: `production/asset-review-031.md`.
 50. Twelfth rendered Unity repetition/aging/hull/canopy/earth validation pass: `production/unity-validation-012.md`.
+51. Material/UV export readiness audit and native Sculta unwrap probe: `production/material-audit-001.md`; reusable CLI `tools/audit_sculta_materials.py` and regression tests. No Unity material treatment changed in this checkpoint.
 
 Current Sculta masters:
 
@@ -128,6 +129,8 @@ The twelfth rendered validation pass is documented in `production/unity-validati
 Windows player/gameplay acceptance remains a later optional phase and cannot be claimed from macOS editor work alone. Unity visual/import validation likewise does not replace later collision, articulation, lighting or interactive grazing-angle checks.
 
 ## Immediate next independent work
+
+The material audit established that all current 1,805 GLB primitives lack UV0 and tangents, but native Sculta 0.4.7 can export both after `unwrap()`. The next material checkpoint is an explicit semantic profile mapping and a small, rendered validation pilot, not another one-off composition tweak. See `production/material-audit-001.md`.
 
 These can continue without blocking on further engine setup:
 

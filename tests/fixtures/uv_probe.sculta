@@ -1,0 +1,2 @@
+plain_box = box(1, 0.8, 0.5) | mat("probe_plain", color=(0.4,0.4,0.4))
+uv_box = box(1, 0.8, 0.5) | mat("probe_uv", color=(0.4,0.4,0.4)) | unwrap(angle=45, margin=0.01) | move(1.3,0,0)

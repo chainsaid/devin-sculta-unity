@@ -1,0 +1,187 @@
+# Deep Orbit — Reference 02 peeled liner insert. Static visual scenery.
+# Source metres, Z up, Y axis. Two pitches, Y ±0.98. Intact outer backing.
+units("m")
+pitch=0.98
+length=2*pitch
+ro=2.62
+ri=2.48
+liner_ro=2.46
+liner_ri=2.38
+ivory=(0.59,0.58,0.53)
+liner=(0.38,0.39,0.37)
+dark=(0.065,0.075,0.078)
+steel=(0.25,0.27,0.26)
+edge=(0.46,0.48,0.45)
+rubber=(0.026,0.030,0.032)
+ochre=(0.72,0.40,0.048)
+foil=(0.66,0.36,0.055)
+copper=(0.48,0.20,0.065)
+red=(0.36,0.055,0.032)
+
+# Stepped opening in liner exposes recessed backing and support structure.
+_roof_cut_a=box(0.78,1.21,1.28) | rot(0,-57,0) | move(2.40*cos(57*pi/180),-0.045,2.40*sin(57*pi/180))
+_roof_cut_b=box(0.76,0.66,0.88) | rot(0,-34,0) | move(2.40*cos(34*pi/180),0.225,2.40*sin(34*pi/180))
+peeled_shell_backing=pipe(ro,ri,1.74,segs=24) | rot(90,0,0)
+  | mat("peel_shell_worn_ivory",color=ivory,metallic=0.36,roughness=0.62)
+  | mat("peel_recess_darksteel",color=dark,metallic=0.82,roughness=0.48,faces="bore")
+  | group("peeled_liner/shell")
+peeled_inner_liner=pipe(liner_ro,liner_ri,1.78,segs=24) | rot(90,0,0)
+  | cut(_roof_cut_a) | cut(_roof_cut_b)
+  | mat("peel_inner_liner_worn",color=liner,metallic=0.45,roughness=0.53)
+  | group("peeled_liner/shell")
+peeled_front_splice=pipe(2.70,2.38,0.110,segs=24) | rot(90,0,0) | move(0,-0.925,0)
+  | mat("peel_splice_darksteel",color=dark,metallic=0.83,roughness=0.35)
+  | group("peeled_liner/interfaces")
+peeled_rear_splice=pipe(2.70,2.38,0.110,segs=24) | rot(90,0,0) | move(0,0.925,0)
+  | mat("peel_splice_darksteel",color=dark,metallic=0.83,roughness=0.35)
+  | group("peeled_liner/interfaces")
+_collar=pipe(2.69,2.60,0.09,segs=24) | rot(90,0,0)
+  | mat("peel_ochre_collar",color=ochre,metallic=0.16,roughness=0.58)
+peeled_collars=inst(_collar,at=[(0,-0.825,0),(0,0.825,0)],name="peel_collar",group="peeled_liner/interfaces")
+_gasket=pipe(2.415,2.335,0.045,segs=24) | rot(90,0,0)
+  | mat("peel_aged_rubber",color=rubber,metallic=0,roughness=0.82)
+peeled_gaskets=inst(_gasket,at=[(0,-0.95,0),(0,0.95,0)],name="peel_gasket",group="peeled_liner/interfaces")
+_bolt=cyl(0.022,0.032,segs=16,axis=y)
+  | mat("peel_bolt_dark",color=(0.09,0.10,0.10),metallic=0.88,roughness=0.27)
+peeled_splice_bolts=inst(_bolt,at=[(2.54*cos(2*pi*i/16),-0.956,2.54*sin(2*pi*i/16)) for i in range(16)]+[(2.54*cos(2*pi*i/16),0.956,2.54*sin(2*pi*i/16)) for i in range(16)],name="peel_splice_bolt",group="peeled_liner/interfaces/fasteners")
+
+# Incomplete middle hoop and real exposed stringers behind the peeled liner.
+_rib=pipe(2.40,2.29,0.074,segs=24) | rot(90,0,0)
+  | mat("peel_rib_worn",color=steel,metallic=0.84,roughness=0.36)
+peeled_end_ribs=inst(_rib,at=[(0,-0.73,0),(0,0.73,0)],name="peel_end_rib",group="peeled_liner/frame")
+peeled_center_rib=pipe(2.40,2.29,0.078,segs=24) | rot(90,0,0)
+  | cut(box(1.10,0.27,1.42) | rot(0,-48,0) | move(2.37*cos(48*pi/180),0,2.37*sin(48*pi/180)))
+  | mat("peel_rib_worn",color=steel,metallic=0.84,roughness=0.36)
+  | group("peeled_liner/frame")
+_stringer=box(0.050,1.64,0.068) | bevel(all,0.004,segs=1)
+  | mat("peel_stringer_steel",color=(0.14,0.16,0.16),metallic=0.84,roughness=0.37)
+peeled_stringers=inst(_stringer,at=[(2.31*cos(a*pi/180),0,2.31*sin(a*pi/180)) for a in [0,15,90,120,150,180,210,240,270,300,330]],rot=[(0,-a,0) for a in [0,15,90,120,150,180,210,240,270,300,330]],name="peel_stringer",group="peeled_liner/frame")
+_exposed=box(0.045,1.29,0.10) | bevel(all,0.004,segs=1)
+  | mat("peel_exposed_steel",color=(0.20,0.21,0.20),metallic=0.84,roughness=0.34)
+peeled_exposed_stringers=inst(_exposed,at=[(2.46*cos(a*pi/180),0.02,2.46*sin(a*pi/180)) for a in [36,52,69]],rot=[(0,-a,0) for a in [36,52,69]],name="peel_exposed",group="peeled_liner/frame/recess")
+
+# Deformed thick sheet with irregular edge; broad white leaf occludes only
+# the upper-right sightline, leaving central passage and transfer deck visible.
+peeled_main_leaf=sheet([
+  [(0.59,-0.46,2.29),(0.78,-0.39,2.25),(1.01,-0.28,2.13),(1.19,-0.20,2.04),(1.40,-0.12,1.91)],
+  [(0.61,-0.54,1.99),(0.84,-0.55,1.94),(1.08,-0.46,1.85),(1.31,-0.40,1.76),(1.56,-0.40,1.64)],
+  [(0.74,-0.66,1.62),(0.94,-0.63,1.57),(1.15,-0.60,1.48),(1.39,-0.56,1.33),(1.71,-0.59,1.22)],
+  [(0.84,-0.69,1.25),(1.03,-0.72,1.18),(1.27,-0.65,1.14),(1.44,-0.58,0.96),(1.83,-0.64,0.93)],
+  [(0.93,-0.70,1.11),(1.09,-0.73,0.95),(1.22,-0.69,1.06),(1.51,-0.61,0.78),(1.79,-0.64,0.87)]
+],t=0.014)
+  | mat("peel_liner_leaf_ivory",color=ivory,metallic=0.29,roughness=0.59)
+  | mat("peel_liner_rim_darkmetal",color=(0.13,0.14,0.13),metallic=0.73,roughness=0.46,faces=rim)
+  | pivot((0.59,-0.46,2.29))
+  | group("peeled_liner/tear/hanging_skin")
+peeled_secondary_leaf=sheet([
+  [(1.60,0.43,1.76),(1.74,0.48,1.66),(1.94,0.47,1.40),(2.10,0.36,1.18)],
+  [(1.49,0.33,1.48),(1.65,0.34,1.37),(1.87,0.30,1.18),(2.10,0.29,1.04)],
+  [(1.42,0.19,1.25),(1.64,0.20,1.04),(1.81,0.24,0.96),(2.04,0.21,0.80)],
+  [(1.54,0.15,1.13),(1.72,0.14,0.92),(1.78,0.17,1.00),(2.00,0.17,0.83)]
+],t=0.011)
+  | mat("peel_secondary_leaf_aged",color=(0.47,0.47,0.42),metallic=0.35,roughness=0.57)
+  | mat("peel_liner_rim_darkmetal",color=(0.13,0.14,0.13),metallic=0.73,roughness=0.46,faces=rim)
+  | pivot((1.74,0.48,1.66))
+  | group("peeled_liner/tear/hanging_skin")
+peeled_leaf_seam_vertical=tube([(0.91,-0.49,2.19),(1.13,-0.54,1.85),(1.22,-0.66,1.49),(1.36,-0.70,1.12),(1.40,-0.67,0.95)],r=0.012)
+  | mat("peel_leaf_seam",color=(0.22,0.23,0.21),metallic=0.55,roughness=0.49)
+  | group("peeled_liner/tear/hanging_skin")
+peeled_leaf_seam_cross=tube([(0.72,-0.675,1.63),(0.94,-0.644,1.58),(1.15,-0.615,1.49),(1.39,-0.575,1.34),(1.70,-0.605,1.23)],r=0.010)
+  | mat("peel_leaf_seam",color=(0.22,0.23,0.21),metallic=0.55,roughness=0.49)
+  | group("peeled_liner/tear/hanging_skin")
+_leaf_rivet=cyl(0.018,0.021,segs=12,axis=y)
+  | mat("peel_liner_rim_darkmetal",color=(0.13,0.14,0.13),metallic=0.73,roughness=0.46)
+peeled_leaf_rivets=inst(_leaf_rivet,at=[(0.65,-0.52,2.02),(0.83,-0.58,1.95),(1.04,-0.49,1.88),(1.28,-0.45,1.78),(1.54,-0.42,1.67),(0.78,-0.68,1.61),(1.11,-0.62,1.50),(1.42,-0.59,1.31),(1.67,-0.62,1.24),(1.03,-0.73,1.19),(1.45,-0.61,1.02)],name="peel_leaf_rivet",group="peeled_liner/tear/hanging_skin/fasteners")
+peeled_foil_fringe=sheet([
+  [(1.53,-0.49,1.77),(1.70,-0.34,1.55),(1.92,-0.24,1.29),(2.08,-0.18,1.15)],
+  [(1.52,-0.49,1.43),(1.81,-0.38,1.24),(1.95,-0.25,0.92),(2.15,-0.14,0.96)],
+  [(1.66,-0.57,1.11),(1.78,-0.46,0.98),(2.00,-0.30,0.74),(2.16,-0.20,0.81)],
+  [(1.75,-0.59,0.91),(1.85,-0.45,0.83),(2.04,-0.33,0.62),(2.20,-0.20,0.70)]
+],t=0.006)
+  | mat("peel_insulation_old_gold",color=foil,metallic=0.62,roughness=0.55)
+  | mat("peel_insulation_cut_dark",color=(0.13,0.09,0.04),metallic=0.3,roughness=0.70,faces=rim)
+  | group("peeled_liner/tear/insulation")
+_core_cell=pipe(0.04,0.033,0.062,segs=6) | rot(90,0,0)
+  | mat("peel_core_aluminum",color=edge,metallic=0.81,roughness=0.43)
+peeled_partial_core=inst(_core_cell,at=[(1.58+0.055*i,-0.23-0.025*i,1.58-0.097*i) for i in range(5)]+[(1.62+0.058*i,-0.16-0.024*i,1.69-0.096*i) for i in range(5)],name="peel_core_cell",group="peeled_liner/tear/insulation")
+_anchor=box(0.13,0.14,0.24) | bevel(all,0.007,segs=1)
+  | mat("peel_exposed_steel",color=(0.20,0.21,0.20),metallic=0.84,roughness=0.34)
+peeled_attachments=inst(_anchor,at=[(0.57,-0.46,2.305),(1.27,-0.175,2.04),(1.75,0.46,1.67)],rot=[(0,-75,0),(0,-55,0),(0,-42,0)],name="peel_attachment",group="peeled_liner/tear/anchors")
+
+# Static nonfunctional service loops and distinct fractured terminal tip.
+peeled_junction_case=box(0.20,0.30,0.37) | bevel(all,0.013,segs=2) | rot(0,-80,0) | move(0.40,0.28,2.23)
+  | mat("peel_junction_case",color=(0.12,0.13,0.13),metallic=0.72,roughness=0.48)
+  | group("peeled_liner/services/junction")
+peeled_junction_face=box(0.030,0.245,0.30) | bevel(all,0.006,segs=1) | rot(0,-80,0) | move(0.38,0.28,2.10)
+  | mat("peel_junction_cover",color=(0.47,0.48,0.45),metallic=0.34,roughness=0.51)
+  | group("peeled_liner/services/junction")
+peeled_roof_loop=tube([(0.40,0.14,2.08),(0.48,0.09,1.85),(0.59,0.03,1.57),(0.73,-0.05,1.42),(0.92,-0.12,1.45),(1.14,-0.16,1.60),(1.40,-0.14,1.92)],r=0.030)
+  | mat("peel_service_aged_red",color=red,metallic=0.08,roughness=0.74)
+  | group("peeled_liner/services/drops")
+peeled_parallel_loop=tube([(0.45,0.19,2.09),(0.51,0.08,1.85),(0.66,-0.08,1.57),(0.82,-0.19,1.40),(0.99,-0.21,1.43),(1.25,-0.24,1.62),(1.43,-0.17,1.92)],r=0.018)
+  | mat("peel_aged_rubber",color=rubber,metallic=0,roughness=0.82)
+  | group("peeled_liner/services/drops")
+peeled_side_loop=tube([(1.96,0.72,1.25),(1.91,0.47,0.94),(1.84,0.15,0.54),(1.77,-0.16,0.41),(1.82,-0.43,0.51),(2.02,-0.58,0.83),(2.18,-0.69,1.06)],r=0.029)
+  | mat("peel_copper_conduit",color=copper,metallic=0.63,roughness=0.40)
+  | group("peeled_liner/services/drops")
+peeled_side_loose=tube([(2.02,0.69,1.23),(1.96,0.51,0.88),(1.86,0.13,0.48),(1.81,-0.21,0.29),(1.89,-0.26,0.14)],r=0.014)
+  | mat("peel_aged_rubber",color=rubber,metallic=0,roughness=0.82)
+  | group("peeled_liner/services/drops")
+peeled_side_loose_tip=cyl(0.020,0.065,segs=14,axis=z,at=(1.89,-0.26,0.12))
+  | mat("peel_exposed_steel",color=(0.20,0.21,0.20),metallic=0.84,roughness=0.34)
+  | group("peeled_liner/services/drops")
+_clamp=box(0.105,0.092,0.095) | bevel(all,0.006,segs=1)
+  | mat("peel_bolt_dark",color=(0.09,0.10,0.10),metallic=0.88,roughness=0.27)
+peeled_drop_clamps=inst(_clamp,at=[(0.40,0.145,2.08),(1.41,-0.15,1.94),(2.01,0.69,1.23),(2.18,-0.69,1.07)],name="peel_drop_clamp",group="peeled_liner/services/anchors")
+
+# Asymmetric ring fixtures; a dark empty casing denotes a missing light.
+_lamp=box(0.034,0.24,0.082) | bevel(all,0.005,segs=1)
+  | mat("peel_lamp_housing",color=(0.075,0.085,0.085),metallic=0.78,roughness=0.39)
+_lens=box(0.016,0.205,0.055)
+  | mat("peel_lens_cold",color=(0.72,0.88,1.0),metallic=0,roughness=0.19,emissive=(0.34,0.64,1.0),emissive_strength=1.85)
+lamps=[(98,-0.45),(145,-0.37),(198,0.36),(240,-0.42),(288,0.25),(332,-0.32),(142,0.40),(291,-0.49)]
+peeled_light_housings=inst(_lamp,at=[(2.295*cos(a*pi/180),yy,2.295*sin(a*pi/180)) for a,yy in lamps],rot=[(0,-a,0) for a,yy in lamps],name="peel_light_housing",group="peeled_liner/lighting")
+peeled_light_lenses=inst(_lens,at=[(2.272*cos(a*pi/180),yy,2.272*sin(a*pi/180)) for a,yy in lamps],rot=[(0,-a,0) for a,yy in lamps],name="peel_light_lens",group="peeled_liner/lighting")
+peeled_failed_lamp_case=box(0.050,0.29,0.092)
+  | cut(box(0.055,0.231,0.065,at=(-0.018,0,0)))
+  | rot(0,-18,0) | move(2.29*cos(18*pi/180),0.35,2.29*sin(18*pi/180))
+  | mat("peel_lamp_housing",color=(0.075,0.085,0.085),metallic=0.78,roughness=0.39)
+  | group("peeled_liner/lighting/failed")
+
+# Lower guide track and raised transfer deck match the plain tile's datums.
+peeled_floor_base=box(0.84,1.86,0.095,at=(0,0,-2.25))
+  | mat("peel_deck_worn",color=(0.13,0.14,0.14),metallic=0.74,roughness=0.46)
+  | group("peeled_liner/lower_track")
+_floor_rail=box(0.052,1.82,0.070) | bevel(all,0.004,segs=1)
+  | mat("peel_ochre_collar",color=ochre,metallic=0.16,roughness=0.58)
+peeled_floor_rails=inst(_floor_rail,at=[(-0.325,0,-2.105),(0.325,0,-2.105)],name="peel_floor_rail",group="peeled_liner/lower_track")
+_deck_plate=box(0.5,0.90,0.042) | bevel(all,0.005,segs=1)
+  | mat("peel_deck_worn",color=(0.13,0.14,0.14),metallic=0.74,roughness=0.46)
+peeled_deck_plates=inst(_deck_plate,at=[(-0.27,-0.49,-0.90),(0.27,-0.49,-0.90),(-0.27,0.49,-0.90),(0.27,0.49,-0.90)],name="peel_deck_plate",group="peeled_liner/transfer_deck")
+_deck_beam=box(0.072,1.88,0.072) | bevel(all,0.006,segs=1)
+  | mat("peel_rib_worn",color=steel,metallic=0.84,roughness=0.36)
+peeled_deck_beams=inst(_deck_beam,at=[(-0.59,0,-0.90),(0.59,0,-0.90)],name="peel_deck_beam",group="peeled_liner/transfer_deck")
+_cross=box(1.12,0.026,0.016)
+  | mat("peel_deck_worn",color=(0.13,0.14,0.14),metallic=0.74,roughness=0.46)
+peeled_deck_cross_grate=inst(_cross,at=[(0,-0.85+0.12*i,-0.868) for i in range(15)],name="peel_deck_cross_grate",group="peeled_liner/transfer_deck/grating")
+_long=box(0.024,1.80,0.015)
+  | mat("peel_rib_worn",color=steel,metallic=0.84,roughness=0.36)
+peeled_deck_long_grate=inst(_long,at=[(x,0,-0.861) for x in [-0.285,-0.145,0,0.145,0.285]],name="peel_deck_long_grate",group="peeled_liner/transfer_deck/grating")
+_deck_rail=box(0.05,1.86,0.06) | bevel(all,0.005,segs=1)
+  | mat("peel_ochre_collar",color=ochre,metallic=0.16,roughness=0.58)
+peeled_deck_rails=inst(_deck_rail,at=[(-0.41,0,-0.803),(0.41,0,-0.803)],name="peel_deck_rail",group="peeled_liner/transfer_deck")
+_support_left=tube([(0,0,0),(-0.52,0,-0.98)],r=0.017)
+  | mat("peel_rib_worn",color=steel,metallic=0.84,roughness=0.36)
+_support_right=tube([(0,0,0),(0.52,0,-0.98)],r=0.017)
+  | mat("peel_rib_worn",color=steel,metallic=0.84,roughness=0.36)
+peeled_supports_left=inst(_support_left,at=[(-0.575,y,-0.930) for y in [-0.775,-0.205,0.205,0.775]],name="peel_support_left",group="peeled_liner/transfer_deck/supports")
+peeled_supports_right=inst(_support_right,at=[(0.575,y,-0.930) for y in [-0.775,-0.205,0.205,0.775]],name="peel_support_right",group="peeled_liner/transfer_deck/supports")
+_foot=box(0.09,0.052,0.032) | bevel(all,0.004,segs=1)
+  | mat("peel_splice_darksteel",color=dark,metallic=0.83,roughness=0.35)
+peeled_support_feet=inst(_foot,at=[(-1.095,y,-1.910) for y in [-0.775,-0.205,0.205,0.775]]+[(1.095,y,-1.910) for y in [-0.775,-0.205,0.205,0.775]],rot=[(0,38,0) for i in range(4)]+[(0,-38,0) for i in range(4)],name="peel_support_foot",group="peeled_liner/transfer_deck/supports")
+_deck_lamp=box(0.086,0.060,0.050) | bevel(all,0.004,segs=1)
+  | mat("peel_lamp_housing",color=(0.075,0.085,0.085),metallic=0.78,roughness=0.39)
+_deck_lens=box(0.056,0.016,0.026)
+  | mat("peel_lens_warm",color=(1.0,0.71,0.37),metallic=0,roughness=0.19,emissive=(1.0,0.31,0.04),emissive_strength=1.6)
+peeled_deck_lamp_bodies=inst(_deck_lamp,at=[(-0.62,-0.67,-0.805),(0.62,-0.23,-0.805),(-0.62,0.26,-0.805),(0.62,0.66,-0.805)],name="peel_deck_lamp",group="peeled_liner/lighting/deck")
+peeled_deck_lamp_lenses=inst(_deck_lens,at=[(-0.62,-0.67,-0.778),(0.62,-0.23,-0.778),(-0.62,0.26,-0.778),(0.62,0.66,-0.778)],name="peel_deck_lens",group="peeled_liner/lighting/deck")

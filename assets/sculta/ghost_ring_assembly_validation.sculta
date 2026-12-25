@@ -6064,21 +6064,22 @@ assembly_outer_terrace_terminal_bays_b = inst(terrace_terminal_endwall_bay(55.18
 
 # Sparse projecting room/balcony volumes on the same terminal end walls. Unlike the
 # shallow fin bays above, these are complete small architectural volumes: rear dark
-# recess, floor/roof slabs, side cheeks, front glazing/parapet and small railing posts.
+# recess, floor/roof slabs, side cheeks, a recessed interior back wall, parapet and small railing posts.
 def terminal_room_volume(x,y,z,scale,zdir) = union([
   box(1.30*scale,0.82*scale,0.12,at=(x,y,z)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
-  box(1.40*scale,0.12,0.72*scale,at=(x,y-0.42*scale,z+zdir*0.34*scale)) | mat("assembly_hab_annex_cap_worn",color=(0.28,0.29,0.26),metallic=0.48,roughness=0.52),
-  box(1.40*scale,0.12,0.72*scale,at=(x,y+0.42*scale,z+zdir*0.34*scale)) | mat("assembly_hab_annex_cap_worn",color=(0.28,0.29,0.26),metallic=0.48,roughness=0.52),
-  box(0.12,0.82*scale,0.72*scale,at=(x-0.64*scale,y,z+zdir*0.34*scale)) | mat("assembly_hab_annex_worn",color=(0.38,0.39,0.35),metallic=0.44,roughness=0.56),
-  box(0.12,0.82*scale,0.72*scale,at=(x+0.64*scale,y,z+zdir*0.34*scale)) | mat("assembly_hab_annex_ivory",color=(0.55,0.54,0.48),metallic=0.34,roughness=0.58),
-  box(1.10*scale,0.42*scale,0.08,at=(x,y+0.08*scale,z+zdir*0.68*scale)) | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48),
-  box(0.34*scale,0.24*scale,0.06,at=(x-0.26*scale,y+0.08*scale,z+zdir*0.72*scale)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
-  box(0.28*scale,0.20*scale,0.06,at=(x+0.28*scale,y+0.08*scale,z+zdir*0.72*scale)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
-  box(1.28*scale,0.16,0.12,at=(x,y-0.32*scale,z+zdir*0.70*scale)) | mat("assembly_hab_annex_cap_worn",color=(0.28,0.29,0.26),metallic=0.48,roughness=0.52),
-  box(0.055,0.34*scale,0.055,at=(x-0.46*scale,y-0.12*scale,z+zdir*0.73*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
-  box(0.055,0.34*scale,0.055,at=(x,y-0.12*scale,z+zdir*0.73*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
-  box(0.055,0.34*scale,0.055,at=(x+0.46*scale,y-0.12*scale,z+zdir*0.73*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
-  box(1.00*scale,0.055,0.055,at=(x,y+0.04*scale,z+zdir*0.73*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
+  box(1.40*scale,0.12,0.84*scale,at=(x,y-0.42*scale,z+zdir*0.40*scale)) | mat("assembly_hab_annex_cap_worn",color=(0.28,0.29,0.26),metallic=0.48,roughness=0.52),
+  box(1.40*scale,0.12,0.84*scale,at=(x,y+0.42*scale,z+zdir*0.40*scale)) | mat("assembly_hab_annex_cap_worn",color=(0.28,0.29,0.26),metallic=0.48,roughness=0.52),
+  box(0.12,0.82*scale,0.84*scale,at=(x-0.64*scale,y,z+zdir*0.40*scale)) | mat("assembly_hab_annex_worn",color=(0.38,0.39,0.35),metallic=0.44,roughness=0.56),
+  box(0.12,0.82*scale,0.84*scale,at=(x+0.64*scale,y,z+zdir*0.40*scale)) | mat("assembly_hab_annex_ivory",color=(0.55,0.54,0.48),metallic=0.34,roughness=0.58),
+  box(1.20*scale,0.76*scale,0.08,at=(x,y,z+zdir*0.15*scale)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.34*scale,0.24*scale,0.06,at=(x-0.26*scale,y+0.08*scale,z+zdir*0.20*scale)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
+  box(0.28*scale,0.20*scale,0.06,at=(x+0.28*scale,y+0.08*scale,z+zdir*0.20*scale)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
+  box(0.055,0.84*scale,0.055,at=(x,y,z+zdir*0.79*scale)) | mat("assembly_hab_window_mullion_dark",color=(0.045,0.052,0.048),metallic=0.52,roughness=0.48),
+  box(1.28*scale,0.16,0.12,at=(x,y-0.32*scale,z+zdir*0.80*scale)) | mat("assembly_hab_annex_cap_worn",color=(0.28,0.29,0.26),metallic=0.48,roughness=0.52),
+  box(0.055,0.34*scale,0.055,at=(x-0.46*scale,y-0.12*scale,z+zdir*0.83*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.055,0.34*scale,0.055,at=(x,y-0.12*scale,z+zdir*0.83*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.055,0.34*scale,0.055,at=(x+0.46*scale,y-0.12*scale,z+zdir*0.83*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(1.00*scale,0.055,0.055,at=(x,y+0.04*scale,z+zdir*0.83*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50)
 ])
 assembly_inner_terrace_room_volume_a = inst(terminal_room_volume(50.84,-2.00,-4.32,0.96,-1),
   at=_hab_high_ats_skip0,
@@ -6092,6 +6093,60 @@ assembly_outer_terrace_room_volume_a = inst(terminal_room_volume(55.82,-1.38,-4.
   at=_hab_high_ats_skip2,
   rot=_hab_outer_terrace_rots_skip2,
   name="assembly_outer_terrace_room_volume_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_room_volumes")
+
+# Positive-terminal variants keep the opposite open-arc ends from remaining untreated.
+assembly_inner_terrace_room_volume_b = inst(terminal_room_volume(49.68,1.28,4.06,0.84,1),
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_terrace_rots_skip1,
+  name="assembly_inner_terrace_room_volume_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_room_volumes")
+assembly_mid_terrace_room_volume_b = inst(terminal_room_volume(54.02,1.18,5.93,0.82,1),
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_terrace_rots_skip2,
+  name="assembly_mid_terrace_room_volume_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_room_volumes")
+assembly_outer_terrace_room_volume_b = inst(terminal_room_volume(55.78,1.46,4.28,0.78,1),
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_terrace_rots_skip0,
+  name="assembly_outer_terrace_room_volume_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_room_volumes")
+
+# Small asymmetric utility/balcony attachments. Each is a connected wall rail, cabinet,
+# shelf and rail assembly; placements intentionally avoid mirroring the main
+# room-volume centers.
+def terminal_secondary_attachment(x,y,z,flip,scale,zdir) = union([
+  box(0.14,1.30*scale,0.14,at=(x,y,z+zdir*0.05)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.52*scale,0.42*scale,0.58*scale,at=(x+flip*0.23*scale,y-0.38*scale,z+zdir*0.31*scale)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50),
+  box(0.58*scale,0.12,0.64*scale,at=(x+flip*0.23*scale,y-0.18*scale,z+zdir*0.33*scale)) | mat("assembly_hab_annex_cap_worn",color=(0.28,0.29,0.26),metallic=0.48,roughness=0.52),
+  box(0.82*scale,0.12,0.90*scale,at=(x+flip*0.28*scale,y+0.26*scale,z+zdir*0.46*scale)) | mat("assembly_hab_annex_worn",color=(0.38,0.39,0.35),metallic=0.44,roughness=0.56),
+  box(0.14,0.70*scale,0.16,at=(x,y+0.02*scale,z+zdir*0.10*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.12,0.42*scale,0.12,at=(x+flip*0.52*scale,y+0.04*scale,z+zdir*0.25*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.055,0.36*scale,0.055,at=(x+flip*0.02*scale,y+0.46*scale,z+zdir*0.86*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.055,0.36*scale,0.055,at=(x+flip*0.54*scale,y+0.46*scale,z+zdir*0.86*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.72*scale,0.055,0.055,at=(x+flip*0.28*scale,y+0.64*scale,z+zdir*0.86*scale)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.26*scale,0.18*scale,0.06,at=(x+flip*0.23*scale,y-0.38*scale,z+zdir*0.62*scale)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95)
+])
+assembly_inner_terrace_secondary_attachment_a = inst(terminal_secondary_attachment(49.65,-1.05,-4.32,-1,0.88,-1),
+  at=_hab_high_ats_skip0,
+  rot=_hab_inner_terrace_rots_skip0,
+  name="assembly_inner_terrace_secondary_attachment_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_secondary_attachments")
+assembly_mid_terrace_secondary_attachment_a = inst(terminal_secondary_attachment(52.30,-0.82,-5.09,1,0.98,-1),
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_terrace_rots_skip0,
+  name="assembly_mid_terrace_secondary_attachment_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_secondary_attachments")
+assembly_outer_terrace_secondary_attachment_a = inst(terminal_secondary_attachment(56.95,-0.86,-4.26,-1,0.84,-1),
+  at=_hab_high_ats_skip2,
+  rot=_hab_outer_terrace_rots_skip2,
+  name="assembly_outer_terrace_secondary_attachment_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_secondary_attachments")
+assembly_inner_terrace_secondary_attachment_b = inst(terminal_secondary_attachment(50.45,0.72,4.06,1,0.76,1),
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_terrace_rots_skip1,
+  name="assembly_inner_terrace_secondary_attachment_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_secondary_attachments")
+assembly_mid_terrace_secondary_attachment_b = inst(terminal_secondary_attachment(52.65,0.70,5.93,-1,0.80,1),
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_terrace_rots_skip2,
+  name="assembly_mid_terrace_secondary_attachment_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_secondary_attachments")
+assembly_outer_terrace_secondary_attachment_b = inst(terminal_secondary_attachment(54.70,0.82,4.28,1,0.72,1),
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_terrace_rots_skip0,
+  name="assembly_outer_terrace_secondary_attachment_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_secondary_attachments")
 
 _terrace_inner_terrace_window_proto = union([
   box(0.28,2.06,2.55,at=(49.13,-0.04,-2.55)) | mat("assembly_inner_terrace_facade_substrate_a",color=(0.135,0.148,0.128),metallic=0.38,roughness=0.58),

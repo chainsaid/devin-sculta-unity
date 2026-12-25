@@ -1,0 +1,44 @@
+# Assembly-only replacement face cladding for the existing native mouth.
+# Global source Y: original collar centered at -0.4 m, its mounting face Y=0.
+# 24 divided ochre sectors form a near-continuous front annulus. Fine metal
+# seams and subdued aged patches replace the earlier alternating whole plates
+# and oversized missing sector. The collar structural layers remain unchanged.
+def band_panel(r0,r1,a0,a1,yy,t)=sheet([
+  [(r0*cos((a0+(a1-a0)*j/6)*pi/180),yy,r0*sin((a0+(a1-a0)*j/6)*pi/180)) for j in range(7)],
+  [(r1*cos((a0+(a1-a0)*j/6)*pi/180),yy,r1*sin((a0+(a1-a0)*j/6)*pi/180)) for j in range(7)]
+],t=t)
+_band_outer_a=band_panel(2.788,3.052,-7.10,7.10,-0.728,0.057)
+  | mat("band_armor_ochre_outer",color=(0.70,0.43,0.10),metallic=0.21,roughness=0.62)
+  | mat("band_edge_aged_metal",color=(0.31,0.30,0.26),metallic=0.65,roughness=0.56,faces=rim)
+_band_outer_b=band_panel(2.788,3.052,-7.10,7.10,-0.728,0.057)
+  | mat("band_armor_ochre_repair",color=(0.63,0.38,0.09),metallic=0.24,roughness=0.66)
+  | mat("band_edge_aged_metal",color=(0.31,0.30,0.26),metallic=0.65,roughness=0.56,faces=rim)
+_band_inner_a=band_panel(2.527,2.773,-7.10,7.10,-0.717,0.055)
+  | mat("band_armor_ochre_inner",color=(0.66,0.39,0.08),metallic=0.23,roughness=0.64)
+  | mat("band_edge_aged_metal",color=(0.31,0.30,0.26),metallic=0.65,roughness=0.56,faces=rim)
+_band_inner_b=band_panel(2.527,2.773,-7.10,7.10,-0.717,0.055)
+  | mat("band_armor_ochre_inner_repair",color=(0.59,0.355,0.085),metallic=0.25,roughness=0.68)
+  | mat("band_edge_aged_metal",color=(0.31,0.30,0.26),metallic=0.65,roughness=0.56,faces=rim)
+band_main_angles=[0,15,30,45,75,90,105,120,135,150,165,195,210,225,240,255,270,300,315,330,345]
+band_repair_angles=[60,180,285]
+band_outer_panels=inst(_band_outer_a,at=[(0,0,0) for a in band_main_angles],rot=[(0,-a,0) for a in band_main_angles],name="band_outer_panel",group="reference02/entrance_band/armor")
+band_outer_repairs=inst(_band_outer_b,at=[(0,0,0) for a in band_repair_angles],rot=[(0,-a,0) for a in band_repair_angles],name="band_outer_repair",group="reference02/entrance_band/armor")
+band_inner_panels=inst(_band_inner_a,at=[(0,0,0) for a in band_main_angles],rot=[(0,-a,0) for a in band_main_angles],name="band_inner_panel",group="reference02/entrance_band/armor")
+band_inner_repairs=inst(_band_inner_b,at=[(0,0,0) for a in band_repair_angles],rot=[(0,-a,0) for a in band_repair_angles],name="band_inner_repair",group="reference02/entrance_band/armor")
+# Narrow inner and outer circumferential trim expresses the layered ring
+# without the previous exaggerated wide black seam between every section.
+band_inner_trim=pipe(2.538,2.505,0.045,segs=72) | rot(90,0,0) | move(0,-0.732,0)
+  | mat("band_trim_worn_metal",color=(0.38,0.39,0.37),metallic=0.82,roughness=0.46)
+  | group("reference02/entrance_band/trim")
+band_mid_trim=pipe(2.788,2.773,0.035,segs=72) | rot(90,0,0) | move(0,-0.737,0)
+  | mat("band_trim_worn_metal",color=(0.38,0.39,0.37),metallic=0.82,roughness=0.46)
+  | group("reference02/entrance_band/trim")
+# Small recessed-looking hex fasteners, staggered radial positions.
+_band_fastener=cyl(0.013,0.016,segs=8,axis=y)
+  | mat("band_fastener_worn",color=(0.22,0.23,0.22),metallic=0.84,roughness=0.45)
+band_fasteners=inst(_band_fastener,at=[(2.92*cos((15*i-4.5)*pi/180),-0.764,2.92*sin((15*i-4.5)*pi/180)) for i in range(24)]+[(2.92*cos((15*i+4.1)*pi/180),-0.765,2.92*sin((15*i+4.1)*pi/180)) for i in range(24)]+[(2.64*cos((15*i-3.2)*pi/180),-0.754,2.64*sin((15*i-3.2)*pi/180)) for i in range(24)]+[(2.64*cos((15*i+3.8)*pi/180),-0.754,2.64*sin((15*i+3.8)*pi/180)) for i in range(24)],name="band_fastener",group="reference02/entrance_band/fasteners")
+# A few mounted patch clamps and low metal edge rubs break the uniformity;
+# most of the ochre band remains continuous.
+_band_edge_patch=band_panel(2.985,3.038,-2.1,2.7,-0.764,0.012)
+  | mat("band_trim_worn_metal",color=(0.38,0.39,0.37),metallic=0.82,roughness=0.46)
+edge_rubs=inst(_band_edge_patch,at=[(0,0,0) for a in [18,73,166,215,287,338]],rot=[(0,-a,0) for a in [18,73,166,215,287,338]],name="band_edge_rub",group="reference02/entrance_band/repairs")

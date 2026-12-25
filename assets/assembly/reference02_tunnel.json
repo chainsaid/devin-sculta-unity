@@ -1,29 +1,30 @@
 {
-  "description": "Reference 02 axial tunnel/interior segment with entrance armor collar, alternating exposed frame/plain tiles, asymmetric service drapes and deep chamber. Source metres, Z-up, approach +Y.",
+  "description": "Reference 02 axial tunnel/interior segment with continuous divided ochre entrance armor, wider plated transfer walkway, alternately exposed frame/plain tiles, asymmetric service drapes and deep chamber.",
   "modules": [
-    {"id": "mouth","asset": "docking_mouth_armor_collar","y": -0.4,"omit_parts": ["damage_hanging_black_cable","damage_hanging_red_cable"]},
-    {"id": "lattice_01","asset": "docking_tunnel_lattice_midsection","y": 0.49},
-    {"id": "latticedeck_01","asset": "docking_tunnel_midsection","y": 0.49,"subset": "transfer_deck"},
-    {"id": "peeled","asset": "docking_tunnel_peeled_liner","y": 1.96},
-    {"id": "lattice_04","asset": "docking_tunnel_lattice_midsection","y": 3.43},
-    {"id": "latticedeck_04","asset": "docking_tunnel_midsection","y": 3.43,"subset": "transfer_deck"},
-    {"id": "bay","asset": "docking_tunnel_side_bay","y": 4.9},
-    {"id": "baydeck_05","asset": "docking_tunnel_midsection","y": 4.41,"subset": "transfer_deck"},
-    {"id": "baydeck_06","asset": "docking_tunnel_midsection","y": 5.39,"subset": "transfer_deck"},
-    {"id": "lattice_07","asset": "docking_tunnel_lattice_midsection","y": 6.37},
-    {"id": "latticedeck_07","asset": "docking_tunnel_midsection","y": 6.37,"subset": "transfer_deck"},
-    {"id": "plain_08","asset": "docking_tunnel_midsection","y": 7.35},
-    {"id": "plain_09","asset": "docking_tunnel_midsection","y": 8.33},
+    {"id": "mouth","asset": "docking_mouth_armor_collar","y": -0.4,"omit_parts": ["damage_hanging_black_cable","damage_hanging_red_cable","damage_hanging_insulation_tongue","damaged_gold_insulation_main","damaged_dark_insulation_flap","damaged_panel_edge_low","damaged_panel_edge_high","damage_exposed_radial_ribs","damage_inner_hoop_exposed","damage_mid_hoop_exposed","damage_outer_hoop_exposed","outer_ochre_armor_panels","inner_ochre_armor_panels","outer_ivory_replacement_panels","inner_ivory_replacement_panels","radial_panel_seams","outer_panel_center_ribs","inner_panel_center_ribs","armor_fastener_sets","damage_empty_studs"]},
+    {"id": "lattice_01","asset": "docking_tunnel_lattice_midsection","y": 0.49,"omit_parts": ["lower_rails"]},
+    {"id": "latticedeck_01","asset": "docking_tunnel_midsection","y": 0.49,"subset": "transfer_deck","omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners"]},
+    {"id": "peeled","asset": "docking_tunnel_peeled_liner","y": 1.96,"omit_parts": ["peeled_deck_cross_grate","peeled_deck_long_grate","peeled_deck_rails","peeled_floor_rails"]},
+    {"id": "lattice_04","asset": "docking_tunnel_lattice_midsection","y": 3.43,"omit_parts": ["lower_rails"]},
+    {"id": "latticedeck_04","asset": "docking_tunnel_midsection","y": 3.43,"subset": "transfer_deck","omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners"]},
+    {"id": "bay","asset": "docking_tunnel_side_bay","y": 4.9,"omit_parts": ["bay_guide_rail_left","bay_guide_rail_right"]},
+    {"id": "baydeck_05","asset": "docking_tunnel_midsection","y": 4.41,"subset": "transfer_deck","omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners"]},
+    {"id": "baydeck_06","asset": "docking_tunnel_midsection","y": 5.39,"subset": "transfer_deck","omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners"]},
+    {"id": "lattice_07","asset": "docking_tunnel_lattice_midsection","y": 6.37,"omit_parts": ["lower_rails"]},
+    {"id": "latticedeck_07","asset": "docking_tunnel_midsection","y": 6.37,"subset": "transfer_deck","omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners"]},
+    {"id": "plain_08","asset": "docking_tunnel_midsection","y": 7.35,"omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners","cargo_guide_rails","rectangular_guide_rails"]},
+    {"id": "plain_09","asset": "docking_tunnel_midsection","y": 8.33,"omit_parts": ["transfer_deck_cross_grates","transfer_deck_long_grates","transfer_deck_guide_rails","transfer_deck_center_markers","transfer_deck_fasteners","cargo_guide_rails","rectangular_guide_rails"]},
     {"id": "gate","asset": "docking_tunnel_far_end_gate","y": 8.99},
     {"id": "chamber","asset": "docking_gate_deep_service_chamber","y": 8.99}
   ],
-  "local_adapters": ["reference02_gate_deck_bridge.sculta","reference02_service_harness.sculta"],
+  "local_adapters": ["reference02_gate_deck_bridge.sculta","reference02_service_harness.sculta","reference02_entrance_band.sculta","reference02_transfer_walkway.sculta"],
   "cameras": {
     "approach": {"eye": [0,-2.4,0.17],"target": [0,8.99,0.0],"up": [0,0,1],"width": 1600,"height": 1100,"fov_y_degrees": 64},
     "peeled": {"eye": [0.03,0.2,0.4],"target": [1.3,1.65,1.5],"up": [0,0,1],"width": 1400,"height": 1000,"fov_y_degrees": 54},
     "bay": {"eye": [-0.1,3.38,0.15],"target": [2.7,4.9,0.1],"up": [0,0,1],"width": 1400,"height": 1000,"fov_y_degrees": 56},
     "gate": {"eye": [0.0,6.45,-0.1],"target": [0.04,11.8,-0.1],"up": [0,0,1],"width": 1400,"height": 1000,"fov_y_degrees": 52},
     "chamber": {"eye": [0.03,11.04,0.2],"target": [0.18,14.54,0.02],"up": [0,0,1],"width": 1400,"height": 1000,"fov_y_degrees": 65},
-    "mouth": {"eye": [0.05,-7.3,0.14],"target": [0.02,8.99,0.04],"up": [0,0,1],"width": 1600,"height": 1100,"fov_y_degrees": 56}
+    "mouth": {"eye": [0.05,-7.3,0.14],"target": [0.02,8.99,0.04],"up": [0,0,1],"width": 1600,"height": 1100,"fov_y_degrees": 56},
+    "walkway": {"eye": [0.0,-1.65,-0.23],"target": [0.0,6.0,-0.8],"up": [0,0,1],"width": 1600,"height": 1100,"fov_y_degrees": 54}
   }
 }

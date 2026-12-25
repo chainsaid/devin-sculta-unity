@@ -36,6 +36,8 @@ def main():
     p.add_argument("--before",type=Path,required=True)
     p.add_argument("--after",type=Path,required=True)
     p.add_argument("--mouth",type=Path,required=True)
+    p.add_argument("--before-mouth",type=Path,default=None,
+                   help="Optional previous entrance context at the same camera")
     p.add_argument("--out",type=Path,default=BUILD/"lookdev-lattice")
     args=p.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     reference=Image.open(ROOT/"references/02-Docking-Approach.png")
@@ -55,6 +57,18 @@ def main():
     strip([reference.crop((530,90,1190,550)),mouth_crop],
           ["Original tunnel crop","New entrance ring (cropped context view)"],
           (800,555),args.out/"mouth_context_comparison.jpg")
+    if args.before_mouth:
+        old_mouth=Image.open(args.before_mouth)
+        if old_mouth.size != mouth.size:
+            raise ValueError("Before/after mouth cameras must share image size")
+        old_crop=old_mouth.crop((int(mw*.15),int(mh*.15),int(mw*.85),int(mh*.85)))
+        strip([reference.crop((530,90,1190,550)),old_crop,mouth_crop],
+              ["Original entrance crop","Previous band (same context camera)","Near-continuous new ochre band"],
+              (800,555),args.out/"entrance_band_comparison.jpg")
+        walk_crop=(int(w*.22),int(h*.42),int(w*.78),int(h*.99))
+        strip([reference.crop((756,356,1121,555)),before.crop(walk_crop),after.crop(walk_crop)],
+              ["Original transfer walkway","Previous grating (fixed camera)","New plated deck (same camera)"],
+              (660,477),args.out/"walkway_detail_comparison.jpg")
 
 
 if __name__=="__main__":

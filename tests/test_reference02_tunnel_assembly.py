@@ -1,5 +1,7 @@
 """Reproducibly compose actual native masters and verify every mesh transform."""
 import json
+import math
+import re
 import shutil
 import subprocess
 import sys
@@ -11,7 +13,7 @@ from test_hull_shoulder import mesh_points_by_name
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from build_reference02_tunnel import build, RECIPE
+from build_reference02_tunnel import build, RECIPE, statements, ASSIGN, INSTANCE
 
 
 def bounds(vertices):
@@ -43,8 +45,22 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
         for module in self.recipe["modules"]:
             subset = module.get("subset")
             source = self.masters[module["asset"]]
+            # Exclusions can name a solid declaration or an instance-set
+            # declaration. Match the latter's exported mesh name prefix.
+            omitted = set()
+            source_text = (ROOT / "assets/sculta" / (module["asset"] + ".sculta")).read_text()
+            for statement in statements(source_text):
+                match = ASSIGN.match(statement)
+                if not match or match[1] not in module.get("omit_parts", []):
+                    continue
+                if INSTANCE.match(statement):
+                    name = re.search(r'\bname\s*=\s*"([^"]+)"', statement)[1]
+                    omitted.update(k for k in source if k.startswith(name + "_"))
+                else:
+                    omitted.add(match[1])
             for name, points in source.items():
-                if (subset and "transfer_" not in name) or name in module.get("omit_parts", []):
+                if (subset and "transfer_" not in name) or name in omitted:
+                    self.assertNotIn(module["id"] + "__" + name, self.scene)
                     continue
                 target = module["id"] + "__" + name
                 expected_names.add(target)
@@ -56,9 +72,9 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                         self.assertAlmostEqual(actual_bound[i], local_bound[i]+offset,
                                                places=4, msg=target)
         extra = set(self.scene) - expected_names
-        self.assertEqual(len(extra), 29)
-        self.assertTrue(all(k.startswith(("bridge_", "harness_")) for k in extra))
-        self.assertEqual(len(expected_names), 2176)
+        self.assertEqual(len(extra), 445)
+        self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_")) for k in extra))
+        self.assertEqual(len(expected_names), 1863)
         self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
         self.assertNotIn("mouth__damage_hanging_red_cable", self.scene)
 
@@ -86,17 +102,65 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                                -9.83, places=4)
 
     def test_deck_continuity_and_bridge(self):
-        for name in ["latticedeck_01__mid_transfer_deck_guide_rail_0",
-                     "latticedeck_04__mid_transfer_deck_guide_rail_0",
-                     "latticedeck_07__mid_transfer_deck_guide_rail_0",
-                     "peeled__peel_deck_rail_0", "baydeck_05__mid_transfer_deck_guide_rail_0",
-                     "baydeck_06__mid_transfer_deck_guide_rail_0", "plain_09__mid_transfer_deck_guide_rail_0"]:
+        # New assembly-local guides preserve the old elevated top datum.
+        guides=[k for k in self.scene if k.startswith("walk_edge_guide_")]
+        seats=[k for k in self.scene if k.startswith("walk_guide_seat_")]
+        self.assertEqual(len(guides),36)
+        self.assertEqual(len(seats),36)
+        for name in guides:
             self.assertAlmostEqual(bounds(self.scene[name])[1][1], -0.773, places=4)
+        for name in seats:
+            self.assertAlmostEqual(bounds(self.scene[name])[0][1], -0.854, places=4)
         lo, hi = bounds(self.scene["bridge_deck"])
         self.assertLess(lo[2], -10.04)
-        self.assertGreater(hi[2], -8.79)
+        self.assertGreater(hi[2], -8.811)
+        self.assertLess(hi[2], -8.803)
         self.assertLess(lo[1], -0.96)
-        self.assertGreater(hi[1], -0.86)
+        self.assertAlmostEqual(hi[1], -0.854, places=3)
+
+    def test_broad_ochre_band_has_24_divided_sectors_per_radial_row(self):
+        def angular_span(vertices):
+            angle=[math.atan2(v[1],v[0]) for v in vertices]
+            center=math.atan2(sum(math.sin(a) for a in angle),
+                              sum(math.cos(a) for a in angle))
+            offset=[math.atan2(math.sin(a-center),math.cos(a-center)) for a in angle]
+            return (max(offset)-min(offset))*180.0/math.pi
+        for row in ("outer","inner"):
+            names=[k for k in self.scene if k.startswith((f"band_{row}_panel_", f"band_{row}_repair_"))]
+            self.assertEqual(len(names),24)
+            spans=[angular_span(self.scene[k]) for k in names]
+            self.assertTrue(all(13.9<width<14.4 for width in spans))
+            self.assertAlmostEqual(sum(spans),24*14.2,places=2)
+        self.assertEqual(sum(k.startswith("band_fastener_") for k in self.scene),96)
+        self.assertTrue(all(not k.startswith("mouth__outer_ochre_armor_panel_") for k in self.scene))
+
+    def test_new_wide_solid_deck_keeps_narrow_seams_and_walkway_datum(self):
+        for side in ("left","right"):
+            names=[k for k in self.scene if k.startswith(
+                (f"walk_{side}_plate_",f"walk_{side}_dark_plate_",f"walk_{side}_repair_plate_"))]
+            self.assertEqual(len(names),18)
+            lengths=[]
+            for name in names:
+                lo,hi=bounds(self.scene[name])
+                self.assertAlmostEqual(hi[1],-.854,places=4)
+                lengths.append((-hi[2],-lo[2]))
+            lengths.sort()
+            self.assertAlmostEqual(lengths[0][0],.011,places=4)
+            self.assertAlmostEqual(lengths[-1][1],8.809,places=4)
+            for left,right in zip(lengths,lengths[1:]):
+                self.assertAlmostEqual(right[0]-left[1],.022,places=4)
+        left=bounds(self.scene["walk_border_0"])[0][0]
+        right=bounds(self.scene["walk_border_18"])[1][0]
+        self.assertAlmostEqual(right-left,1.356,places=4)
+        for name in ("walk_entry_threshold_left_front","walk_entry_threshold_right_front",
+                     "walk_entry_threshold_left_rear","walk_entry_threshold_right_rear"):
+            self.assertAlmostEqual(bounds(self.scene[name])[1][1],-.854,places=4)
+        entry_left=bounds(self.scene["walk_entry_threshold_left_front"])[0][0]
+        entry_right=bounds(self.scene["walk_entry_threshold_right_front"])[1][0]
+        self.assertAlmostEqual(entry_right-entry_left,1.58,places=4)
+        # The 8 mm threshold-to-first-panel seam never produces a coplanar overlap.
+        threshold_end=-bounds(self.scene["walk_entry_threshold_left_rear"])[0][2]
+        self.assertAlmostEqual(.011-threshold_end,.008,places=4)
 
 
 if __name__ == "__main__":

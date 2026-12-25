@@ -56,7 +56,11 @@ def material_table(materials):
         emission = np.asarray(m.get("emissiveFactor", [0, 0, 0]), dtype=float)
         emission *= m.get("extensions", {}).get("KHR_materials_emissive_strength", {}).get("emissiveStrength", 1.0)
         wear = 0.78
-        if "rubber" in name or "cable" in name:
+        if name.startswith("band_armor_ochre"):
+            wear = 1.6 # localized chipping/metal exposure profile
+        elif name.startswith(("walk_plate_", "walk_threshold_")):
+            wear = 2.0 # directionally worn transfer-deck steel
+        elif "rubber" in name or "cable" in name:
             wear = 0.25
         elif any(x in name for x in ("light", "lens", "screen", "emissive")):
             wear = 0.07

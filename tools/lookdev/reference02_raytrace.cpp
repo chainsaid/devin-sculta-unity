@@ -118,6 +118,9 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
     const float* m=c.material_data+9*c.mats[h.hit.prim];
     V base=load(m), emission=load(m+3);
     float metallic=m[6],roughness=m[7],wear=m[8];
+    bool entrancePaint=wear>1.1f && wear<1.9f;
+    bool walkPlate=wear>=1.9f;
+    wear=std::min(wear,1.f);
     // Deterministic world-space paint wear: broad mottling plus localized
     // fine oxidation/grain; no image projection or new geometry.
     float mottled=.54f*noise(p*2.2f)+.30f*noise(p*9.7f)+.16f*noise(p*47.f);
@@ -131,6 +134,33 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
     base=mix(base,oxide,worn*.39f);
     base=mix(base,V{.22f,.235f,.23f},scratch*.08f);
     roughness=std::clamp(roughness+wear*(mottled-.42f)*.48f+wear*(abrasion-.5f)*.16f+patches*.18f,.16f,.95f);
+    // Local material profiles retain native panel geometry and base color.
+    // Chip clusters expose metal on ochre armor, rather than repainting
+    // whole alternate plates. The steel walkway wears in longitudinal lanes.
+    if(entrancePaint){
+        float cluster=noise(p*3.8f+V{3.2f,11.7f,.8f});
+        float patchmask=sat((cluster-.34f)*2.8f);
+        float chipfield=.48f*noise(p*46.f+V{12.8f,4.9f,1.4f})+
+                        .52f*noise(p*21.f+V{2.2f,7.4f,13.6f});
+        float chip=sat((chipfield-(.77f-.25f*patchmask))*23.f)*patchmask;
+        float largerFlake=sat((noise(p*12.f+V{6.4f,2.7f,8.9f})-.79f)*12.f)*patchmask;
+        chip=std::max(chip,largerFlake*.92f);
+        float edgeRust=sat((noise(p*13.5f)-.67f)*3.0f)*(1-chip);
+        V bare{.36f,.39f,.40f};
+        base=mix(base,bare,chip*.90f);
+        base=mix(base,V{.21f,.10f,.045f},edgeRust*.24f);
+        metallic=mix(metallic,.72f,chip);
+        roughness=mix(roughness,.48f,chip);
+    }
+    if(walkPlate){
+        float stride=noise(V{p.x*32.f,p.y*14.f,p.z*4.2f});
+        float stains=noise(V{p.x*8.5f,p.y*11.f,p.z*2.9f});
+        float lane=std::exp(-std::pow((std::abs(p.x)-.23f)/.19f,2.f));
+        float abrasion2=sat((stride-.55f)*2.5f)*lane;
+        base=base*(.84f+.27f*stains);
+        base=mix(base,V{.29f,.31f,.31f},abrasion2*.23f);
+        roughness=std::clamp(roughness+(.5f-stains)*.25f-abrasion2*.16f,.24f,.87f);
+    }
     float ao=0;
     for(int k=0;k<aosamples;k++){
         V d=hemisphere(n,rng);

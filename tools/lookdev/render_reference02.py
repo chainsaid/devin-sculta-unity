@@ -47,6 +47,28 @@ def load_accessor(gltf, buffer, i):
                       offset=offset, strides=(stride, np.dtype(dtype).itemsize)).copy()
 
 
+# Explicit semantic groups for this assembly's painted pressure/skin panels
+# and exposed hoop/stringer steel. This separates aged coatings from raw metal
+# without accidentally changing rubber, fixtures or adjacent floor surfaces.
+RADIAL_PAINT = frozenset({
+    "lattice_pressure_ivory", "lattice_skin_ivory", "lattice_skin_gray",
+    "lattice_skin_patch", "lattice_service_plate", "mid_shell_ivory",
+    "peel_inner_liner_worn", "bay_inner_liner_worn",
+    "bay_pressure_shell_ivory", "mouth_outer_rim_ivory",
+    "mouth_outer_bumper_ivory", "mouth_service_cover_ivory",
+})
+RADIAL_STEEL = frozenset({
+    "cage_steel_worn", "cage_steel_oxidized", "cage_steel_dark_mount",
+    "lattice_hoop_steel", "lattice_middle_hoop", "lattice_splice_steel",
+    "lattice_web_steel", "lattice_cross_stay", "lattice_gusset_steel",
+    "lattice_wear_cap", "mid_inner_rib_steel", "mid_stringer_steel",
+    "mid_outer_stiffener_steel", "peel_rib_worn", "peel_stringer_steel",
+    "peel_splice_darksteel", "mouth_backing_worn_steel",
+    "mouth_front_lip_dark", "mouth_inner_wiper_steel",
+    "band_trim_worn_metal", "band_edge_aged_metal",
+})
+
+
 def material_table(materials):
     rows = []
     for m in materials:
@@ -60,6 +82,10 @@ def material_table(materials):
             wear = 1.6 # localized chipping/metal exposure profile
         elif name in ("peel_liner_leaf_ivory", "peel_secondary_leaf_aged"):
             wear = 2.7 # torn pale cladding with localized elongated corrosion
+        elif name in RADIAL_PAINT:
+            wear = 3.2 # chipped coated panel
+        elif name in RADIAL_STEEL:
+            wear = 3.6 # worn unpainted structural frame
         elif name.startswith(("walk_plate_", "walk_threshold_")):
             wear = 2.0 # directionally worn transfer-deck steel
         elif "rubber" in name or "cable" in name:

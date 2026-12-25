@@ -22,13 +22,14 @@ class Reference02LookdevTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from build_reference02_tunnel import build
-        from render_reference02 import compile_native, flatten, SETTINGS
+        from render_reference02 import compile_native, flatten, read_glb, SETTINGS
         cls.work = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.work.cleanup)
         out = Path(cls.work.name)
         build(out, previews=False)
         cls.settings = json.loads(SETTINGS.read_text())
         cls.data = flatten(out / "reference02_tunnel.glb", cls.settings)
+        cls.material_names=[m.get("name","") for m in read_glb(out / "reference02_tunnel.glb")[0]["materials"]]
         cls.lib = compile_native(out)
 
     def test_exact_native_mesh_and_material_counts(self):
@@ -44,6 +45,39 @@ class Reference02LookdevTests(unittest.TestCase):
         self.assertTrue(np.isfinite(normals).all())
         self.assertLess(int(triangles.max()), len(vertices))
         self.assertLess(int(ids.max()), len(materials))
+
+    def test_radial_material_profiles_are_explicit_and_render(self):
+        import numpy as np
+        from render_reference02 import RADIAL_PAINT, RADIAL_STEEL, source_point, environment_table
+        vertices, normals, triangles, ids, materials, lights = self.data
+        paint=np.array([n in RADIAL_PAINT for n in self.material_names])
+        steel=np.array([n in RADIAL_STEEL for n in self.material_names])
+        self.assertFalse(np.any(paint & steel))
+        self.assertGreater(paint.sum(), 8)
+        self.assertGreater(steel.sum(), 15)
+        np.testing.assert_array_equal(np.isclose(materials[:,8],3.2),paint)
+        np.testing.assert_array_equal(np.isclose(materials[:,8],3.6),steel)
+        self.assertEqual(float(np.abs(materials[paint|steel,3:6]).max()),0.)
+        # Only the semantic profiles change; turning them off must make a
+        # visible difference in genuine ray-traced geometry, not in lighting
+        # configuration or projection of a reference raster.
+        camera=np.asarray([*source_point((0,-2.4,.17)),
+                           *source_point((0,8.99,0)),
+                           *source_point((0,0,1)),64],dtype=np.float32)
+        env=environment_table(self.settings)
+        def render(material_rows):
+            out=np.zeros((82,120,3),np.float32)
+            ret=self.lib.render_reference02(vertices,normals,len(vertices),triangles,ids,
+                len(triangles),material_rows,lights,len(lights),camera,env,120,82,2,2,out)
+            self.assertEqual(ret,0)
+            self.assertTrue(np.isfinite(out).all())
+            return out
+        previous=materials.copy()
+        previous[paint,8]=1.
+        previous[steel,8]=.78
+        difference=np.abs(render(materials)-render(previous))
+        self.assertGreater(float(difference.mean()),.0001)
+        self.assertGreater(float(np.quantile(difference,.95)),.0005)
 
     def test_environment_payload_validates_native_abi(self):
         import copy

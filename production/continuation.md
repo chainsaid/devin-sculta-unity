@@ -157,6 +157,15 @@ geometry. The Embree wear profile is refined for the lower steel surface.
 `production/asset-review-cloud-reference02-walkway.md`. The
 original still contains finer irregular debris and surface wear; the
 surrounding cockpit/hull scene remains a separate integration task.
+The next coating/steel lookdev pass distinguishes the actual native
+radial coated panels from exposed frame steel and varies clustered paint
+failure, exposed metal and corrosion locally, rather than applying one
+generic abrasion pattern. Floor scuffs are also reduced and broken into
+isolated groups; geometry and lighting are unchanged. 38/38 strict and
+33/33 regression tests pass. See
+`production/asset-review-cloud-reference02-coatings.md`. Final UV/material
+authoring and surrounding scene integration remain separate.
+
 
 ## Immediate next independent work
 

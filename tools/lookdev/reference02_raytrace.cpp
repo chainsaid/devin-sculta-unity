@@ -121,7 +121,9 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
     float metallic=m[6],roughness=m[7],wear=m[8];
     bool entrancePaint=wear>1.1f && wear<1.9f;
     bool walkPlate=wear>=1.9f && wear<2.5f;
-    bool peeledSkin=wear>=2.5f;
+    bool peeledSkin=wear>=2.5f && wear<3.f;
+    bool radialPaint=wear>=3.f && wear<3.4f;
+    bool radialSteel=wear>=3.4f;
     wear=std::min(wear,1.f);
     // Deterministic world-space paint wear: broad mottling plus localized
     // fine oxidation/grain; no image projection or new geometry.
@@ -164,7 +166,9 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
         float coarse=noise(p*6.2f+V{5.1f,12.8f,2.7f});
         float flecks=noise(V{p.x*112.f,p.y*28.f,p.z*13.f});
         float wearGroup=sat((coarse-.44f)*3.5f);
-        float streak=sat((flecks-.76f)*10.f)*wearGroup*lane;
+        // Break the regular rake-like scratches into isolated worn islands.
+        float localScrape=sat((noise(p*9.3f+V{3.7f,9.1f,5.5f})-.48f)*2.8f);
+        float streak=sat((flecks-.79f)*7.f)*wearGroup*lane*localScrape;
         float tileY=(-p.z)-.49f*std::floor((-p.z)/.49f);
         float crossEdge=1.f-sat((std::min(tileY,.49f-tileY)-.012f)*22.f);
         float sideEdge=1.f-sat((.267f-std::abs(std::abs(p.x)-.274f))*24.f);
@@ -172,7 +176,7 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
         float deposit=sat((.53f-noise(p*5.8f+V{12,7,3}))*3.7f)*(1-.6f*lane);
         base=base*(.78f+.32f*stains-.18f*deposit);
         base=mix(base,V{.35f,.36f,.335f},abrasion2*.34f);
-        base=mix(base,V{.44f,.45f,.43f},std::max(streak*.42f,exposed*.43f));
+        base=mix(base,V{.44f,.45f,.43f},std::max(streak*.31f,exposed*(.22f+.20f*wearGroup)));
         base=mix(base,V{.104f,.073f,.045f},deposit*.24f);
         roughness=std::clamp(roughness+(.5f-stains)*.27f-abrasion2*.20f-streak*.21f+.17f*deposit,.24f,.87f);
     }
@@ -206,6 +210,49 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
         metallic=mix(metallic,.70f,chip);
         roughness=std::clamp(roughness+.16f*rust-.12f*chip,.36f,.88f);
     }
+    // Radial assembly weathering follows coherent localized coating failure
+    // and frame abrasion, with a fine secondary scale, not alternating panel
+    // colors or identical scratches. World-space fields follow each native
+    // surface independently; nothing is projected from the target image.
+    if(radialPaint || radialSteel){
+        const float r=std::max(.1f,std::sqrt(p.x*p.x+p.y*p.y));
+        V radial{p.x/r,p.y/r,0};
+        float facing=std::abs(dot(n,radial));
+        float cluster=noise(p*3.45f+V{9.3f,2.7f,14.5f});
+        float activity=sat((cluster-.37f)*3.0f);
+        V q=p+V{noise(p*10.1f+V{3,5,8})-.5f,
+                noise(p*10.1f+V{7,3,1})-.5f,
+                noise(p*8.5f+V{2,11,5})-.5f}*.036f;
+        float shapes=.65f*noise(q*23.0f+V{9,2,14})+
+                     .35f*noise(q*58.0f+V{3,12,5});
+        float broad=noise(q*11.5f+V{5.2f,3.9f,16.2f});
+        float threshold=.79f-.18f*activity-.035f*(1-facing);
+        float chip=sat((shapes-threshold)*18.f)*activity;
+        float flake=sat((broad-(.86f-.12f*activity))*15.f)*activity;
+        chip=std::max(chip,flake*.87f);
+        float rim=std::max(0.f,sat((shapes-threshold+.055f)*12.f)-chip)*activity;
+        float grain=noise(q*115.f);
+        float oxidePatch=sat((.48f-noise(q*5.9f+V{7,9,12}))*3.6f)*activity;
+        if(radialPaint){
+            // Distinct discoloured coating, clustered jagged exposed steel
+            // and narrow dark oxide at exposed flake boundaries.
+            base=base*(.82f+.25f*noise(q*7.7f)-.20f*oxidePatch);
+            base=mix(base,V{.038f,.042f,.038f}*(.72f+.56f*grain),chip*.92f);
+            base=mix(base,V{.082f,.048f,.026f},rim*.63f+oxidePatch*.25f);
+            metallic=mix(metallic,.83f,chip);
+            roughness=std::clamp(roughness+.13f*oxidePatch-.17f*chip+.14f*rim,.29f,.91f);
+        }else{
+            // Worn edges expose leveled gray steel. Oxide stays localized
+            // and muted; adjacent dark frames do not become rusty orange.
+            float directionField=noise(V{q.x*20.f,q.y*33.f,q.z*5.3f});
+            float streak=sat((directionField-.68f)*6.f)*activity;
+            float exposed=sat(std::max(chip,streak*.45f)*(1.f-.40f*facing));
+            base=base*(.81f+.35f*broad-.18f*oxidePatch);
+            base=mix(base,V{.19f,.20f,.18f}*(.8f+.35f*grain),exposed*.68f);
+            base=mix(base,V{.096f,.063f,.035f},oxidePatch*.48f+rim*.29f);
+            roughness=std::clamp(roughness+.22f*oxidePatch-.12f*exposed,.24f,.89f);
+        }
+    }
     float ao=0;
     for(int k=0;k<aosamples;k++){
         V d=hemisphere(n,rng);
@@ -218,7 +265,7 @@ V shade(const Context& c, const RayHit& h, V origin,V direction,uint32_t& rng,in
     // tunnel structure, clustered oxidation and fine surface roughness.
     // Distinguish bare structural metal from luminous fixtures and painted
     // hero armor; avoid applying a single noise overlay to every material.
-    if(!entrancePaint && !walkPlate && !peeledSkin && wear>.5f && len(emission)<.001f){
+    if(!entrancePaint && !walkPlate && !peeledSkin && !radialPaint && !radialSteel && wear>.5f && len(emission)<.001f){
         float radial=std::sqrt(p.x*p.x+p.y*p.y);
         float region=sat((radial-1.45f)*1.35f);
         float warped=noise(p*2.8f+V{noise(p*5.4f)*1.7f,0,1.4f});

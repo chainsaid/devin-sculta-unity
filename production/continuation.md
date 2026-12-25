@@ -207,6 +207,8 @@ native tapered bedding, divided plates and lateral support structure. See
 
 The foreground sill pass reduces deck width and adds fasteners and shaped near framing.
 See `production/asset-review-cloud-reference02-sill.md`.
+The local sill hardware pass adds five native shapes and one bounded mouth-only grazing fill.
+See `production/asset-review-cloud-reference02-sill-hardware.md`.
 
 ## Immediate next independent work
 

@@ -1,4 +1,4 @@
-# Reference-02 — shaped foreground sill 
+# Reference-02 — shaped foreground sill
 
 The preceding deck was visually overpowering. The near width is reduced from
 2.20 m to 1.6792 m while keeping the original mating threshold. Twenty-four

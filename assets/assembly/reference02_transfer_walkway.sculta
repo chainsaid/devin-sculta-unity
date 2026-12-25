@@ -217,3 +217,24 @@ walk_forecourt_sill_lenses=inst(_sill_lens,at=[(0.062,-5.853,-0.605),(0.124,-5.8
 _forecourt_deck_stud=cyl(0.018,0.011,segs=12,axis=z)
  | mat("walk_fastener_dark",color=(0.12,0.14,0.14),metallic=0.83,roughness=0.46)
 walk_forecourt_deck_studs=inst(_forecourt_deck_stud,at=[(-.62,-5.45+.8*i,-.852) for i in range(6)]+[(.62,-5.45+.8*i,-.852) for i in range(6)]+[(-.62,-4.91+.8*i,-.852) for i in range(6)]+[(.62,-4.91+.8*i,-.852) for i in range(6)],name="walk_forecourt_deck_stud",group="reference02/walkway/forecourt")
+
+# Recessed service hardware on the near sill face. These components sit
+# below the continuous upper trim and never cover the open corridor.
+walk_sill_service_socket=cyl(0.061,0.026,segs=20,axis=y,at=(-0.385,-5.851,-0.603))
+ | mat("context_frame_steel",color=(0.31,0.33,0.32),metallic=0.82,roughness=0.43)
+ | group("reference02/walkway/forecourt")
+walk_sill_service_socket_inset=cyl(0.044,0.013,segs=20,axis=y,at=(-0.385,-5.869,-0.603))
+ | mat("walk_gallery_bracket",color=(0.17,0.19,0.18),metallic=0.85,roughness=0.55)
+ | group("reference02/walkway/forecourt")
+walk_sill_service_switch=box(0.095,0.028,0.052,at=(-0.21,-5.858,-0.604))
+ | bevel(all,0.006,segs=1)
+ | mat("context_frame_steel",color=(0.31,0.33,0.32),metallic=0.82,roughness=0.43)
+ | group("reference02/walkway/forecourt")
+walk_sill_service_lens=box(0.14,0.018,0.024,at=(0.345,-5.855,-0.608))
+ | bevel(all,0.003,segs=1)
+ | mat("walk_access_cover",color=(0.22,0.25,0.24),metallic=0.78,roughness=0.59)
+ | group("reference02/walkway/forecourt")
+# A second thinner lower trim line outlines the stepped face.
+walk_sill_lower_trim=tube([(-1.31,-5.824,-0.841),(-0.60,-5.824,-0.715),(-0.52,-5.824,-0.690),(0.52,-5.824,-0.690),(0.60,-5.824,-0.715),(1.31,-5.824,-0.841)],r=0.010)
+ | mat("context_frame_steel",color=(0.31,0.33,0.32),metallic=0.82,roughness=0.43)
+ | group("reference02/walkway/forecourt")

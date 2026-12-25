@@ -72,7 +72,7 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
                         self.assertAlmostEqual(actual_bound[i], local_bound[i]+offset,
                                                places=4, msg=target)
         extra = set(self.scene) - expected_names
-        self.assertEqual(len(extra - {k for k in extra if k.startswith("context_")}), 1075)
+        self.assertEqual(len(extra - {k for k in extra if k.startswith("context_")}), 1080)
         self.assertTrue(all(k.startswith(("bridge_", "harness_", "band_", "walk_", "endframe_", "cage_", "context_")) for k in extra))
         self.assertEqual(len(expected_names), 1770)
         self.assertNotIn("mouth__damage_hanging_black_cable", self.scene)
@@ -347,6 +347,16 @@ class Reference02TunnelAssemblyTests(unittest.TestCase):
         self.assertEqual(sum(k.startswith("walk_forecourt_sill_bolt_") for k in self.scene),8)
         self.assertEqual(sum(k.startswith("walk_forecourt_sill_lens_") for k in self.scene),3)
         self.assertEqual(sum(k.startswith("walk_forecourt_deck_stud_") for k in self.scene),24)
+
+    def test_sill_face_hardware_is_local_and_layered(self):
+        for name in ("walk_sill_service_socket", "walk_sill_service_socket_inset",
+                     "walk_sill_service_switch", "walk_sill_service_lens",
+                     "walk_sill_lower_trim"):
+            lo, hi = bounds(self.scene[name])
+            self.assertTrue(5.80 < lo[2] < hi[2] < 5.91, name)
+            self.assertTrue(-.87 < lo[1] < hi[1] < -.51, name)
+        lo, hi = bounds(self.scene["walk_sill_service_socket_inset"])
+        self.assertGreater(hi[2], bounds(self.scene["walk_sill_service_socket"])[1][2])
 
     def test_endframe_has_real_openings_and_layered_recess_depth(self):
         points=self.scene["bridge_gate_bulkhead"]

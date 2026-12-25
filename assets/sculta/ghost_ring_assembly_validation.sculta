@@ -180,6 +180,46 @@ _closed_bay_rots = [(0,-180,0),
        (0,-310,0),
        (0,20,0),
        (0,-100,0)]
+_closed_bay_seam_skip0_ats = [
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)]
+_closed_bay_seam_skip0_rots = [
+       (0,-180,0),
+       (0,-210,0),
+       (0,-330,0),
+       (0,10,0),
+       (0,-50,0),
+       (0,-260,0),
+       (0,-10,0),
+       (0,-70,0),
+       (0,-310,0)]
+_closed_bay_seam_skip1_ats = [
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)]
+_closed_bay_seam_skip1_rots = [
+       (0,-210,0),
+       (0,-300,0),
+       (0,-330,0),
+       (0,-50,0),
+       (0,-230,0),
+       (0,-260,0),
+       (0,-70,0),
+       (0,-130,0),
+       (0,-310,0)]
 _closed_bay_window_lit_rots = [(0,-187.5,0),
        (0,-217.5,0),
        (0,-307.5,0),
@@ -224,18 +264,55 @@ assembly_rear_panels_closed_bay = inst(_rear_panel_proto,
 # Raised panel subdivision witnesses on closed and service-bay armor. They are
 # intentionally attached only where continuous front armor exists; open habitat arcs
 # use lattice/deck structure instead.
-_panel_hoop_seam_inner_proto = arc_pipe(51.30,front_y-0.20,-13.55,13.55,0.038)
+_panel_hoop_seam_inner_a_proto = arc_pipe(51.30,front_y-0.20,-13.55,-8.60,0.038)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
-assembly_panel_hoop_seams_inner = inst(_panel_hoop_seam_inner_proto,
+assembly_panel_hoop_seams_inner_a = inst(_panel_hoop_seam_inner_a_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
-  name="assembly_panel_hoop_seam_inner",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
-_panel_hoop_seam_outer_proto = arc_pipe(56.70,front_y-0.20,-13.55,13.55,0.038)
+  name="assembly_panel_hoop_seam_inner_a",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
+_panel_hoop_seam_inner_b_proto = arc_pipe(51.30,front_y-0.20,-6.70,-0.60,0.038)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
-assembly_panel_hoop_seams_outer = inst(_panel_hoop_seam_outer_proto,
+assembly_panel_hoop_seams_inner_b = inst(_panel_hoop_seam_inner_b_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
-  name="assembly_panel_hoop_seam_outer",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
+  name="assembly_panel_hoop_seam_inner_b",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
+_panel_hoop_seam_inner_c_proto = arc_pipe(51.30,front_y-0.20,1.20,6.40,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_panel_hoop_seams_inner_c = inst(_panel_hoop_seam_inner_c_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_panel_hoop_seam_inner_c",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
+_panel_hoop_seam_inner_d_proto = arc_pipe(51.30,front_y-0.20,8.00,13.55,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_panel_hoop_seams_inner_d = inst(_panel_hoop_seam_inner_d_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_panel_hoop_seam_inner_d",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
+
+_panel_hoop_seam_outer_a_proto = arc_pipe(56.70,front_y-0.20,-13.55,-10.10,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_panel_hoop_seams_outer_a = inst(_panel_hoop_seam_outer_a_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_panel_hoop_seam_outer_a",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
+_panel_hoop_seam_outer_b_proto = arc_pipe(56.70,front_y-0.20,-8.30,-2.20,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_panel_hoop_seams_outer_b = inst(_panel_hoop_seam_outer_b_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_panel_hoop_seam_outer_b",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
+_panel_hoop_seam_outer_c_proto = arc_pipe(56.70,front_y-0.20,-0.20,5.20,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_panel_hoop_seams_outer_c = inst(_panel_hoop_seam_outer_c_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_panel_hoop_seam_outer_c",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
+_panel_hoop_seam_outer_d_proto = arc_pipe(56.70,front_y-0.20,7.00,13.55,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_panel_hoop_seams_outer_d = inst(_panel_hoop_seam_outer_d_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_panel_hoop_seam_outer_d",group="ghost_ring_assembly/rings/armor_paneling/hoop_seams")
 
 # Patch plates add controlled tonal/value variation to the large closed armor fields.
 # They are slightly embedded in the front skin and will later guide Unity wear/decal masks.
@@ -1531,24 +1608,92 @@ _closed_bay_radial_extra_rots = [(0,-190.8,0),
 # Rear armor receives the same manufacturing logic as the front skin. Earlier passes
 # detailed only the front annular face, but exterior cameras see both sides of the ring;
 # the resulting blank rear shells were one of the largest remaining toy-like artifacts.
-_rear_panel_hoop_inner_proto = arc_pipe(51.30,rear_y+0.20,-13.55,13.55,0.038)
+_rear_panel_hoop_inner_a_proto = arc_pipe(51.30,rear_y+0.20,-13.55,-9.00,0.038)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
-assembly_rear_panel_hoop_seams_inner = inst(_rear_panel_hoop_inner_proto,
+assembly_rear_panel_hoop_seams_inner_a = inst(_rear_panel_hoop_inner_a_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
-  name="assembly_rear_panel_hoop_seam_inner",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
-_rear_panel_hoop_mid_proto = arc_pipe(54.00,rear_y+0.20,-13.55,13.55,0.034)
+  name="assembly_rear_panel_hoop_inner_a",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+_rear_panel_hoop_inner_b_proto = arc_pipe(51.30,rear_y+0.20,-7.10,-1.50,0.038)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
-assembly_rear_panel_hoop_seams_mid = inst(_rear_panel_hoop_mid_proto,
+assembly_rear_panel_hoop_seams_inner_b = inst(_rear_panel_hoop_inner_b_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
-  name="assembly_rear_panel_hoop_seam_mid",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
-_rear_panel_hoop_outer_proto = arc_pipe(56.70,rear_y+0.20,-13.55,13.55,0.038)
+  name="assembly_rear_panel_hoop_inner_b",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+_rear_panel_hoop_inner_c_proto = arc_pipe(51.30,rear_y+0.20,0.20,6.00,0.038)
   | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
-assembly_rear_panel_hoop_seams_outer = inst(_rear_panel_hoop_outer_proto,
+assembly_rear_panel_hoop_seams_inner_c = inst(_rear_panel_hoop_inner_c_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
-  name="assembly_rear_panel_hoop_seam_outer",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+  name="assembly_rear_panel_hoop_inner_c",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+_rear_panel_hoop_inner_d_proto = arc_pipe(51.30,rear_y+0.20,7.80,13.55,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_rear_panel_hoop_seams_inner_d = inst(_rear_panel_hoop_inner_d_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_hoop_inner_d",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+
+_rear_panel_hoop_mid_a_proto = arc_pipe(54.00,rear_y+0.20,-13.55,-9.40,0.034)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_rear_panel_hoop_seams_mid_a = inst(_rear_panel_hoop_mid_a_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_hoop_mid_a",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+_rear_panel_hoop_mid_d_proto = arc_pipe(54.00,rear_y+0.20,-8.50,-5.30,0.034)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_rear_panel_hoop_seams_mid_d = inst(_rear_panel_hoop_mid_d_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_hoop_mid_d",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+_rear_panel_hoop_mid_b_proto = arc_pipe(54.00,rear_y+0.20,-3.40,2.80,0.034)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_rear_panel_hoop_seams_mid_b = inst(_rear_panel_hoop_mid_b_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_hoop_mid_b",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+_rear_panel_hoop_mid_c_proto = arc_pipe(54.00,rear_y+0.20,4.60,8.00,0.034)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_rear_panel_hoop_seams_mid_c = inst(_rear_panel_hoop_mid_c_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_hoop_mid_c",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+_rear_panel_hoop_mid_e_proto = arc_pipe(54.00,rear_y+0.20,9.00,13.55,0.034)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_rear_panel_hoop_seams_mid_e = inst(_rear_panel_hoop_mid_e_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_hoop_mid_e",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+
+_rear_panel_hoop_outer_a_proto = arc_pipe(56.70,rear_y+0.20,-13.55,-10.50,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_rear_panel_hoop_seams_outer_a = inst(_rear_panel_hoop_outer_a_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_hoop_outer_a",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+_rear_panel_hoop_outer_b_proto = arc_pipe(56.70,rear_y+0.20,-8.80,-4.00,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_rear_panel_hoop_seams_outer_b = inst(_rear_panel_hoop_outer_b_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_hoop_outer_b",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+_rear_panel_hoop_outer_c_proto = arc_pipe(56.70,rear_y+0.20,-2.20,3.50,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_rear_panel_hoop_seams_outer_c = inst(_rear_panel_hoop_outer_c_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_hoop_outer_c",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+_rear_panel_hoop_outer_d_proto = arc_pipe(56.70,rear_y+0.20,5.40,8.80,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_rear_panel_hoop_seams_outer_d = inst(_rear_panel_hoop_outer_d_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_hoop_outer_d",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
+_rear_panel_hoop_outer_e_proto = arc_pipe(56.70,rear_y+0.20,9.80,13.55,0.038)
+  | mat("assembly_panel_seam_dark",color=(0.16,0.17,0.16),metallic=0.72,roughness=0.34)
+assembly_rear_panel_hoop_seams_outer_e = inst(_rear_panel_hoop_outer_e_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_rear_panel_hoop_outer_e",group="ghost_ring_assembly/rings/rear_armor_paneling/hoop_seams")
 
 _rear_armor_patch_light_proto = ring_panel(50.00,53.30,-2.70,2.70,rear_y+0.105,0.11)
   | mat("assembly_rear_armor_patch_light",color=(0.64,0.63,0.57),metallic=0.32,roughness=0.60)
@@ -1659,6 +1804,46 @@ _outer_closed_rots = [
        (0,-130.0,0),
        (0,-310.0,0),
        (0,20.0,0)]
+_outer_closed_seam_skip0_ats = [
+       (0,-43.2,0),
+       (0,-43.2,0),
+       (0,-43.2,0),
+       (0,0.0,0),
+       (0,0.0,0),
+       (0,0.0,0),
+       (0,43.2,0),
+       (0,43.2,0),
+       (0,43.2,0)]
+_outer_closed_seam_skip0_rots = [
+       (0,-180,0),
+       (0,-300,0),
+       (0,-150,0),
+       (0,10,0),
+       (0,-230,0),
+       (0,-320,0),
+       (0,-10,0),
+       (0,-130,0),
+       (0,20,0)]
+_outer_closed_seam_skip1_ats = [
+       (0,-43.2,0),
+       (0,-43.2,0),
+       (0,-43.2,0),
+       (0,0.0,0),
+       (0,0.0,0),
+       (0,0.0,0),
+       (0,43.2,0),
+       (0,43.2,0),
+       (0,43.2,0)]
+_outer_closed_seam_skip1_rots = [
+       (0,-300,0),
+       (0,-330,0),
+       (0,-150,0),
+       (0,-230,0),
+       (0,-260,0),
+       (0,-320,0),
+       (0,-130,0),
+       (0,-310,0),
+       (0,20,0)]
 _breached_outer_ats = [
        (0,-43.2,0),
        (0,-43.2,0),
@@ -1777,24 +1962,74 @@ assembly_open_armor_shards_c = inst(_open_armor_shard_c_proto,
 # The cylindrical outer rim is paneled as a manufactured pressure hull rather than a
 # smooth extruded tire sidewall. Thin dark hoop lines are raised/recessed witness seams;
 # short axial seam strips are segmented so they remain robust hard-surface geometry.
-_outer_hoop_seam_front_proto = arc_pipe(ring_ro+0.045,-2.35,-13.80,13.80,0.080)
+_outer_hoop_seam_front_a_proto = arc_pipe(ring_ro+0.045,-2.35,-13.80,-9.40,0.080)
   | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
-assembly_outer_hoop_seams_front = inst(_outer_hoop_seam_front_proto,
+assembly_outer_hoop_seams_front_a = inst(_outer_hoop_seam_front_a_proto,
   at=_outer_closed_ats,
   rot=_outer_closed_rots,
-  name="assembly_outer_hoop_seam_front",group="ghost_ring_assembly/rings/outer_rim/paneling")
-_outer_hoop_seam_mid_proto = arc_pipe(ring_ro+0.045,0.0,-13.80,13.80,0.080)
+  name="assembly_outer_hoop_seam_front_a",group="ghost_ring_assembly/rings/outer_rim/paneling")
+_outer_hoop_seam_front_b_proto = arc_pipe(ring_ro+0.045,-2.35,-7.60,-1.20,0.080)
   | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
-assembly_outer_hoop_seams_mid = inst(_outer_hoop_seam_mid_proto,
+assembly_outer_hoop_seams_front_b = inst(_outer_hoop_seam_front_b_proto,
   at=_outer_closed_ats,
   rot=_outer_closed_rots,
-  name="assembly_outer_hoop_seam_mid",group="ghost_ring_assembly/rings/outer_rim/paneling")
-_outer_hoop_seam_rear_proto = arc_pipe(ring_ro+0.045,2.35,-13.80,13.80,0.080)
+  name="assembly_outer_hoop_seam_front_b",group="ghost_ring_assembly/rings/outer_rim/paneling")
+_outer_hoop_seam_front_c_proto = arc_pipe(ring_ro+0.045,-2.35,0.80,6.40,0.080)
   | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
-assembly_outer_hoop_seams_rear = inst(_outer_hoop_seam_rear_proto,
+assembly_outer_hoop_seams_front_c = inst(_outer_hoop_seam_front_c_proto,
   at=_outer_closed_ats,
   rot=_outer_closed_rots,
-  name="assembly_outer_hoop_seam_rear",group="ghost_ring_assembly/rings/outer_rim/paneling")
+  name="assembly_outer_hoop_seam_front_c",group="ghost_ring_assembly/rings/outer_rim/paneling")
+_outer_hoop_seam_front_d_proto = arc_pipe(ring_ro+0.045,-2.35,8.20,13.80,0.080)
+  | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
+assembly_outer_hoop_seams_front_d = inst(_outer_hoop_seam_front_d_proto,
+  at=_outer_closed_ats,
+  rot=_outer_closed_rots,
+  name="assembly_outer_hoop_seam_front_d",group="ghost_ring_assembly/rings/outer_rim/paneling")
+
+_outer_hoop_seam_mid_a_proto = arc_pipe(ring_ro+0.045,0.0,-13.80,-6.20,0.080)
+  | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
+assembly_outer_hoop_seams_mid_a = inst(_outer_hoop_seam_mid_a_proto,
+  at=_outer_closed_ats,
+  rot=_outer_closed_rots,
+  name="assembly_outer_hoop_seam_mid_a",group="ghost_ring_assembly/rings/outer_rim/paneling")
+_outer_hoop_seam_mid_b_proto = arc_pipe(ring_ro+0.045,0.0,-4.30,2.50,0.080)
+  | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
+assembly_outer_hoop_seams_mid_b = inst(_outer_hoop_seam_mid_b_proto,
+  at=_outer_closed_seam_skip0_ats,
+  rot=_outer_closed_seam_skip0_rots,
+  name="assembly_outer_hoop_seam_mid_b",group="ghost_ring_assembly/rings/outer_rim/paneling")
+_outer_hoop_seam_mid_c_proto = arc_pipe(ring_ro+0.045,0.0,4.60,13.80,0.080)
+  | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
+assembly_outer_hoop_seams_mid_c = inst(_outer_hoop_seam_mid_c_proto,
+  at=_outer_closed_seam_skip1_ats,
+  rot=_outer_closed_seam_skip1_rots,
+  name="assembly_outer_hoop_seam_mid_c",group="ghost_ring_assembly/rings/outer_rim/paneling")
+
+_outer_hoop_seam_rear_a_proto = arc_pipe(ring_ro+0.045,2.35,-13.80,-10.10,0.080)
+  | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
+assembly_outer_hoop_seams_rear_a = inst(_outer_hoop_seam_rear_a_proto,
+  at=_outer_closed_ats,
+  rot=_outer_closed_rots,
+  name="assembly_outer_hoop_seam_rear_a",group="ghost_ring_assembly/rings/outer_rim/paneling")
+_outer_hoop_seam_rear_b_proto = arc_pipe(ring_ro+0.045,2.35,-8.40,-3.20,0.080)
+  | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
+assembly_outer_hoop_seams_rear_b = inst(_outer_hoop_seam_rear_b_proto,
+  at=_outer_closed_ats,
+  rot=_outer_closed_rots,
+  name="assembly_outer_hoop_seam_rear_b",group="ghost_ring_assembly/rings/outer_rim/paneling")
+_outer_hoop_seam_rear_c_proto = arc_pipe(ring_ro+0.045,2.35,-1.20,4.90,0.080)
+  | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
+assembly_outer_hoop_seams_rear_c = inst(_outer_hoop_seam_rear_c_proto,
+  at=_outer_closed_ats,
+  rot=_outer_closed_rots,
+  name="assembly_outer_hoop_seam_rear_c",group="ghost_ring_assembly/rings/outer_rim/paneling")
+_outer_hoop_seam_rear_d_proto = arc_pipe(ring_ro+0.045,2.35,6.70,13.80,0.080)
+  | mat("assembly_outer_rim_seam_dark",color=(0.12,0.13,0.12),metallic=0.70,roughness=0.42)
+assembly_outer_hoop_seams_rear_d = inst(_outer_hoop_seam_rear_d_proto,
+  at=_outer_closed_ats,
+  rot=_outer_closed_rots,
+  name="assembly_outer_hoop_seam_rear_d",group="ghost_ring_assembly/rings/outer_rim/paneling")
 
 _outer_axial_seam_proto = box(0.09,2.65,0.20,at=(ring_ro+0.025,0,0))
   | bevel(all,0.020,segs=1)
@@ -1889,24 +2124,75 @@ assembly_inner_rims = inst(_inner_rim_proto,
   rot=_closed_bay_rots,
   name="assembly_inner_rim",group="ghost_ring_assembly/rings/inner_rim")
 
-_inner_hoop_seam_front_proto = arc_pipe(ring_ri-0.075,-2.35,-13.75,13.75,0.070)
+_inner_hoop_seam_front_a_proto = arc_pipe(ring_ri-0.075,-2.35,-13.75,-8.90,0.070)
   | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
-assembly_inner_hoop_seams_front = inst(_inner_hoop_seam_front_proto,
+assembly_inner_hoop_seams_front_a = inst(_inner_hoop_seam_front_a_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
-  name="assembly_inner_hoop_seam_front",group="ghost_ring_assembly/rings/inner_rim/paneling")
-_inner_hoop_seam_mid_proto = arc_pipe(ring_ri-0.075,0.0,-13.75,13.75,0.070)
+  name="assembly_inner_hoop_seam_front_a",group="ghost_ring_assembly/rings/inner_rim/paneling")
+_inner_hoop_seam_front_b_proto = arc_pipe(ring_ri-0.075,-2.35,-7.10,-1.60,0.070)
   | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
-assembly_inner_hoop_seams_mid = inst(_inner_hoop_seam_mid_proto,
+assembly_inner_hoop_seams_front_b = inst(_inner_hoop_seam_front_b_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
-  name="assembly_inner_hoop_seam_mid",group="ghost_ring_assembly/rings/inner_rim/paneling")
-_inner_hoop_seam_rear_proto = arc_pipe(ring_ri-0.075,2.35,-13.75,13.75,0.070)
+  name="assembly_inner_hoop_seam_front_b",group="ghost_ring_assembly/rings/inner_rim/paneling")
+_inner_hoop_seam_front_c_proto = arc_pipe(ring_ri-0.075,-2.35,0.40,5.70,0.070)
   | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
-assembly_inner_hoop_seams_rear = inst(_inner_hoop_seam_rear_proto,
+assembly_inner_hoop_seams_front_c = inst(_inner_hoop_seam_front_c_proto,
   at=_closed_bay_ats,
   rot=_closed_bay_rots,
-  name="assembly_inner_hoop_seam_rear",group="ghost_ring_assembly/rings/inner_rim/paneling")
+  name="assembly_inner_hoop_seam_front_c",group="ghost_ring_assembly/rings/inner_rim/paneling")
+_inner_hoop_seam_front_d_proto = arc_pipe(ring_ri-0.075,-2.35,7.30,13.75,0.070)
+  | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
+assembly_inner_hoop_seams_front_d = inst(_inner_hoop_seam_front_d_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_inner_hoop_seam_front_d",group="ghost_ring_assembly/rings/inner_rim/paneling")
+
+_inner_hoop_seam_mid_a_proto = arc_pipe(ring_ri-0.075,0.0,-13.75,-6.40,0.070)
+  | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
+assembly_inner_hoop_seams_mid_a = inst(_inner_hoop_seam_mid_a_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_inner_hoop_seam_mid_a",group="ghost_ring_assembly/rings/inner_rim/paneling")
+_inner_hoop_seam_mid_b_proto = arc_pipe(ring_ri-0.075,0.0,-4.70,2.20,0.070)
+  | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
+assembly_inner_hoop_seams_mid_b = inst(_inner_hoop_seam_mid_b_proto,
+  at=_closed_bay_seam_skip0_ats,
+  rot=_closed_bay_seam_skip0_rots,
+  name="assembly_inner_hoop_seam_mid_b",group="ghost_ring_assembly/rings/inner_rim/paneling")
+_inner_hoop_seam_mid_c_proto = arc_pipe(ring_ri-0.075,0.0,4.00,13.75,0.070)
+  | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
+assembly_inner_hoop_seams_mid_c = inst(_inner_hoop_seam_mid_c_proto,
+  at=_closed_bay_seam_skip1_ats,
+  rot=_closed_bay_seam_skip1_rots,
+  name="assembly_inner_hoop_seam_mid_c",group="ghost_ring_assembly/rings/inner_rim/paneling")
+
+_inner_hoop_seam_rear_a_proto = arc_pipe(ring_ri-0.075,2.35,-13.75,-10.30,0.070)
+  | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
+assembly_inner_hoop_seams_rear_a = inst(_inner_hoop_seam_rear_a_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_inner_hoop_seam_rear_a",group="ghost_ring_assembly/rings/inner_rim/paneling")
+_inner_hoop_seam_rear_b_proto = arc_pipe(ring_ri-0.075,2.35,-8.60,-3.60,0.070)
+  | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
+assembly_inner_hoop_seams_rear_b = inst(_inner_hoop_seam_rear_b_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_inner_hoop_seam_rear_b",group="ghost_ring_assembly/rings/inner_rim/paneling")
+_inner_hoop_seam_rear_c_proto = arc_pipe(ring_ri-0.075,2.35,-1.70,4.40,0.070)
+  | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
+assembly_inner_hoop_seams_rear_c = inst(_inner_hoop_seam_rear_c_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_inner_hoop_seam_rear_c",group="ghost_ring_assembly/rings/inner_rim/paneling")
+_inner_hoop_seam_rear_d_proto = arc_pipe(ring_ri-0.075,2.35,6.20,13.75,0.070)
+  | mat("assembly_inner_panel_seam",color=(0.27,0.29,0.27),metallic=0.78,roughness=0.38)
+assembly_inner_hoop_seams_rear_d = inst(_inner_hoop_seam_rear_d_proto,
+  at=_closed_bay_ats,
+  rot=_closed_bay_rots,
+  name="assembly_inner_hoop_seam_rear_d",group="ghost_ring_assembly/rings/inner_rim/paneling")
+
 _inner_axial_seam_proto = tube([(ring_ri-0.08,-3.65,0),(ring_ri-0.08,3.65,0)],r=0.085)
   | mat("assembly_inner_panel_seam_bright",color=(0.37,0.39,0.36),metallic=0.80,roughness=0.36)
 assembly_inner_axial_seams_a = inst(_inner_axial_seam_proto,

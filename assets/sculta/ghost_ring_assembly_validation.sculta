@@ -856,6 +856,127 @@ assembly_front_repair_plates_wide_c = inst(_front_repair_plate_wide_c_proto,
        (0,-21.10,0),
        (0,-308.20,0)],
   name="assembly_front_repair_plate_wide_c",group="ghost_ring_assembly/rings/front_armor_tiles/repair_plates")
+# Larger sparse replacement plates sit above the base tile grid. Unlike the small
+# cross-row repair plates, these cover substantial portions of one or two radial
+# armor bands and use separate tonal families. They are validation proxy repair
+# plating: rectangular curved panels, not final bent/torn production sheet metal.
+_front_oversize_plate_innermid_proto = union([
+  ring_panel(49.05,55.32,-3.85,0.85,front_y-0.214,0.088)
+    | unwrap()
+    | mat("assembly_front_oversize_plate_light",color=(0.64,0.63,0.57),metallic=0.30,roughness=0.61)
+    | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim),
+  ring_panel(49.18,55.18,0.60,3.85,front_y-0.270,0.075)
+    | mat("assembly_front_oversize_plate_pale_shadow",color=(0.55,0.54,0.48),metallic=0.34,roughness=0.61)
+    | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim)
+])
+assembly_front_oversize_plates_innermid = inst(_front_oversize_plate_innermid_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-184.00,0),
+       (0,-302.00,0),
+       (0,8.00,0),
+       (0,-232.00,0),
+       (0,-13.00,0),
+       (0,-101.00,0)],
+  name="assembly_front_oversize_plate_innermid",group="ghost_ring_assembly/rings/front_armor_tiles/oversize_replacement_plates")
+_front_oversize_plate_midouter_proto = union([
+  ring_panel(51.70,55.60,-3.20,3.20,front_y-0.210,0.092)
+    | unwrap()
+    | mat("assembly_front_oversize_plate_dark",color=(0.32,0.33,0.29),metallic=0.44,roughness=0.60)
+    | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim),
+  ring_panel(55.25,58.82,-3.05,3.20,front_y-0.266,0.080)
+    | mat("assembly_front_oversize_plate_dark_cap",color=(0.40,0.40,0.35),metallic=0.40,roughness=0.60)
+    | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim)
+])
+assembly_front_oversize_plates_midouter = inst(_front_oversize_plate_midouter_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-208.00,0),
+       (0,-151.00,0),
+       (0,-52.00,0),
+       (0,-319.00,0),
+       (0,-72.00,0),
+       (0,18.00,0)],
+  name="assembly_front_oversize_plate_midouter",group="ghost_ring_assembly/rings/front_armor_tiles/oversize_replacement_plates")
+_front_oversize_plate_innerwide_proto = union([
+  ring_panel(48.92,52.24,-6.30,1.05,front_y-0.184,0.084)
+    | unwrap()
+    | mat("assembly_front_oversize_plate_warm",color=(0.58,0.55,0.47),metallic=0.34,roughness=0.62)
+    | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim),
+  ring_panel(49.04,52.12,0.78,6.30,front_y-0.238,0.070)
+    | mat("assembly_front_oversize_plate_light",color=(0.64,0.63,0.57),metallic=0.30,roughness=0.61)
+    | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim)
+])
+assembly_front_oversize_plates_innerwide = inst(_front_oversize_plate_innerwide_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-327.00,0),
+       (0,-4.00,0),
+       (0,-257.00,0),
+       (0,-309.00,0),
+       (0,20.00,0)],
+  name="assembly_front_oversize_plate_innerwide",group="ghost_ring_assembly/rings/front_armor_tiles/oversize_replacement_plates")
+_front_oversize_plate_outerwide_proto = union([
+  ring_panel(55.05,58.88,-5.25,-0.55,front_y-0.190,0.086)
+    | unwrap()
+    | mat("assembly_front_oversize_plate_mid",color=(0.46,0.46,0.41),metallic=0.38,roughness=0.61)
+    | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim),
+  ring_panel(55.18,58.76,-0.82,5.25,front_y-0.245,0.072)
+    | mat("assembly_front_oversize_plate_dark",color=(0.32,0.33,0.29),metallic=0.44,roughness=0.60)
+    | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim)
+])
+assembly_front_oversize_plates_outerwide = inst(_front_oversize_plate_outerwide_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-208.00,0),
+       (0,-19.00,0),
+       (0,-318.00,0),
+       (0,-128.00,0),
+       (0,-101.00,0)],
+  name="assembly_front_oversize_plate_outerwide",group="ghost_ring_assembly/rings/front_armor_tiles/oversize_replacement_plates")
+_front_oversize_plate_fullheight_proto = union([
+  ring_panel(49.00,55.35,-2.05,2.05,front_y-0.232,0.095)
+    | unwrap()
+    | mat("assembly_front_oversize_plate_pale",color=(0.67,0.66,0.59),metallic=0.28,roughness=0.60)
+    | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim),
+  ring_panel(54.95,58.72,-1.78,2.05,front_y-0.270,0.085)
+    | mat("assembly_front_oversize_plate_pale_shadow",color=(0.55,0.54,0.48),metallic=0.34,roughness=0.61)
+    | mat("assembly_front_repair_plate_edge",color=(0.22,0.22,0.20),metallic=0.58,roughness=0.46,faces=rim)
+])
+assembly_front_oversize_plates_fullheight = inst(_front_oversize_plate_fullheight_proto,
+  at=[
+       (0,ring_y0,0),
+       (0,ring_y0+ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0),
+       (0,ring_y0+2*ring_spacing,0)],
+  rot=[
+       (0,-181.00,0),
+       (0,-229.00,0),
+       (0,-13.00,0),
+       (0,-309.00,0)],
+  name="assembly_front_oversize_plate_fullheight",group="ghost_ring_assembly/rings/front_armor_tiles/oversize_replacement_plates")
 # Sparse missing-plate witnesses. Dark recesses are inset just behind the raised
 # armor plane, then crossed by simple hoop/radial ribs. These are proxy exposed
 # understructure cavities, not final cutaway damage or production pressure-shell holes.

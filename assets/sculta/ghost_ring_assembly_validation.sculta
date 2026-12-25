@@ -6024,6 +6024,44 @@ assembly_outer_terrace_tangential_service_b = inst(_terrace_outer_tangential_ser
   rot=_hab_outer_terrace_rots_skip1,
   name="assembly_outer_terrace_tangential_service_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/tangential_service_relief")
 
+# Larger tangential terminal-wall inhabited bays. Terrace rows overlap internally along
+# the hoop direction, but their outermost terminal z-faces are exposed at open-arc ends.
+# These bays attach to those real terminal faces as connected recess/window/fin/canopy
+# assemblies; they are deliberately sparse rather than repeated on every row end.
+def terrace_terminal_endwall_bay(x,y,z,flip,scale,zdir) = union([
+  box(1.82*scale,1.02*scale,0.10,at=(x,y,z)) | mat("assembly_city_point_recess_dark",color=(0.040,0.048,0.044),metallic=0.34,roughness=0.54),
+  box(0.68*scale,0.38*scale,0.08,at=(x-0.36*scale,y+0.10*scale,z+zdir*0.065)) | mat("assembly_city_point_window_warm",color=(0.54,0.18,0.025),metallic=0.0,roughness=0.23,emissive=(0.50,0.085,0.004),emissive_strength=0.95),
+  box(0.46*scale,0.30*scale,0.08,at=(x+0.42*scale,y-0.18*scale,z+zdir*0.065)) | mat("assembly_city_point_window_ivory",color=(0.48,0.39,0.22),metallic=0.0,roughness=0.25,emissive=(0.40,0.27,0.075),emissive_strength=0.80),
+  box(0.10,1.10*scale,0.34,at=(x-0.80*scale,y,z+zdir*0.14)) | mat("assembly_hab_relief_dark",color=(0.075,0.082,0.074),metallic=0.46,roughness=0.50),
+  box(0.10,0.92*scale,0.34,at=(x+0.78*scale,y+0.02*scale,z+zdir*0.14)) | mat("assembly_hab_relief_ivory",color=(0.46,0.45,0.39),metallic=0.42,roughness=0.44),
+  box(1.58*scale,0.10,0.52,at=(x,y+0.48*scale,z+zdir*0.22)) | mat("assembly_hab_annex_cap_worn",color=(0.28,0.29,0.26),metallic=0.48,roughness=0.52),
+  box(0.46*scale,0.30*scale,0.38,at=(x+0.30*scale,y-0.48*scale,z+zdir*0.17)) | mat("assembly_hab_utility_worn",color=(0.24,0.25,0.22),metallic=0.52,roughness=0.50)
+])
+assembly_inner_terrace_terminal_bays_a = inst(terrace_terminal_endwall_bay(50.25,-2.02,-4.32,1,1.22,-1),
+  at=_hab_high_ats_skip0,
+  rot=_hab_inner_terrace_rots_skip0,
+  name="assembly_inner_terrace_terminal_bay_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_endwall_bays")
+assembly_inner_terrace_terminal_bays_b = inst(terrace_terminal_endwall_bay(50.08,0.70,4.06,-1,0.96,1),
+  at=_hab_high_ats_skip1,
+  rot=_hab_inner_terrace_rots_skip1,
+  name="assembly_inner_terrace_terminal_bay_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_endwall_bays")
+assembly_mid_terrace_terminal_bays_a = inst(terrace_terminal_endwall_bay(52.70,-1.08,-5.09,1,1.48,-1),
+  at=_hab_high_ats_skip0,
+  rot=_hab_mid_terrace_rots_skip0,
+  name="assembly_mid_terrace_terminal_bay_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_endwall_bays")
+assembly_mid_terrace_terminal_bays_b = inst(terrace_terminal_endwall_bay(53.35,0.64,5.93,-1,0.94,1),
+  at=_hab_high_ats_skip2,
+  rot=_hab_mid_terrace_rots_skip2,
+  name="assembly_mid_terrace_terminal_bay_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_endwall_bays")
+assembly_outer_terrace_terminal_bays_a = inst(terrace_terminal_endwall_bay(55.30,-1.42,-4.26,1,1.20,-1),
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_terrace_rots_skip0,
+  name="assembly_outer_terrace_terminal_bay_a",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_endwall_bays")
+assembly_outer_terrace_terminal_bays_b = inst(terrace_terminal_endwall_bay(55.18,0.98,4.28,-1,0.92,1),
+  at=_hab_high_ats_skip0,
+  rot=_hab_outer_terrace_rots_skip0,
+  name="assembly_outer_terrace_terminal_bay_b",group="ghost_ring_assembly/rings/open_habitat/architecture/terrace_rows/terminal_endwall_bays")
+
 _terrace_inner_terrace_window_proto = union([
   box(0.28,2.06,2.55,at=(49.13,-0.04,-2.55)) | mat("assembly_inner_terrace_facade_substrate_a",color=(0.135,0.148,0.128),metallic=0.38,roughness=0.58),
   box(0.28,2.30,2.85,at=(48.94,0.02,0.00)) | mat("assembly_inner_terrace_facade_substrate_b",color=(0.112,0.126,0.110),metallic=0.40,roughness=0.60),

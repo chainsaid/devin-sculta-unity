@@ -57,6 +57,7 @@ namespace DeepOrbitValidation
 
             CreateStarfieldBackdrop(root);
             CreateEarthBackdrop(root);
+            CreateDistantGhostFleet(root);
             SetupLighting(root, bounds);
             CreatePostVolume(root);
 
@@ -143,17 +144,103 @@ namespace DeepOrbitValidation
                 34f,
                 Path.Combine(outRoot, "ghost_ring_unity_tank_close.png"));
 
-            // Reference-01-like framing from the thick -Z spine bay with ochre ID band
+            // Reference-01-like framing from the thick -Z spine bay with stenciled GF-731 band
             // looking past all three receding rings toward the far tapering spire over Earth.
             RenderShot(
                 root,
                 "ghost_ring_unity_ref01_framing.png",
-                bounds.center + new Vector3(-92f, 26f, -158f),
-                bounds.center + new Vector3(4f, 0f, 18f),
+                bounds.center + new Vector3(-96f, 18f, -142f),
+                bounds.center + new Vector3(0f, -4f, 14f),
                 48f,
                 Path.Combine(outRoot, "ghost_ring_unity_ref01_framing.png"));
 
             AssetDatabase.SaveAssets();
+        }
+
+        private static void CreateDistantGhostFleet(GameObject root)
+        {
+            var fleetRoot = new GameObject("ghost ring validation distant fleet");
+            fleetRoot.transform.SetParent(root.transform, false);
+
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null)
+                lit = Shader.Find("Standard");
+            var mat = new Material(lit) { name = "distant ghost fleet matte hull" };
+            SetBaseColor(mat, new Color(0.58f, 0.61f, 0.66f, 1.0f));
+            SetFloatIfPresent(mat, "_Metallic", 0.18f);
+            SetFloatIfPresent(mat, "_Smoothness", 0.22f);
+
+            BuildDistantStation(fleetRoot.transform, "distant_sister_a",
+                new Vector3(-18f, 118f, 405f), Quaternion.Euler(8f, 32f, -6f), 0.28f, mat);
+            BuildDistantStation(fleetRoot.transform, "distant_sister_b",
+                new Vector3(-56f, 46f, 495f), Quaternion.Euler(-4f, 24f, 10f), 0.18f, mat);
+        }
+
+        private static void BuildDistantStation(
+            Transform parent,
+            string name,
+            Vector3 position,
+            Quaternion rotation,
+            float scale,
+            Material material)
+        {
+            var station = new GameObject(name);
+            station.transform.SetParent(parent, false);
+            station.transform.position = position;
+            station.transform.rotation = rotation;
+            station.transform.localScale = Vector3.one * scale;
+
+            // Slim tapered spine.
+            var spine = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            spine.name = name + "_spine";
+            spine.transform.SetParent(station.transform, false);
+            spine.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            spine.transform.localScale = new Vector3(9f, 112f, 9f);
+            StripColliderAndAssign(spine, material);
+
+            // Three habitat rings built from 12-segment rectangular bars + 4 radial spokes.
+            float[] ringZs = { -43.2f, 0f, 43.2f };
+            const int segs = 12;
+            const float radius = 54f;
+            float segLen = 2f * radius * Mathf.Tan(Mathf.PI / segs) * 1.03f;
+            for (int ri = 0; ri < ringZs.Length; ri++)
+            {
+                float rz = ringZs[ri];
+                for (int si = 0; si < segs; si++)
+                {
+                    float ang = si * (360f / segs);
+                    float rad = ang * Mathf.Deg2Rad;
+                    var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    bar.name = name + "_r" + ri + "_s" + si;
+                    bar.transform.SetParent(station.transform, false);
+                    bar.transform.localPosition = new Vector3(Mathf.Cos(rad) * radius, Mathf.Sin(rad) * radius, rz);
+                    bar.transform.localRotation = Quaternion.Euler(0f, 0f, ang);
+                    bar.transform.localScale = new Vector3(11f, segLen, 9f);
+                    StripColliderAndAssign(bar, material);
+                }
+                for (int sp = 0; sp < 4; sp++)
+                {
+                    float ang = 45f + sp * 90f;
+                    var spoke = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    spoke.name = name + "_r" + ri + "_sp" + sp;
+                    spoke.transform.SetParent(station.transform, false);
+                    spoke.transform.localPosition = new Vector3(0f, 0f, rz);
+                    spoke.transform.localRotation = Quaternion.Euler(0f, 0f, ang);
+                    spoke.transform.localScale = new Vector3(radius * 2f - 4f, 1.8f, 1.8f);
+                    StripColliderAndAssign(spoke, material);
+                }
+            }
+        }
+
+        private static void StripColliderAndAssign(GameObject go, Material material)
+        {
+            var col = go.GetComponent<Collider>();
+            if (col != null)
+                UnityEngine.Object.DestroyImmediate(col);
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
         }
 
         private static void CreateStarfieldBackdrop(GameObject root)
@@ -238,6 +325,7 @@ namespace DeepOrbitValidation
             var earth = new GameObject("ghost ring validation curved earth backdrop");
             earth.transform.SetParent(root.transform, false);
             earth.transform.position = new Vector3(0f, -685f, 0f);
+            // Keep UV poles at the distant +/-Z horizon so the visible orbital cap is distortion-free.
             earth.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             earth.transform.localScale = Vector3.one * 1200f;
             var earthFilter = earth.AddComponent<MeshFilter>();
@@ -259,10 +347,11 @@ namespace DeepOrbitValidation
                 earthMaterial.SetTexture("_BaseMap", earthTexture);
             if (earthMaterial.HasProperty("_MainTex"))
                 earthMaterial.SetTexture("_MainTex", earthTexture);
+            // 2:1 equirectangular map uses equal u/v scale for isotropic clouds near the equator.
             if (earthMaterial.HasProperty("_BaseMap_ST"))
-                earthMaterial.SetVector("_BaseMap_ST", new Vector4(4.0f, 2.2f, 0.12f, 0.16f));
+                earthMaterial.SetVector("_BaseMap_ST", new Vector4(2.8f, 2.8f, 0.18f, 0.22f));
             if (earthMaterial.HasProperty("_MainTex_ST"))
-                earthMaterial.SetVector("_MainTex_ST", new Vector4(4.0f, 2.2f, 0.12f, 0.16f));
+                earthMaterial.SetVector("_MainTex_ST", new Vector4(2.8f, 2.8f, 0.18f, 0.22f));
             earthRenderer.sharedMaterial = earthMaterial;
 
             // Inner Rayleigh horizon rim scatter (additive Back-culled shell just above surface).
@@ -522,6 +611,7 @@ namespace DeepOrbitValidation
             public ValidationProceduralAgingUtility.ProceduralWeatheringSet ArmorPrimary;
             public ValidationProceduralAgingUtility.ProceduralWeatheringSet ArmorPatch;
             public ValidationProceduralAgingUtility.ProceduralWeatheringSet SpineHull;
+            public ValidationProceduralAgingUtility.ProceduralWeatheringSet SpineIdBand;
             public Texture2D Tank;
             public Texture2D TankMr;
             public Texture2D Subtle;
@@ -532,6 +622,7 @@ namespace DeepOrbitValidation
         {
             public float UvScale;
             public bool UsePolarRingUv;
+            public bool UseSpineFlankUv;
             public Texture2D Albedo;
             public Texture2D MetallicRoughness;
             public Texture2D Normal;
@@ -549,6 +640,7 @@ namespace DeepOrbitValidation
                 ArmorPrimary = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation primary hull armor", 2311, 0.54f, 0.50f, 0.72f),
                 ArmorPatch = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation patch hull armor", 5179, 0.56f, 0.52f, 0.66f),
                 SpineHull = ValidationProceduralAgingUtility.CreateHullArmorWeatheringSet("ghost ring validation spine hull cladding", 7331, 0.56f, 0.48f, 0.68f),
+                SpineIdBand = ValidationProceduralAgingUtility.CreateSpineIdBandWeatheringSet("ghost ring validation spine gf731 band", 8641),
                 Tank = ValidationProceduralAgingUtility.CreateOxidizedMetalTexture("ghost ring validation oxidized tank grime", 4217, 0.30f),
                 TankMr = ValidationProceduralAgingUtility.CreateMetallicRoughnessTexture("ghost ring validation oxidized tank roughness", 4217, 0.20f),
                 Subtle = ValidationProceduralAgingUtility.CreateGrimeTexture("ghost ring validation subtle metal grime", 9173, 0.08f),
@@ -568,6 +660,7 @@ namespace DeepOrbitValidation
                 Material[] tuned = new Material[source.Length];
                 float rendererUvScale = 0f;
                 bool rendererUsePolarUv = false;
+                bool rendererUseSpineFlankUv = false;
                 bool rendererNeedsAgingMesh = false;
                 for (int i = 0; i < source.Length; i++)
                 {
@@ -593,6 +686,7 @@ namespace DeepOrbitValidation
                         rendererNeedsAgingMesh = true;
                         rendererUvScale = slotProfile.UvScale;
                         rendererUsePolarUv = slotProfile.UsePolarRingUv;
+                        rendererUseSpineFlankUv = slotProfile.UseSpineFlankUv;
                     }
                 }
                 renderer.sharedMaterials = tuned;
@@ -605,33 +699,48 @@ namespace DeepOrbitValidation
                         if (hasAuthoredUv)
                             authoredUvMeshes++;
                         // Authored Sculta UVs prove that the export path can carry TEXCOORD_0,
-                        // but their per-island texel density is inconsistent. Use metric polar
-                        // UVs on curved ring armor and planar world-scale UVs on spine/other
-                        // geometry, with tangents recalculated for tangent-space normal maps.
-                        int scaleKey = Mathf.RoundToInt(rendererUvScale * 1000f);
-                        string meshKey = filter.sharedMesh.GetEntityId() + ":" + scaleKey + ":" + (rendererUsePolarUv ? "P" : "F");
-                        if (!agedUvMeshes.TryGetValue(meshKey, out Mesh uvMesh))
+                        // but their per-island texel density is inconsistent. Use oriented flank
+                        // UVs on GF-731 marking panels, metric polar UVs on curved ring armor,
+                        // and planar world-scale UVs on spine/other geometry.
+                        string meshKey;
+                        if (rendererUseSpineFlankUv)
                         {
-                            uvMesh = rendererUsePolarUv
-                                ? ValidationProceduralAgingUtility.CreateRingPolarUvMesh(filter.sharedMesh, rendererUvScale)
-                                : ValidationProceduralAgingUtility.CreatePlanarUvMesh(filter.sharedMesh, rendererUvScale);
-                            agedUvMeshes[meshKey] = uvMesh;
+                            bool flip180 = renderer.transform.TransformDirection(Vector3.up).y < 0f;
+                            meshKey = filter.sharedMesh.GetEntityId() + ":" + (flip180 ? "S1" : "S0");
+                            if (!agedUvMeshes.TryGetValue(meshKey, out Mesh flankMesh))
+                            {
+                                flankMesh = ValidationProceduralAgingUtility.CreateSpineFlankStencilUvMesh(filter.sharedMesh, flip180);
+                                agedUvMeshes[meshKey] = flankMesh;
+                            }
+                            filter.sharedMesh = flankMesh;
                         }
-                        filter.sharedMesh = uvMesh;
+                        else
+                        {
+                            int scaleKey = Mathf.RoundToInt(rendererUvScale * 1000f);
+                            meshKey = filter.sharedMesh.GetEntityId() + ":" + scaleKey + ":" + (rendererUsePolarUv ? "P" : "F");
+                            if (!agedUvMeshes.TryGetValue(meshKey, out Mesh uvMesh))
+                            {
+                                uvMesh = rendererUsePolarUv
+                                    ? ValidationProceduralAgingUtility.CreateRingPolarUvMesh(filter.sharedMesh, rendererUvScale)
+                                    : ValidationProceduralAgingUtility.CreatePlanarUvMesh(filter.sharedMesh, rendererUvScale);
+                                agedUvMeshes[meshKey] = uvMesh;
+                            }
+                            filter.sharedMesh = uvMesh;
+                        }
                         agedMeshes++;
                         if (rendererUsePolarUv)
                             polarUvMeshes++;
                     }
                 }
             }
-            Debug.Log("GhostRingLookdev tuned renderers=" + renderers.Length + " slots=" + tunedSlots + " material variants=" + cache.Count + " aged meshes=" + agedMeshes + " polar uv meshes=" + polarUvMeshes + " authored uv source meshes=" + authoredUvMeshes + " (polar/planar weathering override)");
+            Debug.Log("GhostRingLookdev tuned renderers=" + renderers.Length + " slots=" + tunedSlots + " material variants=" + cache.Count + " aged meshes=" + agedMeshes + " polar uv meshes=" + polarUvMeshes + " authored uv source meshes=" + authoredUvMeshes + " (polar/planar/stencil override)");
         }
 
         private static void ApplyAgingTextureSet(Material material, AgingProfile profile, string key)
         {
-            float ox = StableHash01(key + "/ageox");
-            float oy = StableHash01(key + "/ageoy");
-            float tileScale = Mathf.Lerp(0.90f, 1.12f, StableHash01(key + "/agetile"));
+            float ox = profile.UseSpineFlankUv ? 0f : StableHash01(key + "/ageox");
+            float oy = profile.UseSpineFlankUv ? 0f : StableHash01(key + "/ageoy");
+            float tileScale = profile.UseSpineFlankUv ? 1f : Mathf.Lerp(0.90f, 1.12f, StableHash01(key + "/agetile"));
             Vector4 st = new Vector4(tileScale, tileScale, ox, oy);
             Vector2 scale = new Vector2(tileScale, tileScale);
             Vector2 offset = new Vector2(ox, oy);
@@ -745,14 +854,15 @@ namespace DeepOrbitValidation
             {
                 profile = new AgingProfile
                 {
-                    UvScale = 0.14f,
+                    UvScale = 1f,
                     UsePolarRingUv = false,
-                    Albedo = textures.SpineHull.Albedo,
-                    MetallicRoughness = textures.SpineHull.MetallicRoughness,
-                    Normal = textures.SpineHull.Normal,
-                    NormalScale = 0.44f,
-                    Occlusion = textures.SpineHull.Occlusion,
-                    OcclusionStrength = 0.52f
+                    UseSpineFlankUv = true,
+                    Albedo = textures.SpineIdBand.Albedo,
+                    MetallicRoughness = textures.SpineIdBand.MetallicRoughness,
+                    Normal = textures.SpineIdBand.Normal,
+                    NormalScale = 0.48f,
+                    Occlusion = textures.SpineIdBand.Occlusion,
+                    OcclusionStrength = 0.55f
                 };
                 return true;
             }
@@ -960,13 +1070,27 @@ namespace DeepOrbitValidation
             }
             else if (isSpineIdBand)
             {
+                // Preserve exact off-white border, hazard ochre band and black GF-731 stencil albedo.
+                tuned = Color.white;
+                SetFloatIfPresent(material, "_Metallic", 0.80f);
+                SetFloatIfPresent(material, "_Smoothness", 0.04f);
+            }
+            else if (n.Contains("open_scaffold_rail_ochre"))
+            {
                 tuned = new Color(
-                    Mathf.Clamp01(0.78f * valueJitter),
-                    Mathf.Clamp01(0.54f * valueJitter),
-                    Mathf.Clamp01(0.16f * valueJitter),
+                    Mathf.Clamp01(0.76f * valueJitter),
+                    Mathf.Clamp01(0.56f * valueJitter),
+                    Mathf.Clamp01(0.18f * valueJitter),
                     baseColor.a);
-                SetFloatIfPresent(material, "_Metallic", Mathf.Lerp(0.70f, 0.82f, hash));
-                SetFloatIfPresent(material, "_Smoothness", Mathf.Lerp(0.03f, 0.07f, 1f - hash));
+                SetFloatIfPresent(material, "_Metallic", 0.24f);
+                SetFloatIfPresent(material, "_Smoothness", 0.30f);
+            }
+            else if (n.Contains("open_scaffold_steel"))
+            {
+                float sv = Mathf.Lerp(0.32f, 0.42f, hash);
+                tuned = new Color(sv * 0.98f, sv, sv * 1.02f, baseColor.a);
+                SetFloatIfPresent(material, "_Metallic", 0.55f);
+                SetFloatIfPresent(material, "_Smoothness", 0.28f);
             }
             else if (isSpineCladding)
             {

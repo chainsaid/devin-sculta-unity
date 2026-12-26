@@ -39,6 +39,7 @@ namespace DeepOrbitValidation
             return copy;
         }
 
+
         public static Mesh CreateRingPolarUvMesh(Mesh source, float uvScale)
         {
             var copy = Object.Instantiate(source);
@@ -102,6 +103,335 @@ namespace DeepOrbitValidation
             copy.uv = uvs;
             copy.RecalculateTangents();
             return copy;
+        }
+
+        public static Mesh CreateSpineFlankStencilUvMesh(Mesh source, bool flip180)
+        {
+            var copy = Object.Instantiate(source);
+            copy.name = source.name + (flip180 ? " validation spine flank UV flip180" : " validation spine flank UV");
+            if (copy.normals == null || copy.normals.Length != copy.vertexCount)
+                copy.RecalculateNormals();
+            Vector3[] vertices = copy.vertices;
+            var uvs = new Vector2[vertices.Length];
+            if (vertices.Length == 0)
+            {
+                copy.uv = uvs;
+                return copy;
+            }
+
+            float minZ = float.PositiveInfinity;
+            float maxZ = float.NegativeInfinity;
+            float minY = float.PositiveInfinity;
+            float maxY = float.NegativeInfinity;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 p = vertices[i];
+                if (p.z < minZ) minZ = p.z;
+                if (p.z > maxZ) maxZ = p.z;
+                if (p.y < minY) minY = p.y;
+                if (p.y > maxY) maxY = p.y;
+            }
+
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 p = vertices[i];
+                float u = flip180
+                    ? Mathf.InverseLerp(minZ, maxZ, p.z)
+                    : 1f - Mathf.InverseLerp(minZ, maxZ, p.z);
+                float v = flip180
+                    ? 1f - Mathf.InverseLerp(minY, maxY, p.y)
+                    : Mathf.InverseLerp(minY, maxY, p.y);
+                uvs[i] = new Vector2(u, v);
+            }
+
+            copy.uv = uvs;
+            copy.RecalculateTangents();
+            return copy;
+        }
+
+        public static ProceduralWeatheringSet CreateSpineIdBandWeatheringSet(string namePrefix, int seed)
+        {
+            const int width = 1024;
+            const int height = 512;
+            var albedo = CreateClampTexture(namePrefix + " albedo", width, height, false);
+            var mr = CreateClampTexture(namePrefix + " mr", width, height, true);
+            var normal = CreateClampTexture(namePrefix + " normal", width, height, true);
+            var occlusion = CreateClampTexture(namePrefix + " ao", width, height, true);
+
+            var albedoPx = new Color32[width * height];
+            var mrPx = new Color32[width * height];
+            var normalPx = new Color32[width * height];
+            var aoPx = new Color32[width * height];
+            var heights = new float[width * height];
+
+            for (int y = 0; y < height; y++)
+            {
+                float v = y / (float)height;
+                for (int x = 0; x < width; x++)
+                {
+                    float u = x / (float)width;
+
+                    // Base: off-white hull trim borders, industrial hazard ochre band, thin dark pinstripes.
+                    float r = 0.80f;
+                    float g = 0.78f;
+                    float b = 0.72f;
+                    bool inBand = v >= 0.14f && v <= 0.86f;
+                    bool inPin = (v >= 0.14f && v <= 0.165f) || (v >= 0.835f && v <= 0.86f);
+                    if (inBand)
+                    {
+                        r = 0.84f;
+                        g = 0.58f;
+                        b = 0.16f;
+                    }
+                    if (inPin)
+                    {
+                        r = 0.14f;
+                        g = 0.13f;
+                        b = 0.12f;
+                    }
+
+                    // Stenciled black painted hazard warning triangle + GF-731 block lettering.
+                    float stencilMask = SampleGf731StencilMask(u, v);
+                    if (stencilMask > 0.001f)
+                    {
+                        r = Mathf.Lerp(r, 0.09f, stencilMask);
+                        g = Mathf.Lerp(g, 0.088f, stencilMask);
+                        b = Mathf.Lerp(b, 0.085f, stencilMask);
+                    }
+
+                    // Panel seams & rivets running across paint and stencil alike.
+                    float duSeam = Mathf.Min(Mathf.Abs(u - 0.34f), Mathf.Abs(u - 0.68f));
+                    float dvSeam = Mathf.Min(Mathf.Abs(v - 0.14f), Mathf.Abs(v - 0.86f));
+                    float seamDist = Mathf.Min(duSeam, dvSeam);
+                    float seamGroove = 1f - SmoothRange(0.0014f, 0.0038f, seamDist);
+                    float seamHalo = 1f - SmoothRange(0.002f, 0.024f, seamDist);
+
+                    float rivetBandU = 1f - SmoothRange(0.0014f, 0.0032f, Mathf.Abs(duSeam - 0.010f));
+                    float rivetDotV = 1f - SmoothRange(0.06f, 0.16f, WrappedDist01(Mathf.Repeat(v * 14f, 1f), 0.5f));
+                    float rivetBandV = 1f - SmoothRange(0.0014f, 0.0032f, Mathf.Abs(dvSeam - 0.018f));
+                    float rivetDotU = 1f - SmoothRange(0.06f, 0.16f, WrappedDist01(Mathf.Repeat(u * 26f, 1f), 0.5f));
+                    float rivetMask = Mathf.Clamp01(Mathf.Max(rivetBandU * rivetDotV, rivetBandV * rivetDotU));
+
+                    // Domain-warped orbital grime streaks, rust runoff & paint chips over band + stencil.
+                    float warpU = (Fbm01(u, v, seed + 101) - 0.5f) * 0.08f;
+                    float warpV = (Fbm01(u, v, seed + 149) - 0.5f) * 0.08f;
+                    float wu = u + warpU;
+                    float wv = v + warpV;
+
+                    float macroRaw = FbmLow01(wu, wv, seed) * 0.60f + Fbm01(wu, wv, seed + 13) * 0.40f;
+                    float macro = SmoothRange(0.45f, 0.72f, macroRaw);
+                    float streakRaw = TileableNoise(wu * 28f, wv * 4f, 28, 4, seed + 31) * 0.65f +
+                        TileableNoise(wu * 48f, wv * 8f, 48, 8, seed + 53) * 0.35f;
+                    float streak = SmoothRange(0.52f, 0.76f, streakRaw) *
+                        Mathf.Clamp01(SmoothRange(0.40f, 0.68f, macroRaw) * 0.80f + seamHalo * 0.60f);
+
+                    float chipNoise = TileableNoise(wu * 36f, wv * 18f, 36, 18, seed + 83) * 0.55f +
+                        TileableNoise(wu * 72f, wv * 36f, 72, 36, seed + 97) * 0.45f;
+                    float chipMask = SmoothRange(0.50f, 0.74f, chipNoise * (seamHalo * 0.85f + macro * 0.30f + stencilMask * 0.35f));
+
+                    float soot = Mathf.Clamp01((macro * 0.44f + streak * 0.78f + seamHalo * 0.30f) * 0.62f);
+                    float rust = Mathf.Clamp01((streak * 0.85f + seamHalo * 0.45f + rivetMask * 0.40f) *
+                        Mathf.Lerp(0.30f, 1.0f, macro) * 0.48f);
+
+                    r = Mathf.Lerp(r, 0.22f, soot * 0.78f);
+                    g = Mathf.Lerp(g, 0.21f, soot * 0.78f);
+                    b = Mathf.Lerp(b, 0.20f, soot * 0.78f);
+
+                    r = Mathf.Lerp(r, 0.48f, rust * 0.68f);
+                    g = Mathf.Lerp(g, 0.26f, rust * 0.68f);
+                    b = Mathf.Lerp(b, 0.13f, rust * 0.68f);
+
+                    float seamDarken = Mathf.Clamp01(seamGroove * 0.66f + rivetMask * 0.28f);
+                    r = Mathf.Lerp(r, 0.14f, seamDarken);
+                    g = Mathf.Lerp(g, 0.14f, seamDarken);
+                    b = Mathf.Lerp(b, 0.13f, seamDarken);
+
+                    // Chipped bare steel wearing through ochre paint and black stencil.
+                    r = Mathf.Lerp(r, 0.48f, chipMask * 0.74f);
+                    g = Mathf.Lerp(g, 0.49f, chipMask * 0.74f);
+                    b = Mathf.Lerp(b, 0.51f, chipMask * 0.74f);
+
+                    float microPit = TileableNoise(u * 96f, v * 48f, 96, 48, seed + 229);
+                    float microShade = Mathf.Lerp(0.96f, 1.02f, microPit);
+                    int idx = y * width + x;
+                    albedoPx[idx] = new Color32(
+                        ToByte(Mathf.Clamp01(r * microShade)),
+                        ToByte(Mathf.Clamp01(g * microShade)),
+                        ToByte(Mathf.Clamp01(b * microShade)),
+                        255);
+
+                    float roughness = Mathf.Lerp(Mathf.Lerp(0.66f, 0.76f, microPit), 0.93f, Mathf.Clamp01(soot + rust));
+                    roughness = Mathf.Lerp(roughness, 0.36f, chipMask);
+                    float metallic = Mathf.Lerp(0.10f, 0.03f, Mathf.Clamp01(soot + rust + stencilMask * 0.4f));
+                    metallic = Mathf.Lerp(metallic, 0.86f, chipMask);
+                    mrPx[idx] = new Color32(255, ToByte(roughness), ToByte(metallic), 255);
+
+                    byte aoB = ToByte(Mathf.Clamp01(1f - seamGroove * 0.42f - seamHalo * 0.10f - rivetMask * 0.16f - soot * 0.12f));
+                    aoPx[idx] = new Color32(aoB, aoB, aoB, 255);
+
+                    heights[idx] = -seamGroove * 0.58f - rivetMask * 0.28f - chipMask * 0.20f - microPit * 0.012f;
+                }
+            }
+
+            const float slopeScale = 1.6f;
+            for (int y = 0; y < height; y++)
+            {
+                int ym = Mathf.Max(0, y - 1);
+                int yp = Mathf.Min(height - 1, y + 1);
+                for (int x = 0; x < width; x++)
+                {
+                    int xm = Mathf.Max(0, x - 1);
+                    int xp = Mathf.Min(width - 1, x + 1);
+                    float dhdu = (heights[y * width + xp] - heights[y * width + xm]) * slopeScale;
+                    float dhdv = (heights[yp * width + x] - heights[ym * width + x]) * slopeScale;
+                    Vector3 n = new Vector3(-dhdu, -dhdv, 1.0f).normalized;
+                    normalPx[y * width + x] = new Color32(
+                        ToByte(n.x * 0.5f + 0.5f),
+                        ToByte(n.y * 0.5f + 0.5f),
+                        ToByte(n.z * 0.5f + 0.5f),
+                        255);
+                }
+            }
+
+            albedo.SetPixels32(albedoPx);
+            albedo.Apply(true, false);
+            mr.SetPixels32(mrPx);
+            mr.Apply(true, false);
+            normal.SetPixels32(normalPx);
+            normal.Apply(true, false);
+            occlusion.SetPixels32(aoPx);
+            occlusion.Apply(true, false);
+
+            return new ProceduralWeatheringSet
+            {
+                Albedo = albedo,
+                MetallicRoughness = mr,
+                Normal = normal,
+                Occlusion = occlusion
+            };
+        }
+
+        private static Texture2D CreateClampTexture(string name, int width, int height, bool linear)
+        {
+            return new Texture2D(width, height, TextureFormat.RGBA32, true, linear)
+            {
+                name = name,
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                anisoLevel = 8
+            };
+        }
+
+        private static float SampleGf731StencilMask(float u, float v)
+        {
+            float m = 0f;
+
+            // Left hazard warning triangle outline + exclamation mark (u in [0.10, 0.23], v in [0.27, 0.73]).
+            float triCx = 0.165f;
+            float triBot = 0.27f;
+            float triTop = 0.73f;
+            float triHalfW = 0.065f;
+            float dEdge = Mathf.Min(
+                SegmentDist(u, v, triCx - triHalfW, triBot, triCx + triHalfW, triBot, 2.0f),
+                Mathf.Min(
+                    SegmentDist(u, v, triCx - triHalfW, triBot, triCx, triTop, 2.0f),
+                    SegmentDist(u, v, triCx + triHalfW, triBot, triCx, triTop, 2.0f)));
+            m = Mathf.Max(m, 1f - SmoothRange(0.011f, 0.015f, dEdge));
+            // Exclamation stem and dot inside triangle.
+            if (RectHit(u, v, triCx - 0.008f, triCx + 0.008f, 0.43f, 0.59f)) m = 1f;
+            if (RectHit(u, v, triCx - 0.009f, triCx + 0.009f, 0.32f, 0.38f)) m = 1f;
+
+            // Industrial block-stencil "GF-731" across u in [0.28, 0.86], v in [0.28, 0.72].
+            const float vy0 = 0.28f;
+            const float vy1 = 0.72f;
+            const float vmid = 0.50f;
+            const float su = 0.017f;
+            const float sv = 0.062f;
+
+            // 'G' : [0.28, 0.375]
+            m = Mathf.Max(m, StencilG(u, v, 0.28f, 0.375f, vy0, vy1, vmid, su, sv));
+            // 'F' : [0.40, 0.485]
+            m = Mathf.Max(m, StencilF(u, v, 0.40f, 0.485f, vy0, vy1, vmid, su, sv));
+            // '-' : [0.505, 0.555]
+            if (RectHit(u, v, 0.505f, 0.555f, vmid - sv * 0.55f, vmid + sv * 0.55f)) m = 1f;
+            // '7' : [0.575, 0.665]
+            m = Mathf.Max(m, Stencil7(u, v, 0.575f, 0.665f, vy0, vy1, su, sv));
+            // '3' : [0.69, 0.78]
+            m = Mathf.Max(m, Stencil3(u, v, 0.69f, 0.78f, vy0, vy1, vmid, su, sv));
+            // '1' : [0.805, 0.86]
+            m = Mathf.Max(m, Stencil1(u, v, 0.805f, 0.86f, vy0, vy1, su, sv));
+
+            // Small right-edge service bar accents [0.885, 0.935].
+            if (RectHit(u, v, 0.885f, 0.935f, 0.61f, 0.66f)) m = 1f;
+            if (RectHit(u, v, 0.885f, 0.920f, 0.51f, 0.56f)) m = 1f;
+            if (RectHit(u, v, 0.885f, 0.935f, 0.33f, 0.43f)) m = 1f;
+
+            return Mathf.Clamp01(m);
+        }
+
+        private static bool RectHit(float u, float v, float u0, float u1, float v0, float v1)
+        {
+            return u >= u0 && u <= u1 && v >= v0 && v <= v1;
+        }
+
+        private static float SegmentDist(float u, float v, float ax, float ay, float bx, float by, float xAspect)
+        {
+            float px = u * xAspect;
+            float py = v;
+            float x0 = ax * xAspect;
+            float y0 = ay;
+            float x1 = bx * xAspect;
+            float y1 = by;
+            float vx = x1 - x0;
+            float vy = y1 - y0;
+            float lenSq = Mathf.Max(vx * vx + vy * vy, 1e-6f);
+            float t = Mathf.Clamp01(((px - x0) * vx + (py - y0) * vy) / lenSq);
+            float dx = px - (x0 + vx * t);
+            float dy = py - (y0 + vy * t);
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
+        private static float StencilG(float u, float v, float x0, float x1, float y0, float y1, float ym, float su, float sv)
+        {
+            if (RectHit(u, v, x0, x0 + su, y0, y1)) return 1f;
+            if (RectHit(u, v, x0, x1, y1 - sv, y1)) return 1f;
+            if (RectHit(u, v, x0, x1, y0, y0 + sv)) return 1f;
+            if (RectHit(u, v, x1 - su, x1, y0, ym + sv * 0.2f)) return 1f;
+            if (RectHit(u, v, (x0 + x1) * 0.48f, x1, ym - sv * 0.4f, ym + sv * 0.5f)) return 1f;
+            return 0f;
+        }
+
+        private static float StencilF(float u, float v, float x0, float x1, float y0, float y1, float ym, float su, float sv)
+        {
+            if (RectHit(u, v, x0, x0 + su, y0, y1)) return 1f;
+            if (RectHit(u, v, x0, x1, y1 - sv, y1)) return 1f;
+            if (RectHit(u, v, x0, x1 - su * 0.6f, ym - sv * 0.5f, ym + sv * 0.5f)) return 1f;
+            return 0f;
+        }
+
+        private static float Stencil7(float u, float v, float x0, float x1, float y0, float y1, float su, float sv)
+        {
+            if (RectHit(u, v, x0, x1, y1 - sv, y1)) return 1f;
+            float d = SegmentDist(u, v, x0 + su * 1.1f, y0 + sv * 0.2f, x1 - su * 0.5f, y1 - sv * 0.4f, 2.0f);
+            return 1f - SmoothRange(0.015f, 0.019f, d);
+        }
+
+        private static float Stencil3(float u, float v, float x0, float x1, float y0, float y1, float ym, float su, float sv)
+        {
+            if (RectHit(u, v, x0, x1, y1 - sv, y1)) return 1f;
+            if (RectHit(u, v, x0 + su * 0.6f, x1, ym - sv * 0.5f, ym + sv * 0.5f)) return 1f;
+            if (RectHit(u, v, x0, x1, y0, y0 + sv)) return 1f;
+            if (RectHit(u, v, x1 - su, x1, y0, y1)) return 1f;
+            return 0f;
+        }
+
+        private static float Stencil1(float u, float v, float x0, float x1, float y0, float y1, float su, float sv)
+        {
+            float cx = (x0 + x1) * 0.52f;
+            if (RectHit(u, v, cx - su * 0.52f, cx + su * 0.52f, y0, y1)) return 1f;
+            if (RectHit(u, v, x0, cx, y1 - sv * 1.3f, y1 - sv * 0.25f)) return 1f;
+            if (RectHit(u, v, x0, x1, y0, y0 + sv * 0.85f)) return 1f;
+            return 0f;
         }
 
         public static ProceduralWeatheringSet CreateHullArmorWeatheringSet(
@@ -600,15 +930,15 @@ namespace DeepOrbitValidation
                     float oceanVar = Fbm01(u + warpU * 0.25f, v + warpV * 0.25f, 4013);
                     float latitudeShade = Mathf.Lerp(0.84f, 1.08f, Mathf.Clamp01(1.0f - Mathf.Abs(v - 0.48f) * 1.30f));
 
-                    Color oceanDeep = new Color(0.016f, 0.115f, 0.360f, 1f);
-                    Color oceanMid = new Color(0.035f, 0.270f, 0.580f, 1f);
-                    Color shoalCyan = new Color(0.055f, 0.470f, 0.660f, 1f);
+                    Color oceanDeep = new Color(0.012f, 0.095f, 0.340f, 1f);
+                    Color oceanMid = new Color(0.030f, 0.250f, 0.560f, 1f);
+                    Color shoalCyan = new Color(0.050f, 0.540f, 0.720f, 1f);
                     Color landGreen = new Color(0.140f, 0.230f, 0.170f, 1f);
                     Color landArid = new Color(0.360f, 0.320f, 0.230f, 1f);
 
                     Color surface = Color.Lerp(oceanDeep, oceanMid, SmoothRange(0.26f, 0.72f, oceanVar));
-                    float shoalMask = SmoothRange(0.53f, 0.67f, continentNoise) * (1f - SmoothRange(0.67f, 0.74f, continentNoise));
-                    surface = Color.Lerp(surface, shoalCyan, shoalMask * 0.90f);
+                    float shoalMask = SmoothRange(0.51f, 0.66f, continentNoise) * (1f - SmoothRange(0.66f, 0.74f, continentNoise));
+                    surface = Color.Lerp(surface, shoalCyan, shoalMask * 0.92f);
 
                     float landMask = SmoothRange(0.66f, 0.71f, continentNoise);
                     float aridMix = SmoothRange(0.38f, 0.72f, Fbm01(u * 2f + warpU * 0.2f, v * 2f + warpV * 0.2f, 5209));
@@ -616,23 +946,29 @@ namespace DeepOrbitValidation
                     surface = Color.Lerp(surface, landColor, landMask * 0.90f);
                     surface *= latitudeShade;
 
-                    // Multi-octave cumulus & swirling cyclone cloud deck with crisp orbital edges.
+                    // Multi-octave billowed broken cumulus & swirling cyclone cloud bands.
+                    float ridge32 = 1f - Mathf.Abs(2f * TileableNoise(cu * 32f + warpU * 3f, cv * 32f + warpV * 3f, 32, 32, 8114) - 1f);
+                    float ridge64 = 1f - Mathf.Abs(2f * TileableNoise(cu * 64f, cv * 64f, 64, 64, 8115) - 1f);
+                    float puff128 = 1f - Mathf.Abs(2f * TileableNoise(cu * 128f, cv * 128f, 128, 128, 8116) - 1f);
+                    float puff256 = TileableNoise(cu * 256f, cv * 256f, 256, 256, 8117);
+
                     float cloudBase =
                         TileableNoise(cu * 4f, cv * 4f, 4, 4, 8111) * 0.16f +
                         TileableNoise(cu * 8f, cv * 8f, 8, 8, 8112) * 0.18f +
                         TileableNoise(cu * 16f, cv * 16f, 16, 16, 8113) * 0.20f +
-                        TileableNoise(cu * 32f, cv * 32f, 32, 32, 8114) * 0.18f +
-                        TileableNoise(cu * 64f, cv * 64f, 64, 64, 8115) * 0.14f +
-                        TileableNoise(cu * 128f, cv * 128f, 128, 128, 8116) * 0.09f +
-                        TileableNoise(cu * 256f, cv * 256f, 256, 256, 8117) * 0.05f;
+                        ridge32 * 0.18f +
+                        ridge64 * 0.14f +
+                        puff128 * 0.09f +
+                        puff256 * 0.05f;
                     float cloudBand = TileableNoise(cu * 5f, cv * 10f, 5, 10, 8827);
-                    float cloudBillow = TileableNoise(cu * 36f + warpU * 4f, cv * 72f + warpV * 4f, 36, 72, 9101);
-                    float cloudWisp = TileableNoise(cu * 112f, cv * 160f, 112, 160, 9287);
+                    float cloudBillow = TileableNoise(cu * 40f + warpU * 4f, cv * 80f + warpV * 4f, 40, 80, 9101);
+                    float cloudWisp = TileableNoise(cu * 128f, cv * 192f, 128, 192, 9287);
 
-                    float cloudDensity = cloudBase * 0.80f + cloudBand * 0.20f + spiralBoost * 0.85f;
-                    float cloudMask = SmoothRange(0.555f, 0.705f, cloudDensity);
-                    cloudMask = Mathf.Clamp01(cloudMask + (cloudBillow - 0.5f) * 0.44f * SmoothRange(0.05f, 0.60f, cloudMask) + (cloudWisp - 0.5f) * 0.28f * SmoothRange(0.05f, 0.55f, cloudMask));
-                    cloudMask = SmoothRange(0.20f, 0.70f, cloudMask);
+                    float cloudDensity = cloudBase * 0.80f + cloudBand * 0.20f + spiralBoost * 0.80f;
+                    float cloudMask = SmoothRange(0.565f, 0.725f, cloudDensity);
+                    float breakup = (cloudBillow - 0.5f) * 0.48f + (cloudWisp - 0.5f) * 0.34f;
+                    cloudMask = Mathf.Clamp01(cloudMask + breakup * SmoothRange(0.04f, 0.58f, cloudMask));
+                    cloudMask = SmoothRange(0.22f, 0.72f, cloudMask);
 
                     // Subtle cloud cast shadow on underlying ocean/land for crisp orbital relief.
                     float shadowSample = TileableNoise((cu + 0.008f) * 8f, (cv - 0.006f) * 8f, 8, 8, 8112) * 0.6f +

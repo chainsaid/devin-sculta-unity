@@ -108,6 +108,7 @@ Completed locally:
 98. Reference-04 fifth-phase shared production EVA left-hand staging, grip integration, legacy-hand removal and 42 mm pull-handle sleeve adaptation: `production/scene04-review-005.md`.
 99. Reference-06 cryogenic archive, tactical flashlight and shared right-hand placement. See `production/scene06-review-001.md` through `production/scene06-review-005.md`.
 100. Unity validation/lookdev shared component refactor (`ReferenceShot.cs`, `ReferenceLookdev.cs`, `BoxProjection.cs`, `ValidationSurface.cs`, `run_reference_same_angle.sh`, and `ValidationUtility.cs` extensions; net `-1,325` lines across `tools/unity-validation/`, dead legacy glove/wrist map cleanup in Scenes `03`/`04`/`06`, `(Mesh, scale)`-keyed local UV cache fix, pixel-verified across all 7 runners and `218` screenshots with max mean RGB diff `0.00659/255` and zero compiler errors/warnings): `production/unity-refactor-001.md`.
+101. Combined `main` (`85d281d`) macOS Unity `6000.6.0f1` 7-runner serial validation, data-core cartridge/lock/plunger articulation & 42 mm pull-handle sleeve audit, `67/67` strict Sculta check, `check_eva_grip.py`, and Python suite (`37` passed, `9` skipped without Embree): `production/main-unity-validation-2026-12-26.md`.
 
 ## Scene integration on 2026-12-26
 
@@ -364,3 +365,4 @@ the seated camera/cockpit pair closer to improve aperture dominance and
 station silhouette continuity. Fixed inspection camera and masters retained.
 
 Combined main integration and fresh native validation: `production/integration-review-2026-12-26.md`.
+Fresh combined `main` (`85d281d`) Unity `6000.6.0f1` 7-runner serial validation and data-core articulation audit: `production/main-unity-validation-2026-12-26.md`.

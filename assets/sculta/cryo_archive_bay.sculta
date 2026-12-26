@@ -203,6 +203,22 @@ wall_feeders = inst(_wall_feeder,
       ( 2.52, -0.58, 1.32), ( 2.52, 0.58, 1.32)],
   name="wall_feeder_pipe", group="bay/overhead_pipes")
 
+# Overhead diagonal cross-brace feeder pipes & collars to enrich dark vault silhouette.
+_cross_branch = cyl(0.036, 1.56, segs=12, axis=x)
+  | mat("archive_pipe_dark", color=pipe_dark, metallic=0.58, roughness=0.46)
+overhead_cross_pipes = inst(_cross_branch,
+  at=[(-1.05, -0.45, 3.68), (1.05, 0.45, 3.68)],
+  rot=[(0, 12, 24), (0, -12, -24)],
+  name="overhead_cross_branch", group="bay/overhead_pipes")
+
+_med_clamp = pipe(0.064, 0.048, 0.042, segs=16)
+  | rot(90, 0, 0)
+  | mat("archive_rib_steel", color=rib_steel, metallic=0.80, roughness=0.36)
+overhead_med_clamps = inst(_med_clamp,
+  at=[(-1.34, -0.55, 3.52), (-1.34, 0.55, 3.52),
+      ( 1.34, -0.55, 3.52), ( 1.34, 0.55, 3.52)],
+  name="overhead_med_clamp", group="bay/overhead_pipes")
+
 # -----------------------------------------------------------------------------
 # 4. RECESSED LOUVERED COOL CEILING LIGHT FIXTURES
 # -----------------------------------------------------------------------------

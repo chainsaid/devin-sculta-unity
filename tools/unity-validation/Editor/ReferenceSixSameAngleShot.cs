@@ -25,6 +25,8 @@ namespace DeepOrbitValidation
         private const float FirstPodZ = 1.95f;
         private const int PodsPerSide = 9;
 
+        private const string BeamShaderAssetPath = "Assets/ValidationContent/Shaders/DeepOrbitVolumetricBeam.shader";
+
         public static void RenderReferenceSixSameAngle()
         {
             int exitCode = 0;
@@ -54,14 +56,17 @@ namespace DeepOrbitValidation
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var root = new GameObject("Reference06SameAngleRoot");
 
-            // Ultra-low-key cold archive atmosphere matching references/06-Cryogenic-Archive.png.
+            // Compile custom URP Fresnel volumetric beam shader into disposable validation project.
+            Shader beamShader = EnsureVolumetricBeamShader();
+
+            // Deep brooding industrial atmosphere matching references/06-Cryogenic-Archive.png.
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.007f, 0.011f, 0.016f, 1.0f);
+            RenderSettings.ambientLight = new Color(0.011f, 0.013f, 0.016f, 1.0f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.008f, 0.012f, 0.018f, 1.0f);
-            RenderSettings.fogDensity = 0.036f;
+            RenderSettings.fogColor = new Color(0.010f, 0.012f, 0.015f, 1.0f);
+            RenderSettings.fogDensity = 0.038f;
 
             // Load Scene 06 & reused authoritative prefabs.
             var bayPrefab = LoadPrefab("cryo_archive_bay");
@@ -74,18 +79,20 @@ namespace DeepOrbitValidation
             var pressureDoorPrefab = LoadPrefab("airlock_pressure_door");
             var wayfindingPrefab = LoadPrefab("gf731_wayfinding_kit");
 
-            // Shared procedural PBR textures & materials.
+            // Shared procedural PBR materials (Pass 6 upgraded).
             var wetFloorMat = BuildWetFloorMaterial();
-            var darkSteelMat = BuildWeatheredMetalMaterial("archive_dark_steel_pbr", new Color(0.075f, 0.084f, 0.090f), 0.72f, 0.34f, 1101, 0.32f);
-            var midSteelMat = BuildWeatheredMetalMaterial("archive_mid_steel_pbr", new Color(0.145f, 0.160f, 0.168f), 0.78f, 0.42f, 2203, 0.28f);
-            var curbYellowMat = BuildWeatheredPaintMaterial("archive_curb_yellow_pbr", new Color(0.48f, 0.32f, 0.06f), 0.08f, 0.38f, 3307, 0.42f);
-            var quiltMat = BuildQuiltedCushionMaterial("hero_quilt_cushion_pbr", new Color(0.78f, 0.81f, 0.84f), 4409);
-            var pillowMat = BuildQuiltedCushionMaterial("hero_pillow_cushion_pbr", new Color(0.80f, 0.83f, 0.86f), 4421);
+            var darkSteelMat = BuildWeatheredMetalMaterial("archive_dark_steel_pbr", new Color(0.072f, 0.076f, 0.078f), 0.72f, 0.34f, 1101, 0.38f, 0.24f);
+            var midSteelMat = BuildWeatheredMetalMaterial("archive_mid_steel_pbr", new Color(0.140f, 0.146f, 0.148f), 0.76f, 0.40f, 2203, 0.34f, 0.28f);
+            var curbYellowMat = BuildWeatheredPaintMaterial("archive_curb_yellow_pbr", new Color(0.46f, 0.31f, 0.06f), 0.08f, 0.36f, 3307, 0.46f, 0.22f);
+            var quiltMat = BuildQuiltedCushionMaterial("hero_quilt_cushion_pbr", new Color(0.76f, 0.79f, 0.82f), 4409);
             var frostGlassHeroMat = BuildFrostedCanopyGlassMaterial(true);
             var frostGlassClosedMat = BuildFrostedCanopyGlassMaterial(false);
-            var frostCrustMat = BuildFrostCrustMaterial();
+            var frostCrustMat = BuildFrostCrustMaterial("archive_frost_crust_pbr", false);
+            var frostRimPbrMat = BuildFrostCrustMaterial("archive_frost_rim_encrusted_pbr", true);
+            var icicleMat = BuildIcicleMaterial();
             var hoseMat = BuildCorrugatedHoseMaterial();
             var cableMat = BuildWetCableMaterial();
+            var strapMat = BuildWeatheredPaintMaterial("hero_restraint_strap_pbr", new Color(0.46f, 0.44f, 0.40f), 0.02f, 0.16f, 4463, 0.36f, 0.12f);
 
             // -----------------------------------------------------------------
             // 1. ARCHIVE HALL BAYS + REAR BULKHEAD CAP
@@ -109,28 +116,29 @@ namespace DeepOrbitValidation
             rearCap.GetComponent<MeshRenderer>().sharedMaterial = darkSteelMat;
 
             // -----------------------------------------------------------------
-            // 2. ENDWALL + OPEN DOOR LEAF + REUSED WARM RECEDING CORRIDOR
+            // 2. ENDWALL + OPEN DOOR LEAF + EXTENDED 8-BAY WARM CORRIDOR
             // -----------------------------------------------------------------
             var endwall = UnityEngine.Object.Instantiate(endwallPrefab, new Vector3(0f, 0f, EndwallZ), Quaternion.Euler(0f, 180f, 0f), hallRoot.transform);
             endwall.name = "cryo_archive_endwall";
-            ApplyEndwallMaterialsAndOpenDoor(endwall, darkSteelMat, midSteelMat, curbYellowMat, 78f);
+            ApplyEndwallMaterialsAndOpenDoor(endwall, darkSteelMat, midSteelMat, 78f);
 
             // Reused CRYO compartment sign cleanly mounted on left pier well clear of doorway frame.
             var cryoSign = UnityEngine.Object.Instantiate(wayfindingPrefab, new Vector3(-2.35f, 2.02f, EndwallZ - 0.30f), Quaternion.Euler(0f, 180f, 0f), hallRoot.transform);
             cryoSign.name = "reused_cryo_wayfinding_sign";
             KeepOnlyNamedBranch(cryoSign.transform, "compartment_cryo");
 
-            // Reused airlock_corridor_module chain behind the open doorway (deep warm amber perspective).
+            // Extended 8-module warm receding corridor so far handwheel doesn't block perspective depth.
             var corridorRoot = new GameObject("WarmBeyondCorridor");
             corridorRoot.transform.SetParent(root.transform, false);
-            for (int c = 0; c < 6; c++)
+            const int corridorModules = 8;
+            for (int c = 0; c < corridorModules; c++)
             {
                 float cz = EndwallZ + 0.72f + c * 1.20f;
                 var mod = UnityEngine.Object.Instantiate(corridorPrefab, new Vector3(0f, -0.04f, cz), Quaternion.identity, corridorRoot.transform);
                 mod.name = "reused_corridor_mod_" + c;
-                TuneWarmCorridorMaterials(mod);
+                TuneWarmCorridorMaterials(mod, false);
             }
-            var backDoor = UnityEngine.Object.Instantiate(pressureDoorPrefab, new Vector3(0f, -0.04f, EndwallZ + 0.72f + 6 * 1.20f - 0.56f), Quaternion.identity, corridorRoot.transform);
+            var backDoor = UnityEngine.Object.Instantiate(pressureDoorPrefab, new Vector3(0f, -0.04f, EndwallZ + 0.72f + corridorModules * 1.20f - 0.56f), Quaternion.identity, corridorRoot.transform);
             backDoor.name = "reused_far_pressure_door";
             TuneWarmCorridorMaterials(backDoor, true);
 
@@ -159,8 +167,8 @@ namespace DeepOrbitValidation
                     leftId,
                     isHero,
                     quiltMat,
-                    pillowMat,
                     isHero ? frostGlassHeroMat : frostGlassClosedMat,
+                    frostRimPbrMat,
                     frostCrustMat,
                     i);
 
@@ -176,59 +184,57 @@ namespace DeepOrbitValidation
                     rightId,
                     false,
                     quiltMat,
-                    pillowMat,
                     frostGlassClosedMat,
+                    frostRimPbrMat,
                     frostCrustMat,
                     i + 100);
             }
 
             // -----------------------------------------------------------------
-            // 4. HERO CA-734 MESH-ATTACHED FROST, ICICLES, PLUGS, CABLES, HOSES
+            // 4. HERO CA-734 THICK RIM FROST, 140 ICICLES, STRAPS, 0-CLIP UMBILICALS & HOSES
             // -----------------------------------------------------------------
             if (heroPod != null)
             {
-                BuildHeroPodFrostAndIcicles(heroPod.transform, frostCrustMat);
+                BuildHeroPodFrostAndIcicles(heroPod.transform, frostCrustMat, icicleMat);
+                BuildHeroRestraintStraps(heroPod.transform, strapMat);
                 BuildHeroPodUmbilicals(heroPod.transform, plugPrefab, cableMat);
                 BuildHeroFloorCoolantHoses(root.transform, heroPod.transform, plugPrefab, hoseMat, midSteelMat);
                 BuildSubtleClosedPodFrost(podsRoot.transform, frostCrustMat);
             }
 
             // -----------------------------------------------------------------
-            // 5. WET BAREFOOT FOOTPRINT TRAIL (HIGH-CONTRAST GLOSSY IMPRINTS)
+            // 5. WET BAREFOOT FOOTPRINT TRAIL (NORMAL-MAPPED, 18 STEPS)
             // -----------------------------------------------------------------
             var footprintsRoot = BuildBarefootFootprintTrail(root.transform);
 
             // -----------------------------------------------------------------
-            // 6. LOW FLOOR CRYO-MIST LAYERS
+            // 6. RICH LAYERED LOW FLOOR CRYO-MIST + WARM DOORWAY HAZE
             // -----------------------------------------------------------------
             BuildCryoFloorMist(root.transform);
 
             // -----------------------------------------------------------------
-            // 7. CAMERA + FOREGROUND GLOVED FLASHLIGHT RIG
+            // 7. CAMERA + FOREGROUND GLOVED FLASHLIGHT RIG (CUSTOM VOLUMETRIC BEAM)
             // -----------------------------------------------------------------
             var camera = ValidationUtility.CreateCamera(root, "reference06 main camera");
             var camData = camera.GetComponent<UniversalAdditionalCameraData>();
             if (camData == null)
                 camData = camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
             camData.renderPostProcessing = true;
-            camera.fieldOfView = 47f;
+            camera.fieldOfView = 49f;
             camera.nearClipPlane = 0.015f;
             camera.farClipPlane = 60f;
-            camera.backgroundColor = new Color(0.005f, 0.008f, 0.013f, 1.0f);
+            camera.backgroundColor = new Color(0.006f, 0.008f, 0.010f, 1.0f);
 
-            // Framed to show FULL CA-734 stencil + hoses + open quilted lid on LEFT,
-            // doorway vanishing point at vx ≈ 0.70, footprints sweeping lower-center,
-            // and gloved hand + cobalt collar + orange band in lower-right!
+            // Same-angle framing matching references/06-Cryogenic-Archive.png
             Vector3 camPos = new Vector3(0.76f, 1.32f, -1.04f);
             Vector3 camTarget = new Vector3(-0.78f, 0.96f, 4.90f);
             camera.transform.position = camPos;
             camera.transform.LookAt(camTarget);
-            camera.fieldOfView = 49f;
 
-            var flashlightRig = BuildFlashlightRig(root.transform, camera.transform, flashlightPrefab, armPrefab);
+            var flashlightRig = BuildFlashlightRig(root.transform, camera.transform, flashlightPrefab, armPrefab, beamShader);
 
             // -----------------------------------------------------------------
-            // 8. LOW-KEY LIGHTING & URP POST-PROCESSING
+            // 8. LOW-KEY CINEMA LIGHTING & URP POST-PROCESSING
             // -----------------------------------------------------------------
             SetupLighting(root, flashlightRig.transform, heroPod != null ? heroPod.transform : null);
             CreatePostVolume(root);
@@ -269,8 +275,8 @@ namespace DeepOrbitValidation
             camera.transform.LookAt(camTarget);
             Vector3 rigWorld = flashlightRig.transform.position;
             RenderVariant(camera, screenshotDir, "reference06_flashlight_hand_closeup",
-                rigWorld + camera.transform.right * -0.18f + camera.transform.up * 0.15f + camera.transform.forward * -0.22f,
-                rigWorld + camera.transform.forward * 0.03f + camera.transform.right * 0.05f,
+                rigWorld + camera.transform.right * -0.18f + camera.transform.up * 0.15f + camera.transform.forward * -0.24f,
+                rigWorld + camera.transform.forward * 0.04f + camera.transform.right * 0.04f,
                 42f);
 
             camera.transform.position = camPos;
@@ -280,7 +286,114 @@ namespace DeepOrbitValidation
             EditorSceneManager.SaveScene(scene, "Assets/ValidationScenes/Reference06SameAngle.unity");
             AssetDatabase.SaveAssets();
 
-            Debug.Log("Reference06 renders completed under " + screenshotDir);
+            Debug.Log("Reference06 Pass 7 renders completed under " + screenshotDir);
+        }
+
+        // =====================================================================
+        // CUSTOM URP FRESNEL VOLUMETRIC BEAM SHADER
+        // =====================================================================
+        private static Shader EnsureVolumetricBeamShader()
+        {
+            string fullPath = Path.Combine(Directory.GetParent(Application.dataPath).FullName, BeamShaderAssetPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
+
+            const string hlsl = @"Shader ""DeepOrbit/VolumetricBeam""
+{
+    Properties
+    {
+        _BeamColor (""Beam Color"", Color) = (1, 0.96, 0.88, 1)
+        _Intensity (""Intensity"", Float) = 0.85
+        _EdgePower (""Fresnel Edge Power"", Float) = 2.6
+        _AxialPower (""Axial Falloff Power"", Float) = 1.6
+        _NoiseMap (""Noise Map"", 2D) = ""white"" {}
+        _NoiseStrength (""Noise Strength"", Range(0,1)) = 0.28
+    }
+    SubShader
+    {
+        Tags
+        {
+            ""RenderPipeline"" = ""UniversalPipeline""
+            ""RenderType"" = ""Transparent""
+            ""Queue"" = ""Transparent+25""
+            ""IgnoreProjector"" = ""True""
+        }
+        Pass
+        {
+            Name ""VolumetricBeam""
+            Blend One One
+            ZWrite Off
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl""
+
+            TEXTURE2D(_NoiseMap);
+            SAMPLER(sampler_NoiseMap);
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BeamColor;
+                float _Intensity;
+                float _EdgePower;
+                float _AxialPower;
+                float4 _NoiseMap_ST;
+                float _NoiseStrength;
+            CBUFFER_END
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                float2 uv : TEXCOORD2;
+            };
+
+            Varyings vert(Attributes IN)
+            {
+                Varyings OUT;
+                VertexPositionInputs posInputs = GetVertexPositionInputs(IN.positionOS.xyz);
+                VertexNormalInputs normInputs = GetVertexNormalInputs(IN.normalOS);
+                OUT.positionCS = posInputs.positionCS;
+                OUT.positionWS = posInputs.positionWS;
+                OUT.normalWS = normInputs.normalWS;
+                OUT.uv = IN.uv;
+                return OUT;
+            }
+
+            half4 frag(Varyings IN) : SV_Target
+            {
+                float3 viewDir = normalize(GetWorldSpaceViewDir(IN.positionWS));
+                float ndv = saturate(abs(dot(normalize(IN.normalWS), viewDir)));
+                float edge = pow(ndv, _EdgePower);
+                float axial = pow(saturate(1.0 - IN.uv.y), _AxialPower) * smoothstep(0.0, 0.055, IN.uv.y);
+                float2 noiseUv = float2(IN.uv.x * 2.0, IN.uv.y * 1.4);
+                float n = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, noiseUv).r;
+                float dust = lerp(1.0, 0.65 + 0.70 * n, _NoiseStrength);
+                float glow = edge * axial * dust * _Intensity;
+                return half4(_BeamColor.rgb * glow, 1.0);
+            }
+            ENDHLSL
+        }
+    }
+    FallBack Off
+}
+";
+            File.WriteAllText(fullPath, hlsl);
+            AssetDatabase.ImportAsset(BeamShaderAssetPath, ImportAssetOptions.ForceSynchronousImport);
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(BeamShaderAssetPath);
+            if (shader == null || !shader.isSupported)
+                Debug.LogWarning("Reference06 custom beam shader missing/unsupported, falling back to URP/Unlit.");
+            else
+                Debug.Log("Reference06 custom shader compiled cleanly: " + shader.name);
+            return shader;
         }
 
         // =====================================================================
@@ -294,7 +407,7 @@ namespace DeepOrbitValidation
                 string n = r.name.ToLowerInvariant();
                 if (n.Contains("walkway_slab"))
                 {
-                    AssignBoxUvMesh(r, 0.65f, boxUvCache);
+                    AssignBoxUvMesh(r, 0.72f, boxUvCache);
                     r.sharedMaterial = wetFloor;
                 }
                 else if (n.Contains("hazard_stripe"))
@@ -302,15 +415,29 @@ namespace DeepOrbitValidation
                     AssignBoxUvMesh(r, 1.2f, boxUvCache);
                     r.sharedMaterial = curbYellow;
                 }
-                else if (n.Contains("drain_") || n.Contains("trench_grate") || n.Contains("arch_rib") || n.Contains("haunch_beam") || n.Contains("pipe_flange") || n.Contains("pipe_hanger") || n.Contains("overhead_big_pipe") || n.Contains("wall_feeder"))
+                else if (n.Contains("drain_") || n.Contains("trench_grate") || n.Contains("arch_rib") || n.Contains("haunch_beam") || n.Contains("pipe_flange") || n.Contains("pipe_hanger") || n.Contains("overhead_big_pipe") || n.Contains("wall_feeder") || n.Contains("med_clamp"))
                 {
                     AssignBoxUvMesh(r, 0.55f, boxUvCache);
                     r.sharedMaterial = midSteel;
                 }
                 else if (n.Contains("ceiling_lamp_lens"))
                 {
-                    var m = CloneAndScaleEmissive(r.sharedMaterial, bayIndex % 2 == 0 ? 1.15f : 0.42f);
-                    if (m != null) r.sharedMaterial = m;
+                    // Kill the bright dual cyan "subway station" strip lamps!
+                    // Keep ONLY bay 1 & bay 3 LEFT side faintly lit cool-white; rest dead dark grilles.
+                    bool onLeft = r.bounds.center.x < 0f;
+                    bool keepDimlyLit = onLeft && (bayIndex == 1 || bayIndex == 3);
+                    var m = new Material(r.sharedMaterial);
+                    if (keepDimlyLit)
+                    {
+                        SetBaseColor(m, new Color(0.55f, 0.68f, 0.76f, 1f));
+                        SetEmissive(m, new Color(0.42f, 0.54f, 0.64f) * (bayIndex == 1 ? 0.52f : 0.36f));
+                    }
+                    else
+                    {
+                        SetBaseColor(m, new Color(0.06f, 0.07f, 0.08f, 1f));
+                        SetEmissive(m, new Color(0.02f, 0.025f, 0.03f));
+                    }
+                    r.sharedMaterial = m;
                 }
                 else if (!n.Contains("copper"))
                 {
@@ -320,7 +447,7 @@ namespace DeepOrbitValidation
             }
         }
 
-        private static void ApplyEndwallMaterialsAndOpenDoor(GameObject endwall, Material darkSteel, Material midSteel, Material curbYellow, float openDeg)
+        private static void ApplyEndwallMaterialsAndOpenDoor(GameObject endwall, Material darkSteel, Material midSteel, float openDeg)
         {
             var boxUvCache = new Dictionary<Mesh, Mesh>();
             Transform doorLeafParent = FindRecursive(endwall.transform, "door_leaf");
@@ -335,13 +462,17 @@ namespace DeepOrbitValidation
                 }
                 else if (n.Contains("lintel_warm_lens"))
                 {
-                    var m = CloneAndScaleEmissive(r.sharedMaterial, 2.3f);
+                    var m = CloneAndScaleEmissive(r.sharedMaterial, 2.0f);
                     if (m != null) r.sharedMaterial = m;
                 }
                 else if (n.Contains("green_beacon_lens"))
                 {
-                    var m = CloneAndScaleEmissive(r.sharedMaterial, 2.6f);
-                    if (m != null) r.sharedMaterial = m;
+                    // Shrink beacon lens slightly into a crisp, refined industrial indicator.
+                    r.transform.localScale = Vector3.Scale(r.transform.localScale, new Vector3(0.68f, 0.68f, 0.85f));
+                    var m = new Material(r.sharedMaterial);
+                    SetBaseColor(m, new Color(0.18f, 0.88f, 0.52f, 1f));
+                    SetEmissive(m, new Color(0.12f, 0.90f, 0.48f) * 1.45f);
+                    r.sharedMaterial = m;
                 }
                 else if (n.Contains("pressure_frame") || n.Contains("door_sill") || n.Contains("door_leaf") || n.Contains("pier_rib") || n.Contains("header_pipe") || n.Contains("riser_pipe"))
                 {
@@ -365,10 +496,16 @@ namespace DeepOrbitValidation
             }
         }
 
-        private static void TuneWarmCorridorMaterials(GameObject corridor, bool isBackDoor = false)
+        private static void TuneWarmCorridorMaterials(GameObject corridor, bool isBackDoor)
         {
             foreach (var r in corridor.GetComponentsInChildren<MeshRenderer>(true))
             {
+                // Hide distracting far handwheel silhouette on back door so corridor fades mysteriously into orange depth.
+                if (isBackDoor && r.name.ToLowerInvariant().Contains("wheel"))
+                {
+                    r.enabled = false;
+                    continue;
+                }
                 var mats = r.sharedMaterials;
                 if (mats == null) continue;
                 var updated = new Material[mats.Length];
@@ -379,13 +516,13 @@ namespace DeepOrbitValidation
                     var mc = new Material(mats[i]);
                     if (mn.Contains("warm") || mn.Contains("lamp") || mn.Contains("amber"))
                     {
-                        ScaleEmissive(mc, isBackDoor ? 0.65f : 1.55f);
+                        ScaleEmissive(mc, isBackDoor ? 0.25f : 1.55f);
                     }
                     else if (HasBaseColor(mc))
                     {
                         Color c = GetBaseColor(mc);
-                        float mult = isBackDoor ? 0.28f : 0.48f;
-                        SetBaseColor(mc, new Color(c.r * mult, c.g * mult * 0.85f, c.b * mult * 0.65f, c.a));
+                        float mult = isBackDoor ? 0.14f : 0.46f;
+                        SetBaseColor(mc, new Color(c.r * mult, c.g * mult * 0.80f, c.b * mult * 0.56f, c.a));
                     }
                     updated[i] = mc;
                 }
@@ -394,15 +531,15 @@ namespace DeepOrbitValidation
         }
 
         // =====================================================================
-        // POD CONFIGURATION, CANOPY ARTICULATION & STENCIL DECALS
+        // POD CONFIGURATION, CANOPY ARTICULATION & FLUSH STENCIL DECALS
         // =====================================================================
         private static void ConfigurePod(
             GameObject pod,
             string podId,
             bool isOpenHero,
             Material quiltMat,
-            Material pillowMat,
             Material glassMat,
+            Material frostRimPbrMat,
             Material frostMat,
             int seedOffset)
         {
@@ -410,19 +547,21 @@ namespace DeepOrbitValidation
             float wearTone = Mathf.Lerp(0.84f, 1.02f, StableHash01(podId));
             var ivoryPodMat = BuildWeatheredPaintMaterial(
                 "pod_ivory_" + podId,
-                new Color(0.54f * wearTone, 0.53f * wearTone, 0.47f * wearTone),
-                0.16f,
-                isOpenHero ? 0.34f : 0.30f,
+                new Color(0.54f * wearTone, 0.51f * wearTone, 0.45f * wearTone),
+                0.15f,
+                isOpenHero ? 0.32f : 0.28f,
                 5000 + seedOffset * 17,
-                isOpenHero ? 0.46f : 0.36f);
+                isOpenHero ? 0.52f : 0.40f,
+                isOpenHero ? 0.38f : 0.28f);
 
             var rimSteelMat = BuildWeatheredMetalMaterial(
                 "pod_rim_" + podId,
-                new Color(0.22f * wearTone, 0.24f * wearTone, 0.24f * wearTone),
+                new Color(0.22f * wearTone, 0.23f * wearTone, 0.23f * wearTone),
                 0.68f,
-                0.38f,
+                0.36f,
                 6000 + seedOffset * 13,
-                0.32f);
+                0.36f,
+                0.24f);
 
             Material decalYellowMat = BuildPodIdPlateMaterial(podId, isOpenHero);
             Material screenMat = BuildDiagnosticScreenMaterial(podId, isOpenHero);
@@ -457,6 +596,10 @@ namespace DeepOrbitValidation
                 }
             }
 
+            // Deterministic subtle dead/dimmed crown LED variation along far pods.
+            float crownHash = StableHash01("crown_" + podId);
+            bool crownDimOrOut = !isOpenHero && (podId == "CA-739" || podId == "CA-747");
+
             foreach (var r in pod.GetComponentsInChildren<MeshRenderer>(true))
             {
                 string n = r.name.ToLowerInvariant();
@@ -471,6 +614,12 @@ namespace DeepOrbitValidation
                     r.shadowCastingMode = ShadowCastingMode.Off;
                     r.receiveShadows = false;
                 }
+                else if (isOpenHero && (n.Contains("tray_gasket") || n.Contains("rim_flange")))
+                {
+                    // Replace dark black rubber rim with continuous frost-encrusted PBR material!
+                    AssignBoxUvMesh(r, 1.8f, boxUvCache);
+                    r.sharedMaterial = frostRimPbrMat;
+                }
                 else if (n.Contains("cushion_back") || n.Contains("interior_bolster"))
                 {
                     AssignBoxUvMesh(r, 1.15f, boxUvCache);
@@ -478,13 +627,12 @@ namespace DeepOrbitValidation
                 }
                 else if (n.Contains("headrest_pillow"))
                 {
-                    // Keep pillow smooth off-white (not diamond-quilted grid!)
                     AssignBoxUvMesh(r, 1.4f, boxUvCache);
-                    r.sharedMaterial = BuildWeatheredPaintMaterial("pod_pillow_smooth_" + podId, new Color(0.68f, 0.72f, 0.75f), 0.0f, 0.16f, 4499 + seedOffset, 0.18f);
+                    r.sharedMaterial = BuildWeatheredPaintMaterial("pod_pillow_smooth_" + podId, new Color(0.68f, 0.71f, 0.74f), 0.0f, 0.16f, 4499 + seedOffset, 0.22f, 0.05f);
                 }
                 else if (n.Contains("pod_id_plate"))
                 {
-                    r.sharedMaterial = BuildWeatheredPaintMaterial("pod_id_base_" + podId, new Color(0.55f, 0.36f, 0.08f), 0.08f, 0.36f, 7100 + seedOffset, 0.38f);
+                    r.sharedMaterial = BuildWeatheredPaintMaterial("pod_id_base_" + podId, new Color(0.55f, 0.36f, 0.08f), 0.08f, 0.34f, 7100 + seedOffset, 0.42f, 0.26f);
                 }
                 else if (n.Contains("pod_display_screen"))
                 {
@@ -492,15 +640,31 @@ namespace DeepOrbitValidation
                 }
                 else if (n.Contains("crown_beacon_lens") || n.Contains("crown_side_led"))
                 {
-                    var m = CloneAndScaleEmissive(r.sharedMaterial, isOpenHero ? 1.65f : 1.85f);
-                    if (m != null) r.sharedMaterial = m;
+                    var m = new Material(r.sharedMaterial);
+                    if (crownDimOrOut)
+                    {
+                        SetBaseColor(m, new Color(0.10f, 0.14f, 0.18f, 1f));
+                        SetEmissive(m, new Color(0.04f, 0.08f, 0.12f));
+                    }
+                    else
+                    {
+                        float strength = isOpenHero ? 1.25f : Mathf.Lerp(0.85f, 1.30f, crownHash);
+                        SetBaseColor(m, new Color(0.62f, 0.86f, 1.0f, 1f));
+                        SetEmissive(m, new Color(0.55f, 0.84f, 1.0f) * strength);
+                    }
+                    r.sharedMaterial = m;
                 }
                 else if (n.Contains("foot_status_led"))
                 {
-                    var m = CloneAndScaleEmissive(r.sharedMaterial, isOpenHero ? 1.85f : 1.15f);
+                    var m = CloneAndScaleEmissive(r.sharedMaterial, isOpenHero ? 1.45f : 0.90f);
                     if (m != null) r.sharedMaterial = m;
                 }
-                else if (n.Contains("shell") || n.Contains("cheek") || n.Contains("base_skirt") || n.Contains("bumper") || n.Contains("crown_hood") || n.Contains("rear_bulkhead"))
+                else if (n.Contains("foot_amber_pip"))
+                {
+                    var m = CloneAndScaleEmissive(r.sharedMaterial, isOpenHero ? 2.6f : 1.5f);
+                    if (m != null) r.sharedMaterial = m;
+                }
+                else if (n.Contains("shell") || n.Contains("cheek") || n.Contains("base_skirt") || n.Contains("bumper") || n.Contains("crown_hood") || n.Contains("crown_rear_cowling") || n.Contains("rear_bulkhead"))
                 {
                     AssignBoxUvMesh(r, 0.85f, boxUvCache);
                     r.sharedMaterial = ivoryPodMat;
@@ -512,7 +676,7 @@ namespace DeepOrbitValidation
                 }
             }
 
-            // Camera-facing flank yellow ID stencil decal (left-to-right!).
+            // Camera-facing flush slanted ID band stencil decal matching new sloped flank_id_plates!
             Transform flankAnchor = null;
             float bestZ = float.PositiveInfinity;
             foreach (var r in pod.GetComponentsInChildren<MeshRenderer>(true))
@@ -522,13 +686,14 @@ namespace DeepOrbitValidation
             }
             if (flankAnchor != null)
             {
-                Bounds plateBounds = flankAnchor.GetComponent<MeshRenderer>().bounds;
+                Bounds pb = flankAnchor.GetComponent<MeshRenderer>().bounds;
                 var decal = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 decal.name = "pod_id_decal_" + podId;
                 decal.transform.SetParent(pod.transform.parent, true);
-                decal.transform.position = new Vector3(plateBounds.center.x, plateBounds.center.y, plateBounds.min.z - 0.004f);
+                // Nudge slightly right/flush inside the trapezoid flank panel so stencil reads crisply.
+                decal.transform.position = new Vector3(pb.center.x, pb.center.y, pb.min.z - 0.0025f);
                 decal.transform.rotation = Quaternion.identity;
-                decal.transform.localScale = new Vector3(0.455f, 0.295f, 1f);
+                decal.transform.localScale = new Vector3(pb.size.x * 0.98f, pb.size.y * 0.98f, 1f);
                 decal.GetComponent<MeshRenderer>().sharedMaterial = decalYellowMat;
                 decal.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
                 UnityEngine.Object.DestroyImmediate(decal.GetComponent<Collider>());
@@ -547,7 +712,7 @@ namespace DeepOrbitValidation
                 var dispQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 dispQuad.name = "pod_screen_decal_" + podId;
                 dispQuad.transform.SetParent(pod.transform.parent, true);
-                dispQuad.transform.position = new Vector3(db.center.x, db.center.y, db.min.z - 0.004f);
+                dispQuad.transform.position = new Vector3(db.center.x, db.center.y, db.min.z - 0.003f);
                 dispQuad.transform.rotation = Quaternion.identity;
                 dispQuad.transform.localScale = new Vector3(0.178f, 0.238f, 1f);
                 dispQuad.GetComponent<MeshRenderer>().sharedMaterial = screenMat;
@@ -557,9 +722,9 @@ namespace DeepOrbitValidation
         }
 
         // =====================================================================
-        // MESH-SAMPLED FROST CRYSTALS & HANGING ICICLES (ZERO FLOATING PIECES!)
+        // CONTINUOUS RIM FROST (460 CLUSTERS) + 140 HANGING ICICLES
         // =====================================================================
-        private static void BuildHeroPodFrostAndIcicles(Transform heroPod, Material frostMat)
+        private static void BuildHeroPodFrostAndIcicles(Transform heroPod, Material frostMat, Material icicleMat)
         {
             var frostGroup = new GameObject("HeroFrostAndIcicles");
             frostGroup.transform.SetParent(heroPod.parent, false);
@@ -567,30 +732,26 @@ namespace DeepOrbitValidation
             Mesh crystalMesh = CreateIrregularCrystalMesh(7343);
             Mesh icicleMesh = CreateTaperedIcicleMesh();
 
-            // 1. Area-weighted triangle sampling across tray_gasket so frost coats the WHOLE curved rim evenly!
+            // 1. Dense continuous hoarfrost crust spanning BOTH tray_gasket and cradle_rim_flange!
             var gasket = FindRendererByName(heroPod, "tray_gasket");
             if (gasket != null)
             {
-                var pts = SampleMeshSurfacePointsAreaWeighted(gasket, 320, rng);
+                var pts = SampleMeshSurfacePointsAreaWeighted(gasket, 280, rng);
                 foreach (var p in pts)
-                {
-                    var c = new GameObject("rim_frost_crystal");
-                    c.transform.SetParent(frostGroup.transform, false);
-                    c.transform.position = p + new Vector3((float)(rng.NextDouble() - 0.5) * 0.012f, (float)(rng.NextDouble() - 0.5) * 0.010f, (float)(rng.NextDouble() - 0.5) * 0.012f);
-                    c.transform.rotation = Quaternion.Euler((float)rng.NextDouble() * 180f, (float)rng.NextDouble() * 180f, (float)rng.NextDouble() * 180f);
-                    float s = 0.007f + (float)rng.NextDouble() * 0.010f;
-                    c.transform.localScale = new Vector3(s * (1.0f + (float)rng.NextDouble() * 0.7f), s * 0.72f, s * (1.0f + (float)rng.NextDouble() * 0.7f));
-                    c.AddComponent<MeshFilter>().sharedMesh = crystalMesh;
-                    var mr = c.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = frostMat;
-                    mr.shadowCastingMode = ShadowCastingMode.Off;
-                }
+                    SpawnFrostCluster(frostGroup.transform, crystalMesh, frostMat, p, rng, 0.007f, 0.018f);
+            }
+            var rimFlange = FindRendererByName(heroPod, "rim_flange");
+            if (rimFlange != null)
+            {
+                var pts = SampleMeshSurfacePointsAreaWeighted(rimFlange, 180, rng);
+                foreach (var p in pts)
+                    SpawnFrostCluster(frostGroup.transform, crystalMesh, frostMat, p, rng, 0.005f, 0.014f);
             }
 
-            // 2. Area-weighted sampling along raised open canopy frame rails (90 icicles + 160 crystals total).
+            // 2. 140 sharp translucent icicles + 190 rim crystals hanging from the raised canopy edge!
             string[] rimNames = { "canopy_foot_hoop", "canopy_rail_left", "canopy_rail_right" };
-            int[] icicleCounts = { 36, 27, 27 };
-            int[] crystalCounts = { 64, 48, 48 };
+            int[] icicleCounts = { 62, 39, 39 };
+            int[] crystalCounts = { 80, 55, 55 };
             for (int rIdx = 0; rIdx < rimNames.Length; rIdx++)
             {
                 var rr = FindRendererByName(heroPod, rimNames[rIdx]);
@@ -601,32 +762,35 @@ namespace DeepOrbitValidation
                     var ic = new GameObject("canopy_icicle");
                     ic.transform.SetParent(frostGroup.transform, false);
                     ic.transform.position = p + Vector3.up * 0.004f;
-                    ic.transform.rotation = Quaternion.Euler((float)(rng.NextDouble() - 0.5) * 6f, (float)rng.NextDouble() * 360f, (float)(rng.NextDouble() - 0.5) * 6f);
-                    float maxLen = (rIdx == 0) ? 0.145f : 0.088f;
-                    float len = Mathf.Lerp(0.030f, maxLen, (float)rng.NextDouble());
-                    float rad = 0.004f + (float)rng.NextDouble() * 0.0062f;
+                    ic.transform.rotation = Quaternion.Euler((float)(rng.NextDouble() - 0.5) * 5f, (float)rng.NextDouble() * 360f, (float)(rng.NextDouble() - 0.5) * 5f);
+                    float maxLen = (rIdx == 0) ? 0.155f : 0.095f;
+                    float len = Mathf.Lerp(0.022f, maxLen, Mathf.Pow((float)rng.NextDouble(), 0.78f));
+                    float rad = 0.0032f + (float)rng.NextDouble() * 0.0055f;
                     ic.transform.localScale = new Vector3(rad, len, rad);
                     ic.AddComponent<MeshFilter>().sharedMesh = icicleMesh;
                     var mr = ic.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = frostMat;
+                    mr.sharedMaterial = icicleMat;
                     mr.shadowCastingMode = ShadowCastingMode.Off;
                 }
 
                 var rimCrystals = SampleMeshSurfacePointsAreaWeighted(rr, crystalCounts[rIdx], rng);
                 foreach (var p in rimCrystals)
-                {
-                    var c = new GameObject("canopy_rim_frost");
-                    c.transform.SetParent(frostGroup.transform, false);
-                    c.transform.position = p;
-                    c.transform.rotation = Quaternion.Euler((float)rng.NextDouble() * 180f, (float)rng.NextDouble() * 180f, (float)rng.NextDouble() * 180f);
-                    float s = 0.008f + (float)rng.NextDouble() * 0.012f;
-                    c.transform.localScale = new Vector3(s, s * 0.65f, s * 1.2f);
-                    c.AddComponent<MeshFilter>().sharedMesh = crystalMesh;
-                    var mr = c.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = frostMat;
-                    mr.shadowCastingMode = ShadowCastingMode.Off;
-                }
+                    SpawnFrostCluster(frostGroup.transform, crystalMesh, frostMat, p, rng, 0.006f, 0.015f);
             }
+        }
+
+        private static void SpawnFrostCluster(Transform parent, Mesh crystalMesh, Material mat, Vector3 p, System.Random rng, float minS, float maxS)
+        {
+            var c = new GameObject("rim_frost_crystal");
+            c.transform.SetParent(parent, false);
+            c.transform.position = p + new Vector3((float)(rng.NextDouble() - 0.5) * 0.012f, (float)(rng.NextDouble() - 0.5) * 0.010f, (float)(rng.NextDouble() - 0.5) * 0.012f);
+            c.transform.rotation = Quaternion.Euler((float)rng.NextDouble() * 180f, (float)rng.NextDouble() * 180f, (float)rng.NextDouble() * 180f);
+            float s = Mathf.Lerp(minS, maxS, (float)rng.NextDouble());
+            c.transform.localScale = new Vector3(s * (0.95f + (float)rng.NextDouble() * 0.75f), s * 0.68f, s * (0.95f + (float)rng.NextDouble() * 0.75f));
+            c.AddComponent<MeshFilter>().sharedMesh = crystalMesh;
+            var mr = c.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
         }
 
         private static List<Vector3> SampleMeshSurfacePointsAreaWeighted(MeshRenderer r, int targetCount, System.Random rng)
@@ -690,24 +854,36 @@ namespace DeepOrbitValidation
                 if (pod == null) continue;
                 var gasket = FindRendererByName(pod, "tray_gasket");
                 if (gasket == null) continue;
-                var pts = SampleMeshSurfacePointsAreaWeighted(gasket, 42, rng);
+                var pts = SampleMeshSurfacePointsAreaWeighted(gasket, 48, rng);
                 foreach (var p in pts)
-                {
-                    var c = new GameObject("closed_frost_" + id);
-                    c.transform.SetParent(frostGroup.transform, false);
-                    c.transform.position = p;
-                    c.transform.rotation = Quaternion.Euler((float)rng.NextDouble() * 180f, (float)rng.NextDouble() * 180f, 0f);
-                    float s = 0.008f + (float)rng.NextDouble() * 0.011f;
-                    c.transform.localScale = new Vector3(s, s * 0.6f, s);
-                    c.AddComponent<MeshFilter>().sharedMesh = crystalMesh;
-                    var mr = c.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = frostMat;
-                    mr.shadowCastingMode = ShadowCastingMode.Off;
-                }
+                    SpawnFrostCluster(frostGroup.transform, crystalMesh, frostMat, p, rng, 0.006f, 0.011f);
             }
         }
 
-        // Sample actual front surface of reclined cushion_back so BOTH plugs & draped cables sit CLEANLY ON TOP!
+        // Two worn grey webbing restraint straps draped flat along the inner mattress backrest.
+        private static void BuildHeroRestraintStraps(Transform heroPod, Material strapMat)
+        {
+            var cushion = FindRendererByName(heroPod, "cushion_back");
+            if (cushion == null) return;
+            var group = new GameObject("HeroRestraintStraps");
+            group.transform.SetParent(heroPod.parent, false);
+            Vector3 frontNormal = new Vector3(0.829f, 0.559f, 0f).normalized;
+
+            float[] zOffsets = { -0.14f, 0.14f };
+            for (int s = 0; s < zOffsets.Length; s++)
+            {
+                float zOff = zOffsets[s];
+                var pts = new Vector3[5];
+                for (int i = 0; i < 5; i++)
+                {
+                    float yFrac = Mathf.Lerp(0.18f, 0.78f, i / 4f);
+                    pts[i] = FindFrontmostCushionPoint(cushion, zOff, yFrac) + frontNormal * 0.022f;
+                }
+                CreateFlatStrapAlongPoints(group.transform, "restraint_strap_" + s, pts, 0.036f, frontNormal, strapMat);
+            }
+        }
+
+        // Zero-clip S-curved black umbilical hoses & dual 19-pin plugs resting cleanly ON center mattress!
         private static void BuildHeroPodUmbilicals(Transform heroPod, GameObject plugPrefab, Material cableMat)
         {
             var group = new GameObject("HeroUmbilicalCablesAndPlugs");
@@ -715,19 +891,17 @@ namespace DeepOrbitValidation
 
             var cushion = FindRendererByName(heroPod, "cushion_back");
             if (cushion == null) return;
-            var mf = cushion.GetComponent<MeshFilter>();
-            if (mf == null || mf.sharedMesh == null) return;
 
-            // Outward front normal of pod facing walkway (+X) and up (+Y): ~56 deg incline -> (sin 56, cos 56, 0) = (0.829, 0.559, 0)
             Vector3 frontNormal = new Vector3(0.829f, 0.559f, 0f).normalized;
 
-            Vector3 p1Surf = FindFrontmostCushionPoint(cushion, -0.08f, 0.28f);
-            Vector3 p2Surf = p1Surf + new Vector3(-0.08f, 0.14f, 0.24f);
-            Vector3 port1 = FindFrontmostCushionPoint(cushion, -0.14f, 0.72f);
-            Vector3 port2 = port1 + new Vector3(0.0f, 0.02f, 0.28f);
+            // Keep BOTH plugs strictly within zRel [-0.14..+0.09] so neither touches the side bolsters!
+            Vector3 p1Surf = FindFrontmostCushionPoint(cushion, -0.10f, 0.28f);
+            Vector3 p2Surf = FindFrontmostCushionPoint(cushion,  0.06f, 0.22f);
+            Vector3 port1 = FindFrontmostCushionPoint(cushion, -0.12f, 0.66f);
+            Vector3 port2 = FindFrontmostCushionPoint(cushion,  0.05f, 0.62f);
 
-            Vector3 p1World = p1Surf + frontNormal * 0.055f;
-            Vector3 p2World = p2Surf + frontNormal * 0.085f;
+            Vector3 p1World = p1Surf + frontNormal * 0.056f;
+            Vector3 p2World = p2Surf + frontNormal * 0.056f;
 
             var plugs = UnityEngine.Object.Instantiate(plugPrefab, Vector3.zero, Quaternion.identity, group.transform);
             plugs.name = "hero_umbilical_plugs_instance";
@@ -741,32 +915,32 @@ namespace DeepOrbitValidation
             if (plug1 != null)
             {
                 plug1.position = p1World;
-                plug1.rotation = Quaternion.Euler(20f, 65f, 34f);
+                plug1.rotation = Quaternion.Euler(22f, 58f, 34f);
                 plug1.localScale = Vector3.one * 1.48f;
             }
             if (plug2 != null)
             {
                 plug2.position = p2World;
-                plug2.rotation = Quaternion.Euler(14f, 118f, 28f);
-                plug2.localScale = Vector3.one * 1.45f;
+                plug2.rotation = Quaternion.Euler(26f, 112f, 32f);
+                plug2.localScale = Vector3.one * 1.42f;
             }
 
-            // Draped curved catenary cables resting clearly ON the front quilted mattress!
+            // Natural S-curve draped cables staying cleanly over the quilted mattress surface (zero bolster clip).
             CreateTubeAlongPoints(group.transform, "umbilical_cable_1", new[]
             {
-                port1 + frontNormal * 0.045f,
-                Vector3.Lerp(port1, p1Surf, 0.35f) + frontNormal * 0.068f + new Vector3(0f, 0f, -0.05f),
-                Vector3.Lerp(port1, p1Surf, 0.72f) + frontNormal * 0.068f + new Vector3(0f, 0f, 0.05f),
-                p1World + new Vector3(0.01f, 0.03f, -0.02f)
-            }, 0.012f, cableMat, false);
+                port1 + frontNormal * 0.044f,
+                FindFrontmostCushionPoint(cushion, -0.14f, 0.52f) + frontNormal * 0.052f,
+                FindFrontmostCushionPoint(cushion, -0.04f, 0.39f) + frontNormal * 0.056f,
+                p1World + new Vector3(0.01f, 0.025f, -0.02f)
+            }, 0.0115f, cableMat, false);
 
             CreateTubeAlongPoints(group.transform, "umbilical_cable_2", new[]
             {
-                port2 + frontNormal * 0.055f,
-                Vector3.Lerp(port2, p2Surf, 0.35f) + frontNormal * 0.088f + new Vector3(0f, 0f, 0.06f),
-                Vector3.Lerp(port2, p2Surf, 0.72f) + frontNormal * 0.095f + new Vector3(0f, 0f, -0.04f),
-                p2World + new Vector3(0.01f, 0.03f, 0.02f)
-            }, 0.0115f, cableMat, false);
+                port2 + frontNormal * 0.044f,
+                FindFrontmostCushionPoint(cushion, 0.02f, 0.48f) + frontNormal * 0.054f,
+                FindFrontmostCushionPoint(cushion, 0.09f, 0.34f) + frontNormal * 0.056f,
+                p2World + new Vector3(0.01f, 0.025f, 0.02f)
+            }, 0.011f, cableMat, false);
         }
 
         private static Vector3 FindFrontmostCushionPoint(MeshRenderer cushion, float zRel, float yFrac)
@@ -783,9 +957,8 @@ namespace DeepOrbitValidation
             for (int i = 0; i < verts.Length; i++)
             {
                 Vector3 w = t.TransformPoint(verts[i]);
-                float dist = Mathf.Abs(w.y - targetY) * 1.4f + Mathf.Abs(w.z - targetZ) * 1.2f;
-                // Prefer highest X (closest to walkway front) near target (Y, Z)
-                float score = w.x * 2.5f - dist * 4.0f;
+                float dist = Mathf.Abs(w.y - targetY) * 1.4f + Mathf.Abs(w.z - targetZ) * 1.8f;
+                float score = w.x * 2.5f - dist * 4.5f;
                 if (score > bestScore)
                 {
                     bestScore = score;
@@ -858,7 +1031,7 @@ namespace DeepOrbitValidation
         }
 
         // =====================================================================
-        // HIGH-CONTRAST GLOSSY WET BAREFOOT FOOTPRINT TRAIL
+        // NORMAL-MAPPED WET BAREFOOT FOOTPRINT TRAIL (18 STEPS IN LIGHT POOL)
         // =====================================================================
         private static GameObject BuildBarefootFootprintTrail(Transform parent)
         {
@@ -868,23 +1041,23 @@ namespace DeepOrbitValidation
             Material leftFootMat = BuildFootprintMaterial(true);
             Material rightFootMat = BuildFootprintMaterial(false);
 
-            int steps = 16;
+            const int steps = 18;
             for (int i = 0; i < steps; i++)
             {
                 float t = i / (float)(steps - 1);
-                float z = Mathf.Lerp(0.55f, 11.40f, t);
-                // Smooth trail stepping out of CA-734 onto center walkway straight to orange doorway!
-                float centerX = Mathf.Lerp(-0.18f, 0.06f, GlslSmoothStep(0.0f, 0.35f, t)) + Mathf.Sin(t * 4.2f) * 0.03f;
+                // Start cleanly inside lower-center flashlight pool (Z = 1.25..11.60), zero cropped edge foot!
+                float z = Mathf.Lerp(1.25f, 11.60f, t);
+                float centerX = Mathf.Lerp(-0.08f, 0.05f, GlslSmoothStep(0.0f, 0.45f, t)) + Mathf.Sin(t * 4.2f) * 0.025f;
                 bool isLeft = (i % 2 == 0);
-                float lateral = isLeft ? -0.11f : 0.11f;
-                float yaw = Mathf.Lerp(8f, 0f, GlslSmoothStep(0.0f, 0.30f, t)) + (isLeft ? -5f : 5f);
+                float lateral = isLeft ? -0.105f : 0.105f;
+                float yaw = Mathf.Lerp(4f, 0f, GlslSmoothStep(0.0f, 0.30f, t)) + (isLeft ? -5f : 5f);
 
                 var fp = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 fp.name = "wet_footprint_" + i + (isLeft ? "_L" : "_R");
                 fp.transform.SetParent(trail.transform, false);
-                fp.transform.position = new Vector3(centerX + lateral, 0.0048f, z);
+                fp.transform.position = new Vector3(centerX + lateral, 0.0052f, z);
                 fp.transform.rotation = Quaternion.Euler(90f, yaw, 0f);
-                fp.transform.localScale = new Vector3(0.165f, 0.34f, 1f);
+                fp.transform.localScale = new Vector3(0.175f, 0.35f, 1f);
                 var mr = fp.GetComponent<MeshRenderer>();
                 mr.sharedMaterial = isLeft ? leftFootMat : rightFootMat;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
@@ -895,29 +1068,29 @@ namespace DeepOrbitValidation
         }
 
         // =====================================================================
-        // LOW FLOOR CRYO-MIST (WISPY, DOES NOT OBSCURE FOREGROUND FOOTPRINTS)
+        // LAYERED LOW FLOOR CRYO-MIST + WARM DOORWAY HAZE
         // =====================================================================
         private static void BuildCryoFloorMist(Transform parent)
         {
             var mistRoot = new GameObject("LowFloorCryoMist");
             mistRoot.transform.SetParent(parent, false);
 
-            var coldMistMat = BuildMistLayerMaterial("cryo_mist_cold", new Color(0.54f, 0.66f, 0.76f, 0.15f), 8811);
-            var densePodMistMat = BuildMistLayerMaterial("cryo_mist_pod_billow", new Color(0.68f, 0.78f, 0.86f, 0.24f), 8821);
-            var warmDoorMistMat = BuildMistLayerMaterial("cryo_mist_warm_door", new Color(0.95f, 0.56f, 0.24f, 0.18f), 8837);
+            var coldMistMat = BuildMistLayerMaterial("cryo_mist_cold", new Color(0.56f, 0.65f, 0.72f, 0.17f), 8811);
+            var densePodMistMat = BuildMistLayerMaterial("cryo_mist_pod_billow", new Color(0.70f, 0.76f, 0.82f, 0.28f), 8821);
+            var warmDoorMistMat = BuildMistLayerMaterial("cryo_mist_warm_door", new Color(0.96f, 0.56f, 0.22f, 0.24f), 8837);
 
-            float[] ys = { 0.11f, 0.22f, 0.34f, 0.46f };
-            float[] zs = { 3.2f, 5.8f, 8.6f, 11.4f };
-            for (int i = 0; i < 4; i++)
+            float[] ys = { 0.10f, 0.21f, 0.33f, 0.45f, 0.52f };
+            float[] zs = { 2.6f, 4.8f, 7.2f, 9.8f, 12.1f };
+            for (int i = 0; i < zs.Length; i++)
             {
                 var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 q.name = "mist_horizontal_" + i;
                 q.transform.SetParent(mistRoot.transform, false);
-                q.transform.position = new Vector3((i % 2 == 0 ? -0.35f : 0.20f), ys[i], zs[i]);
-                q.transform.rotation = Quaternion.Euler(90f, i * 19f, 0f);
-                q.transform.localScale = new Vector3(4.2f, 3.8f, 1f);
+                q.transform.position = new Vector3((i % 2 == 0 ? -0.32f : 0.18f), ys[i], zs[i]);
+                q.transform.rotation = Quaternion.Euler(90f, i * 21f, 0f);
+                q.transform.localScale = new Vector3(4.6f, 4.0f, 1f);
                 var mr = q.GetComponent<MeshRenderer>();
-                mr.sharedMaterial = i >= 3 ? warmDoorMistMat : (i == 0 ? densePodMistMat : coldMistMat);
+                mr.sharedMaterial = i >= 4 ? warmDoorMistMat : (i == 0 ? densePodMistMat : coldMistMat);
                 mr.shadowCastingMode = ShadowCastingMode.Off;
                 mr.receiveShadows = false;
                 UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>());
@@ -925,19 +1098,23 @@ namespace DeepOrbitValidation
 
             Vector3[] wispPos =
             {
-                new Vector3(-1.12f, 0.36f, 2.25f),
-                new Vector3(-0.78f, 0.30f, 3.60f),
-                new Vector3( 0.12f, 0.26f, 6.40f),
-                new Vector3(-0.08f, 0.34f, 9.60f),
-                new Vector3( 0.05f, 0.42f, 12.10f)
+                new Vector3(-1.12f, 0.42f, 2.25f),
+                new Vector3(-0.78f, 0.34f, 3.40f),
+                new Vector3(-0.22f, 0.30f, 5.20f),
+                new Vector3( 0.15f, 0.32f, 7.40f),
+                new Vector3(-0.10f, 0.38f, 9.80f),
+                new Vector3( 0.04f, 0.46f, 12.00f),
+                new Vector3( 0.02f, 0.58f, 13.15f)
             };
             Vector2[] wispScale =
             {
-                new Vector2(2.4f, 0.80f),
-                new Vector2(2.8f, 0.72f),
-                new Vector2(3.6f, 0.80f),
-                new Vector2(4.0f, 0.96f),
-                new Vector2(3.8f, 1.05f)
+                new Vector2(2.6f, 0.90f),
+                new Vector2(3.0f, 0.80f),
+                new Vector2(3.8f, 0.84f),
+                new Vector2(4.0f, 0.88f),
+                new Vector2(4.4f, 1.05f),
+                new Vector2(4.2f, 1.18f),
+                new Vector2(3.6f, 1.25f)
             };
             for (int i = 0; i < wispPos.Length; i++)
             {
@@ -945,10 +1122,10 @@ namespace DeepOrbitValidation
                 q.name = "mist_billow_" + i;
                 q.transform.SetParent(mistRoot.transform, false);
                 q.transform.position = wispPos[i];
-                q.transform.rotation = Quaternion.Euler(-6f, 0f, 0f);
+                q.transform.rotation = Quaternion.Euler(-5f, 0f, 0f);
                 q.transform.localScale = new Vector3(wispScale[i].x, wispScale[i].y, 1f);
                 var mr = q.GetComponent<MeshRenderer>();
-                mr.sharedMaterial = i >= 4 ? warmDoorMistMat : (i <= 1 ? densePodMistMat : coldMistMat);
+                mr.sharedMaterial = i >= 5 ? warmDoorMistMat : (i <= 1 ? densePodMistMat : coldMistMat);
                 mr.shadowCastingMode = ShadowCastingMode.Off;
                 mr.receiveShadows = false;
                 UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>());
@@ -956,24 +1133,25 @@ namespace DeepOrbitValidation
         }
 
         // =====================================================================
-        // FOREGROUND GLOVED HAND + FLASHLIGHT (SHOWING COLLAR + ORANGE BAND!)
+        // FOREGROUND GLOVED HAND + FLASHLIGHT + CUSTOM FRESNEL VOLUMETRIC BEAM
         // =====================================================================
         private static GameObject BuildFlashlightRig(
             Transform root,
             Transform cameraTransform,
             GameObject flashlightPrefab,
-            GameObject armPrefab)
+            GameObject armPrefab,
+            Shader beamShader)
         {
             var rig = new GameObject("FlashlightHandRig");
             rig.transform.SetParent(root, false);
 
-            // Positioned so ENTIRE gloved hand + ribbed cobalt wrist collar + woven sleeve +
-            // rust-orange stripe sit cleanly inside the lower-right foreground!
+            // Slightly rotated & angled so bright lens lip, caution yellow label, white glove,
+            // slim 16-flute cobalt collar & rust-orange sleeve stripe all frame cleanly in lower-right!
             Vector3 localPos = cameraTransform.position
-                + cameraTransform.right * 0.215f
-                + cameraTransform.up * -0.145f
-                + cameraTransform.forward * 0.65f;
-            Vector3 aimWorld = new Vector3(-0.02f, 0.0f, 2.35f);
+                + cameraTransform.right * 0.235f
+                + cameraTransform.up * -0.140f
+                + cameraTransform.forward * 0.64f;
+            Vector3 aimWorld = new Vector3(-0.08f, 0.04f, 2.65f);
             rig.transform.position = localPos;
             rig.transform.rotation = Quaternion.LookRotation((aimWorld - localPos).normalized, cameraTransform.up);
 
@@ -987,9 +1165,9 @@ namespace DeepOrbitValidation
             arm.transform.localPosition = Vector3.zero;
             arm.transform.localRotation = Quaternion.identity;
 
-            // Balanced matte pressure-suit fabric (no overexposed pure white, no moire!).
-            var sleeveMat = BuildFabricWeaveMaterial("eva_sleeve_weave", new Color(0.54f, 0.51f, 0.46f), 9201);
-            var orangeMat = BuildFabricWeaveMaterial("eva_orange_band_weave", new Color(0.68f, 0.24f, 0.04f), 9209);
+            var sleeveMat = BuildFabricWeaveMaterial("eva_sleeve_weave", new Color(0.55f, 0.52f, 0.46f), 9201);
+            var orangeMat = BuildFabricWeaveMaterial("eva_orange_band_weave", new Color(0.66f, 0.23f, 0.045f), 9209);
+            var foldMat = BuildFabricWeaveMaterial("eva_fold_weave", new Color(0.36f, 0.34f, 0.30f), 9217);
             var boxUvCache = new Dictionary<Mesh, Mesh>();
             foreach (var r in arm.GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -1000,6 +1178,11 @@ namespace DeepOrbitValidation
                     AssignBoxUvMesh(r, 4.5f, boxUvCache);
                     r.sharedMaterial = orangeMat;
                 }
+                else if (path.Contains("fold_ring") || matName.Contains("fold_shadow"))
+                {
+                    AssignBoxUvMesh(r, 4.5f, boxUvCache);
+                    r.sharedMaterial = foldMat;
+                }
                 else if (path.Contains("forearm_sleeve") || path.Contains("glove_") || path.Contains("finger_i") || path.Contains("finger_m") || path.Contains("finger_r") || path.Contains("finger_l"))
                 {
                     AssignBoxUvMesh(r, 4.2f, boxUvCache);
@@ -1008,8 +1191,8 @@ namespace DeepOrbitValidation
                 else if (path.Contains("wrist_collar") || matName.Contains("wrist_blue"))
                 {
                     var m = new Material(r.sharedMaterial);
-                    SetMetallic(m, 0.55f);
-                    SetSmoothness(m, 0.58f);
+                    SetMetallic(m, 0.68f);
+                    SetSmoothness(m, 0.60f);
                     r.sharedMaterial = m;
                 }
                 r.shadowCastingMode = ShadowCastingMode.Off;
@@ -1019,50 +1202,89 @@ namespace DeepOrbitValidation
             {
                 if (r.name.ToLowerInvariant().Contains("emitter_lens"))
                 {
-                    var m = CloneAndScaleEmissive(r.sharedMaterial, 2.4f);
-                    if (m != null) r.sharedMaterial = m;
+                    var m = new Material(r.sharedMaterial);
+                    SetBaseColor(m, new Color(1f, 0.98f, 0.92f, 1f));
+                    SetEmissive(m, new Color(1.0f, 0.96f, 0.88f) * 6.5f);
+                    r.sharedMaterial = m;
                 }
                 r.shadowCastingMode = ShadowCastingMode.Off;
             }
 
-            // 24 camera-facing soft radial-Gaussian glowing beam billboards marched along local +Z
-            // from z = 0.08 m to z = 2.60 m — completely eliminates polygonal cone fan lines!
-            var beamTex = CreateGaussianBeamTexture();
-            const int sliceCount = 24;
-            for (int i = 0; i < sliceCount; i++)
-            {
-                float t = i / (float)(sliceCount - 1);
-                float z = Mathf.Lerp(0.11f, 2.60f, t);
-                float radius = 0.048f + z * 0.34f;
-                float sliceIntensity = 0.24f / (1f + z * 1.15f);
+            // Dual Fresnel-softened volumetric beam cones (tight bright shaft reaching across wet footprints!).
+            var noiseTex = CreateBeamNoiseTexture();
+            CreateVolumetricBeamCone(rig.transform, "beam_outer_scatter", beamShader, noiseTex, 0.032f, 0.54f, 3.6f, 2.1f, 1.10f, 0.82f, new Color(0.92f, 0.95f, 1.0f));
+            CreateVolumetricBeamCone(rig.transform, "beam_inner_core", beamShader, noiseTex, 0.026f, 0.28f, 2.6f, 2.6f, 1.28f, 1.45f, new Color(1.0f, 0.98f, 0.92f));
 
-                var slice = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                slice.name = "flashlight_beam_slice_" + i;
-                slice.transform.SetParent(rig.transform, false);
-                Vector3 worldPos = rig.transform.TransformPoint(new Vector3(0f, 0f, z));
-                slice.transform.position = worldPos;
-                slice.transform.rotation = Quaternion.LookRotation(worldPos - cameraTransform.position, Vector3.up);
-                slice.transform.localScale = new Vector3(radius * 2f, radius * 2f, 1f);
-
-                var mr = slice.GetComponent<MeshRenderer>();
-                mr.sharedMaterial = BuildAdditiveBeamSliceMaterial(
-                    "flashlight_beam_slice_mat_" + i,
-                    beamTex,
-                    new Color(1.0f, 0.96f, 0.88f, 1f) * sliceIntensity);
-                mr.shadowCastingMode = ShadowCastingMode.Off;
-                mr.receiveShadows = false;
-                UnityEngine.Object.DestroyImmediate(slice.GetComponent<Collider>());
-            }
+            // Refined incandescent lens muzzle glow Sprite right in front of bezel lip.
+            var flare = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            flare.name = "flashlight_lens_flare";
+            flare.transform.SetParent(rig.transform, false);
+            Vector3 flarePos = rig.transform.TransformPoint(new Vector3(0f, 0f, 0.118f));
+            flare.transform.position = flarePos;
+            flare.transform.rotation = Quaternion.LookRotation(flarePos - cameraTransform.position, Vector3.up);
+            flare.transform.localScale = new Vector3(0.19f, 0.19f, 1f);
+            var flareMr = flare.GetComponent<MeshRenderer>();
+            flareMr.sharedMaterial = BuildLensFlareMaterial();
+            flareMr.shadowCastingMode = ShadowCastingMode.Off;
+            flareMr.receiveShadows = false;
+            UnityEngine.Object.DestroyImmediate(flare.GetComponent<Collider>());
 
             return rig;
         }
 
+        private static void CreateVolumetricBeamCone(
+            Transform rig,
+            string name,
+            Shader shader,
+            Texture2D noiseTex,
+            float r0,
+            float r1,
+            float len,
+            float edgePower,
+            float axialPower,
+            float intensity,
+            Color color)
+        {
+            var cone = new GameObject(name);
+            cone.transform.SetParent(rig, false);
+            cone.transform.localPosition = new Vector3(0f, 0f, 0.116f);
+            cone.transform.localRotation = Quaternion.identity;
+            cone.AddComponent<MeshFilter>().sharedMesh = CreateOpenConeMesh(r0, r1, len, 40, 20);
+            var mr = cone.AddComponent<MeshRenderer>();
+            Material mat;
+            if (shader != null && shader.isSupported)
+            {
+                mat = new Material(shader) { name = name + "_mat" };
+                mat.SetColor("_BeamColor", color);
+                mat.SetFloat("_Intensity", intensity);
+                mat.SetFloat("_EdgePower", edgePower);
+                mat.SetFloat("_AxialPower", axialPower);
+                mat.SetTexture("_NoiseMap", noiseTex);
+                mat.SetFloat("_NoiseStrength", 0.28f);
+            }
+            else
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name + "_fallback" };
+                mat.SetColor("_BaseColor", color * (intensity * 0.25f));
+                mat.SetFloat("_Surface", 1f);
+                mat.SetInt("_SrcBlend", (int)BlendMode.One);
+                mat.SetInt("_DstBlend", (int)BlendMode.One);
+                mat.SetInt("_ZWrite", 0);
+                mat.SetInt("_Cull", 0);
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.renderQueue = (int)RenderQueue.Transparent + 25;
+            }
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+        }
+
         // =====================================================================
-        // ULTRA-LOW-KEY LIGHTING & POST-PROCESSING
+        // LIGHTING & URP POST-PROCESSING
         // =====================================================================
         private static void SetupLighting(GameObject root, Transform flashlightRig, Transform heroPod)
         {
-            // 1. Primary crisp warm-white flashlight spot aimed onto the wet barefoot footprints.
+            // 1. Hero crisp warm-white flashlight spot aimed directly over the nearest footprints!
             var mainSpotGo = new GameObject("FlashlightMainSpot");
             mainSpotGo.transform.SetParent(flashlightRig, false);
             mainSpotGo.transform.localPosition = new Vector3(0f, 0f, 0.125f);
@@ -1070,10 +1292,10 @@ namespace DeepOrbitValidation
             var mainSpot = mainSpotGo.AddComponent<Light>();
             mainSpot.type = LightType.Spot;
             mainSpot.color = new Color(1.0f, 0.96f, 0.89f);
-            mainSpot.intensity = 58.0f;
+            mainSpot.intensity = 68.0f;
             mainSpot.range = 16.0f;
-            mainSpot.spotAngle = 48f;
-            mainSpot.innerSpotAngle = 22f;
+            mainSpot.spotAngle = 46f;
+            mainSpot.innerSpotAngle = 20f;
             mainSpot.shadows = LightShadows.Soft;
             mainSpot.shadowStrength = 0.88f;
             mainSpot.renderMode = LightRenderMode.ForcePixel;
@@ -1085,51 +1307,54 @@ namespace DeepOrbitValidation
             podBounceGo.transform.LookAt(new Vector3(-1.95f, 0.96f, 1.96f));
             var podBounce = podBounceGo.AddComponent<Light>();
             podBounce.type = LightType.Spot;
-            podBounce.color = new Color(0.84f, 0.91f, 0.98f);
-            podBounce.intensity = 6.2f;
-            podBounce.range = 6.0f;
-            podBounce.spotAngle = 68f;
-            podBounce.innerSpotAngle = 32f;
+            podBounce.color = new Color(0.86f, 0.91f, 0.97f);
+            podBounce.intensity = 7.2f;
+            podBounce.range = 6.2f;
+            podBounce.spotAngle = 70f;
+            podBounce.innerSpotAngle = 34f;
             podBounce.shadows = LightShadows.None;
 
-            // 3. Balanced bounced fill on foreground EVA glove so weave, cobalt collar & orange stripe read clearly.
+            // 3. Soft cold side fill lightly brushing CA-735 / CA-736 yellow stencils so receding pod IDs read!
+            ValidationUtility.AddPointLight(root, "Pod735SideGraze", new Vector3(-1.10f, 1.48f, 3.10f), 2.8f, 1.35f, new Color(0.76f, 0.84f, 0.94f));
+
+            // 4. Balanced bounced fill on foreground EVA glove.
             var gloveFill = ValidationUtility.AddPointLight(root, "FlashlightGloveBounce",
                 flashlightRig.position + new Vector3(-0.42f, 0.34f, -0.35f),
-                2.5f, 1.25f, new Color(0.88f, 0.92f, 0.96f), false);
+                2.5f, 1.25f, new Color(0.90f, 0.92f, 0.95f), false);
             gloveFill.renderMode = LightRenderMode.ForcePixel;
 
-            // 4. Warm orange floor-grazing spotlight spilling OUT of the open doorway!
+            // 5. Warm orange floor-grazing spotlight spilling OUT of the open doorway!
             var doorSpillGo = new GameObject("DoorwayOrangeFloorSpill");
             doorSpillGo.transform.SetParent(root.transform, false);
             doorSpillGo.transform.position = new Vector3(0.05f, 1.35f, EndwallZ + 0.55f);
-            doorSpillGo.transform.LookAt(new Vector3(0.05f, 0.0f, 3.0f));
+            doorSpillGo.transform.LookAt(new Vector3(0.05f, 0.0f, 2.8f));
             var doorSpill = doorSpillGo.AddComponent<Light>();
             doorSpill.type = LightType.Spot;
-            doorSpill.color = new Color(1.0f, 0.46f, 0.13f);
-            doorSpill.intensity = 28.0f;
-            doorSpill.range = 17.0f;
-            doorSpill.spotAngle = 44f;
-            doorSpill.innerSpotAngle = 18f;
+            doorSpill.color = new Color(1.0f, 0.48f, 0.14f);
+            doorSpill.intensity = 32.0f;
+            doorSpill.range = 17.5f;
+            doorSpill.spotAngle = 42f;
+            doorSpill.innerSpotAngle = 16f;
             doorSpill.shadows = LightShadows.None;
             doorSpill.renderMode = LightRenderMode.ForcePixel;
 
-            // 5. Warm amber practicals inside the open doorway & receding corridor (no flat blown back wall!).
-            ValidationUtility.AddPointLight(root, "DoorwayLintelWarm", new Vector3(0f, 2.25f, EndwallZ - 0.15f), 5.2f, 5.2f, new Color(1.0f, 0.50f, 0.14f));
-            ValidationUtility.AddPointLight(root, "CorridorWarmNear", new Vector3(0f, 1.65f, EndwallZ + 1.85f), 6.8f, 9.5f, new Color(1.0f, 0.46f, 0.12f));
-            ValidationUtility.AddPointLight(root, "CorridorWarmFar", new Vector3(0f, 1.65f, EndwallZ + 4.80f), 6.5f, 6.8f, new Color(1.0f, 0.40f, 0.09f));
+            // 6. Layered warm amber practicals down the extended 8-module corridor.
+            ValidationUtility.AddPointLight(root, "DoorwayLintelWarm", new Vector3(0f, 2.25f, EndwallZ - 0.15f), 5.2f, 5.2f, new Color(1.0f, 0.52f, 0.16f));
+            ValidationUtility.AddPointLight(root, "CorridorWarmNear", new Vector3(0f, 1.65f, EndwallZ + 2.0f), 7.2f, 10.5f, new Color(1.0f, 0.48f, 0.14f));
+            ValidationUtility.AddPointLight(root, "CorridorWarmMid", new Vector3(0f, 1.65f, EndwallZ + 5.2f), 7.2f, 9.0f, new Color(1.0f, 0.42f, 0.10f));
+            ValidationUtility.AddPointLight(root, "CorridorWarmFar", new Vector3(0f, 1.65f, EndwallZ + 8.4f), 6.5f, 5.0f, new Color(1.0f, 0.36f, 0.08f));
 
-            // 6. Tight emerald green beacons.
-            ValidationUtility.AddPointLight(root, "BeaconGreenLeft", new Vector3(-1.46f, 1.66f, EndwallZ - 0.45f), 2.0f, 1.6f, new Color(0.10f, 0.96f, 0.46f));
-            ValidationUtility.AddPointLight(root, "BeaconGreenRight", new Vector3(1.46f, 1.66f, EndwallZ - 0.45f), 2.0f, 1.6f, new Color(0.10f, 0.96f, 0.46f));
+            // 7. Tight refined emerald doorway beacons.
+            ValidationUtility.AddPointLight(root, "BeaconGreenLeft", new Vector3(-1.46f, 1.66f, EndwallZ - 0.42f), 1.4f, 0.95f, new Color(0.14f, 0.92f, 0.50f));
+            ValidationUtility.AddPointLight(root, "BeaconGreenRight", new Vector3(1.46f, 1.66f, EndwallZ - 0.42f), 1.4f, 0.95f, new Color(0.14f, 0.92f, 0.50f));
 
-            // 7. Restrained cold accents (subtle blue-steel ribs & pipes, deep brooding shadows!).
+            // 8. Restrained cold-white overhead & hero crown/foot accents (zero subway neon!).
             if (heroPod != null)
             {
-                ValidationUtility.AddPointLight(root, "HeroPodCrownCyan", new Vector3(-1.75f, 2.15f, heroPod.position.z + 0.12f), 3.0f, 1.8f, new Color(0.22f, 0.72f, 1.0f));
-                ValidationUtility.AddPointLight(root, "HeroPodFootMint", new Vector3(-1.12f, 0.24f, heroPod.position.z - 0.10f), 1.15f, 0.35f, new Color(0.45f, 0.78f, 0.82f));
+                ValidationUtility.AddPointLight(root, "HeroPodCrownIce", new Vector3(-1.75f, 2.18f, heroPod.position.z + 0.12f), 2.8f, 1.25f, new Color(0.62f, 0.84f, 1.0f));
+                ValidationUtility.AddPointLight(root, "HeroPodFootGlow", new Vector3(-1.12f, 0.24f, heroPod.position.z - 0.10f), 1.15f, 0.32f, new Color(0.45f, 0.80f, 0.78f));
             }
-            ValidationUtility.AddPointLight(root, "MidHallColdCeilingLeft", new Vector3(-0.90f, 3.35f, 4.6f), 6.2f, 1.35f, new Color(0.42f, 0.68f, 0.90f));
-            ValidationUtility.AddPointLight(root, "MidHallColdCeilingRight", new Vector3(0.90f, 3.35f, 9.2f), 5.8f, 0.95f, new Color(0.42f, 0.66f, 0.88f));
+            ValidationUtility.AddPointLight(root, "MidHallColdVault", new Vector3(-0.65f, 3.40f, 4.8f), 6.8f, 0.95f, new Color(0.58f, 0.70f, 0.82f));
         }
 
         private static void BakeHallReflectionProbe(Transform parent)
@@ -1141,9 +1366,9 @@ namespace DeepOrbitValidation
             probe.mode = ReflectionProbeMode.Realtime;
             probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
             probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.NoTimeSlicing;
-            probe.size = new Vector3(6.5f, 5.0f, 20.0f);
+            probe.size = new Vector3(6.5f, 5.0f, 22.0f);
             probe.resolution = 256;
-            probe.intensity = 1.25f;
+            probe.intensity = 1.35f;
             probe.RenderProbe();
         }
 
@@ -1164,13 +1389,13 @@ namespace DeepOrbitValidation
             tonemapping.mode.value = TonemappingMode.ACES;
 
             var colorAdjustments = profile.Add<ColorAdjustments>(true);
-            colorAdjustments.postExposure.value = 0.42f;
+            colorAdjustments.postExposure.value = 0.36f;
             colorAdjustments.contrast.value = 18f;
-            colorAdjustments.saturation.value = -3f;
+            colorAdjustments.saturation.value = -6f;
 
             var bloom = profile.Add<Bloom>(true);
             bloom.threshold.value = 0.82f;
-            bloom.intensity.value = 0.48f;
+            bloom.intensity.value = 0.46f;
             bloom.scatter.value = 0.56f;
             bloom.highQualityFiltering.value = true;
 
@@ -1187,11 +1412,12 @@ namespace DeepOrbitValidation
         }
 
         // =====================================================================
-        // PROCEDURAL PBR TEXTURES
+        // HIGH-FREQUENCY PROCEDURAL PBR TEXTURES
         // =====================================================================
         private static Material BuildWetFloorMaterial()
         {
-            const int sz = 512;
+            // 1024x1024 high-frequency damp concrete/industrial steel micro-grain + organic water film!
+            const int sz = 1024;
             var albedo = new Texture2D(sz, sz, TextureFormat.RGBA32, true, false);
             var metGloss = new Texture2D(sz, sz, TextureFormat.RGBA32, true, true);
             var bump = new Texture2D(sz, sz, TextureFormat.RGBA32, true, true);
@@ -1206,39 +1432,41 @@ namespace DeepOrbitValidation
                 for (int x = 0; x < sz; x++)
                 {
                     float u = x / (float)sz;
-                    float wu = u + (Fbm01(u, v, 101) - 0.5f) * 0.14f;
-                    float wv = v + (Fbm01(u, v, 109) - 0.5f) * 0.14f;
-                    float puddle = Fbm01(wu * 1.4f, wv * 1.4f, 127);
-                    float fine = TileNoise(u * 28f, v * 28f, 28, 28, 139);
-                    float scuff = TileNoise(wu * 14f, wv * 34f, 14, 34, 151);
+                    float wu = u + (Fbm01(u * 2f, v * 2f, 101) - 0.5f) * 0.09f;
+                    float wv = v + (Fbm01(u * 2f, v * 2f, 109) - 0.5f) * 0.09f;
+                    float broadWet = Fbm01(wu * 2.2f, wv * 2.2f, 127);
+                    float fineGrain = TileNoise(u * 64f, v * 64f, 64, 64, 139);
+                    float microPore = TileNoise(u * 128f, v * 128f, 128, 128, 163);
+                    float scuff = TileNoise(wu * 24f, wv * 56f, 24, 56, 151);
 
-                    float wetness = GlslSmoothStep(0.36f, 0.62f, puddle);
-                    float baseVal = Mathf.Lerp(0.155f, 0.068f, wetness) + (fine - 0.5f) * 0.018f + (scuff > 0.88f ? 0.024f : 0f);
-                    aPx[y * sz + x] = new Color(baseVal * 0.94f, baseVal * 0.97f, baseVal * 1.04f, 1f);
+                    // Subtle organic puddle film (less giant cloudy blob, more sparkly damp grit!).
+                    float wetness = GlslSmoothStep(0.38f, 0.66f, broadWet * 0.72f + fineGrain * 0.28f);
+                    float grit = fineGrain * 0.55f + microPore * 0.45f;
+                    float baseVal = Mathf.Lerp(0.148f, 0.068f, wetness) + (grit - 0.5f) * 0.042f + (scuff > 0.90f ? 0.025f : 0f);
+                    aPx[y * sz + x] = new Color(baseVal * 0.94f, baseVal * 0.96f, baseVal * 1.00f, 1f);
 
-                    float smooth = Mathf.Lerp(0.42f, 0.96f, wetness) + (fine - 0.5f) * 0.04f;
+                    float smooth = Mathf.Lerp(0.42f, 0.94f, wetness) + (grit - 0.5f) * 0.14f;
                     byte sb = (byte)Mathf.Clamp(Mathf.RoundToInt(smooth * 255f), 0, 255);
-                    byte mb = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(0.28f, 0.12f, wetness) * 255f), 0, 255);
+                    byte mb = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(0.26f, 0.14f, wetness) * 255f), 0, 255);
                     mPx[y * sz + x] = new Color32(mb, mb, mb, sb);
-                    hField[y * sz + x] = Mathf.Lerp(fine * 0.7f + scuff * 0.3f, 0.5f, wetness * 0.88f);
+                    hField[y * sz + x] = Mathf.Lerp(grit * 0.8f + scuff * 0.2f, 0.5f, wetness * 0.78f);
                 }
             }
             albedo.SetPixels32(aPx); albedo.Apply();
             metGloss.SetPixels32(mPx); metGloss.Apply();
-            WriteNormalMap(bump, hField, sz, 1.15f);
+            WriteNormalMap(bump, hField, sz, 2.2f);
 
-            var mat = MakeUrpLit("archive_wet_floor_pbr", Color.white, 0.25f, 0.85f);
+            var mat = MakeUrpLit("archive_wet_floor_pbr", Color.white, 0.24f, 0.85f);
             mat.SetTexture("_BaseMap", albedo);
             mat.SetTexture("_MetallicGlossMap", metGloss);
             mat.SetFloat("_Smoothness", 1.0f);
             mat.SetTexture("_BumpMap", bump);
-            mat.SetFloat("_BumpScale", 0.45f);
+            mat.SetFloat("_BumpScale", 0.58f);
             mat.EnableKeyword("_METALLICSPECGLOSSMAP");
             mat.EnableKeyword("_NORMALMAP");
             return mat;
         }
 
-        // Soft puffy frosted off-white diamond-quilted fabric (NOT thick black grid lines!).
         private static Material BuildQuiltedCushionMaterial(string name, Color tint, int seed)
         {
             const int sz = 512;
@@ -1258,32 +1486,34 @@ namespace DeepOrbitValidation
                     float fu = Mathf.Abs(du - Mathf.Floor(du) - 0.5f) * 2f;
                     float fv = Mathf.Abs(dv - Mathf.Floor(dv) - 0.5f) * 2f;
                     float seamDist = Mathf.Min(1f - fu, 1f - fv);
-                    float pillow = Mathf.Pow(GlslSmoothStep(0.0f, 0.48f, seamDist), 0.42f);
-                    float stitch = (seamDist < 0.025f) ? 0.78f : 1.0f;
-                    float frost = Fbm01(u * 2.2f, v * 2.2f, seed);
-                    float grain = TileNoise(u * 48f, v * 48f, 48, 48, seed + 19);
+                    float pillow = Mathf.Pow(GlslSmoothStep(0.0f, 0.52f, seamDist), 0.38f);
+                    float stitch = (seamDist < 0.022f) ? 0.82f : 1.0f;
+                    float frost = Fbm01(u * 2.8f, v * 2.8f, seed);
+                    float grain = TileNoise(u * 64f, v * 64f, 64, 64, seed + 19);
+                    float frostDust = GlslSmoothStep(0.48f, 0.82f, frost) * 0.42f;
 
-                    float lum = Mathf.Lerp(0.76f, 0.98f, pillow) * stitch;
-                    lum = Mathf.Lerp(lum, 1.0f, GlslSmoothStep(0.55f, 0.85f, frost) * 0.35f);
-                    lum += (grain - 0.5f) * 0.03f;
+                    float lum = Mathf.Lerp(0.80f, 0.96f, pillow) * stitch;
+                    lum = Mathf.Lerp(lum, 1.0f, frostDust);
+                    lum += (grain - 0.5f) * 0.055f;
                     aPx[y * sz + x] = new Color(
-                        Mathf.Clamp01(tint.r * lum),
-                        Mathf.Clamp01(tint.g * lum),
+                        Mathf.Clamp01(tint.r * lum * Mathf.Lerp(0.95f, 1.0f, frostDust)),
+                        Mathf.Clamp01(tint.g * lum * Mathf.Lerp(0.96f, 1.0f, frostDust)),
                         Mathf.Clamp01(tint.b * lum), 1f);
-                    hField[y * sz + x] = pillow * 0.88f + grain * 0.12f;
+                    hField[y * sz + x] = pillow * 0.82f + grain * 0.18f;
                 }
             }
             albedo.SetPixels32(aPx); albedo.Apply();
-            WriteNormalMap(bump, hField, sz, 2.2f);
+            WriteNormalMap(bump, hField, sz, 1.9f);
 
-            var mat = MakeUrpLit(name, Color.white, 0.02f, 0.20f);
+            var mat = MakeUrpLit(name, Color.white, 0.02f, 0.22f);
             mat.SetTexture("_BaseMap", albedo);
             mat.SetTexture("_BumpMap", bump);
-            mat.SetFloat("_BumpScale", 0.72f);
+            mat.SetFloat("_BumpScale", 0.65f);
             mat.EnableKeyword("_NORMALMAP");
             return mat;
         }
 
+        // High-frequency dendritic icy-white frost ring (NO blue blotches!) with clear cold-grey center!
         private static Material BuildFrostedCanopyGlassMaterial(bool heavyHeroFrost)
         {
             const int sz = 512;
@@ -1296,21 +1526,25 @@ namespace DeepOrbitValidation
                 for (int x = 0; x < sz; x++)
                 {
                     float u = x / (float)sz;
-                    float edgeX = Mathf.Min(u, 1f - u) * 2f;
-                    float edgeY = Mathf.Min(v, 1f - v) * 2f;
-                    float distFromEdge = Mathf.Min(edgeX, edgeY);
+                    float ex = (u - 0.5f) * 2f;
+                    float ey = (v - 0.5f) * 2f;
+                    float ellipR = Mathf.Sqrt(ex * ex * 1.05f + ey * ey * 0.98f);
+                    float distFromEdge = Mathf.Clamp01(1.0f - ellipR);
 
-                    float n1 = Fbm01(u * 2.5f, v * 2.5f, 6011);
-                    float n2 = TileNoise(u * 24f, v * 24f, 24, 24, 6029);
-                    float n3 = TileNoise(u * 56f, v * 56f, 56, 56, 6043);
-                    float dendritic = n1 * 0.55f + n2 * 0.30f + n3 * 0.15f;
+                    // Multi-octave fern-like dendritic ice tendrils creeping inward from rim.
+                    float n1 = Fbm01(u * 3.0f, v * 3.0f, 6011);
+                    float n2 = TileNoise(u * 28f, v * 28f, 28, 28, 6029);
+                    float n3 = TileNoise(u * 64f, v * 64f, 64, 64, 6043);
+                    float fern = Mathf.Abs(TileNoise(u * 16f + n1 * 0.8f, v * 16f - n1 * 0.8f, 16, 16, 6073) - 0.5f) * 2f;
+                    float dendritic = n1 * 0.40f + n2 * 0.25f + n3 * 0.15f + (1f - fern) * 0.20f;
 
-                    float borderBand = heavyHeroFrost ? 0.44f : 0.24f;
-                    float frostMask = GlslSmoothStep(borderBand + 0.18f, 0.02f, distFromEdge + (dendritic - 0.5f) * 0.38f);
-                    float haze = heavyHeroFrost ? 0.24f : 0.16f;
-                    float alpha = Mathf.Clamp01(Mathf.Lerp(haze, heavyHeroFrost ? 0.90f : 0.60f, frostMask));
+                    float borderBand = heavyHeroFrost ? 0.34f : 0.07f;
+                    float frostMask = GlslSmoothStep(borderBand + (heavyHeroFrost ? 0.18f : 0.12f), 0.02f, distFromEdge + (dendritic - 0.5f) * (heavyHeroFrost ? 0.44f : 0.22f));
+                    float haze = heavyHeroFrost ? 0.16f : 0.10f;
+                    float alpha = Mathf.Clamp01(Mathf.Lerp(haze, heavyHeroFrost ? 0.95f : 0.38f, frostMask));
 
-                    Color col = Color.Lerp(new Color(0.28f, 0.40f, 0.50f), new Color(0.84f, 0.90f, 0.95f), frostMask);
+                    // Pure snowy cold-white frost ring over neutral cold-grey clear glass.
+                    Color col = Color.Lerp(new Color(0.24f, 0.28f, 0.32f), new Color(0.90f, 0.93f, 0.96f), frostMask);
                     col.a = alpha;
                     px[y * sz + x] = col;
                 }
@@ -1319,12 +1553,12 @@ namespace DeepOrbitValidation
             tex.Apply();
             tex.wrapMode = TextureWrapMode.Clamp;
 
-            var mat = MakeTransparentLit("canopy_frosted_glass_" + (heavyHeroFrost ? "hero" : "closed"), Color.white, 0.0f, heavyHeroFrost ? 0.60f : 0.80f);
+            var mat = MakeTransparentLit("canopy_frosted_glass_" + (heavyHeroFrost ? "hero" : "closed"), Color.white, 0.0f, heavyHeroFrost ? 0.68f : 0.82f);
             mat.SetTexture("_BaseMap", tex);
             return mat;
         }
 
-        private static Material BuildFrostCrustMaterial()
+        private static Material BuildFrostCrustMaterial(string name, bool forEncrustedRim)
         {
             const int sz = 256;
             var albedo = new Texture2D(sz, sz, TextureFormat.RGBA32, true, false);
@@ -1337,34 +1571,50 @@ namespace DeepOrbitValidation
                 for (int x = 0; x < sz; x++)
                 {
                     float u = x / (float)sz;
-                    float n = Fbm01(u * 3f, v * 3f, 7013) * 0.6f + TileNoise(u * 32f, v * 32f, 32, 32, 7019) * 0.4f;
-                    float lum = Mathf.Lerp(0.68f, 0.94f, n);
-                    px[y * sz + x] = new Color(lum * 0.90f, lum * 0.95f, lum, 1f);
+                    float n = Fbm01(u * 4f, v * 4f, 7013) * 0.45f + TileNoise(u * 64f, v * 64f, 64, 64, 7019) * 0.55f;
+                    if (forEncrustedRim)
+                    {
+                        float patch = GlslSmoothStep(0.28f, 0.72f, n);
+                        // Soft cohesive snowy-frost lip (eliminates high-contrast granite/camo speckles!).
+                        Color c = Color.Lerp(new Color(0.62f, 0.66f, 0.70f), new Color(0.88f, 0.91f, 0.94f), patch);
+                        px[y * sz + x] = c;
+                    }
+                    else
+                    {
+                        float lum = Mathf.Lerp(0.74f, 0.95f, n);
+                        px[y * sz + x] = new Color(lum * 0.92f, lum * 0.96f, lum, 1f);
+                    }
                     hField[y * sz + x] = n;
                 }
             }
             albedo.SetPixels32(px); albedo.Apply();
-            WriteNormalMap(bump, hField, sz, 2.4f);
+            WriteNormalMap(bump, hField, sz, forEncrustedRim ? 1.8f : 2.6f);
 
-            var mat = MakeUrpLit("archive_frost_crust_pbr", Color.white, 0.0f, 0.56f);
+            var mat = MakeUrpLit(name, Color.white, 0.0f, forEncrustedRim ? 0.34f : 0.54f);
             mat.SetTexture("_BaseMap", albedo);
             mat.SetTexture("_BumpMap", bump);
-            mat.SetFloat("_BumpScale", 0.7f);
+            mat.SetFloat("_BumpScale", forEncrustedRim ? 0.55f : 0.68f);
             mat.EnableKeyword("_NORMALMAP");
             return mat;
         }
 
-        private static Material BuildWeatheredMetalMaterial(string name, Color baseCol, float metallic, float smoothness, int seed, float grimeAmt)
+        private static Material BuildIcicleMaterial()
         {
-            var tex = CreateGrimeAlbedoTexture(name + "_tex", baseCol, seed, grimeAmt);
+            var mat = MakeTransparentLit("translucent_icicle_mat", new Color(0.84f, 0.91f, 0.96f, 0.78f), 0.0f, 0.92f);
+            return mat;
+        }
+
+        private static Material BuildWeatheredMetalMaterial(string name, Color baseCol, float metallic, float smoothness, int seed, float grimeAmt, float dripAmt)
+        {
+            var tex = CreateGrimeAlbedoTexture(name + "_tex", baseCol, seed, grimeAmt, dripAmt);
             var mat = MakeUrpLit(name, Color.white, metallic, smoothness);
             mat.SetTexture("_BaseMap", tex);
             return mat;
         }
 
-        private static Material BuildWeatheredPaintMaterial(string name, Color baseCol, float metallic, float smoothness, int seed, float grimeAmt)
+        private static Material BuildWeatheredPaintMaterial(string name, Color baseCol, float metallic, float smoothness, int seed, float grimeAmt, float dripAmt)
         {
-            var tex = CreateGrimeAlbedoTexture(name + "_tex", baseCol, seed, grimeAmt);
+            var tex = CreateGrimeAlbedoTexture(name + "_tex", baseCol, seed, grimeAmt, dripAmt);
             var mat = MakeUrpLit(name, Color.white, metallic, smoothness);
             mat.SetTexture("_BaseMap", tex);
             return mat;
@@ -1397,7 +1647,7 @@ namespace DeepOrbitValidation
             var mat = MakeUrpLit(name, Color.white, 0.0f, 0.14f);
             mat.SetTexture("_BaseMap", albedo);
             mat.SetTexture("_BumpMap", bump);
-            mat.SetFloat("_BumpScale", 0.22f);
+            mat.SetFloat("_BumpScale", 0.24f);
             mat.EnableKeyword("_NORMALMAP");
             return mat;
         }
@@ -1416,9 +1666,9 @@ namespace DeepOrbitValidation
                 for (int x = 0; x < sz; x++)
                 {
                     float u = x / (float)sz;
-                    float frost = GlslSmoothStep(0.58f, 0.85f, Fbm01(u * 2f, v * 2f, 5501));
+                    float frost = GlslSmoothStep(0.55f, 0.84f, Fbm01(u * 2f, v * 2f, 5501));
                     float baseV = Mathf.Lerp(0.06f, 0.18f, rib);
-                    Color c = Color.Lerp(new Color(baseV, baseV * 1.05f, baseV * 1.1f), new Color(0.60f, 0.66f, 0.72f), frost * 0.45f);
+                    Color c = Color.Lerp(new Color(baseV, baseV * 1.03f, baseV * 1.06f), new Color(0.68f, 0.72f, 0.76f), frost * 0.48f);
                     px[y * sz + x] = c;
                     hField[y * sz + x] = rib;
                 }
@@ -1435,7 +1685,7 @@ namespace DeepOrbitValidation
 
         private static Material BuildWetCableMaterial()
         {
-            return BuildWeatheredMetalMaterial("wet_umbilical_cable", new Color(0.07f, 0.08f, 0.09f), 0.18f, 0.68f, 5603, 0.28f);
+            return BuildWeatheredMetalMaterial("wet_umbilical_cable", new Color(0.07f, 0.08f, 0.09f), 0.18f, 0.68f, 5603, 0.28f, 0.15f);
         }
 
         private static Material BuildHazardStripeMaterial()
@@ -1464,6 +1714,7 @@ namespace DeepOrbitValidation
             return mat;
         }
 
+        // Flush trapezoid-clipped ochre stencil decal matching new sloped flank_id_plates!
         private static Material BuildPodIdPlateMaterial(string podId, bool isHero)
         {
             const int w = 512;
@@ -1476,23 +1727,35 @@ namespace DeepOrbitValidation
             for (int y = 0; y < h; y++)
             {
                 float v = y / (float)h;
+                // Trapezoid slope matches id_band_poly(): bottom u=0..1, top u=0.23..1 (left slopes right upward).
+                float uMin = Mathf.Lerp(0.0f, 0.23f, v);
                 for (int x = 0; x < w; x++)
                 {
                     float u = x / (float)w;
+                    if (u < uMin)
+                    {
+                        px[y * w + x] = new Color32(0, 0, 0, 0);
+                        continue;
+                    }
                     float dirt = Fbm01(u * 2f, v * 2f, seed);
-                    float drip = TileNoise(u * 14f, v * 3f, 14, 3, seed + 31);
-                    float grime = Mathf.Clamp01((dirt - 0.35f) * 0.6f + (drip > 0.72f ? 0.25f : 0f));
-                    Color col = Color.Lerp(new Color(0.76f, 0.53f, 0.14f), new Color(0.26f, 0.20f, 0.11f), grime * (isHero ? 0.46f : 0.38f));
-                    if (x < 6 || x >= w - 6 || y < 6 || y >= h - 6) col *= 0.45f;
+                    float drip = TileNoise(u * 18f, v * 3f, 18, 3, seed + 31);
+                    float rustDrip = GlslSmoothStep(0.68f, 0.90f, drip) * (1f - v * 0.45f);
+                    float grime = Mathf.Clamp01((dirt - 0.32f) * 0.65f + rustDrip * 0.55f);
+                    Color col = Color.Lerp(new Color(0.76f, 0.53f, 0.14f), new Color(0.24f, 0.16f, 0.09f), grime * (isHero ? 0.55f : 0.44f));
+                    if (x >= w - 5 || y < 5 || y >= h - 5) col *= 0.48f;
+                    col.a = 1f;
                     px[y * w + x] = col;
                 }
             }
 
-            DrawBitmapString(px, w, h, podId, 52, 118, 9, new Color32(20, 22, 24, 255));
-            DrawWarningTriangle(px, w, h, w / 2, 56, 36, new Color32(20, 22, 24, 255));
+            // Shift stencil slightly right so it centers inside the sloped armor band!
+            DrawBitmapString(px, w, h, podId, 118, 122, 8, new Color32(18, 20, 22, 255));
+            DrawWarningTriangle(px, w, h, 276, 56, 34, new Color32(18, 20, 22, 255));
             tex.SetPixels32(px); tex.Apply();
 
-            var mat = MakeUrpLit("pod_id_decal_" + podId, Color.white, 0.08f, 0.34f);
+            var mat = MakeTransparentLit("pod_id_decal_" + podId, Color.white, 0.08f, 0.34f);
+            mat.SetFloat("_AlphaClip", 1f);
+            mat.SetFloat("_Cutoff", 0.5f);
             mat.SetTexture("_BaseMap", tex);
             return mat;
         }
@@ -1504,7 +1767,7 @@ namespace DeepOrbitValidation
             tex.wrapMode = TextureWrapMode.Clamp;
             var px = new Color32[sz * sz];
             Color bg = new Color(0.02f, 0.08f, 0.07f);
-            Color fg = isHero ? new Color(0.28f, 0.96f, 0.74f) : new Color(0.18f, 0.76f, 0.56f);
+            Color fg = isHero ? new Color(0.28f, 0.94f, 0.72f) : new Color(0.18f, 0.74f, 0.54f);
 
             for (int y = 0; y < sz; y++)
             {
@@ -1524,18 +1787,22 @@ namespace DeepOrbitValidation
             mat.SetTexture("_BaseMap", tex);
             mat.EnableKeyword("_EMISSION");
             mat.SetTexture("_EmissionMap", tex);
-            mat.SetColor("_EmissionColor", Color.white * (isHero ? 1.85f : 1.25f));
+            mat.SetColor("_EmissionColor", Color.white * (isHero ? 1.65f : 1.05f));
             return mat;
         }
 
-        // Solid dark glossy wet barefoot imprint with crisp bright icy condensation sheen!
+        // Solid dark wet glossy barefoot imprint WITH meniscus rim normal map & metallic-gloss map!
         private static Material BuildFootprintMaterial(bool isLeft)
         {
             const int w = 256;
             const int h = 512;
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, true, false);
-            tex.wrapMode = TextureWrapMode.Clamp;
-            var px = new Color32[w * h];
+            var albedo = new Texture2D(w, h, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Clamp };
+            var bump = new Texture2D(w, h, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Clamp };
+            var metGloss = new Texture2D(w, h, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Clamp };
+
+            var aPx = new Color32[w * h];
+            var mPx = new Color32[w * h];
+            var hField = new float[w * h];
 
             Vector2[] toes =
             {
@@ -1564,30 +1831,41 @@ namespace DeepOrbitValidation
                         dMin = Mathf.Min(dMin, EllipDist(u, v, toes[t].x, toes[t].y, toeRx[t], toeRy[t]));
 
                     float inside = GlslSmoothStep(1.04f, 0.80f, dMin);
-                    float micro = 0.86f + 0.14f * Fbm01(u * 3.0f, v * 3.0f, isLeft ? 7717 : 7727);
-                    float alpha = Mathf.Clamp01(inside * 0.90f * micro);
+                    float meniscus = Mathf.Exp(-Mathf.Pow((dMin - 0.94f) / 0.10f, 2f));
+                    float micro = 0.88f + 0.12f * Fbm01(u * 3.0f, v * 3.0f, isLeft ? 7717 : 7727);
+                    float alpha = Mathf.Clamp01(inside * 0.92f * micro);
 
-                    // Solid dark wet glossy puddle imprint (no white chalk outline!).
-                    float softRim = GlslSmoothStep(1.04f, 0.90f, dMin) * (1f - GlslSmoothStep(0.90f, 0.72f, dMin));
-                    Color wetCore = new Color(0.008f, 0.011f, 0.016f);
-                    Color dampSheen = new Color(0.18f, 0.19f, 0.21f);
-                    Color final = Color.Lerp(wetCore, dampSheen, softRim * 0.35f);
+                    Color wetCore = new Color(0.008f, 0.010f, 0.013f);
+                    Color meniscusTint = new Color(0.11f, 0.13f, 0.16f);
+                    Color final = Color.Lerp(wetCore, meniscusTint, meniscus * 0.28f);
                     final.a = alpha;
-                    px[y * w + x] = final;
+                    aPx[y * w + x] = final;
+
+                    // Subtle water meniscus bead right along footprint edge!
+                    hField[y * w + x] = meniscus * 0.68f + inside * 0.12f;
+                    byte sb = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(0.45f, 0.99f, inside) * 255f), 0, 255);
+                    byte mb = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(0.10f, 0.36f, inside) * 255f), 0, 255);
+                    mPx[y * w + x] = new Color32(mb, mb, mb, sb);
                 }
             }
-            tex.SetPixels32(px); tex.Apply();
+            albedo.SetPixels32(aPx); albedo.Apply();
+            metGloss.SetPixels32(mPx); metGloss.Apply();
+            WriteNormalMapRect(bump, hField, w, h, 2.4f);
 
-            var mat = MakeTransparentLit("wet_footprint_" + (isLeft ? "L" : "R"), Color.white, 0.25f, 0.98f);
-            mat.SetTexture("_BaseMap", tex);
+            var mat = MakeTransparentLit("wet_footprint_" + (isLeft ? "L" : "R"), Color.white, 0.30f, 1.0f);
+            mat.SetTexture("_BaseMap", albedo);
+            mat.SetTexture("_MetallicGlossMap", metGloss);
+            mat.SetTexture("_BumpMap", bump);
+            mat.SetFloat("_BumpScale", 0.55f);
+            mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+            mat.EnableKeyword("_NORMALMAP");
             return mat;
         }
 
         private static Material BuildMistLayerMaterial(string name, Color tint, int seed)
         {
             const int sz = 256;
-            var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, false, false);
-            tex.wrapMode = TextureWrapMode.Clamp;
+            var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, false, false) { wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[sz * sz];
             for (int y = 0; y < sz; y++)
             {
@@ -1598,9 +1876,9 @@ namespace DeepOrbitValidation
                     float dx = (u - 0.5f) * 2f;
                     float dy = (v - 0.5f) * 2f;
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
-                    float radial = GlslSmoothStep(0.95f, 0.25f, r);
-                    float cloud = Fbm01(u * 2.0f, v * 2.0f, seed);
-                    float a = radial * GlslSmoothStep(0.28f, 0.78f, cloud) * tint.a;
+                    float radial = GlslSmoothStep(0.95f, 0.22f, r);
+                    float cloud = Fbm01(u * 2.2f, v * 2.2f, seed);
+                    float a = radial * GlslSmoothStep(0.26f, 0.78f, cloud) * tint.a;
                     px[y * sz + x] = new Color(tint.r, tint.g, tint.b, a);
                 }
             }
@@ -1608,52 +1886,55 @@ namespace DeepOrbitValidation
             return MakeTransparentUnlit(name, Color.white, tex);
         }
 
-        private static Texture2D CreateGaussianBeamTexture()
+        private static Texture2D CreateBeamNoiseTexture()
         {
             const int sz = 128;
-            // Linear texture so Gaussian falloff is NOT crushed by sRGB-to-linear pow(x, 2.2)!
-            var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp };
+            var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
             var px = new Color32[sz * sz];
             for (int y = 0; y < sz; y++)
+            for (int x = 0; x < sz; x++)
             {
-                float v = y / (float)(sz - 1);
-                float dy = (v - 0.5f) * 2f;
-                for (int x = 0; x < sz; x++)
-                {
-                    float u = x / (float)(sz - 1);
-                    float dx = (u - 0.5f) * 2f;
-                    float rNorm = Mathf.Sqrt(dx * dx + dy * dy);
-                    // Guaranteed exact zero well before quad edge!
-                    float gauss = Mathf.Exp(-3.6f * rNorm * rNorm) * GlslSmoothStep(1.0f, 0.68f, rNorm);
-                    float dust = 0.86f + 0.14f * Fbm01(u * 2f, v * 2f, 9901);
-                    float a = Mathf.Clamp01(gauss * dust);
-                    byte b = (byte)Mathf.RoundToInt(a * 255f);
-                    px[y * sz + x] = new Color32(b, b, b, b);
-                }
+                float n = Fbm01(x / (float)sz * 2f, y / (float)sz * 2f, 9913);
+                byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(n * 255f), 0, 255);
+                px[y * sz + x] = new Color32(b, b, b, 255);
             }
             tex.SetPixels32(px); tex.Apply();
             return tex;
         }
 
-        private static Material BuildAdditiveBeamSliceMaterial(string name, Texture2D tex, Color colorScale)
+        private static Material BuildLensFlareMaterial()
         {
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name };
+            const int sz = 128;
+            var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[sz * sz];
+            for (int y = 0; y < sz; y++)
+            {
+                float dy = (y / (float)(sz - 1) - 0.5f) * 2f;
+                for (int x = 0; x < sz; x++)
+                {
+                    float dx = (x / (float)(sz - 1) - 0.5f) * 2f;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float glow = (Mathf.Exp(-14f * r * r) * 0.9f + Mathf.Exp(-3.8f * r * r) * 0.35f) * GlslSmoothStep(1.0f, 0.72f, r);
+                    byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(glow * 255f), 0, 255);
+                    px[y * sz + x] = new Color32(b, b, b, b);
+                }
+            }
+            tex.SetPixels32(px); tex.Apply();
+
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "flashlight_lens_flare_mat" };
             mat.SetTexture("_BaseMap", tex);
-            colorScale.a = 1f;
-            mat.SetColor("_BaseColor", colorScale);
+            mat.SetColor("_BaseColor", new Color(1.10f, 1.05f, 0.96f, 1f));
             mat.SetFloat("_Surface", 1f);
             mat.SetFloat("_Blend", 2f);
             mat.SetFloat("_AlphaClip", 0f);
             mat.DisableKeyword("_ALPHATEST_ON");
             mat.SetInt("_SrcBlend", (int)BlendMode.One);
             mat.SetInt("_DstBlend", (int)BlendMode.One);
-            mat.SetInt("_SrcBlendAlpha", (int)BlendMode.One);
-            mat.SetInt("_DstBlendAlpha", (int)BlendMode.One);
             mat.SetInt("_ZWrite", 0);
             mat.SetInt("_Cull", 0);
             mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             mat.SetOverrideTag("RenderType", "Transparent");
-            mat.renderQueue = (int)RenderQueue.Transparent + 20;
+            mat.renderQueue = (int)RenderQueue.Transparent + 30;
             return mat;
         }
 
@@ -1668,13 +1949,42 @@ namespace DeepOrbitValidation
             var verts = src.vertices;
             var rng = new System.Random(seed);
             for (int i = 0; i < verts.Length; i++)
-            {
-                float j = 0.72f + (float)rng.NextDouble() * 0.62f;
-                verts[i] *= j;
-            }
+                verts[i] *= (0.70f + (float)rng.NextDouble() * 0.65f);
             src.vertices = verts;
             src.RecalculateNormals();
             return src;
+        }
+
+        private static void CreateFlatStrapAlongPoints(Transform parent, string name, Vector3[] ctrl, float width, Vector3 normal, Material mat)
+        {
+            var pts = SampleCatmull(ctrl, 16);
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var tris = new List<int>();
+            Vector3 side = Vector3.Cross(normal, (pts[pts.Count - 1] - pts[0]).normalized).normalized * (width * 0.5f);
+            for (int i = 0; i < pts.Count; i++)
+            {
+                verts.Add(pts[i] - side);
+                verts.Add(pts[i] + side);
+                float v = i / (float)(pts.Count - 1);
+                uvs.Add(new Vector2(0f, v * 2f));
+                uvs.Add(new Vector2(1f, v * 2f));
+                if (i < pts.Count - 1)
+                {
+                    int a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+                    tris.Add(a); tris.Add(c); tris.Add(b);
+                    tris.Add(b); tris.Add(c); tris.Add(d);
+                    tris.Add(a); tris.Add(b); tris.Add(c);
+                    tris.Add(b); tris.Add(d); tris.Add(c);
+                }
+            }
+            var mesh = new Mesh { name = name + "_mesh" };
+            mesh.SetVertices(verts); mesh.SetUVs(0, uvs); mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateTangents();
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
         }
 
         private static void CreateTubeAlongPoints(Transform parent, string name, Vector3[] ctrl, float radius, Material mat, bool corrugated)
@@ -1884,7 +2194,8 @@ namespace DeepOrbitValidation
             }
         }
 
-        private static Texture2D CreateGrimeAlbedoTexture(string name, Color baseCol, int seed, float amplitude)
+        // Rich industrial grime + vertical condensation rust-drip weathering!
+        private static Texture2D CreateGrimeAlbedoTexture(string name, Color baseCol, int seed, float amplitude, float dripAmt)
         {
             const int sz = 256;
             var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, true, false) { name = name };
@@ -1896,13 +2207,15 @@ namespace DeepOrbitValidation
                 {
                     float u = x / (float)sz;
                     float wu = u + (Fbm01(u, v, seed + 101) - 0.5f) * 0.14f;
-                    float wv = v + (Fbm01(u, v, seed + 149) - 0.5f) * 0.14f;
+                    float wv = v + (Fbm01(u, v, seed + 149) - 0.5f) * 0.12f;
                     float large = Fbm01(wu, wv, seed);
-                    float fine = TileNoise(wu * 24f, wv * 24f, 24, 24, seed + 17);
-                    float dirt = GlslSmoothStep(0.28f, 0.78f, large) * 0.75f + fine * 0.25f;
-                    float mult = Mathf.Clamp01(1f - amplitude * dirt);
-                    float rust = Mathf.Clamp01((large - 0.65f) * 1.6f) * 0.18f;
-                    Color c = Color.Lerp(baseCol * mult, new Color(0.22f, 0.14f, 0.08f), rust);
+                    float fine = TileNoise(wu * 28f, wv * 28f, 28, 28, seed + 17);
+                    float streak = TileNoise(wu * 20f, wv * 3.5f, 20, 4, seed + 53);
+                    float drip = GlslSmoothStep(0.66f, 0.90f, streak) * dripAmt;
+                    float dirt = GlslSmoothStep(0.28f, 0.78f, large) * 0.70f + fine * 0.30f;
+                    float mult = Mathf.Clamp01(1f - amplitude * dirt - drip * 0.45f);
+                    float rust = Mathf.Clamp01((large - 0.62f) * 1.4f + drip * 0.85f) * 0.34f;
+                    Color c = Color.Lerp(baseCol * mult, new Color(0.22f, 0.13f, 0.07f), rust);
                     px[y * sz + x] = new Color(c.r, c.g, c.b, 1f);
                 }
             }
@@ -1912,17 +2225,22 @@ namespace DeepOrbitValidation
 
         private static void WriteNormalMap(Texture2D bump, float[] h, int sz, float strength)
         {
-            var px = new Color32[sz * sz];
-            for (int y = 0; y < sz; y++)
+            WriteNormalMapRect(bump, h, sz, sz, strength);
+        }
+
+        private static void WriteNormalMapRect(Texture2D bump, float[] h, int w, int hgt, float strength)
+        {
+            var px = new Color32[w * hgt];
+            for (int y = 0; y < hgt; y++)
             {
-                int ym = (y - 1 + sz) % sz, yp = (y + 1) % sz;
-                for (int x = 0; x < sz; x++)
+                int ym = (y - 1 + hgt) % hgt, yp = (y + 1) % hgt;
+                for (int x = 0; x < w; x++)
                 {
-                    int xm = (x - 1 + sz) % sz, xp = (x + 1) % sz;
-                    float dx = (h[y * sz + xp] - h[y * sz + xm]) * strength;
-                    float dy = (h[yp * sz + x] - h[ym * sz + x]) * strength;
+                    int xm = (x - 1 + w) % w, xp = (x + 1) % w;
+                    float dx = (h[y * w + xp] - h[y * w + xm]) * strength;
+                    float dy = (h[yp * w + x] - h[ym * w + x]) * strength;
                     Vector3 n = new Vector3(-dx, -dy, 1f).normalized;
-                    px[y * sz + x] = new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
+                    px[y * w + x] = new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
                 }
             }
             bump.SetPixels32(px); bump.Apply();
@@ -1999,6 +2317,12 @@ namespace DeepOrbitValidation
         {
             if (m.HasProperty("emissiveFactor")) m.SetColor("emissiveFactor", m.GetColor("emissiveFactor") * scale);
             if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", m.GetColor("_EmissionColor") * scale);
+        }
+
+        private static void SetEmissive(Material m, Color col)
+        {
+            if (m.HasProperty("emissiveFactor")) m.SetColor("emissiveFactor", col);
+            if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", col);
         }
 
         private static bool HasBaseColor(Material m) => m.HasProperty("baseColorFactor") || m.HasProperty("_BaseColor");

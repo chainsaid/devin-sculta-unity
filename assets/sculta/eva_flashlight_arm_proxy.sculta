@@ -40,61 +40,64 @@ def palm_profile(w, d) = [
   (-0.5*w, -0.866*d), (0, -d), (0.5*w, -0.866*d), (0.866*w, -0.5*d)
 ]
 
-# -----------------------------------------------------------------------------
-# 1. COAXIAL FOREARM SLEEVE, FABRIC FOLD RINGS & RUST-ORANGE IDENTITY BAND
-# -----------------------------------------------------------------------------
-forearm_sleeve = sweep(circle_profile(0.060, 18), [spt(0.0), spt(0.35), spt(0.70), spt(0.96)], scale_end=0.84)
-  | smooth(36)
+# Multi-station slightly undulating forearm sleeve with organic fabric bunching.
+_sleeve_prof_base = circle_profile(0.0595, 24)
+forearm_sleeve = sweep(_sleeve_prof_base, [spt(0.0), spt(0.24), spt(0.50), spt(0.76), spt(0.96)], scale_end=0.84)
+  | smooth(38)
   | mat("eva_sleeve_ivory", color=suit_ivory, metallic=0.0, roughness=0.88)
   | group("flashlight_hand/sleeve")
 
-# Three coaxial woven fabric fold ridges along the sleeve.
-fold_ring_1 = sweep(circle_profile(0.0615, 18), [spt(0.16), spt(0.205)], scale_end=0.98)
-  | smooth(32)
+# Subtle multi-creased woven cloth tension folds (soft undulating ridges, not stiff pipes).
+def fold_profile(r, amp) = [
+  ((r + amp * cos(3 * 2 * pi * i / 24)) * cos(2 * pi * i / 24),
+   (r + amp * cos(3 * 2 * pi * i / 24)) * sin(2 * pi * i / 24))
+  for i in range(24)
+]
+fold_ring_1 = sweep(fold_profile(0.0600, 0.0022), [spt(0.14), spt(0.185)], scale_end=0.97)
+  | smooth(36)
   | mat("eva_sleeve_fold_shadow", color=suit_shadow, metallic=0.0, roughness=0.92)
   | group("flashlight_hand/sleeve")
-fold_ring_2 = sweep(circle_profile(0.0592, 18), [spt(0.42), spt(0.465)], scale_end=0.98)
-  | smooth(32)
+fold_ring_2 = sweep(fold_profile(0.0578, 0.0020), [spt(0.41), spt(0.455)], scale_end=0.97)
+  | smooth(36)
   | mat("eva_sleeve_fold_shadow", color=suit_shadow, metallic=0.0, roughness=0.92)
   | group("flashlight_hand/sleeve")
-fold_ring_3 = sweep(circle_profile(0.0556, 18), [spt(0.74), spt(0.785)], scale_end=0.98)
-  | smooth(32)
+fold_ring_3 = sweep(fold_profile(0.0548, 0.0018), [spt(0.73), spt(0.775)], scale_end=0.97)
+  | smooth(36)
+  | mat("eva_sleeve_fold_shadow", color=suit_shadow, metallic=0.0, roughness=0.92)
+  | group("flashlight_hand/sleeve")
+fold_ring_4 = sweep(fold_profile(0.0566, 0.0018), [spt(0.49), spt(0.525)], scale_end=0.98)
+  | smooth(36)
   | mat("eva_sleeve_fold_shadow", color=suit_shadow, metallic=0.0, roughness=0.92)
   | group("flashlight_hand/sleeve")
 
 # Prominent coaxial rust-orange identification band ~5 cm behind the cobalt wrist collar.
-orange_band = sweep(circle_profile(0.0568, 24), [spt(0.56), spt(0.69)], scale_end=0.98)
-  | smooth(32)
+orange_band = sweep(circle_profile(0.0562, 28), [spt(0.56), spt(0.69)], scale_end=0.98)
+  | smooth(36)
   | mat("eva_suit_orange_band", color=oxide_orange, metallic=0.0, roughness=0.78)
   | group("flashlight_hand/sleeve")
 
 # -----------------------------------------------------------------------------
-# 2. COAXIAL RIBBED COBALT-BLUE WRIST DISCONNECT COLLAR (12 LOCKING LUGS)
+# 2. COAXIAL SLIM 16-FLUTE COBALT-BLUE WRIST DISCONNECT COLLAR
 # -----------------------------------------------------------------------------
-wrist_collar_core = sweep(circle_profile(0.0525, 28), [spt(0.84), spt(0.955)], scale_end=0.99)
+wrist_collar_core = sweep(circle_profile(0.0508, 32), [spt(0.84), spt(0.955)], scale_end=0.99)
+  | smooth(36)
+  | mat("eva_wrist_blue", color=wrist_blue, metallic=0.58, roughness=0.34)
+  | group("flashlight_hand/wrist_collar")
+
+wrist_collar_flange = sweep(circle_profile(0.0536, 32), [spt(0.855), spt(0.880)], scale_end=1.0)
   | smooth(32)
-  | mat("eva_wrist_blue", color=wrist_blue, metallic=0.45, roughness=0.36)
+  | mat("eva_wrist_blue_dark", color=wrist_blue_dark, metallic=0.62, roughness=0.30)
   | group("flashlight_hand/wrist_collar")
 
-wrist_collar_flange = sweep(circle_profile(0.0565, 28), [spt(0.855), spt(0.880)], scale_end=1.0)
-  | smooth(28)
-  | mat("eva_wrist_blue_dark", color=wrist_blue_dark, metallic=0.50, roughness=0.32)
-  | group("flashlight_hand/wrist_collar")
-
-# 12 ribbed teeth extruded coaxially around the collar via swept polygonal ring.
-collar_ribs = sweep(circle_profile(0.0555, 24), [spt(0.885), spt(0.945)], scale_end=1.0)
-  | mat("eva_wrist_blue_dark", color=wrist_blue_dark, metallic=0.50, roughness=0.32)
-  | group("flashlight_hand/wrist_collar")
-
-# Outer notched 12-rib locking collar ring built smoothly with harmonic radius modulation.
+# Refined slim 16-flute anodized locking ring (replaces chunky 12-tooth gear look).
 _lug_ring = [
-  ((0.0558 + 0.0035 * cos(12 * 2 * pi * i / 48)) * cos(2 * pi * i / 48),
-   (0.0558 + 0.0035 * cos(12 * 2 * pi * i / 48)) * sin(2 * pi * i / 48))
-  for i in range(48)
+  ((0.0528 + 0.0020 * cos(16 * 2 * pi * i / 64)) * cos(2 * pi * i / 64),
+   (0.0528 + 0.0020 * cos(16 * 2 * pi * i / 64)) * sin(2 * pi * i / 64))
+  for i in range(64)
 ]
-wrist_collar_lugs = sweep(_lug_ring, [spt(0.892), spt(0.940)], scale_end=1.0)
-  | smooth(28)
-  | mat("eva_wrist_blue", color=wrist_blue, metallic=0.52, roughness=0.34)
+wrist_collar_lugs = sweep(_lug_ring, [spt(0.888), spt(0.942)], scale_end=1.0)
+  | smooth(30)
+  | mat("eva_wrist_blue", color=wrist_blue, metallic=0.62, roughness=0.32)
   | group("flashlight_hand/wrist_collar")
 
 # -----------------------------------------------------------------------------
@@ -136,14 +139,16 @@ glove_thumb = sweep(circle_profile(0.0142, 12), [
   | mat("eva_glove_ivory", color=glove_ivory, metallic=0.0, roughness=0.88)
   | group("flashlight_hand/glove")
 
-thumb_tip_pad = sphere(0.0120, segs=14, rings=8)
-  | scale(1.02, 1.15, 0.85)
-  | move(0.020, -0.023, 0.020)
+# Slim flattened graphite thumb pad wrapping distal thumb tip cleanly.
+thumb_tip_pad = box(0.015, 0.020, 0.009, at=(0.019, -0.024, 0.020))
+  | bevel(all, 0.0038, segs=2)
+  | rot(18, 22, 0)
+  | smooth(36)
   | mat("eva_graphite_pad", color=graphite_pad, metallic=0.05, roughness=0.84)
   | group("flashlight_hand/glove")
 
-# Four padded fingers wrapping snugly around bottom & outer-left of barrel.
-def make_wrap_finger(yf, r, tip_z) = sweep(circle_profile(r, 12), [
+# Four padded fingers slightly parted near -0.022..-0.004 to expose barrel caution plate.
+def make_wrap_finger(yf, r, tip_z) = sweep(circle_profile(r, 14), [
     (-0.030, yf + 0.004, -0.006),
     (-0.024, yf,         -0.024),
     (-0.001, yf - 0.003, -0.029),
@@ -151,29 +156,30 @@ def make_wrap_finger(yf, r, tip_z) = sweep(circle_profile(r, 12), [
     ( 0.026, yf - 0.003,  tip_z)
   ], scale_end=0.82)
 
-finger_index = make_wrap_finger(-0.026, 0.0118, 0.005)
+finger_index = make_wrap_finger(-0.030, 0.0114, 0.004)
   | smooth(36)
   | mat("eva_glove_ivory", color=glove_ivory, metallic=0.0, roughness=0.88)
   | group("flashlight_hand/glove")
-finger_middle = make_wrap_finger(-0.002, 0.0124, 0.008)
+finger_middle = make_wrap_finger(-0.004, 0.0120, 0.005)
   | smooth(36)
   | mat("eva_glove_ivory", color=glove_ivory, metallic=0.0, roughness=0.88)
   | group("flashlight_hand/glove")
-finger_ring = make_wrap_finger(0.022, 0.0118, 0.003)
+finger_ring = make_wrap_finger(0.021, 0.0114, 0.003)
   | smooth(36)
   | mat("eva_glove_ivory", color=glove_ivory, metallic=0.0, roughness=0.88)
   | group("flashlight_hand/glove")
-finger_little = make_wrap_finger(0.044, 0.0106, -0.003)
+finger_little = make_wrap_finger(0.044, 0.0102, -0.003)
   | smooth(36)
   | mat("eva_glove_ivory", color=glove_ivory, metallic=0.0, roughness=0.88)
   | group("flashlight_hand/glove")
 
-# Graphite fingertip pads seated tightly on the curled ends.
-_tip_pad = sphere(0.0108, segs=12, rings=8)
-  | scale(0.92, 1.05, 1.15)
+# Flattened curved graphite fingertip pads hugging each distal finger segment.
+_tip_pad = box(0.012, 0.017, 0.020)
+  | bevel(all, 0.0045, segs=2)
+  | smooth(36)
   | mat("eva_graphite_pad", color=graphite_pad, metallic=0.05, roughness=0.84)
 finger_tip_pads = inst(_tip_pad,
-  at=[(0.026, -0.029, 0.006), (0.026, -0.005, 0.009), (0.026, 0.019, 0.004), (0.025, 0.041, -0.002)],
+  at=[(0.025, -0.033, 0.004), (0.025, -0.007, 0.005), (0.025, 0.018, 0.003), (0.024, 0.041, -0.002)],
   name="finger_graphite_tip", group="flashlight_hand/glove")
 
 # Subtle dorsal stitch seam ridges.

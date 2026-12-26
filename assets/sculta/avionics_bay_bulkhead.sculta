@@ -6,7 +6,7 @@
 units("m")
 
 bay_w = 0.60
-bay_h = 0.40
+bay_h = 0.42
 bay_z = 0.90
 front_y = -0.105
 wall_t = 0.66
@@ -59,24 +59,24 @@ _armor_dark_proto = box(1.0, 0.046, 1.0)
   | mat("bulkhead_armor_ivory_dark", color=ivory_dark, metallic=0.30, roughness=0.52)
 
 panel_specs_main = [
-  # Left column next to bay (x: -0.84..-0.31)
-  (-0.575, 0.38, 0.51, 0.58),
-  (-0.575, 1.05, 0.51, 0.72),
-  (-0.575, 1.72, 0.51, 0.56),
-  (-0.575, 2.18, 0.51, 0.30),
+  # Left column next to bay — tightened 8-12 mm chamfered industrial seams
+  (-0.575, 0.39, 0.53, 0.58),
+  (-0.575, 1.05, 0.53, 0.72),
+  (-0.575, 1.72, 0.53, 0.60),
+  (-0.575, 2.18, 0.53, 0.30),
   # Center column above & below bay (x: -0.30..0.33)
-  (0.015, 0.40, 0.61, 0.54),
-  (0.015, 1.56, 0.61, 0.84),
-  (0.015, 2.16, 0.61, 0.32),
+  (0.015, 0.39, 0.625, 0.56),
+  (0.015, 1.56, 0.625, 0.85),
+  (0.015, 2.16, 0.625, 0.33),
   # Right column (DATA CORE BAY 02 zone & AVIONICS - A4 zone)
-  (0.66, 0.42, 0.62, 0.52),
-  (0.66, 0.90, 0.62, 0.40),
-  (0.66, 1.29, 0.62, 0.34),
+  (0.66, 0.41, 0.635, 0.55),
+  (0.66, 0.90, 0.635, 0.41),
+  (0.66, 1.28, 0.635, 0.33),
   # Far-right continuation
-  (1.26, 0.42, 0.52, 0.52),
-  (1.26, 0.90, 0.52, 0.40),
-  (1.26, 1.29, 0.52, 0.34),
-  (0.94, 2.11, 1.16, 0.42)
+  (1.26, 0.41, 0.535, 0.55),
+  (1.26, 0.90, 0.535, 0.41),
+  (1.26, 1.28, 0.535, 0.33),
+  (0.94, 2.11, 1.18, 0.44)
 ]
 armor_panels = inst(_armor_proto,
   at=[(cx, front_y - 0.016, cz) for (cx, cz, sx, sz) in panel_specs_main],
@@ -95,15 +95,48 @@ skirt_panels = inst(_armor_dark_proto,
   scale=[(sx, 1, sz) for (cx, cz, sx, sz) in skirt_specs],
   name="bulkhead_skirt_panel", group="bulkhead/armor_panels")
 
-# Corner steel trim frame around the bay opening mouth.
-bay_trim_frame = union([
-  box(0.70, 0.058, 0.048, at=(0.0, front_y - 0.026, bay_z + bay_h / 2 + 0.024)),
-  box(0.70, 0.058, 0.048, at=(0.0, front_y - 0.026, bay_z - bay_h / 2 - 0.024)),
-  box(0.048, 0.058, bay_h + 0.096, at=(-bay_w / 2 - 0.024, front_y - 0.026, bay_z)),
-  box(0.048, 0.058, bay_h + 0.096, at=( bay_w / 2 + 0.024, front_y - 0.026, bay_z))
-])
-  | mat("bay_trim_frame_steel", color=worn_steel, metallic=0.80, roughness=0.32)
+# Beveled machined-steel trim frame around the bay opening mouth + bolted corner lugs.
+_bay_trim_top = box(0.70, 0.060, 0.044, at=(0.0, front_y - 0.025, bay_z + bay_h / 2 + 0.022)) | bevel(all, 0.006, segs=1)
+_bay_trim_bot = box(0.70, 0.060, 0.044, at=(0.0, front_y - 0.025, bay_z - bay_h / 2 - 0.022)) | bevel(all, 0.006, segs=1)
+_bay_trim_l = box(0.044, 0.060, bay_h + 0.088, at=(-bay_w / 2 - 0.022, front_y - 0.025, bay_z)) | bevel(all, 0.006, segs=1)
+_bay_trim_r = box(0.044, 0.060, bay_h + 0.088, at=( bay_w / 2 + 0.022, front_y - 0.025, bay_z)) | bevel(all, 0.006, segs=1)
+bay_trim_frame = union([_bay_trim_top, _bay_trim_bot, _bay_trim_l, _bay_trim_r])
+  | mat("bay_trim_frame_steel", color=worn_steel, metallic=0.84, roughness=0.28)
   | group("bulkhead/armor_panels")
+
+_bay_lug = box(0.056, 0.026, 0.056)
+  | bevel(all, 0.005, segs=1)
+  | mat("bay_trim_frame_steel", color=worn_steel, metallic=0.84, roughness=0.28)
+bay_corner_lugs = inst(_bay_lug, at=[
+  (-0.335, front_y - 0.052, bay_z + bay_h / 2 + 0.025),
+  ( 0.335, front_y - 0.052, bay_z + bay_h / 2 + 0.025),
+  (-0.335, front_y - 0.052, bay_z - bay_h / 2 - 0.025),
+  ( 0.335, front_y - 0.052, bay_z - bay_h / 2 - 0.025)
+], name="bay_corner_lug", group="bulkhead/armor_panels")
+
+_bay_lug_bolt = cyl(0.009, 0.014, segs=6, axis=y)
+  | mat("bulkhead_bolt_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+bay_corner_bolts = inst(_bay_lug_bolt, at=[
+  (-0.335, front_y - 0.064, bay_z + bay_h / 2 + 0.025),
+  ( 0.335, front_y - 0.064, bay_z + bay_h / 2 + 0.025),
+  (-0.335, front_y - 0.064, bay_z - bay_h / 2 - 0.025),
+  ( 0.335, front_y - 0.064, bay_z - bay_h / 2 - 0.025)
+], name="bay_corner_bolt", group="bulkhead/armor_panels/fasteners")
+
+# Fine edge rivets along visible armor cladding seams for close-up manufacturing realism.
+_edge_rivet = cyl(0.0055, 0.008, segs=8, axis=y)
+  | mat("bulkhead_bolt_steel", color=dark_steel, metallic=0.88, roughness=0.28)
+bulkhead_edge_rivets = inst(_edge_rivet, at=(
+  [(0.37 + 0.14 * i, front_y - 0.041, 1.41) for i in range(5)] +
+  [(0.37 + 0.14 * i, front_y - 0.041, 1.14) for i in range(5)] +
+  [(0.37 + 0.14 * i, front_y - 0.041, 1.07) for i in range(5)] +
+  [(0.37 + 0.14 * i, front_y - 0.041, 0.72) for i in range(5)] +
+  [(0.37 + 0.14 * i, front_y - 0.041, 0.65) for i in range(5)] +
+  [(-0.27 + 0.14 * i, front_y - 0.041, 1.17) for i in range(5)] +
+  [(-0.27 + 0.14 * i, front_y - 0.041, 1.96) for i in range(5)] +
+  [(-0.80, front_y - 0.041, 0.74 + 0.16 * i) for i in range(5)] +
+  [(0.955, front_y - 0.041, 0.74 + 0.16 * i) for i in range(3)]
+), name="bulkhead_edge_rivet", group="bulkhead/armor_panels/fasteners")
 
 # Panel seam corner hex bolts.
 _seam_bolt = cyl(0.0085, 0.012, segs=6, axis=y)
@@ -136,9 +169,27 @@ corner_ribs = inst(_corner_rib, at=[
   (-0.92, 1.35, 0.25), (-0.92, 1.35, 0.85), (-0.92, 1.35, 1.45), (-0.92, 1.35, 2.05)
 ], name="bulkhead_corner_rib", group="bulkhead/corner_return")
 
-# Recessed utility nook on the shaft-facing side of the corner return.
+# Recessed utility nook & shaft-facing armor details on the corner return (-X face).
 corner_nook_backing = box(0.06, 0.42, 0.65, at=(-0.96, 0.45, 1.15))
   | mat("bulkhead_nook_dark", color=(0.032, 0.038, 0.040), metallic=0.55, roughness=0.44)
+  | group("bulkhead/corner_return")
+_corner_armor_low = box(0.042, 0.92, 0.78, at=(-0.985, 0.56, 0.52)) | bevel(all, 0.008, segs=1)
+_corner_armor_hi = box(0.042, 0.92, 0.74, at=(-0.985, 0.56, 1.86)) | bevel(all, 0.008, segs=1)
+corner_side_armor = union([_corner_armor_low, _corner_armor_hi])
+  | mat("bulkhead_corner_rib_steel", color=worn_steel, metallic=0.80, roughness=0.34)
+  | group("bulkhead/corner_return")
+corner_side_pipes = union([
+  cyl(0.022, 2.40, segs=12, axis=z, at=(-1.005, 0.24, 1.10)),
+  cyl(0.016, 2.40, segs=12, axis=z, at=(-1.005, 0.32, 1.10))
+])
+  | mat("bulkhead_conduit_steel", color=bright_steel, metallic=0.84, roughness=0.30)
+  | group("bulkhead/corner_return")
+corner_side_lamp_box = box(0.052, 0.22, 0.095, at=(-0.995, 0.72, 1.28))
+  | bevel(all, 0.006, segs=1)
+  | mat("lamp_housing_dark", color=dark_steel, metallic=0.82, roughness=0.32)
+  | group("bulkhead/corner_return")
+corner_side_lamp_lens = box(0.022, 0.16, 0.052, at=(-1.016, 0.72, 1.28))
+  | mat("bulkhead_amber_lamp_lens", color=amber, metallic=0.0, roughness=0.18, emissive=(1.0, 0.44, 0.06), emissive_strength=2.2)
   | group("bulkhead/corner_return")
 
 # Upper-left corner warm-amber rectangular work light housing + diffuser lens.
@@ -177,18 +228,37 @@ vent_left_mesh = inst(_vent_left_vert,
   at=[(-0.678 + 0.0245 * i, front_y - 0.048, 1.15) for i in range(9)],
   name="vent_left_crossbar", group="bulkhead/vents")
 
-# Upper-center recessed service vent/breaker box (x=-0.06, z=1.62, 0.30 x 0.24) — denser bars.
+# Upper-center recessed avionics breaker/instrument cavity (x=-0.06, z=1.62, 0.30 x 0.24).
 vent_upper_frame = vent_surround(-0.06, 1.62, 0.30, 0.24) | group("bulkhead/vents")
 vent_upper_back = box(0.30, 0.020, 0.24, at=(-0.06, front_y - 0.024, 1.62))
   | mat("vent_cavity_black", color=(0.010, 0.012, 0.014), metallic=0.28, roughness=0.62)
   | group("bulkhead/vents")
-_vent_upper_bar = box(0.010, 0.022, 0.23)
+vent_upper_subpanel = box(0.24, 0.018, 0.18, at=(-0.06, front_y - 0.034, 1.62))
+  | bevel(all, 0.004, segs=1)
+  | mat("bulkhead_corner_dark_steel", color=worn_steel, metallic=0.76, roughness=0.38)
+  | group("bulkhead/vents")
+_breaker_toggle = box(0.018, 0.018, 0.026)
+  | mat("bulkhead_bolt_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+vent_upper_toggles = inst(_breaker_toggle,
+  at=[(-0.15 + 0.036 * i, front_y - 0.044, 1.66) for i in range(6)]
+   + [(-0.15 + 0.036 * i, front_y - 0.044, 1.58) for i in range(6)],
+  name="breaker_toggle_switch", group="bulkhead/vents")
+_breaker_led = box(0.014, 0.010, 0.009)
+  | mat("bulkhead_amber_lamp_lens", color=amber, metallic=0.0, roughness=0.20, emissive=(1.0, 0.48, 0.08), emissive_strength=2.0)
+vent_upper_leds = inst(_breaker_led,
+  at=[(-0.132, front_y - 0.044, 1.62), (-0.060, front_y - 0.044, 1.62), (0.012, front_y - 0.044, 1.62)],
+  name="breaker_status_led", group="bulkhead/vents")
+_vent_upper_wire = tube([(-0.145, front_y - 0.044, 1.545), (-0.095, front_y - 0.056, 1.515), (-0.035, front_y - 0.056, 1.515), (0.020, front_y - 0.044, 1.545)], r=0.0045, segs=8)
+vent_upper_wire = _vent_upper_wire
+  | mat("bulkhead_cable_rubber", color=rubber_black, metallic=0.04, roughness=0.78)
+  | group("bulkhead/vents")
+_vent_upper_bar = box(0.008, 0.016, 0.23)
   | mat("vent_slat_steel", color=(0.22, 0.24, 0.24), metallic=0.86, roughness=0.30)
 vent_upper_bars = inst(_vent_upper_bar,
-  at=[(-0.186 + 0.0315 * i, front_y - 0.046, 1.62) for i in range(9)],
+  at=[(-0.186 + 0.0315 * i, front_y - 0.052, 1.62) for i in range(9)],
   name="vent_upper_guardbar", group="bulkhead/vents")
-vent_upper_switch_block = box(0.070, 0.032, 0.14, at=(-0.10, front_y - 0.038, 1.61))
-  | mat("bulkhead_corner_dark_steel", color=dark_steel, metallic=0.78, roughness=0.36)
+vent_upper_cross = box(0.29, 0.014, 0.008, at=(-0.06, front_y - 0.052, 1.62))
+  | mat("vent_slat_steel", color=(0.22, 0.24, 0.24), metallic=0.86, roughness=0.30)
   | group("bulkhead/vents")
 
 # Lower-right recessed dark vent grille below DATA CORE BAY 02 (x=0.62, z=0.44).
@@ -204,19 +274,19 @@ vent_right_slats = inst(_vent_right_slat,
   name="vent_right_louver", group="bulkhead/vents")
 
 # -----------------------------------------------------------------------------
-# Warm-amber vertical light-bar housing & small adjacent indicator lamp.
-amber_bar_housing = box(0.095, 0.056, 0.38, at=(0.26, -0.132, 1.64))
-  | cut(box(0.058, 0.038, 0.31, at=(0.26, -0.150, 1.64)))
-  | bevel(all, 0.006, segs=1)
+# Refined warm-amber vertical light-bar housing with 6 fine louver guard ribs.
+amber_bar_housing = box(0.074, 0.052, 0.36, at=(0.26, -0.130, 1.64))
+  | cut(box(0.044, 0.036, 0.30, at=(0.26, -0.148, 1.64)))
+  | bevel(all, 0.005, segs=1)
   | mat("lamp_housing_dark", color=dark_steel, metallic=0.82, roughness=0.30)
   | group("bulkhead/lighting")
-amber_bar_lens = box(0.052, 0.020, 0.30, at=(0.26, -0.146, 1.64))
+amber_bar_lens = box(0.038, 0.018, 0.29, at=(0.26, -0.144, 1.64))
   | mat("bulkhead_amber_lamp_lens", color=amber, metallic=0.0, roughness=0.16, emissive=(1.0, 0.44, 0.05), emissive_strength=2.6)
   | group("bulkhead/lighting")
-_amber_bar_rib = box(0.064, 0.010, 0.008)
+_amber_bar_rib = box(0.050, 0.010, 0.007)
   | mat("lamp_housing_dark", color=dark_steel, metallic=0.82, roughness=0.30)
 amber_bar_ribs = inst(_amber_bar_rib,
-  at=[(0.26, -0.156, 1.54), (0.26, -0.156, 1.64), (0.26, -0.156, 1.74)],
+  at=[(0.26, -0.154, 1.515 + 0.050 * i) for i in range(6)],
   name="amber_bar_guard_rib", group="bulkhead/lighting")
 
 small_indicator_housing = box(0.056, 0.038, 0.056, at=(-0.26, -0.132, 1.44))
@@ -228,15 +298,15 @@ small_indicator_lens = box(0.034, 0.016, 0.034, at=(-0.26, -0.148, 1.44))
   | group("bulkhead/lighting")
 
 # -----------------------------------------------------------------------------
-# Ochre-yellow GF-731 identity band plate seated solidly on bulkhead_core (zero GRAZING_GAP).
-identity_band_plate = box(1.12, 0.046, 0.38, at=(0.94, front_y - 0.018, 1.65))
-  | bevel(all, 0.008, segs=1)
+# Flush ochre-yellow GF-731 identity band plate embedded solidly into bulkhead_core (zero GRAZING_GAP).
+identity_band_plate = box(1.14, 0.044, 0.40, at=(0.94, front_y - 0.017, 1.66))
+  | bevel(all, 0.006, segs=1)
   | mat("bulkhead_identity_yellow", color=oxidized_yellow, metallic=0.12, roughness=0.58)
   | group("bulkhead/identity_zone")
-identity_band_top_trim = box(1.14, 0.032, 0.028, at=(0.94, front_y - 0.032, 1.855))
+identity_band_top_trim = box(1.16, 0.022, 0.014, at=(0.94, front_y - 0.032, 1.867))
   | mat("identity_trim_dark_yellow", color=oxidized_yellow_dark, metallic=0.28, roughness=0.50)
   | group("bulkhead/identity_zone")
-identity_band_bot_trim = box(1.14, 0.032, 0.028, at=(0.94, front_y - 0.032, 1.445))
+identity_band_bot_trim = box(1.16, 0.022, 0.014, at=(0.94, front_y - 0.032, 1.453))
   | mat("identity_trim_dark_yellow", color=oxidized_yellow_dark, metallic=0.28, roughness=0.50)
   | group("bulkhead/identity_zone")
 
@@ -314,9 +384,9 @@ cable_top_collars = inst(_cable_collar, at=[
 ], name="cable_header_collar", group="bulkhead/cables_conduits")
 
 # -----------------------------------------------------------------------------
-# Cantilevered foreground steel grating work deck (z=0.14, x in [-0.96..1.40],
-# y in [-1.22..-0.08]) with real intersecting grating bars & yellow edge border.
-deck_z = 0.14
+# Dense cantilevered foreground steel grating work deck (z=0.17, x in [-0.96..1.40],
+# y in [-1.22..-0.08]) with 20x32 intersecting grating bars & riveted yellow edge.
+deck_z = 0.17
 deck_x0 = -0.96
 deck_x1 = 1.40
 deck_w = deck_x1 - deck_x0
@@ -336,29 +406,35 @@ work_deck_frame = union([
   | mat("work_deck_dark_steel", color=dark_steel, metallic=0.80, roughness=0.38)
   | group("bulkhead/work_deck")
 
-_grate_xbar = box(deck_w - 0.16, 0.020, 0.032)
-  | mat("work_deck_grate_steel", color=(0.20, 0.22, 0.22), metallic=0.84, roughness=0.34)
+_grate_xbar = box(deck_w - 0.16, 0.018, 0.032)
+  | mat("work_deck_grate_steel", color=(0.24, 0.27, 0.29), metallic=0.86, roughness=0.30)
 work_deck_grate_xbars = inst(_grate_xbar,
-  at=[(deck_cx, -1.11 + 0.082 * i, deck_z + 0.024) for i in range(13)],
+  at=[(deck_cx, -1.125 + 0.0525 * i, deck_z + 0.024) for i in range(20)],
   name="work_deck_grate_xbar", group="bulkhead/work_deck")
 
-_grate_ybar = box(0.018, deck_d - 0.16, 0.026)
-  | mat("work_deck_grate_steel", color=(0.20, 0.22, 0.22), metallic=0.84, roughness=0.34)
+_grate_ybar = box(0.016, deck_d - 0.16, 0.028)
+  | mat("work_deck_grate_steel", color=(0.24, 0.27, 0.29), metallic=0.86, roughness=0.30)
 work_deck_grate_ybars = inst(_grate_ybar,
-  at=[(-0.84 + 0.092 * i, deck_cy, deck_z + 0.020) for i in range(24)],
+  at=[(-0.855 + 0.0685 * i, deck_cy, deck_z + 0.021) for i in range(32)],
   name="work_deck_grate_ybar", group="bulkhead/work_deck")
 
-# Ochre-yellow safety edge border along the outer shaft-facing rims.
-work_deck_safety_edge = union([
-  box(deck_w + 0.02, 0.042, 0.055, at=(deck_cx, deck_y0 - 0.008, deck_z + 0.022)),
-  box(0.042, deck_d + 0.02, 0.055, at=(deck_x0 - 0.008, deck_cy, deck_z + 0.022))
-])
-  | mat("work_deck_edge_yellow", color=oxidized_yellow, metallic=0.22, roughness=0.50)
+# Beveled ochre-yellow safety edge border with top-face rivets.
+_edge_front = box(deck_w + 0.02, 0.044, 0.056, at=(deck_cx, deck_y0 - 0.008, deck_z + 0.022)) | bevel(all, 0.006, segs=1)
+_edge_left = box(0.044, deck_d + 0.02, 0.056, at=(deck_x0 - 0.008, deck_cy, deck_z + 0.022)) | bevel(all, 0.006, segs=1)
+work_deck_safety_edge = union([_edge_front, _edge_left])
+  | mat("work_deck_edge_yellow", color=oxidized_yellow, metallic=0.22, roughness=0.48)
   | group("bulkhead/work_deck")
+
+_deck_rivet = cyl(0.008, 0.012, segs=8, axis=z)
+  | mat("bulkhead_bolt_steel", color=bright_steel, metallic=0.90, roughness=0.26)
+work_deck_edge_rivets = inst(_deck_rivet, at=(
+  [(-0.968, -1.14 + 0.14 * i, deck_z + 0.050) for i in range(8)] +
+  [(-0.86 + 0.22 * i, -1.228, deck_z + 0.050) for i in range(10)]
+), name="work_deck_edge_rivet", group="bulkhead/work_deck")
 
 # Under-deck steel cantilever gussets.
 _gusset = box(0.055, 0.92, 0.26)
   | mat("work_deck_dark_steel", color=dark_steel, metallic=0.80, roughness=0.38)
 work_deck_gussets = inst(_gusset,
-  at=[(-0.76, -0.58, -0.02), (0.00, -0.58, -0.02), (0.85, -0.58, -0.02)],
+  at=[(-0.76, -0.58, 0.01), (0.00, -0.58, 0.01), (0.85, -0.58, 0.01)],
   name="work_deck_gusset", group="bulkhead/work_deck")

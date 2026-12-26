@@ -12,7 +12,7 @@ rack_w = 0.92
 rack_h = 1.55
 frame_t = 0.068
 bay_w = 0.54
-bay_h = 0.34
+bay_h = 0.38
 bay_z = 0.90
 bay_front_y = -0.105
 
@@ -573,14 +573,17 @@ rack_id_plate = box(0.30, 0.012, 0.09, at=(0.24, -0.135, 1.38))
   | mat("safety_yellow_paint", color=oxidized_yellow, metallic=0.08, roughness=0.58)
   | group("rack/trim")
 
-bay_status_bezel = box(0.36, 0.044, 0.022, at=(0, -0.155, bay_z + bay_h / 2 - 0.016))
+bay_status_bezel = box(0.36, 0.044, 0.022, at=(0, -0.158, 1.084))
   | mat("control_strip_dark", color=(0.032, 0.040, 0.040), metallic=0.55, roughness=0.34)
   | group("rack/trim")
-_bay_led_cell = box(0.014, 0.018, 0.010)
-  | mat("amber_status_lens_rack", color=amber, metallic=0.0, roughness=0.18, emissive=(1.0, 0.38, 0.03), emissive_strength=2.2)
+_bay_led_cell = box(0.015, 0.018, 0.012)
+  | mat("amber_status_lens_rack", color=amber, metallic=0.0, roughness=0.18, emissive=(1.0, 0.42, 0.04), emissive_strength=2.6)
 bay_status_strip = inst(_bay_led_cell,
-  at=[(-0.150 + 0.020 * i, -0.156, bay_z + bay_h / 2 - 0.026) for i in range(16)],
+  at=[(-0.150 + 0.020 * i, -0.172, 1.075) for i in range(16)],
   name="bay_throat_led_cell", group="rack/trim")
+bay_side_status_leds = inst(_bay_led_cell,
+  at=[(0.245, -0.158, 1.028), (0.245, -0.158, 1.006)],
+  name="bay_throat_side_led", group="rack/trim")
 
 # Zero-G loose bolts around the extraction area (standalone preview; Scene 04 replaces
 # these with hero threaded bolts from scene04_floating_hardware.sculta).
@@ -598,5 +601,5 @@ _rack_bolt = cyl(0.010, 0.012, axis=y, segs=16)
 rack_bolts = inst(_rack_bolt, at=[
   (-0.39, -0.140, 0.18), (-0.39, -0.140, 0.90), (-0.39, -0.140, 1.38),
   ( 0.39, -0.140, 0.18), ( 0.39, -0.140, 0.90), ( 0.39, -0.140, 1.38),
-  (-0.24, -0.172, 1.09), ( 0.24, -0.172, 1.09), (-0.24, -0.172, 0.71), (0.24, -0.172, 0.71)
+  (-0.24, -0.172, 1.11), ( 0.24, -0.172, 1.11), (-0.24, -0.172, 0.71), (0.24, -0.172, 0.71)
 ], name="rack_bolt", group="rack/fasteners")

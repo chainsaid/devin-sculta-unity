@@ -25,13 +25,21 @@ spool_barrel = cyl(spool_drum_r, spool_l, segs=36, axis=x, at=(0, 0, 0))
   | mat("shaft_spool_cable_steel", color=cable_steel, metallic=0.84, roughness=0.30)
   | group("shaft/cable_spool")
 
-# 18 concentric raised cable-winding rings around the drum barrel for gleaming highlights.
-_wind_ring = torus(spool_drum_r + 0.015, 0.036, segs=36, rings=10)
+# 24 concentric raised cable-winding rings around the drum barrel for gleaming highlights,
+# split into dual bays by a thin central steel divider flange ring at x=0.
+_wind_ring = torus(spool_drum_r + 0.016, 0.028, segs=36, rings=10)
   | rot(0, 90, 0)
   | mat("shaft_spool_cable_steel", color=(0.35, 0.38, 0.42), metallic=0.86, roughness=0.28)
 spool_wind_rings = inst(_wind_ring,
-  at=[(-0.68 + 0.080 * i, 0, 0) for i in range(18)],
+  at=[(-0.72 + 0.058 * i, 0, 0) for i in range(12)]
+   + [( 0.08 + 0.058 * i, 0, 0) for i in range(12)],
   name="spool_winding_ring", group="shaft/cable_spool")
+
+_spool_mid_flange = cyl(spool_r - 0.06, 0.065, segs=36, axis=x, at=(0, 0, 0))
+  | bevel(all, 0.012, segs=1)
+spool_mid_divider = _spool_mid_flange
+  | mat("shaft_spool_flange_steel", color=worn_steel, metallic=0.80, roughness=0.34)
+  | group("shaft/cable_spool")
 
 # Heavy flanged end cheeks with radial stiffening ribs and axle hub.
 _spool_flange = cyl(spool_r, 0.11, segs=36, axis=x)
@@ -183,12 +191,12 @@ truss_ties = union(
   | group("shaft/truss_column")
 
 truss_diagonals = union(
-  [tube([(tr_x - tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x + tr_half, tr_y - tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)] +
-  [tube([(tr_x + tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x - tr_half, tr_y - tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)] +
-  [tube([(tr_x - tr_half, tr_y + tr_half, -tr_h / 2 + i * tr_bh), (tr_x + tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)] +
-  [tube([(tr_x + tr_half, tr_y + tr_half, -tr_h / 2 + i * tr_bh), (tr_x - tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)] +
-  [tube([(tr_x - tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x - tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)] +
-  [tube([(tr_x + tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x + tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)]
+  [tube([(tr_x - tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x + tr_half, tr_y - tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.028, segs=8) for i in range(tr_bays)] +
+  [tube([(tr_x + tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x - tr_half, tr_y - tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.028, segs=8) for i in range(tr_bays)] +
+  [tube([(tr_x - tr_half, tr_y + tr_half, -tr_h / 2 + i * tr_bh), (tr_x + tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.028, segs=8) for i in range(tr_bays)] +
+  [tube([(tr_x + tr_half, tr_y + tr_half, -tr_h / 2 + i * tr_bh), (tr_x - tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.028, segs=8) for i in range(tr_bays)] +
+  [tube([(tr_x - tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x - tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.028, segs=8) for i in range(tr_bays)] +
+  [tube([(tr_x + tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x + tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.028, segs=8) for i in range(tr_bays)]
 )
   | mat("shaft_safety_yellow", color=oxidized_yellow, metallic=0.26, roughness=0.46)
   | group("shaft/truss_column")

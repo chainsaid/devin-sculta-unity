@@ -102,22 +102,23 @@ namespace DeepOrbitValidation
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.17f, 0.26f, 0.40f, 1.0f);
-            RenderSettings.ambientEquatorColor = new Color(0.13f, 0.19f, 0.27f, 1.0f);
-            RenderSettings.ambientGroundColor = new Color(0.07f, 0.12f, 0.19f, 1.0f);
+            RenderSettings.ambientEquatorColor = new Color(0.12f, 0.18f, 0.27f, 1.0f);
+            RenderSettings.ambientGroundColor = new Color(0.06f, 0.10f, 0.16f, 1.0f);
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
             RenderSettings.customReflectionTexture = lib.EnvCubemap;
-            RenderSettings.reflectionIntensity = 0.96f;
+            RenderSettings.reflectionIntensity = 1.04f;
 
             // Cold steel-blue atmospheric haze down the deep vertical machinery shaft.
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.048f, 0.112f, 0.205f, 1.0f);
-            RenderSettings.fogDensity = 0.056f;
+            RenderSettings.fogColor = new Color(0.052f, 0.125f, 0.245f, 1.0f);
+            RenderSettings.fogDensity = 0.058f;
 
             // Load GLB prefabs.
             var rackPrefab = LoadPrefab("data_core_rack");
             var bulkheadPrefab = LoadPrefab("avionics_bay_bulkhead");
             var shaftKitPrefab = LoadPrefab("machinery_shaft_spool_deck");
+            var abyssRingPrefab = LoadPrefab("machinery_shaft_abyss_ring");
             var hardwarePrefab = LoadPrefab("scene04_floating_hardware");
             var dronePrefab = LoadPrefab("recovery_drone");
 
@@ -149,12 +150,12 @@ namespace DeepOrbitValidation
             // 3. Weathered Industrial Stencil Decals on Bulkhead & Cartridge Front Face (Unity-native quads).
             BuildBulkheadDecals(root.transform, lib);
 
-            // 4. Deep Cold-Blue Vertical Machinery Shaft (repeated stacks from machinery_shaft_spool_deck.glb).
-            BuildMachineryShaft(root.transform, shaftKitPrefab, lib, uvCache);
+            // 4. Deep Cold-Blue Vertical Machinery Shaft (spool stacks + curved abyss gallery rings + pipe banks).
+            BuildMachineryShaft(root.transform, shaftKitPrefab, abyssRingPrefab, lib, uvCache);
 
-            // 5. Hovering Recovery Drone clearly in open upper-left shaft abyss, clear of bulkhead corner.
+            // 5. Hovering Recovery Drone clearly in open upper-left shaft abyss, clear of bulkhead corner & railings.
             var drone = BuildHoveringDrone(root.transform, dronePrefab, lib, uvCache,
-                new Vector3(3.15f, 1.58f, -0.68f),
+                new Vector3(3.20f, 1.50f, -0.68f),
                 new Vector3(0.0f, 0.90f, 0.55f));
 
             // 6. Floating Zero-G Hero Socket-Head Bolts & Washers (from scene04_floating_hardware.glb).
@@ -268,121 +269,143 @@ namespace DeepOrbitValidation
         private static void BuildMachineryShaft(
             Transform parent,
             GameObject shaftKitPrefab,
+            GameObject abyssRingPrefab,
             MaterialLib lib,
             Dictionary<Mesh, Mesh> uvCache)
         {
             var shaftRoot = new GameObject("machinery_shaft_environment").transform;
             shaftRoot.SetParent(parent, false);
 
-            // Giant stacked cable spools filling the cavernous vertical shaft across 4 depth tiers
-            // and 5 vertical levels at -42 deg oblique angle so gleaming ribbed steel drums read clearly.
+            // 1. Giant dual-bay cable spools marching back along the RIGHT shaft wall (hugging bulkhead return),
+            //    keeping the central deep-blue abyss canyon cleanly open behind the hovering drone silhouette.
             Vector3[] spoolPositions =
             {
-                new Vector3(5.60f,  3.20f, -3.50f),
-                new Vector3(5.60f, -0.35f, -3.50f),
-                new Vector3(5.60f, -3.90f, -3.50f),
-                new Vector3(5.60f, -7.45f, -3.50f),
-                new Vector3(8.10f,  3.20f, -5.50f),
-                new Vector3(8.10f, -0.35f, -5.50f),
-                new Vector3(8.10f, -3.90f, -5.50f),
-                new Vector3(8.10f, -7.45f, -5.50f),
-                new Vector3(10.50f, 3.20f, -7.60f),
-                new Vector3(10.50f,-0.35f, -7.60f),
-                new Vector3(10.50f,-3.90f, -7.60f),
-                new Vector3(10.50f,-7.45f, -7.60f),
-                // Extra far-left column eliminating any bare flat blue wall gap at left frame edge.
-                new Vector3(7.40f,  4.80f, -1.65f),
-                new Vector3(7.40f,  1.25f, -1.65f),
-                new Vector3(7.40f, -2.30f, -1.65f),
-                new Vector3(7.40f, -5.85f, -1.65f),
-                // Deep cavernous far tier dissolving into blue fog.
-                new Vector3(12.80f, 1.80f, -9.80f),
-                new Vector3(12.80f,-2.10f, -9.80f),
-                new Vector3(12.80f,-6.00f, -9.80f),
+                // Tier 1 (right behind bulkhead opening corner)
+                new Vector3(4.35f,  3.10f, -3.20f),
+                new Vector3(4.35f,  0.10f, -3.20f),
+                new Vector3(4.35f, -2.90f, -3.20f),
+                new Vector3(4.35f, -5.90f, -3.20f),
+                // Tier 2 (receding deeper along right wall)
+                new Vector3(6.45f,  3.50f, -5.60f),
+                new Vector3(6.45f,  0.30f, -5.60f),
+                new Vector3(6.45f, -2.90f, -5.60f),
+                new Vector3(6.45f, -6.10f, -5.60f),
+                // Tier 3 (distant cavernous depth)
+                new Vector3(8.70f,  2.80f, -8.20f),
+                new Vector3(8.70f, -0.60f, -8.20f),
+                new Vector3(8.70f, -4.00f, -8.20f),
+                new Vector3(8.70f, -7.40f, -8.20f),
             };
             for (int i = 0; i < spoolPositions.Length; i++)
             {
-                float s = i >= 16 ? 1.25f : (i >= 12 ? 1.10f : 1.15f);
+                float s = i >= 8 ? 1.18f : (i >= 4 ? 1.12f : 1.06f);
                 var inst = CloneShaftSubgroup(shaftKitPrefab, "cable_spool", "shaft_spool_" + i,
-                    shaftRoot, spoolPositions[i], Quaternion.Euler(0f, -42f, 0f), s, lib, uvCache);
+                    shaftRoot, spoolPositions[i], Quaternion.Euler(0f, -38f, 0f), s, lib, uvCache);
                 if (inst == null)
                     Debug.LogWarning("[Scene04] missing shaft subgroup: cable_spool");
             }
 
-            // Horizontal yellow-railed catwalks aligned behind the drone along each spool tier.
+            // 2. Narrow yellow-railed catwalks tucked along spool lower ledges (NO rail cutting across drone silhouette!).
             Vector3[] catwalkPositions =
             {
-                new Vector3(5.55f,  1.40f, -2.90f),
-                new Vector3(5.55f, -2.15f, -2.90f),
-                new Vector3(5.55f, -5.70f, -2.90f),
-                new Vector3(8.10f,  1.40f, -5.00f),
-                new Vector3(8.10f, -2.15f, -5.00f),
-                new Vector3(8.10f, -5.70f, -5.00f),
-                new Vector3(7.20f,  3.00f, -1.10f),
-                new Vector3(7.20f, -0.55f, -1.10f),
-                new Vector3(7.20f, -4.10f, -1.10f),
-                new Vector3(10.30f, 1.40f, -7.10f),
-                new Vector3(10.30f,-2.15f, -7.10f),
+                new Vector3(4.35f, -1.45f, -2.60f),
+                new Vector3(4.35f, -4.45f, -2.60f),
+                new Vector3(6.45f, -1.35f, -5.00f),
+                new Vector3(6.45f, -4.55f, -5.00f),
+                new Vector3(6.45f,  2.05f, -5.00f),
+                new Vector3(8.70f, -2.35f, -7.60f),
+                new Vector3(8.70f, -5.75f, -7.60f),
             };
             for (int i = 0; i < catwalkPositions.Length; i++)
             {
                 CloneShaftSubgroup(shaftKitPrefab, "catwalk_bay", "shaft_catwalk_" + i,
-                    shaftRoot, catwalkPositions[i], Quaternion.Euler(0f, -42f, 0f), 1.24f, lib, uvCache);
+                    shaftRoot, catwalkPositions[i], Quaternion.Euler(0f, -38f, 0f), 1.04f, lib, uvCache);
             }
 
-            // Curved semi-circular yellow-railed balconies in the left mid-ground cleanly below drone.
-            CloneShaftSubgroup(shaftKitPrefab, "curved_balcony", "shaft_balcony_upper",
-                shaftRoot, new Vector3(4.65f, -0.35f, -1.65f), Quaternion.Euler(0f, 132f, 0f), 1.05f, lib, uvCache);
-            CloneShaftSubgroup(shaftKitPrefab, "curved_balcony", "shaft_balcony_lower",
-                shaftRoot, new Vector3(4.95f, -3.05f, -2.10f), Quaternion.Euler(0f, 132f, 0f), 1.10f, lib, uvCache);
-            CloneShaftSubgroup(shaftKitPrefab, "curved_balcony", "shaft_balcony_deep",
-                shaftRoot, new Vector3(8.90f,  2.15f, -4.20f), Quaternion.Euler(0f, 132f, 0f), 1.12f, lib, uvCache);
+            // 3. Curved abyss gallery rings aligned directly along the open sightline behind the hovering drone,
+            //    creating tiered glowing cyan-white horizontal bands fading down into the cold blue canyon.
+            for (int r = 0; r < 7; r++)
+            {
+                float ry = 4.6f - r * 2.4f;
+                CloneShaftSubgroup(abyssRingPrefab, "abyss_gallery_ring", "shaft_abyss_ring_" + r,
+                    shaftRoot, new Vector3(10.20f, ry, -4.80f), Quaternion.Euler(0f, -56f, 0f), 1.24f, lib, uvCache);
+            }
+            for (int r = 0; r < 5; r++)
+            {
+                float ry = 3.8f - r * 2.8f;
+                CloneShaftSubgroup(abyssRingPrefab, "abyss_gallery_ring", "shaft_abyss_ring_deep_" + r,
+                    shaftRoot, new Vector3(13.20f, ry, -7.20f), Quaternion.Euler(0f, -52f, 0f), 1.38f, lib, uvCache);
+            }
 
-            // Tall ochre-yellow lattice truss towers climbing the far-left & mid-shaft edges.
+            // 4. Dense vertical industrial pipe banks tucked tightly against the bulkhead return & outer left truss
+            //    (kept completely clear of the drone's background sightline into the abyss canyon!).
+            Vector3[] pipePositions =
+            {
+                new Vector3(1.55f,  1.60f, -1.05f),
+                new Vector3(1.55f, -2.80f, -1.05f),
+                new Vector3(2.20f,  1.90f, -2.45f),
+                new Vector3(2.20f, -2.50f, -2.45f),
+                new Vector3(2.75f,  1.60f, -3.55f),
+                new Vector3(2.75f, -2.80f, -3.55f),
+                new Vector3(7.45f,  2.00f, -0.75f),
+                new Vector3(7.45f, -2.40f, -0.75f),
+            };
+            for (int i = 0; i < pipePositions.Length; i++)
+            {
+                float yaw = i < 4 ? 86f : -38f;
+                CloneShaftSubgroup(abyssRingPrefab, "shaft_pipe_bank", "shaft_pipe_bank_" + i,
+                    shaftRoot, pipePositions[i], Quaternion.Euler(0f, yaw, 0f), 1.00f, lib, uvCache);
+            }
+
+            // 5. Compact cantilevered curved balconies mounted on the far-left yellow truss column.
+            CloneShaftSubgroup(shaftKitPrefab, "curved_balcony", "shaft_balcony_upper",
+                shaftRoot, new Vector3(6.35f,  0.15f, -1.05f), Quaternion.Euler(0f, 132f, 0f), 0.80f, lib, uvCache);
+            CloneShaftSubgroup(shaftKitPrefab, "curved_balcony", "shaft_balcony_lower",
+                shaftRoot, new Vector3(6.65f, -2.45f, -1.55f), Quaternion.Euler(0f, 132f, 0f), 0.84f, lib, uvCache);
+            CloneShaftSubgroup(shaftKitPrefab, "curved_balcony", "shaft_balcony_deep",
+                shaftRoot, new Vector3(10.20f, 2.60f, -5.20f), Quaternion.Euler(0f, 132f, 0f), 0.88f, lib, uvCache);
+
+            // 6. Tall weathered-yellow lattice truss towers anchoring the far-left & outer far edges
+            //    (kept clear of the central drone silhouette & abyss canyon sightline).
             float[] trussYs = { -7.6f, -3.4f, 0.8f, 5.0f };
             for (int i = 0; i < trussYs.Length; i++)
             {
                 CloneShaftSubgroup(shaftKitPrefab, "truss_column", "shaft_truss_left_" + i,
-                    shaftRoot, new Vector3(4.85f, trussYs[i], -0.10f), Quaternion.Euler(0f, 32f, 0f), 1.02f, lib, uvCache);
-                CloneShaftSubgroup(shaftKitPrefab, "truss_column", "shaft_truss_mid_" + i,
-                    shaftRoot, new Vector3(7.45f, trussYs[i] - 0.6f, -6.10f), Quaternion.Euler(0f, 38f, 0f), 1.00f, lib, uvCache);
+                    shaftRoot, new Vector3(5.85f, trussYs[i], -0.35f), Quaternion.Euler(0f, 32f, 0f), 1.00f, lib, uvCache);
                 CloneShaftSubgroup(shaftKitPrefab, "truss_column", "shaft_truss_far_" + i,
-                    shaftRoot, new Vector3(11.10f, trussYs[i] - 0.2f, -4.60f), Quaternion.Euler(0f, 44f, 0f), 1.08f, lib, uvCache);
+                    shaftRoot, new Vector3(14.50f, trussYs[i] - 0.2f, -3.20f), Quaternion.Euler(0f, 44f, 0f), 1.08f, lib, uvCache);
             }
 
-            // Distant tiny practical speck beacons (cold cyan-white + warm amber) for cavernous scale.
+            // 7. Distant tiny practical speck beacons (cold cyan-white + warm amber) for cavernous scale.
             var cyanBeaconMat = MakeEmissiveMaterial("shaft_beacon_cyan",
-                new Color(0.55f, 0.88f, 1.0f), new Color(0.45f, 0.82f, 1.0f) * 5.2f);
+                new Color(0.55f, 0.90f, 1.0f), new Color(0.42f, 0.86f, 1.0f) * 5.0f);
             var amberBeaconMat = MakeEmissiveMaterial("shaft_beacon_amber",
-                new Color(1.0f, 0.72f, 0.32f), new Color(1.0f, 0.56f, 0.14f) * 4.8f);
-            for (int b = 0; b < 20; b++)
+                new Color(1.0f, 0.68f, 0.28f), new Color(1.0f, 0.50f, 0.12f) * 4.4f);
+            for (int b = 0; b < 24; b++)
             {
-                float bx = Mathf.Lerp(5.1f, 12.2f, StableHash01("bcx" + b));
-                float by = Mathf.Lerp(-6.8f, 4.4f, StableHash01("bcy" + b));
-                float bz = Mathf.Lerp(-2.2f, -9.2f, StableHash01("bcz" + b));
+                float bx = Mathf.Lerp(5.4f, 13.8f, StableHash01("bcx" + b));
+                float by = Mathf.Lerp(-8.2f, 4.8f, StableHash01("bcy" + b));
+                float bz = Mathf.Lerp(-3.2f, -11.6f, StableHash01("bcz" + b));
                 bool isAmber = (b % 3 == 0);
                 var beacon = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 beacon.name = "shaft_beacon_" + b;
                 beacon.transform.SetParent(shaftRoot, false);
                 beacon.transform.position = new Vector3(bx, by, bz);
-                beacon.transform.localScale = isAmber ? new Vector3(0.085f, 0.055f, 0.085f) : new Vector3(0.11f, 0.075f, 0.11f);
+                beacon.transform.localScale = isAmber ? new Vector3(0.09f, 0.055f, 0.09f) : new Vector3(0.14f, 0.07f, 0.14f);
                 var mr = beacon.GetComponent<MeshRenderer>();
                 mr.sharedMaterial = isAmber ? amberBeaconMat : cyanBeaconMat;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
             }
 
-            // Deep repeating structural shaft ribs framing the cavernous abyss (kept clear of hero spools!).
+            // 8. Structural shaft ribs framing the deeper edges without obstructing the central canyon.
             Vector3[] ribPositions =
             {
-                new Vector3(2.45f,  2.8f, -3.90f),
-                new Vector3(2.45f, -1.4f, -3.90f),
-                new Vector3(2.45f, -5.6f, -3.90f),
-                new Vector3(8.60f,  2.2f, -4.60f),
-                new Vector3(8.60f, -2.0f, -4.60f),
-                new Vector3(8.60f, -6.2f, -4.60f),
-                new Vector3(11.20f, 1.4f, -6.60f),
-                new Vector3(11.20f,-2.8f, -6.60f),
-                new Vector3(11.20f,-7.0f, -6.60f),
+                new Vector3(2.85f,  2.8f, -4.30f),
+                new Vector3(2.85f, -1.4f, -4.30f),
+                new Vector3(2.85f, -5.6f, -4.30f),
+                new Vector3(11.60f, 1.8f, -7.20f),
+                new Vector3(11.60f,-2.4f, -7.20f),
+                new Vector3(11.60f,-6.6f, -7.20f),
             };
             for (int i = 0; i < ribPositions.Length; i++)
             {
@@ -390,32 +413,32 @@ namespace DeepOrbitValidation
                     shaftRoot, ribPositions[i], Quaternion.Euler(0f, 52f, 0f), 1.15f, lib, uvCache);
             }
 
-            // Deep enclosing steel-blue curved-feeling shaft walls behind the left & rear so ZERO #000000 void leaks.
-            var wallMat = MakeLitMaterial("shaft_enclosure_blue", new Color(0.06f, 0.14f, 0.25f), 0.35f, 0.22f);
+            // 9. Pushed-back enclosing steel-blue shaft walls purely as far backstop preventing void leaks.
+            var wallMat = MakeLitMaterial("shaft_enclosure_blue", new Color(0.05f, 0.13f, 0.24f), 0.30f, 0.20f);
             wallMat.SetColor("_EmissionColor", new Color(0.03f, 0.08f, 0.16f));
             wallMat.EnableKeyword("_EMISSION");
 
             var backWall = GameObject.CreatePrimitive(PrimitiveType.Cube);
             backWall.name = "shaft_back_enclosure";
             backWall.transform.SetParent(shaftRoot, false);
-            backWall.transform.position = new Vector3(9.5f, -0.5f, -9.8f);
-            backWall.transform.rotation = Quaternion.Euler(0f, 42f, 0f);
-            backWall.transform.localScale = new Vector3(32f, 38f, 0.5f);
+            backWall.transform.position = new Vector3(13.5f, -1.5f, -16.0f);
+            backWall.transform.rotation = Quaternion.Euler(0f, 40f, 0f);
+            backWall.transform.localScale = new Vector3(44f, 48f, 0.5f);
             backWall.GetComponent<MeshRenderer>().sharedMaterial = wallMat;
 
             var sideWall = GameObject.CreatePrimitive(PrimitiveType.Cube);
             sideWall.name = "shaft_left_enclosure";
             sideWall.transform.SetParent(shaftRoot, false);
-            sideWall.transform.position = new Vector3(14.5f, -0.5f, 0.0f);
+            sideWall.transform.position = new Vector3(20.0f, -1.5f, -2.0f);
             sideWall.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
-            sideWall.transform.localScale = new Vector3(28f, 38f, 0.5f);
+            sideWall.transform.localScale = new Vector3(38f, 48f, 0.5f);
             sideWall.GetComponent<MeshRenderer>().sharedMaterial = wallMat;
 
             var floorWall = GameObject.CreatePrimitive(PrimitiveType.Cube);
             floorWall.name = "shaft_floor_enclosure";
             floorWall.transform.SetParent(shaftRoot, false);
-            floorWall.transform.position = new Vector3(7.0f, -12.0f, -3.5f);
-            floorWall.transform.localScale = new Vector3(28f, 0.5f, 28f);
+            floorWall.transform.position = new Vector3(10.0f, -16.0f, -6.5f);
+            floorWall.transform.localScale = new Vector3(36f, 0.5f, 36f);
             floorWall.GetComponent<MeshRenderer>().sharedMaterial = wallMat;
         }
 
@@ -533,17 +556,17 @@ namespace DeepOrbitValidation
             var group = new GameObject("zero_g_floating_hardware");
             group.transform.SetParent(parent, false);
 
-            // Hero close-up bolts & washers drifting near the cartridge matching reference 04 framing.
+            // Hero close-up bolts & washers drifting in clean negative space around the cartridge.
             var specs = new[]
             {
-                ("socket_bolt_m16", new Vector3( 0.42f, 1.04f, 0.86f), new Vector3( 28f,  15f,  42f), 1.38f),
-                ("socket_bolt_m16", new Vector3( 0.36f, 0.74f, 1.06f), new Vector3(-42f,  60f,  18f), 1.32f),
-                ("socket_bolt_m12", new Vector3(-0.34f, 0.67f, 0.80f), new Vector3( 58f, -24f, -35f), 1.45f),
-                ("socket_bolt_m16", new Vector3(-0.24f, 0.62f, 0.98f), new Vector3( 14f,  35f,  68f), 1.35f),
-                ("socket_bolt_m12", new Vector3(-0.18f, 0.73f, 0.46f), new Vector3(-25f, -52f,  12f), 1.35f),
-                ("socket_bolt_m12", new Vector3(-0.08f, 0.58f, 1.04f), new Vector3( 72f,  18f, -22f), 1.25f),
-                ("flat_washer",     new Vector3( 0.02f, 0.67f, 0.88f), new Vector3( 62f, -15f,  25f), 1.65f),
-                ("hex_nut",         new Vector3( 0.28f, 0.64f, 0.86f), new Vector3( 32f,  48f, -14f), 1.35f),
+                ("socket_bolt_m16", new Vector3( 0.44f, 1.02f, 0.88f), new Vector3( 28f,  15f,  42f), 1.38f),
+                ("socket_bolt_m16", new Vector3( 0.34f, 0.72f, 1.06f), new Vector3(-42f,  60f,  18f), 1.34f),
+                ("socket_bolt_m12", new Vector3(-0.32f, 0.69f, 0.82f), new Vector3( 58f, -24f, -35f), 1.45f),
+                ("socket_bolt_m16", new Vector3(-0.22f, 0.64f, 1.00f), new Vector3( 14f,  35f,  68f), 1.36f),
+                ("socket_bolt_m12", new Vector3(-0.16f, 0.75f, 0.50f), new Vector3(-25f, -52f,  12f), 1.35f),
+                ("socket_bolt_m12", new Vector3(-0.08f, 0.60f, 1.04f), new Vector3( 72f,  18f, -22f), 1.26f),
+                ("flat_washer",     new Vector3( 0.04f, 0.69f, 0.90f), new Vector3( 62f, -15f,  25f), 1.65f),
+                ("hex_nut",         new Vector3( 0.26f, 0.65f, 0.88f), new Vector3( 32f,  48f, -14f), 1.36f),
             };
 
             for (int i = 0; i < specs.Length; i++)
@@ -815,7 +838,7 @@ namespace DeepOrbitValidation
             // Remember: Unity X is flipped vs Sculta X:
             //   Sculta x=+0.94 (GF-731 yellow band) -> Unity x=-0.94
             //   Sculta x=+0.66 (AVIONICS-A4 & DATA CORE BAY 02) -> Unity x=-0.66
-            float zBand = 0.168f;
+            float zBand = 0.148f;
             float zPanel = 0.146f;
 
             // [!] GF-731 on upper-right ochre-yellow identity band (heavier industrial stencil stroke).
@@ -888,9 +911,9 @@ namespace DeepOrbitValidation
             AddPoint(parent, "light_copper_fin_rake", finCenter + new Vector3(-0.34f, 0.12f, 0.28f),
                 1.8f, 0.85f, new Color(1.0f, 0.95f, 0.88f), shadows: false);
 
-            // Upper-left corner bulkhead amber lamp.
-            AddPoint(parent, "light_corner_amber", new Vector3(0.80f, 1.72f, 0.32f),
-                4.2f, 0.88f, new Color(1.0f, 0.58f, 0.20f), shadows: false);
+            // Tightened upper-left corner bulkhead amber lamp (no washed-out yellow wall hotspot).
+            AddPoint(parent, "light_corner_amber", new Vector3(0.80f, 1.72f, 0.28f),
+                1.8f, 0.36f, new Color(1.0f, 0.56f, 0.18f), shadows: false);
 
             // Cartridge front amber status lamp local bounce onto yellow handle & fingers.
             AddPoint(parent, "light_cartridge_status_amber", new Vector3(0.0f, 0.968f, 0.96f),
@@ -925,15 +948,16 @@ namespace DeepOrbitValidation
             rim.shadows = LightShadows.None;
             rimGo.transform.rotation = Quaternion.Euler(22f, 128f, 0f);
 
-            // Deep vertical machinery shaft cold-blue floodlights illuminating spools & catwalks.
-            AddPoint(parent, "shaft_cold_flood_near", new Vector3(4.5f, 1.5f, -1.6f), 14f, 14f, new Color(0.46f, 0.72f, 1.0f), false);
-            AddPoint(parent, "shaft_cold_flood_mid", new Vector3(6.8f, 0.8f, -3.5f), 18f, 24f, new Color(0.36f, 0.66f, 1.0f), false);
-            AddPoint(parent, "shaft_cold_flood_low", new Vector3(6.4f, -3.8f, -3.6f), 20f, 28f, new Color(0.24f, 0.58f, 1.0f), false);
-            AddPoint(parent, "shaft_cold_flood_abyss", new Vector3(6.8f, -6.8f, -5.2f), 24f, 34f, new Color(0.18f, 0.52f, 1.0f), false);
-            AddPoint(parent, "shaft_cold_flood_deep", new Vector3(9.5f, -0.5f, -6.5f), 24f, 34f, new Color(0.28f, 0.58f, 0.98f), false);
-            AddPoint(parent, "shaft_spool_sheen_top", new Vector3(4.8f, 3.8f, -2.5f), 14f, 16f, new Color(0.76f, 0.88f, 1.0f), false);
-            AddPoint(parent, "shaft_amber_catwalk_1", new Vector3(4.9f, 0.65f, -1.3f), 6.5f, 3.8f, new Color(1.0f, 0.56f, 0.16f), false);
-            AddPoint(parent, "shaft_amber_catwalk_2", new Vector3(5.1f, -2.2f, -1.8f), 6.5f, 3.4f, new Color(1.0f, 0.52f, 0.14f), false);
+            // Deep vertical machinery shaft cold-blue floodlights illuminating spools, abyss rings & canyon haze.
+            AddPoint(parent, "shaft_cold_flood_near", new Vector3(4.2f, 1.6f, -1.8f), 14f, 13f, new Color(0.46f, 0.74f, 1.0f), false);
+            AddPoint(parent, "shaft_cold_flood_mid", new Vector3(6.8f, 0.8f, -4.2f), 20f, 22f, new Color(0.38f, 0.68f, 1.0f), false);
+            AddPoint(parent, "shaft_cold_flood_canyon_hi", new Vector3(9.8f, 3.6f, -4.8f), 24f, 26f, new Color(0.44f, 0.78f, 1.0f), false);
+            AddPoint(parent, "shaft_cold_flood_canyon_mid", new Vector3(9.8f, -1.2f, -4.8f), 26f, 34f, new Color(0.32f, 0.68f, 1.0f), false);
+            AddPoint(parent, "shaft_cold_flood_canyon_low", new Vector3(9.8f, -6.0f, -4.8f), 28f, 38f, new Color(0.26f, 0.60f, 1.0f), false);
+            AddPoint(parent, "shaft_cold_flood_abyss", new Vector3(12.6f, -4.2f, -7.2f), 32f, 42f, new Color(0.28f, 0.64f, 1.0f), false);
+            AddPoint(parent, "shaft_spool_sheen_top", new Vector3(3.8f, 3.6f, -2.5f), 12f, 14f, new Color(0.76f, 0.88f, 1.0f), false);
+            AddPoint(parent, "shaft_amber_catwalk_1", new Vector3(4.4f, -1.2f, -2.4f), 5.5f, 3.2f, new Color(1.0f, 0.54f, 0.16f), false);
+            AddPoint(parent, "shaft_amber_catwalk_2", new Vector3(6.4f, -1.1f, -4.8f), 6.0f, 3.2f, new Color(1.0f, 0.52f, 0.14f), false);
         }
 
         private static Light AddPoint(Transform parent, string name, Vector3 pos, float range, float intensity, Color color, bool shadows)
@@ -967,9 +991,16 @@ namespace DeepOrbitValidation
             tm.mode.value = TonemappingMode.ACES;
 
             var ca = profile.Add<ColorAdjustments>(true);
-            ca.postExposure.value = -0.48f;
-            ca.contrast.value = 11f;
+            ca.postExposure.value = -0.38f;
+            ca.contrast.value = 10f;
             ca.saturation.value = 4f;
+
+            var lgg = profile.Add<LiftGammaGain>(true);
+            lgg.lift.overrideState = true;
+            // Balanced cool-blue shadow floor avoiding both crushed blacks and washed-out grey veil.
+            lgg.lift.value = new Vector4(0.004f, 0.008f, 0.016f, 0.002f);
+            lgg.gain.overrideState = true;
+            lgg.gain.value = new Vector4(0.95f, 0.95f, 0.96f, -0.01f);
 
             var bloom = profile.Add<Bloom>(true);
             bloom.threshold.value = 1.25f;
@@ -1039,7 +1070,8 @@ namespace DeepOrbitValidation
         private static MaterialClass ClassifyMaterial(string name)
         {
             if (name.Contains("lens") || name.Contains("trace") || name.Contains("amber_bus") ||
-                name.Contains("amber_status") || name.Contains("flood"))
+                name.Contains("amber_status") || name.Contains("flood") || name.Contains("cyan_strip") ||
+                name.Contains("bay_throat_led") || name.Contains("side_led"))
                 return MaterialClass.EmissivePractical;
             if (name.Contains("smoked_blue_cover"))
                 return MaterialClass.SmokedCobaltPolycarbonate;
@@ -1053,7 +1085,8 @@ namespace DeepOrbitValidation
                 name.Contains("rail") || name.Contains("bolt") || name.Contains("washer") ||
                 name.Contains("clamp") || name.Contains("collar") || name.Contains("spool_cable") ||
                 name.Contains("flange") || name.Contains("bare_steel") || name.Contains("machined") ||
-                name.Contains("plunger") || name.Contains("spring") || name.Contains("screw"))
+                name.Contains("plunger") || name.Contains("spring") || name.Contains("screw") ||
+                name.Contains("work_deck_grate") || name.Contains("pipe_steel") || name.Contains("trim_frame"))
                 return MaterialClass.MachinedBareMetal;
             if (name.Contains("rubber") || name.Contains("cable_rubber") || name.Contains("wire_"))
                 return MaterialClass.WovenTechnicalFabric;
@@ -1081,10 +1114,10 @@ namespace DeepOrbitValidation
                 case MaterialClass.SafetyOchrePaint:
                     m.SetTexture("_BaseMap", lib.OchreAlbedo);
                     bool isOrange = name.Contains("orange");
-                    // Keep weathered mustard-ochre industrial tone without pale lemon wash or rusty orange.
+                    // Muted weathered industrial mustard-ochre so markings blend seamlessly with armored plates.
                     m.SetColor("_BaseColor", isOrange
-                        ? new Color(0.96f, 0.48f, 0.18f)
-                        : new Color(0.86f, 0.78f, 0.54f));
+                        ? new Color(0.94f, 0.46f, 0.17f)
+                        : new Color(0.80f, 0.72f, 0.50f));
                     m.SetTexture("_BumpMap", lib.OchreNormal);
                     m.SetFloat("_BumpScale", 0.45f);
                     m.SetFloat("_Metallic", 0.14f);
@@ -1108,16 +1141,21 @@ namespace DeepOrbitValidation
 
                 case MaterialClass.MachinedBareMetal:
                     m.SetTexture("_BaseMap", lib.SteelAlbedo);
-                    Color steelTint = name.Contains("spool_cable")
-                        ? new Color(0.56f, 0.62f, 0.70f)
-                        : name.Contains("bright") || name.Contains("bare_steel")
-                            ? new Color(0.76f, 0.78f, 0.80f)
-                            : new Color(0.50f, 0.53f, 0.56f);
+                    bool isGrate = name.Contains("work_deck_grate");
+                    Color steelTint = isGrate
+                        ? new Color(0.36f, 0.39f, 0.42f)
+                        : name.Contains("spool_cable")
+                            ? new Color(0.56f, 0.62f, 0.70f)
+                            : name.Contains("bright") || name.Contains("bare_steel")
+                                ? new Color(0.76f, 0.78f, 0.80f)
+                                : name.Contains("pipe_steel")
+                                    ? new Color(0.46f, 0.52f, 0.58f)
+                                    : new Color(0.50f, 0.53f, 0.56f);
                     m.SetColor("_BaseColor", steelTint);
                     m.SetTexture("_BumpMap", lib.SteelNormal);
                     m.SetFloat("_BumpScale", 0.35f);
-                    m.SetFloat("_Metallic", 0.90f);
-                    m.SetFloat("_Smoothness", name.Contains("spool_cable") ? 0.66f : 0.68f);
+                    m.SetFloat("_Metallic", isGrate ? 0.84f : 0.90f);
+                    m.SetFloat("_Smoothness", isGrate ? 0.56f : (name.Contains("spool_cable") ? 0.66f : 0.68f));
                     m.EnableKeyword("_NORMALMAP");
                     break;
 
@@ -1145,11 +1183,14 @@ namespace DeepOrbitValidation
                     break;
 
                 case MaterialClass.EmissivePractical:
-                    bool isCyan = name.Contains("cyan") || name.Contains("trace") || name.Contains("flood");
-                    Color emColor = isCyan
-                        ? new Color(0.18f, 0.72f, 1.0f) * (name.Contains("flood") ? 3.5f : 2.6f)
-                        : new Color(1.0f, 0.52f, 0.12f) * (name.Contains("bar") || name.Contains("lamp") ? 4.2f : 3.2f);
-                    m.SetColor("_BaseColor", isCyan ? new Color(0.14f, 0.58f, 0.95f) : new Color(1.0f, 0.56f, 0.16f));
+                    bool isCyanStrip = name.Contains("cyan_strip");
+                    bool isCyan = isCyanStrip || name.Contains("cyan") || name.Contains("trace") || name.Contains("flood");
+                    Color emColor = isCyanStrip
+                        ? new Color(0.32f, 0.78f, 1.0f) * 3.8f
+                        : isCyan
+                            ? new Color(0.18f, 0.72f, 1.0f) * (name.Contains("flood") ? 3.5f : 2.6f)
+                            : new Color(1.0f, 0.50f, 0.12f) * 3.8f;
+                    m.SetColor("_BaseColor", isCyan ? new Color(0.30f, 0.76f, 0.98f) : new Color(1.0f, 0.52f, 0.14f));
                     m.SetColor("_EmissionColor", emColor);
                     m.SetFloat("_Smoothness", 0.85f);
                     m.EnableKeyword("_EMISSION");
@@ -1230,11 +1271,11 @@ namespace DeepOrbitValidation
         private static MaterialLib BuildMaterialLibrary()
         {
             var lib = new MaterialLib();
-            lib.IvoryAlbedo = CreateWeatheredPaintAlbedo(1024, new Color(0.78f, 0.76f, 0.71f), new Color(0.28f, 0.26f, 0.23f), 1013, 0.52f);
+            lib.IvoryAlbedo = CreateWeatheredPaintAlbedo(1024, new Color(0.74f, 0.73f, 0.70f), new Color(0.21f, 0.20f, 0.19f), 1013, 0.64f);
             lib.IvoryNormal = CreateWeatheredNormal(1024, 1013, 1.8f);
             lib.IvoryMetalGloss = CreateRoughnessMap(1024, 1013, 0.20f, 0.52f);
 
-            lib.OchreAlbedo = CreateWeatheredPaintAlbedo(1024, new Color(0.84f, 0.68f, 0.26f), new Color(0.30f, 0.23f, 0.10f), 2027, 0.42f);
+            lib.OchreAlbedo = CreateWeatheredPaintAlbedo(1024, new Color(0.80f, 0.66f, 0.30f), new Color(0.25f, 0.20f, 0.10f), 2027, 0.54f);
             lib.OchreNormal = CreateWeatheredNormal(512, 2027, 1.5f);
 
             lib.CopperAlbedo = CreateBrushedMetalAlbedo(512, new Color(0.95f, 0.78f, 0.60f), new Color(0.34f, 0.22f, 0.13f), 3037);
@@ -1290,17 +1331,17 @@ namespace DeepOrbitValidation
                         Color cold = new Color(0.12f, 0.34f, 0.72f) * shaftMask * 0.9f;
                         Color warm = new Color(1.0f, 0.60f, 0.26f) * warmMask * 1.0f;
 
-                        // Crisp practical light strips matching overhead angles for razor-sharp cover/copper speculars.
-                        float topBar = Mathf.Pow(Mathf.Max(0f, Vector3.Dot(d, new Vector3(-0.32f, 0.88f, 0.32f).normalized)), 96f);
-                        float topStripWarm = Mathf.Pow(Mathf.Max(0f, Vector3.Dot(d, new Vector3(0.08f, 0.92f, -0.35f).normalized)), 110f);
+                        // Crisp practical light strips tuned so smoked blue cover catches a longitudinal cool-white highlight band.
+                        float topBar = Mathf.Pow(Mathf.Max(0f, Vector3.Dot(d, new Vector3(0.20f, 0.88f, -0.32f).normalized)), 110f);
+                        float topStripWarm = Mathf.Pow(Mathf.Max(0f, Vector3.Dot(d, new Vector3(-0.14f, 0.90f, -0.38f).normalized)), 120f);
                         float droneLamp = Mathf.Pow(Mathf.Max(0f, Vector3.Dot(d, new Vector3(0.65f, 0.45f, -0.60f).normalized)), 90f);
                         float amberSide = Mathf.Pow(Mathf.Max(0f, Vector3.Dot(d, new Vector3(-0.82f, 0.32f, 0.42f).normalized)), 40f);
 
                         Color col = baseCol + cold + warm
-                            + new Color(0.92f, 0.96f, 1.0f) * topBar * 11.5f
-                            + new Color(1.0f, 0.74f, 0.38f) * topStripWarm * 7.5f
+                            + new Color(0.92f, 0.97f, 1.0f) * topBar * 13.5f
+                            + new Color(1.0f, 0.72f, 0.34f) * topStripWarm * 7.0f
                             + new Color(0.85f, 0.94f, 1.0f) * droneLamp * 12.0f
-                            + new Color(1.0f, 0.58f, 0.22f) * amberSide * 4.2f;
+                            + new Color(1.0f, 0.56f, 0.20f) * amberSide * 3.8f;
                         col.a = 1f;
                         cols[y * size + x] = col;
                     }

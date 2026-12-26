@@ -146,15 +146,61 @@ namespace DeepOrbitValidation
 
             // Reference-01-like framing from the thick -Z spine bay with stenciled GF-731 band
             // looking past all three receding rings toward the far tapering spire over Earth.
-            RenderShot(
-                root,
-                "ghost_ring_unity_ref01_framing.png",
-                bounds.center + new Vector3(-96f, 18f, -142f),
-                bounds.center + new Vector3(0f, -4f, 14f),
-                48f,
+            Vector3 eye = bounds.center + new Vector3(-96f, 18f, -142f);
+            Vector3 aim = bounds.center + new Vector3(0f, -4f, 14f);
+            RenderShot(root, "ghost_ring_unity_ref01_framing.png", eye, aim, 48f,
                 Path.Combine(outRoot, "ghost_ring_unity_ref01_framing.png"));
 
+            // Keep all original station diagnostics intact. Test the same hand kit
+            // used by other scenes against the actual Sculta platform in world space.
+            AddEvaPlatform(root.transform, eye, Quaternion.LookRotation(aim - eye));
+            RenderShot(root, "ghost_ring_unity_ref01_eva.png", eye, aim, 48f,
+                Path.Combine(outRoot, "ghost_ring_unity_ref01_eva.png"));
             AssetDatabase.SaveAssets();
+        }
+
+        private static void AddEvaPlatform(Transform parent, Vector3 eye, Quaternion view)
+        {
+            const string path = "Assets/ValidationContent/GLB/eva_service_platform.glb";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null) throw new InvalidDataException("Missing " + path);
+            var platform = UnityEngine.Object.Instantiate(prefab, parent);
+            // Top tube in eva_service_platform.sculta, between the last two posts.
+            var railPoint = new Vector3(0.948f, 1.05f, 0.615f);
+            Vector3 grip = eye + view * new Vector3(-0.267f, -0.168f, 0.68f);
+            Quaternion frame = view * Quaternion.Euler(-7f, 12f, -17f);
+            platform.transform.SetPositionAndRotation(grip - frame * railPoint, frame);
+            foreach (var renderer in platform.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!renderer.sharedMaterial.name.Contains("safety_rail_yellow")) continue;
+                var filter = renderer.GetComponent<MeshFilter>();
+                filter.sharedMesh = ValidationProceduralAgingUtility.CreatePlanarUvMesh(filter.sharedMesh, 9f);
+                var paint = new Material(renderer.sharedMaterial);
+                SetBaseColor(paint, new Color(0.89f, 0.64f, 0.21f));
+                ApplyAgingTextureSet(paint, new AgingProfile {
+                    Albedo = ValidationProceduralAgingUtility.CreateGrimeTexture("EVA rail wear", 4103, 1.3f)
+                }, "safety_rail_yellow");
+                renderer.sharedMaterial = paint;
+            }
+
+            // Local reflected light from the platform, confined to the foreground.
+            var fill = new GameObject("EVA platform bounce").AddComponent<Light>();
+            fill.transform.SetParent(platform.transform, false);
+            fill.transform.position = grip + view * new Vector3(0.04f, 0.22f, -0.24f);
+            fill.type = LightType.Point;
+            fill.range = 0.75f;
+            fill.color = new Color(0.85f, 0.91f, 1f);
+            fill.intensity = 0.09f;
+
+            var hands = new SharedEvaHands();
+            // Roll the wrist around the tube without moving the contact centre.
+            var hand = hands.AtGrip(EvaHand.Left, platform.transform, grip,
+                frame * Quaternion.AngleAxis(-17f, Vector3.right));
+            float error = Vector3.Distance(hand.transform.TransformPoint(SharedEvaHands.LeftRailCenter),
+                platform.transform.TransformPoint(railPoint));
+            if (error > 0.0001f)
+                throw new InvalidDataException("EVA grip displaced by " + error + " m");
+            Debug.Log("GhostRingLookdev platform grip center error (m)=" + error);
         }
 
         private static void CreateDistantGhostFleet(GameObject root)

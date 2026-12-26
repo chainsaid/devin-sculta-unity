@@ -78,3 +78,23 @@ relatively empty, and the cloud texture is stylized. No master meshes changed.
 A new native regression checks that single-sample HDR pixels hitting geometry
 are identical, that at least 100 background pixels change, and that the result
 is deterministic. The original ABI remains available for all other views.
+
+## Exterior context composition
+
+The optional cinematic view now places the existing native GF-731 service
+wall beyond the right collar shoulder and a rotated native Ghost Ring sector
+above the left window. Their scale, placement and bounded scenic fills are
+local to the optional Embree preview, leaving source masters and the tunnel
+inspection view intact. The wall extends the ivory armor and yellow identity
+band; the left sector introduces a layered silhouette against the procedural
+Earth. Neither uses an image plate. The first trial's overlapping center
+hardware was moved clear of the passage; the final composition still needs
+a more continuous station architecture and closer framing.
+
+Build the existing two additional native GLBs with
+`sculta eval --strict --scene --out build/sculta/gf731_hull_service_wall.glb assets/sculta/gf731_hull_service_wall.sculta`
+and the analogous `ghost_ring_exterior_segment.sculta` command; the full
+asset validator also generates both. The optional flags
+`--wall-glb`, `--ring-glb` select alternate exports and `--no-exterior`
+retains the earlier Earth-only comparison. The native comparison used
+720 × 405, 4 spp / 2 AO; the noisy low-sample preview is not final quality.

@@ -76,6 +76,31 @@ class Reference02LookdevTests(unittest.TestCase):
         master = flatten(out, {**self.settings, "fill_lights": []})
         self.assertLess(len(cockpit[2]), len(master[2]))
 
+    def test_optional_exterior_preserves_inspection_mesh(self):
+        import numpy as np
+        import subprocess
+        from render_reference02 import with_exterior
+        paths=[]
+        for name in ("gf731_hull_service_wall", "ghost_ring_exterior_segment"):
+            out=Path(self.work.name)/(name+".glb")
+            subprocess.run(["sculta","eval","--strict","--scene","--out",str(out),
+                            str(ROOT/"assets/sculta"/(name+".sculta"))],
+                           check=True,capture_output=True)
+            paths.append(out)
+        joined=with_exterior(self.data,*paths,self.settings)
+        for original, combined in zip(self.data,joined):
+            np.testing.assert_array_equal(original,combined[:len(original)])
+            self.assertTrue(np.isfinite(combined).all())
+        v,n,t,ids,m,l=joined
+        self.assertGreater(len(t),len(self.data[2]))
+        self.assertGreater(len(l),len(self.data[-1]))
+        self.assertLess(int(t.max()),len(v))
+        self.assertLess(int(ids.max()),len(m))
+        np.testing.assert_allclose(np.linalg.norm(n[len(self.data[1]):],axis=1),
+                                   1.,atol=1e-5)
+        self.assertLess(float(v[len(self.data[0]):,0].min()),-6.)
+        self.assertGreater(float(v[len(self.data[0]):,0].max()),9.)
+
     def test_mouth_strip_emissions_have_distributed_sources(self):
         import numpy as np
         lights = self.data[-1]

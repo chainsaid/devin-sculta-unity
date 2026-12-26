@@ -219,6 +219,33 @@ def with_cockpit(tunnel_data, cockpit_glb, settings, translation):
         np.concatenate([matids, ids + len(mats)]),
         np.concatenate([mats, m]), np.concatenate([lights, l])))
 
+def with_exterior(scene_data, wall_glb, ring_glb, settings):
+    """Optional cinematic-only native exterior context, beyond the collar."""
+    def append(data, path, scale, turn, translation):
+        v,n,t,ids,m,l = data
+        a,b,c,d,e,f = flatten(path, {**settings, "fill_lights": []})
+        scale=np.asarray(scale,dtype=np.float32)
+        turn=np.asarray(turn,dtype=np.float32)
+        offset=source_point(translation)
+        a=a*scale*turn+offset
+        b=normalize(b/scale*turn)
+        f=f.reshape(-1,9).copy()
+        f[:,:3]=f[:,:3]*scale*turn+offset
+        f[:,6]*=.35
+        return tuple(np.ascontiguousarray(x) for x in (
+            np.concatenate([v,a]),np.concatenate([n,b]),
+            np.concatenate([t,c+len(v)]),np.concatenate([ids,d+len(m)]),
+            np.concatenate([m,e]),np.concatenate([l,f])))
+    # Ivory hull wall continues the right shoulder behind the collar.
+    data=append(scene_data,wall_glb,(1.18,1.90,1),(1,1,1),(7.05,.85,.50))
+    # Existing native ring segment turned to expose a partial left arc.
+    data=append(data,ring_glb,(1.18,1.18,1.0),(-1,-1,1),(-3.1,2.5,3.4))
+    # Keep additional fills on the new outer surfaces, clear of the tunnel.
+    fills=np.asarray([[*source_point((8.2,-2.3,2.0)),.94,.96,1.,55.,1.2,5.5],
+                      [*source_point((-7.4,-.8,3.1)),.95,.91,.85,45.,1.0,5.5]],dtype=np.float32)
+    return (*data[:-1], np.ascontiguousarray(np.concatenate([data[-1],fills])))
+
+
 def compile_native(out):
     path = out / "reference02_raytrace.so"
     source = HERE / "reference02_raytrace.cpp"
@@ -271,6 +298,8 @@ def render(args):
         if view == "docking_cinematic":
             view_data = with_cockpit(view_data, args.cockpit_glb.resolve(), settings,
                                      recipe["cockpit_preview"]["translation"])
+            if not args.no_exterior:
+                view_data = with_exterior(view_data, args.wall_glb.resolve(), args.ring_glb.resolve(), settings)
         vv,nn,tt,ii,mm,ll = view_data
         cam=recipe["cockpit_preview"]["camera"] if view == "docking_cinematic" else recipe["cameras"][view]
         width=args.width
@@ -304,6 +333,9 @@ if __name__ == "__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--glb",type=Path,default=ASSEMBLY/"reference02_tunnel.glb")
     p.add_argument("--cockpit-glb", type=Path, default=ROOT/"build/sculta/cockpit_console_canopy.glb")
+    p.add_argument("--wall-glb",type=Path,default=ROOT/"build/sculta/gf731_hull_service_wall.glb")
+    p.add_argument("--ring-glb",type=Path,default=ROOT/"build/sculta/ghost_ring_exterior_segment.glb")
+    p.add_argument("--no-exterior",action="store_true",help="Disable optional exterior context for comparison")
     p.add_argument("--out",type=Path,default=ASSEMBLY/"lookdev")
     p.add_argument("--views",nargs="+",default=["approach","gate","chamber"])
     p.add_argument("--width",type=int,default=1250)

@@ -309,3 +309,7 @@ remain available unchanged.
 Reference-02's independent cinematic preview now includes a procedural distant
 planet evaluated only on unobstructed rays; the master models and inspection
 camera remain unchanged. See the cinematic review for comparison and limits.
+
+The optional Ref02 cockpit composition now adds existing native GF-731
+wall and Ghost Ring sector as exterior context, without changing the
+shared masters or tunnel-only inspections.

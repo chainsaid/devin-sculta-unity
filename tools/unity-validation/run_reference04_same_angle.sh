@@ -14,6 +14,8 @@ fi
 
 "$ROOT/tools/validate_sculta_assets.sh"
 "$ROOT/tools/unity-validation/create_project.sh"
+EVA_REV=09c8e545bb031ec068369f78db53167bef3a6134
+git -C "$ROOT" show "${EVA_REV}:tools/unity-validation/stage_eva_hands.sh" | bash -s -- "$ROOT" "$EVA_REV"
 
 # Copy Scene 04 newly authored GLBs directly without editing create_project.sh
 # to avoid cross-branch merge conflicts.

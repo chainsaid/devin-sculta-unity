@@ -187,11 +187,16 @@ namespace DeepOrbitValidation
             Vector3 pouchPos = camPos + camera.transform.forward * 0.60f + camera.transform.right * 0.40f - camera.transform.up * 0.26f;
             var pouch = BuildToolPouch(root.transform, hardwarePrefab, lib, uvCache, pouchPos);
 
-            // 8. Foreground First-Person EVA Forearm, Cobalt Wrist Ring & Gloved Hand gripping pull handle.
-            Vector3 gripCenter = handleBounds.size.sqrMagnitude > 0.0001f
-                ? new Vector3(handleBounds.center.x + 0.032f, handleBounds.center.y, handleBounds.center.z + 0.012f)
-                : new Vector3(0.055f, 0.878f, 0.975f);
-            BuildEvaArmAndGlove(root.transform, lib, gripCenter, camPos);
+            // 8. Shared production EVA left hand gripping the pull handle. The shared kit owns the
+            //    hand/forearm mesh, pose and materials; Scene 04 only supplies the whole-hand pose.
+            Vector3 handlePivot = pullHandleTf != null
+                ? pullHandleTf.position
+                : (handleBounds.size.sqrMagnitude > 0.0001f ? handleBounds.center : new Vector3(0.055f, 0.878f, 0.975f));
+            Vector3 gripCenter = handlePivot;
+            Quaternion evaGripRot = Quaternion.Euler(26f, 0f, 0f) * Quaternion.Euler(0f, 180f, 0f);
+            Debug.Log($"[Scene04] handlePivotWorld={handlePivot} gripCenter={gripCenter}");
+            var evaHands = new SharedEvaHands();
+            evaHands.AtGrip(EvaHand.Left, root.transform, gripCenter, evaGripRot);
 
             // 9. Warm-vs-Cool Practical Lighting Rig.
             SetupLighting(root.transform, gripCenter, coverBounds.center, finBounds.center, drone.transform);
@@ -784,181 +789,6 @@ namespace DeepOrbitValidation
                 pouch.transform, new Vector3(0.086f, 0.076f, -0.016f), Quaternion.Euler(20f, 6f, -20f), 0.98f, lib, uvCache);
 
             return pouch;
-        }
-
-        private static GameObject BuildEvaArmAndGlove(Transform parent, MaterialLib lib, Vector3 gripCenter, Vector3 camPos)
-        {
-            // Honest Unity-native substitution: high-res woven Nomex sleeve (1024x1024 with baked
-            // double-stitched brick-orange forearm stripe & wrist compression folds), muted anodized
-            // dual-ring cobalt wrist lock with latch lug blocks, flattened anatomical palm (no round
-            // egg sphere), trapezoidal dorsal armor cushion, flat graphite knuckle pads, and segmented
-            // thick padded fingers/thumb wrapped firmly onto the steel pull handle bar.
-            var evaRoot = new GameObject("foreground_eva_arm_glove");
-            evaRoot.transform.SetParent(parent, false);
-
-            var sleeveFabricMat = MakeFabricMaterial("eva_sleeve_banded_fabric", lib.EvaSleeveAlbedo, lib.FabricNormal,
-                new Color(1.0f, 0.99f, 0.97f), 0.05f, 0.24f);
-            var suitFabricMat = MakeFabricMaterial("eva_suit_ivory_fabric", lib.FabricAlbedo, lib.FabricNormal,
-                new Color(0.86f, 0.83f, 0.77f), 0.06f, 0.22f);
-            var suitShadowMat = MakeFabricMaterial("eva_suit_seam_shadow", lib.FabricAlbedo, lib.FabricNormal,
-                new Color(0.46f, 0.44f, 0.40f), 0.08f, 0.24f);
-            var graphiteMat = MakeFabricMaterial("eva_graphite_grip", lib.FabricAlbedo, lib.FabricNormal,
-                new Color(0.20f, 0.21f, 0.22f), 0.22f, 0.26f);
-            var wristBlueMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "eva_cobalt_wrist_ring" };
-            wristBlueMat.SetTexture("_BaseMap", lib.WristBlueAlbedo);
-            wristBlueMat.SetColor("_BaseColor", new Color(0.14f, 0.34f, 0.64f));
-            wristBlueMat.SetTexture("_BumpMap", lib.SteelNormal);
-            wristBlueMat.SetFloat("_BumpScale", 0.30f);
-            wristBlueMat.SetFloat("_Metallic", 0.72f);
-            wristBlueMat.SetFloat("_Smoothness", 0.54f);
-            wristBlueMat.EnableKeyword("_NORMALMAP");
-            var wristDarkMat = MakeLitMaterial("eva_wrist_groove_dark", new Color(0.05f, 0.08f, 0.14f), 0.65f, 0.32f);
-
-            // Left forearm emerging cleanly from lower-left foreground straight to the pull handle.
-            Vector3 pWrist = gripCenter + new Vector3(0.088f, -0.056f, 0.128f);
-            Vector3 pMid = gripCenter + new Vector3(0.085f, -0.158f, 0.305f);
-            Vector3 pElbow = gripCenter + new Vector3(0.068f, -0.290f, 0.505f);
-            Vector3 pUpper = gripCenter + new Vector3(0.052f, -0.388f, 0.655f);
-
-            Vector3[] sleevePts = { pUpper, pElbow, pMid, pWrist + (pMid - pWrist).normalized * 0.014f };
-            float[] sleeveRadii = { 0.094f, 0.081f, 0.069f, 0.057f };
-            var sleeve = CreateLoftedTubeObject("eva_sleeve", sleevePts, sleeveRadii, 44, 52, wrinkleAmp: 0.0032f, wrinkleFreq: 7f, flattenY: 0.96f, uvScaleY: 1.0f);
-            sleeve.transform.SetParent(evaRoot.transform, false);
-            sleeve.GetComponent<MeshRenderer>().sharedMaterial = sleeveFabricMat;
-
-            Vector3 dir = (pWrist - pElbow).normalized;
-
-            // Dual-ring anodized cobalt wrist lock disconnect with dark inner groove & 16 lug teeth.
-            var wristRing = new GameObject("eva_wrist_lock_ring");
-            wristRing.transform.SetParent(evaRoot.transform, false);
-            wristRing.transform.position = pWrist;
-            wristRing.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
-            var ringCore = CreateLoftedTubeObject("wrist_ring_collar",
-                new[] { new Vector3(0, 0, -0.018f), new Vector3(0, 0, 0.018f) },
-                new[] { 0.059f, 0.059f }, 36, 6, wrinkleAmp: 0f, wrinkleFreq: 1f);
-            ringCore.transform.SetParent(wristRing.transform, false);
-            ringCore.GetComponent<MeshRenderer>().sharedMaterial = wristBlueMat;
-
-            var ringGroove = CreateLoftedTubeObject("wrist_ring_groove",
-                new[] { new Vector3(0, 0, -0.004f), new Vector3(0, 0, 0.004f) },
-                new[] { 0.0615f, 0.0615f }, 36, 2, wrinkleAmp: 0f, wrinkleFreq: 1f);
-            ringGroove.transform.SetParent(wristRing.transform, false);
-            ringGroove.GetComponent<MeshRenderer>().sharedMaterial = wristDarkMat;
-
-            for (int i = 0; i < 16; i++)
-            {
-                float a = i * Mathf.PI * 2f / 16f;
-                var lug = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                lug.name = "wrist_lug_" + i;
-                lug.transform.SetParent(wristRing.transform, false);
-                lug.transform.localPosition = new Vector3(Mathf.Cos(a) * 0.0615f, Mathf.Sin(a) * 0.0615f, 0f);
-                lug.transform.localRotation = Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg);
-                lug.transform.localScale = new Vector3(0.011f, 0.012f, 0.032f);
-                lug.GetComponent<MeshRenderer>().sharedMaterial = wristBlueMat;
-            }
-            // Small locking latch tab on outer dorsal rim.
-            var latchTab = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            latchTab.name = "wrist_latch_tab";
-            latchTab.transform.SetParent(wristRing.transform, false);
-            latchTab.transform.localPosition = new Vector3(-0.048f, 0.044f, 0f);
-            latchTab.transform.localRotation = Quaternion.Euler(0f, 0f, 42f);
-            latchTab.transform.localScale = new Vector3(0.024f, 0.014f, 0.026f);
-            latchTab.GetComponent<MeshRenderer>().sharedMaterial = wristDarkMat;
-
-            // Flattened anatomical padded palm bridging wrist ring into knuckle line (no egg sphere!).
-            Vector3 pPalmBase = pWrist + dir * 0.026f;
-            Vector3 pPalmMid = Vector3.Lerp(pPalmBase, gripCenter + new Vector3(0.008f, 0.028f, 0.030f), 0.52f);
-            Vector3 pKnuckles = gripCenter + new Vector3(0.008f, 0.030f, 0.028f);
-            var palm = CreateLoftedTubeObject("eva_glove_palm",
-                new[] { pPalmBase, pPalmMid, pKnuckles },
-                new[] { 0.056f, 0.066f, 0.058f }, 32, 20, wrinkleAmp: 0.0018f, wrinkleFreq: 5f, flattenY: 0.56f);
-            palm.transform.SetParent(evaRoot.transform, false);
-            palm.GetComponent<MeshRenderer>().sharedMaterial = suitFabricMat;
-
-            // Rounded anatomical padded dorsal cushion integrated smoothly into the palm back (no boxy cube!).
-            var dorsalArmor = CreateLoftedTubeObject("eva_glove_dorsal_pad",
-                new[] { pPalmBase + new Vector3(0.002f, 0.011f, 0.002f), pPalmMid + new Vector3(0.002f, 0.016f, 0.004f), pKnuckles + new Vector3(0.002f, 0.012f, 0.004f) },
-                new[] { 0.044f, 0.056f, 0.048f }, 28, 12, wrinkleAmp: 0.0012f, wrinkleFreq: 4f, flattenY: 0.42f);
-            dorsalArmor.transform.SetParent(evaRoot.transform, false);
-            dorsalArmor.GetComponent<MeshRenderer>().sharedMaterial = suitShadowMat;
-
-            // Accordion wrist flex ribs.
-            for (int r = 0; r < 3; r++)
-            {
-                Vector3 rp = Vector3.Lerp(pWrist + dir * 0.017f, pPalmBase + dir * 0.010f, r / 2f);
-                var bellows = CreateLoftedTubeObject("wrist_bellows_" + r,
-                    new[] { rp - dir * 0.0045f, rp + dir * 0.0045f },
-                    new[] { 0.053f, 0.053f }, 24, 4, wrinkleAmp: 0.0008f, wrinkleFreq: 4f, flattenY: 0.68f);
-                bellows.transform.SetParent(evaRoot.transform, false);
-                bellows.GetComponent<MeshRenderer>().sharedMaterial = r == 1 ? suitShadowMat : suitFabricMat;
-            }
-
-            // Smooth low-profile squashed leather knuckle pads nestled right onto the metacarpal ridge.
-            for (int k = 0; k < 4; k++)
-            {
-                float t = (k - 1.5f) * 0.025f;
-                var bump = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                bump.name = "glove_knuckle_guard_" + k;
-                bump.transform.SetParent(evaRoot.transform, false);
-                bump.transform.position = pKnuckles + new Vector3(t, 0.014f, 0.005f);
-                bump.transform.rotation = Quaternion.LookRotation((pKnuckles - pPalmBase).normalized, Vector3.up) * Quaternion.Euler(10f, 0f, 0f);
-                bump.transform.localScale = new Vector3(0.023f, 0.013f, 0.025f);
-                bump.GetComponent<MeshRenderer>().sharedMaterial = graphiteMat;
-            }
-
-            // Four segmented thick padded fingers curling tightly over and behind the steel handle bar.
-            float[] fingerOffsets = { -0.040f, -0.014f, 0.014f, 0.038f };
-            float[] fingerRadii = { 0.0152f, 0.0158f, 0.0150f, 0.0136f };
-            for (int f = 0; f < 4; f++)
-            {
-                float ox = fingerOffsets[f];
-                Vector3 f0 = pKnuckles + new Vector3(ox, 0.004f, 0.004f);
-                Vector3 f1 = gripCenter + new Vector3(ox, 0.029f, -0.004f);
-                Vector3 f2 = gripCenter + new Vector3(ox, 0.002f, -0.028f);
-                Vector3 f3 = gripCenter + new Vector3(ox, -0.023f, -0.019f);
-
-                // Proximal + middle phalanx segments with joint seam band.
-                var segA = CreateLoftedTubeObject("glove_finger_prox_" + f, new[] { f0, f1 },
-                    new[] { fingerRadii[f], fingerRadii[f] * 0.96f }, 18, 10, 0.0010f, 5f);
-                segA.transform.SetParent(evaRoot.transform, false);
-                segA.GetComponent<MeshRenderer>().sharedMaterial = suitFabricMat;
-
-                var jointBand = CreateLoftedTubeObject("glove_finger_joint_" + f,
-                    new[] { Vector3.Lerp(f0, f1, 0.85f), Vector3.Lerp(f1, f2, 0.15f) },
-                    new[] { fingerRadii[f] * 0.98f, fingerRadii[f] * 0.97f }, 16, 4, 0.0004f, 3f);
-                jointBand.transform.SetParent(evaRoot.transform, false);
-                jointBand.GetComponent<MeshRenderer>().sharedMaterial = suitShadowMat;
-
-                var segB = CreateLoftedTubeObject("glove_finger_mid_" + f, new[] { f1, f2 },
-                    new[] { fingerRadii[f] * 0.95f, fingerRadii[f] * 0.89f }, 18, 10, 0.0008f, 4f);
-                segB.transform.SetParent(evaRoot.transform, false);
-                segB.GetComponent<MeshRenderer>().sharedMaterial = suitFabricMat;
-
-                var tip = CreateLoftedTubeObject("glove_fingertip_" + f, new[] { f2, f3 },
-                    new[] { fingerRadii[f] * 0.89f, fingerRadii[f] * 0.78f }, 16, 10, 0.0005f, 4f);
-                tip.transform.SetParent(evaRoot.transform, false);
-                tip.GetComponent<MeshRenderer>().sharedMaterial = graphiteMat;
-            }
-
-            // Segmented thick thumb braced firmly on top-left of the handle yoke housing.
-            Vector3 t0 = pPalmBase + new Vector3(-0.036f, 0.020f, -0.012f);
-            Vector3 t1 = gripCenter + new Vector3(-0.068f, 0.044f, 0.024f);
-            Vector3 t2 = gripCenter + new Vector3(-0.064f, 0.030f, -0.015f);
-            var thumb = CreateLoftedTubeObject("glove_thumb", new[] { t0, t1 }, new[] { 0.0188f, 0.0162f }, 18, 12, 0.0012f, 5f);
-            thumb.transform.SetParent(evaRoot.transform, false);
-            thumb.GetComponent<MeshRenderer>().sharedMaterial = suitFabricMat;
-
-            var thumbJoint = CreateLoftedTubeObject("glove_thumb_joint",
-                new[] { Vector3.Lerp(t0, t1, 0.84f), Vector3.Lerp(t1, t2, 0.16f) },
-                new[] { 0.0166f, 0.0164f }, 16, 4, 0.0004f, 3f);
-            thumbJoint.transform.SetParent(evaRoot.transform, false);
-            thumbJoint.GetComponent<MeshRenderer>().sharedMaterial = suitShadowMat;
-
-            var thumbTip = CreateLoftedTubeObject("glove_thumb_tip", new[] { t1, t2 }, new[] { 0.0162f, 0.0134f }, 16, 10, 0.0005f, 4f);
-            thumbTip.transform.SetParent(evaRoot.transform, false);
-            thumbTip.GetComponent<MeshRenderer>().sharedMaterial = graphiteMat;
-
-            return evaRoot;
         }
 
         private static void BuildBulkheadDecals(Transform parent, MaterialLib lib)

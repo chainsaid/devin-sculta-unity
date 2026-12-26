@@ -258,6 +258,17 @@ pull_handle = tube([
   | pivot((-0.025, core_front_y - 0.132, core_z - 0.022))
   | group("core/cartridge/hardware")
 
+# Replaceable 42 mm diameter grip sleeve over the straight pull section. The shared
+# EVA left glove is fitted around a 21 mm radius rail; this sleeve keeps the original
+# bent steel core while giving the glove a physically correct contact surface.
+pull_handle_grip_sleeve = tube([
+  (-0.100, core_front_y - 0.132, core_z - 0.022),
+  ( 0.050, core_front_y - 0.132, core_z - 0.022)
+], r=0.021, segs=20)
+  | mat("pull_handle_grip_bare_steel", color=(0.42, 0.45, 0.48), metallic=0.88, roughness=0.32)
+  | pivot((-0.025, core_front_y - 0.132, core_z - 0.022))
+  | group("core/cartridge/hardware")
+
 # -----------------------------------------------------------------------------
 # Dense dual-bank copper cooling fin radiator on the camera-facing +X flank.
 # 52 thin vertical plates (30 front bank + 22 rear bank) at 9.5 mm pitch with

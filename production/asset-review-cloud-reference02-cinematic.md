@@ -58,3 +58,23 @@ passed; the actual 720 × 405 / 4 spp / 2 AO trial rendered in 23.03 s.
 The 1350 × 759 rerender was interrupted by the cloud connection reset; the
 comparison uses the verified lower-sample native trial rather than claiming
 a finished high-sample image.
+
+## V3 — distant planet behind the window
+
+The left exterior used to terminate in black empty space. The optional
+cinematic preview now evaluates a procedural Earth-like sphere only when an
+Embree primary ray misses every cockpit/tunnel triangle. Its fixed world
+direction, spherical surface intersection, layered world-space terrain/cloud
+noise, and blue atmospheric limb provide depth behind the foreground window.
+No raster from the reference is used, and this is an artistic globe, not an
+accurate geographic or orbital simulation. Other native inspection views use
+the original renderer entry point unchanged. The optional view accepts
+`--no-earth` to compare the same camera without the backdrop.
+
+Actual native 720×405, 4 spp/2 AO comparison: the left viewport gains a
+curved horizon and layered blue/white cloud structure. The docking tunnel and
+cockpit still occlude the backdrop correctly. The right window is still
+relatively empty, and the cloud texture is stylized. No master meshes changed.
+A new native regression checks that single-sample HDR pixels hitting geometry
+are identical, that at least 100 background pixels change, and that the result
+is deterministic. The original ABI remains available for all other views.

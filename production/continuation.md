@@ -305,3 +305,7 @@ camera. See `production/asset-review-cloud-reference02-cinematic.md`.
 The Ref02 optional cinematic composition uses the single-window inspection
 variant and adjusted cockpit staging. The original canopy and mouth assets
 remain available unchanged.
+
+Reference-02's independent cinematic preview now includes a procedural distant
+planet evaluated only on unobstructed rays; the master models and inspection
+camera remain unchanged. See the cinematic review for comparison and limits.

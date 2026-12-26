@@ -231,6 +231,8 @@ def compile_native(out):
     lib.render_reference02.argtypes = [fp,fp,C.c_int,ip,ip,C.c_int,fp,fp,C.c_int,
                                      fp,fp,C.c_int,C.c_int,C.c_int,C.c_int,fp]
     lib.render_reference02.restype = C.c_int
+    lib.render_reference02_with_earth.argtypes = lib.render_reference02.argtypes
+    lib.render_reference02_with_earth.restype = C.c_int
     return lib
 
 
@@ -284,7 +286,8 @@ def render(args):
             view_lights = np.ascontiguousarray(np.concatenate([ll, np.asarray([
                 [*source_point(l["position"]),*l["color"],l["power"],l["radius"],l["range"]]
                 for l in extra], dtype=np.float32)]))
-        result=lib.render_reference02(vv,nn,len(vv),tt,ii,len(tt),
+        native_render = lib.render_reference02_with_earth if view == "docking_cinematic" and not args.no_earth else lib.render_reference02
+        result=native_render(vv,nn,len(vv),tt,ii,len(tt),
             mm,view_lights,len(view_lights),camera,environment_table(settings),width,height,args.samples,args.ao,rgb)
         if result != 0 or not np.isfinite(rgb).all() or rgb.max()<=0:
             raise RuntimeError(f"Embree failed: status={result}")
@@ -307,4 +310,5 @@ if __name__ == "__main__":
     p.add_argument("--samples",type=int,default=8)
     p.add_argument("--ao",type=int,default=5)
     p.add_argument("--compare",action="store_true")
+    p.add_argument("--no-earth",action="store_true",help="Disable optional cinematic planet backdrop for comparison")
     render(p.parse_args())

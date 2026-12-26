@@ -120,6 +120,28 @@ class Reference02LookdevTests(unittest.TestCase):
         self.assertGreater(float(difference.mean()),.0001)
         self.assertGreater(float(np.quantile(difference,.95)),.0005)
 
+    def test_optional_earth_changes_only_unoccluded_rays(self):
+        import numpy as np
+        from render_reference02 import source_point, environment_table
+        v,n,t,ids,m,l=self.data
+        cam=np.asarray([*source_point((-.18,-6.95,.37)),
+                        *source_point((-.95,8.99,-2.3)),
+                        *source_point((0,0,1)),68],dtype=np.float32)
+        env=environment_table(self.settings)
+        def render(fn):
+            out=np.zeros((90,160,3),np.float32)
+            self.assertEqual(fn(v,n,len(v),t,ids,len(t),m,l,len(l),cam,
+                                 env,160,90,1,0,out),0)
+            return out
+        baseline=render(self.lib.render_reference02)
+        planet=render(self.lib.render_reference02_with_earth)
+        changed=np.any(planet!=baseline,axis=2)
+        miss=np.all(np.isclose(baseline,[.003,.005,.010],atol=1e-6),axis=2)
+        self.assertGreater(changed.sum(),100)
+        self.assertFalse(np.any(changed & ~miss))
+        self.assertTrue(np.isfinite(planet).all())
+        np.testing.assert_array_equal(planet,render(self.lib.render_reference02_with_earth))
+
     def test_exterior_coating_and_bounded_mouth_fill(self):
         import numpy as np
         names=self.material_names

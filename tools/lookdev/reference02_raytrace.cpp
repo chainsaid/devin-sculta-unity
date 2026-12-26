@@ -353,12 +353,54 @@ V atmosphere(const Context& c,V eye,V dir,float distance,V surface){
     return surface*transmission+scatter;
 }
 
-extern "C" int render_reference02(
+// Distant decorative planet, evaluated only on primary rays missing every
+// Sculta triangle. Analytic spherical limb; no image plate or texture file.
+float terrain_fbm(V p){
+    float sum=0, amplitude=.52f;
+    for(int k=0;k<5;k++){sum+=amplitude*noise(p);p=p*2.07f+V{4.7f,9.1f,2.3f};amplitude*=.48f;}
+    return sum;
+}
+V earth_backdrop(V dir){
+    const V space{.003f,.005f,.010f};
+    const V center=normal(V{-1.65f,-1.46f,-1.f});
+    const float radius=.65f, r2=radius*radius;
+    float projected=dot(dir,center), d2=1.f-projected*projected;
+    if(projected<=0)return space;
+    // Extended atmospheric rim on rays grazing the globe.
+    if(d2>=r2){
+        float rim=std::exp(-(std::sqrt(std::max(0.f,d2))-radius)*330.f);
+        return space+V{.015f,.10f,.43f}*rim;
+    }
+    V n=normal(dir*(projected-std::sqrt(r2-d2))-center);
+    float facing=sat(dot(n,-dir));
+    V p=n*7.2f+V{4.1f,1.9f,12.8f};
+    float land=sat((terrain_fbm(p)-.54f)*13.f);
+    float fine=terrain_fbm(p*4.1f);
+    V surface=mix(V{.008f,.057f,.15f}*(.7f+fine*.65f),
+                  V{.13f,.17f,.12f}*(.55f+fine*.85f),land);
+    // Broad atmospheric weather bands warped across the spherical surface;
+    // finer curls and intermittent cloud gaps share that coherent flow.
+    V q=n*13.f+V{3.2f,7.6f,14.1f};
+    V warp{terrain_fbm(q*.53f),terrain_fbm(q*.57f+V{2,4,6}),terrain_fbm(q*.51f+V{9,1,3})};
+    q=q+warp*3.5f;
+    float flow=terrain_fbm(V{q.x*1.8f,q.y*3.6f,q.z*.85f});
+    float broad=terrain_fbm(q*.48f);
+    float clouds=sat((flow*.68f+broad*.32f-.43f)*4.9f);
+    float cloudDetail=terrain_fbm(q*4.f);
+    surface=mix(surface,V{.68f,.76f,.82f}*(.64f+.5f*cloudDetail),clouds*.88f);
+    float daylight=.60f+.40f*sat(dot(n,normal(V{-1,.7f,1})));
+    V color=surface*daylight;
+    float rim=std::pow(1.f-facing,3.f);
+    color=mix(color,V{.045f,.23f,.62f},rim*.82f);
+    return color;
+}
+
+static int render_impl(
     const float* vertices,const float* normals,int nverts,
     const uint32_t* indices,const uint32_t* matids,int ntris,
     const float* materials,const float* lights,int nlights,
     const float* camera,const float* environment,int width,int height,int spp,int aosamples,
-    float* output) {
+    float* output, bool earth) {
     Handle device=rtcNewDevice(nullptr);if(!device)return 1;
     Handle scene=rtcNewScene(device);
     Handle geom=rtcNewGeometry(device,0u); // RTC_GEOMETRY_TYPE_TRIANGLE
@@ -387,7 +429,7 @@ extern "C" int render_reference02(
                 V dir=normal(forward+right*u+vertical*w);
                 RayHit rh;
                 if(trace(scene,eye,dir,rh))accum+=atmosphere(c,eye,dir,rh.ray.tfar,shade(c,rh,eye,dir,rng,aosamples));
-                else accum+=V{.003f,.005f,.010f}; // unlit space, not a bright studio backdrop
+                else accum+=earth?earth_backdrop(dir):V{.003f,.005f,.010f}; // unlit space, not a bright studio backdrop
             }
             accum=accum/float(ns);
             float* dest=output+3*(y*width+x);
@@ -396,3 +438,15 @@ extern "C" int render_reference02(
     }
     rtcReleaseScene(scene);rtcReleaseDevice(device);return 0;
 }
+
+
+// Retain original ABI/behavior for all native inspection callers.
+#define RENDER_PARAMS const float* vertices,const float* normals,int nverts, \
+    const uint32_t* indices,const uint32_t* matids,int ntris, \
+    const float* materials,const float* lights,int nlights, \
+    const float* camera,const float* environment,int width,int height,int spp,int aosamples,float* output
+#define RENDER_ARGS vertices,normals,nverts,indices,matids,ntris,materials,lights,nlights,camera,environment,width,height,spp,aosamples,output
+extern "C" int render_reference02(RENDER_PARAMS) {return render_impl(RENDER_ARGS,false);}
+extern "C" int render_reference02_with_earth(RENDER_PARAMS) {return render_impl(RENDER_ARGS,true);}
+#undef RENDER_PARAMS
+#undef RENDER_ARGS

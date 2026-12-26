@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 namespace DeepOrbitValidation
 {
@@ -48,7 +46,24 @@ namespace DeepOrbitValidation
 
         private static void Execute(GameObject root, string screenshotDir)
         {
-            ConfigurePipeline();
+            ReferenceLookdev.ConfigureUrp(38f);
+            RenderSettings.skybox = null;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.022f, 0.028f, 0.044f, 1f);
+            RenderSettings.fog = false;
+
+            Cubemap envCube = ReferenceLookdev.ReflectionMap("reference02_orbital_env", 64, dir =>
+            {
+                float earthMask = Mathf.Clamp01((-dir.y * 0.8f - dir.x * 0.35f) * 1.4f);
+                float warmTunnel = Mathf.Clamp01(dir.z * 0.65f - Mathf.Abs(dir.x) * 0.35f);
+                Color space = new Color(0.025f, 0.032f, 0.055f);
+                Color earthBounce = new Color(0.09f, 0.24f, 0.50f);
+                Color tunnelBounce = new Color(0.28f, 0.16f, 0.09f);
+                return Color.Lerp(space, earthBounce, earthMask * 0.55f) + tunnelBounce * (warmTunnel * 0.28f);
+            });
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+            RenderSettings.customReflectionTexture = envCube;
+            RenderSettings.reflectionIntensity = 0.55f;
 
             var camera = ReferenceShot.CreateCamera(
                 root,
@@ -64,7 +79,7 @@ namespace DeepOrbitValidation
             var cockpit = UnityEngine.Object.Instantiate(cockpitPrefab, Vector3.zero, Quaternion.identity, root.transform);
             cockpit.name = "foreground cockpit_console_canopy";
             ConfigureCanopyAndHud(cockpit.transform);
-            SetLayerRecursively(cockpit, LayerCockpitHands);
+            ValidationUtility.SetLayerRecursively(cockpit, LayerCockpitHands);
 
             // 2. Cloud-native composite docking tunnel (mouth + lattice + peeled liner + side bay + gate + chamber).
             // Source +Y recedes into the station; glTFast maps +Y -> -Z, so yaw 180 restores +Z receding.
@@ -72,7 +87,7 @@ namespace DeepOrbitValidation
             var tunnel = ValidationUtility.InstantiateAsset(
                 tunnelPrefab, root, "composite reference02_tunnel", new Vector3(0f, 1.18f, 5.25f));
             tunnel.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
-            SetLayerRecursively(tunnel, LayerTunnel);
+            ValidationUtility.SetLayerRecursively(tunnel, LayerTunnel);
             AssignMouthLayer(tunnel.transform);
             HideContextBulkheadCheeks(tunnel.transform);
 
@@ -82,7 +97,7 @@ namespace DeepOrbitValidation
                 hullWallPrefab, root, "production GF-731 right hull service wall", new Vector3(4.75f, 2.02f, 6.75f));
             hullWall.transform.rotation = Quaternion.Euler(0f, -104f, 0f);
             hullWall.transform.localScale = Vector3.one * 0.92f;
-            SetLayerRecursively(hullWall, LayerHull);
+            ValidationUtility.SetLayerRecursively(hullWall, LayerHull);
 
             // Shoulder local origin matches service-wall source X=+3.68 m -> Unity local X=-3.68 m.
             // InstantiateAsset takes a world position, so assign localPosition explicitly after parenting.
@@ -92,7 +107,7 @@ namespace DeepOrbitValidation
             shoulder.transform.localPosition = new Vector3(-3.68f, 0f, 0f);
             shoulder.transform.localRotation = Quaternion.identity;
             shoulder.transform.localScale = Vector3.one;
-            SetLayerRecursively(shoulder, LayerHull);
+            ValidationUtility.SetLayerRecursively(shoulder, LayerHull);
 
             // 4. Exterior context outside left canopy: Ghost Ring arc + tumbled cargo canisters.
             var ringExteriorPrefab = ValidationUtility.LoadPrefab("ghost_ring_exterior_segment");
@@ -163,41 +178,6 @@ namespace DeepOrbitValidation
                 60f, ShotWidth, ShotHeight);
         }
 
-        private static void ConfigurePipeline()
-        {
-            PlayerSettings.colorSpace = ColorSpace.Linear;
-            int pcQuality = Array.IndexOf(QualitySettings.names, "PC");
-            if (pcQuality >= 0)
-                QualitySettings.SetQualityLevel(pcQuality, true);
-
-            var urpAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/SourceFiles/Settings/PC_RPAsset.asset");
-            if (urpAsset != null)
-            {
-                GraphicsSettings.defaultRenderPipeline = urpAsset;
-                QualitySettings.renderPipeline = urpAsset;
-                urpAsset.shadowDistance = 38f;
-                urpAsset.supportsHDR = true;
-            }
-
-            RenderSettings.skybox = null;
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.022f, 0.028f, 0.044f, 1f);
-            RenderSettings.fog = false;
-
-            Cubemap envCube = ReferenceLookdev.ReflectionMap("reference02_orbital_env", 64, dir =>
-            {
-                float earthMask = Mathf.Clamp01((-dir.y * 0.8f - dir.x * 0.35f) * 1.4f);
-                float warmTunnel = Mathf.Clamp01(dir.z * 0.65f - Mathf.Abs(dir.x) * 0.35f);
-                Color space = new Color(0.025f, 0.032f, 0.055f);
-                Color earthBounce = new Color(0.09f, 0.24f, 0.50f);
-                Color tunnelBounce = new Color(0.28f, 0.16f, 0.09f);
-                return Color.Lerp(space, earthBounce, earthMask * 0.55f) + tunnelBounce * (warmTunnel * 0.28f);
-            });
-            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
-            RenderSettings.customReflectionTexture = envCube;
-            RenderSettings.reflectionIntensity = 0.55f;
-        }
-
         private static void CreatePostVolume(GameObject root)
         {
             var profile = ReferenceLookdev.CreateProfile(root, "reference02", priority: 20f,
@@ -244,9 +224,9 @@ namespace DeepOrbitValidation
                     Color c = ValidationSurface.ReadBaseColor(copy, Color.white);
                     bool edge = src.name.IndexOf("edge", StringComparison.OrdinalIgnoreCase) >= 0;
                     c.a = edge ? 0.18f : (frontPane ? 0.045f : (sidePane ? 0.068f : 0.055f));
-                    SetBaseColor(copy, c);
-                    SetMetallic(copy, 0f);
-                    SetSmoothness(copy, edge ? 0.56f : 0.88f);
+                    ValidationSurface.SetBaseColor(copy, c);
+                    ValidationSurface.SetMetallic(copy, 0f);
+                    ValidationSurface.SetSmoothness(copy, edge ? 0.56f : 0.88f);
                     dstMats[i] = copy;
                 }
                 renderer.sharedMaterials = dstMats;
@@ -327,14 +307,20 @@ namespace DeepOrbitValidation
             Quaternion leftRot = Quaternion.LookRotation(leftForward, leftDorsal);
             Vector3 leftTarget = viewerLeftCenter + leftDorsal * LeftStickDorsalClearance + Vector3.up * -0.010f;
             var leftHand = hands.AtGrip(EvaHand.Left, handsRoot, leftTarget, leftRot);
-            SetLayerRecursively(leftHand, LayerCockpitHands);
+            ValidationUtility.SetLayerRecursively(leftHand, LayerCockpitHands);
 
             Vector3 rightForward = new Vector3(-0.28f, 0.44f, 0.85f).normalized;
             Vector3 rightDorsal = Vector3.ProjectOnPlane(new Vector3(0.34f, 0.78f, -0.52f), rightForward).normalized;
             Quaternion rightRot = Quaternion.LookRotation(rightForward, rightDorsal);
             Vector3 rightTarget = viewerRightCenter + rightDorsal * RightStickDorsalClearance + Vector3.up * -0.010f;
-            var rightHand = hands.AtGrip(EvaHand.Right, handsRoot, rightTarget, rightRot);
-            SetLayerRecursively(rightHand, LayerCockpitHands);
+            var rightHand = SharedEvaTools.MountHandPose(
+                "eva_gloved_hand_grip_right",
+                "RIGHT",
+                handsRoot,
+                rightTarget,
+                rightRot,
+                SharedEvaHands.LeftRailCenter);
+            ValidationUtility.SetLayerRecursively(rightHand, LayerCockpitHands);
 
             Debug.Log(
                 "Reference02 mounted shared EVA hands: " +
@@ -524,12 +510,12 @@ namespace DeepOrbitValidation
             float sJitter = Mathf.Lerp(0.92f, 1.04f, binT);
             Color outColor = Color.HSVToRGB(h, s * satScale * sJitter, v * valScale * vJitter);
             outColor.a = c.a;
-            SetBaseColor(copy, outColor);
+            ValidationSurface.SetBaseColor(copy, outColor);
 
-            float metallic = Mathf.Min(GetMetallic(copy), metalCap);
-            float smoothness = Mathf.Clamp(Mathf.Min(GetSmoothness(copy), smoothCap) * Mathf.Lerp(0.84f, 1.16f, binT), 0.03f, 0.42f);
-            SetMetallic(copy, metallic);
-            SetSmoothness(copy, smoothness);
+            float metallic = Mathf.Min(ValidationSurface.ReadMetallic(copy), metalCap);
+            float smoothness = Mathf.Clamp(Mathf.Min(ValidationSurface.ReadSmoothness(copy), smoothCap) * Mathf.Lerp(0.84f, 1.16f, binT), 0.03f, 0.42f);
+            ValidationSurface.SetMetallic(copy, metallic);
+            ValidationSurface.SetSmoothness(copy, smoothness);
 
             // Bind PBR weathering textures; glTFast requires _TEXTURE_TRANSFORM for *_ST.
             copy.EnableKeyword("_TEXTURE_TRANSFORM");
@@ -542,38 +528,27 @@ namespace DeepOrbitValidation
 
             if (bucket == "cockpit")
             {
-                BindTex(copy, "baseColorTexture", sets.SubtleGrime, scaleVec, offsetVec, stVec);
+                ValidationSurface.BindGltfTexture(copy, "baseColorTexture", sets.SubtleGrime, scaleVec, offsetVec, stVec);
                 if (!matName.Contains("rubber") && !matName.Contains("grip"))
-                    BindTex(copy, "normalTexture", sets.CockpitPanel.Normal, scaleVec, offsetVec, stVec);
-                SetFloatIfPresent(copy, "normalTexture_scale", normalScale);
+                    ValidationSurface.BindGltfTexture(copy, "normalTexture", sets.CockpitPanel.Normal, scaleVec, offsetVec, stVec);
+                ValidationSurface.SetFloatIfPresent(copy, "normalTexture_scale", normalScale);
             }
             else
             {
                 var set = (bucket == "hull" || bucket == "mouth" || bucket == "ext") ? sets.HeavyArmor : sets.TunnelArmor;
-                BindTex(copy, "baseColorTexture", set.Albedo, scaleVec, offsetVec, stVec);
-                BindTex(copy, "metallicRoughnessTexture", set.MetallicRoughness, scaleVec, offsetVec, stVec);
-                BindTex(copy, "normalTexture", set.Normal, scaleVec, offsetVec, stVec);
-                SetFloatIfPresent(copy, "normalTexture_scale", normalScale);
+                ValidationSurface.BindGltfTexture(copy, "baseColorTexture", set.Albedo, scaleVec, offsetVec, stVec);
+                ValidationSurface.BindGltfTexture(copy, "metallicRoughnessTexture", set.MetallicRoughness, scaleVec, offsetVec, stVec);
+                ValidationSurface.BindGltfTexture(copy, "normalTexture", set.Normal, scaleVec, offsetVec, stVec);
+                ValidationSurface.SetFloatIfPresent(copy, "normalTexture_scale", normalScale);
                 if (copy.HasProperty("occlusionTexture"))
                 {
-                    BindTex(copy, "occlusionTexture", set.Occlusion, scaleVec, offsetVec, stVec);
-                    SetFloatIfPresent(copy, "occlusionTexture_strength", occStrength);
+                    ValidationSurface.BindGltfTexture(copy, "occlusionTexture", set.Occlusion, scaleVec, offsetVec, stVec);
+                    ValidationSurface.SetFloatIfPresent(copy, "occlusionTexture_strength", occStrength);
                     copy.EnableKeyword("_OCCLUSION");
                 }
             }
 
             return copy;
-        }
-
-        private static void BindTex(Material mat, string prop, Texture2D tex, Vector2 scale, Vector2 offset, Vector4 st)
-        {
-            if (tex == null || !mat.HasProperty(prop)) return;
-            mat.SetTexture(prop, tex);
-            mat.SetTextureScale(prop, scale);
-            mat.SetTextureOffset(prop, offset);
-            string stProp = prop + "_ST";
-            if (mat.HasProperty(stProp))
-                mat.SetVector(stProp, st);
         }
 
         private static bool IsLuminousMaterial(Material src, string matName)
@@ -584,11 +559,7 @@ namespace DeepOrbitValidation
                 matName.Contains("button_green") || matName.Contains("indicator") ||
                 matName.Contains("status") || matName.Contains("_lit"))
                 return true;
-            if (src.HasProperty("emissiveFactor") && src.GetColor("emissiveFactor").maxColorComponent > 0.01f)
-                return true;
-            if (src.HasProperty("_EmissionColor") && src.GetColor("_EmissionColor").maxColorComponent > 0.01f)
-                return true;
-            return false;
+            return ValidationSurface.IsEmissiveMaterial(src, 0.01f);
         }
 
         private static void TuneEmissiveMaterial(Material mat, string matName)
@@ -600,62 +571,49 @@ namespace DeepOrbitValidation
             else if (matName.Contains("strip_light") || matName.Contains("lamp") || matName.Contains("lens")) scale = 1.05f;
             else if (matName.Contains("screen_")) scale = 0.85f;
 
-            if (mat.HasProperty("emissiveFactor"))
-                mat.SetColor("emissiveFactor", mat.GetColor("emissiveFactor") * scale);
-            if (mat.HasProperty("_EmissionColor"))
-                mat.SetColor("_EmissionColor", mat.GetColor("_EmissionColor") * scale);
+            ValidationSurface.ScaleEmissive(mat, scale);
         }
 
         private static void SetupLighting(GameObject root)
         {
             // Main orbital sunlight (only directional shadow caster in URP Forward).
-            var sunGo = new GameObject("exterior orbital sun");
-            sunGo.transform.SetParent(root.transform, false);
-            var sun = sunGo.AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.color = new Color(1.0f, 0.88f, 0.72f, 1f);
-            sun.intensity = 1.95f;
-            sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.80f;
-            sunGo.transform.rotation = Quaternion.Euler(32f, -46f, 8f);
-            sun.cullingMask = ~(1 << LayerBackdrop);
+            var sun = ValidationUtility.AddDirectionalLight(root, "exterior orbital sun",
+                Quaternion.Euler(32f, -46f, 8f), new Color(1.0f, 0.88f, 0.72f, 1f), 1.95f,
+                shadows: true, shadowStrength: 0.80f, cullingMask: ~(1 << LayerBackdrop));
             RenderSettings.sun = sun;
 
             // Cool earthshine fill from lower-left planet horizon.
-            AddDirectional(root, "cool earthshine fill", new Vector3(-28f, 44f, 0f),
-                new Color(0.28f, 0.50f, 0.90f), 0.34f, ~(1 << LayerBackdrop));
+            ValidationUtility.AddDirectionalLight(root, "cool earthshine fill",
+                Quaternion.Euler(-28f, 44f, 0f), new Color(0.28f, 0.50f, 0.90f), 0.34f,
+                cullingMask: ~(1 << LayerBackdrop));
 
             // Hull readability fill matching exterior orbital bounce on the inward-angled right wall.
-            AddDirectional(root, "right hull orbital bounce", new Vector3(16f, 68f, 0f),
-                new Color(1.0f, 0.89f, 0.74f), 0.92f, 1 << LayerHull);
+            ValidationUtility.AddDirectionalLight(root, "right hull orbital bounce",
+                Quaternion.Euler(16f, 68f, 0f), new Color(1.0f, 0.89f, 0.74f), 0.92f,
+                cullingMask: 1 << LayerHull);
 
             // Cockpit / shared EVA hands subtle directional key & soft cool rim.
-            AddDirectional(root, "cockpit hands soft key", new Vector3(28f, -26f, 8f),
-                new Color(0.95f, 0.88f, 0.78f), 0.68f, 1 << LayerCockpitHands);
-            AddDirectional(root, "cockpit hands cool rim", new Vector3(-16f, 132f, 0f),
-                new Color(0.46f, 0.68f, 0.98f), 0.34f, 1 << LayerCockpitHands);
-            AddDirectional(root, "cockpit bezel lift fill", new Vector3(12f, 16f, 0f),
-                new Color(0.54f, 0.64f, 0.78f), 0.20f, 1 << LayerCockpitHands);
+            ValidationUtility.AddDirectionalLight(root, "cockpit hands soft key",
+                Quaternion.Euler(28f, -26f, 8f), new Color(0.95f, 0.88f, 0.78f), 0.68f,
+                cullingMask: 1 << LayerCockpitHands);
+            ValidationUtility.AddDirectionalLight(root, "cockpit hands cool rim",
+                Quaternion.Euler(-16f, 132f, 0f), new Color(0.46f, 0.68f, 0.98f), 0.34f,
+                cullingMask: 1 << LayerCockpitHands);
+            ValidationUtility.AddDirectionalLight(root, "cockpit bezel lift fill",
+                Quaternion.Euler(12f, 16f, 0f), new Color(0.54f, 0.64f, 0.78f), 0.20f,
+                cullingMask: 1 << LayerCockpitHands);
 
             // Tunnel interior fill (no shadows).
-            AddDirectional(root, "tunnel interior fill", new Vector3(22f, -34f, 0f),
-                new Color(0.92f, 0.82f, 0.70f), 0.38f, 1 << LayerTunnel);
+            ValidationUtility.AddDirectionalLight(root, "tunnel interior fill",
+                Quaternion.Euler(22f, -34f, 0f), new Color(0.92f, 0.82f, 0.70f), 0.38f,
+                cullingMask: 1 << LayerTunnel);
 
             // Use 1 shadow-casting Spot light (1 shadow map instead of 6 cubemap faces for a Point light)
             // so URP's 2048x2048 additional shadow atlas stays at full resolution with 0 warnings.
-            var mouthSpotGo = new GameObject("mouth hero shadow spot");
-            mouthSpotGo.transform.SetParent(root.transform, false);
-            mouthSpotGo.transform.position = new Vector3(-1.35f, 2.35f, 4.95f);
-            mouthSpotGo.transform.LookAt(new Vector3(0.35f, 1.05f, 10.60f));
-            var mouthSpot = mouthSpotGo.AddComponent<Light>();
-            mouthSpot.type = LightType.Spot;
-            mouthSpot.color = new Color(1.0f, 0.66f, 0.36f);
-            mouthSpot.intensity = 2.60f;
-            mouthSpot.range = 14f;
-            mouthSpot.spotAngle = 96f;
-            mouthSpot.innerSpotAngle = 48f;
-            mouthSpot.shadows = LightShadows.Soft;
-            mouthSpot.shadowStrength = 0.72f;
+            ValidationUtility.AddSpotLight(root, "mouth hero shadow spot",
+                new Vector3(-1.35f, 2.35f, 4.95f), new Vector3(0.35f, 1.05f, 10.60f),
+                range: 14f, spotAngle: 96f, innerSpotAngle: 48f, intensity: 2.60f,
+                color: new Color(1.0f, 0.66f, 0.36f), shadows: true, shadowStrength: 0.72f);
 
             for (int i = 0; i < 6; i++)
             {
@@ -688,26 +646,6 @@ namespace DeepOrbitValidation
             overhead.cullingMask = 1 << LayerCockpitHands;
         }
 
-        private static Light AddDirectional(GameObject root, string name, Vector3 euler, Color color, float intensity, int mask)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(root.transform, false);
-            go.transform.rotation = Quaternion.Euler(euler);
-            var light = go.AddComponent<Light>();
-            light.type = LightType.Directional;
-            light.color = color;
-            light.intensity = intensity;
-            light.shadows = LightShadows.None;
-            light.cullingMask = mask;
-            return light;
-        }
-
-        private static void SetLayerRecursively(GameObject root, int layer)
-        {
-            foreach (var t in root.GetComponentsInChildren<Transform>(true))
-                t.gameObject.layer = layer;
-        }
-
         private static void LogProjectedBounds(Camera camera, GameObject root, string label, Vector3 point)
         {
             Vector3 vp = camera.WorldToViewportPoint(point);
@@ -724,45 +662,6 @@ namespace DeepOrbitValidation
             Vector3 vp = camera.WorldToViewportPoint(bounds.center);
             Debug.Log("Reference02 projection " + label + " matched=" + matched +
                 " center=" + ValidationUtility.Vec(bounds.center) + " vp=" + ValidationUtility.Vec(vp));
-        }
-
-        private static void SetBaseColor(Material m, Color c)
-        {
-            if (m.HasProperty("baseColorFactor")) m.SetColor("baseColorFactor", c);
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-            if (m.HasProperty("_Color")) m.SetColor("_Color", c);
-        }
-
-        private static float GetMetallic(Material m)
-        {
-            if (m.HasProperty("metallicFactor")) return m.GetFloat("metallicFactor");
-            if (m.HasProperty("_Metallic")) return m.GetFloat("_Metallic");
-            return 0f;
-        }
-
-        private static void SetMetallic(Material m, float v)
-        {
-            if (m.HasProperty("metallicFactor")) m.SetFloat("metallicFactor", v);
-            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", v);
-        }
-
-        private static float GetSmoothness(Material m)
-        {
-            if (m.HasProperty("roughnessFactor")) return 1f - m.GetFloat("roughnessFactor");
-            if (m.HasProperty("_Smoothness")) return m.GetFloat("_Smoothness");
-            return 0f;
-        }
-
-        private static void SetSmoothness(Material m, float v)
-        {
-            v = Mathf.Clamp01(v);
-            if (m.HasProperty("roughnessFactor")) m.SetFloat("roughnessFactor", 1f - v);
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", v);
-        }
-
-        private static void SetFloatIfPresent(Material m, string prop, float v)
-        {
-            if (m.HasProperty(prop)) m.SetFloat(prop, v);
         }
     }
 }

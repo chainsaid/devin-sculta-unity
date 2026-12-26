@@ -23,14 +23,12 @@ namespace DeepOrbitValidation
         private const float FirstPodZ = 1.95f;
         private const int PodsPerSide = 9;
 
-        private const string BeamShaderAssetPath = "Assets/ValidationContent/Shaders/DeepOrbitVolumetricBeam.shader";
-
         public static void RenderReferenceSixSameAngle() => ReferenceShot.Run("06", Execute);
 
         private static void Execute(GameObject root, string screenshotDir)
         {
             // Compile custom URP Fresnel volumetric beam shader into disposable validation project.
-            Shader beamShader = EnsureVolumetricBeamShader();
+            Shader beamShader = ValidationVolumetrics.EnsureVolumetricBeamShader();
 
             // Deep brooding industrial atmosphere matching references/06-Cryogenic-Archive.png.
             RenderSettings.skybox = null;
@@ -196,7 +194,13 @@ namespace DeepOrbitValidation
             Vector3 camTarget = new Vector3(-0.78f, 0.96f, 4.90f);
             ReferenceShot.SetPose(camera, camPos, camTarget, 49f);
 
-            var flashlightRig = BuildFlashlightRig(root.transform, camera.transform, flashlightPrefab, beamShader);
+            Vector3 flashPos = camera.transform.position
+                + camera.transform.right * 0.260f
+                + camera.transform.up * -0.100f
+                + camera.transform.forward * 0.76f;
+            var flashlightRig = SharedEvaTools.MountTacticalFlashlight(
+                root.transform, camera.transform, flashPos, new Vector3(0.00f, -0.05f, 1.90f),
+                flashlightPrefab, beamShader, rigName: "FlashlightHandRig");
             var sharedHandTransform = flashlightRig.transform.Find("shared_eva_right_hand_flashlight_grip");
 
             // -----------------------------------------------------------------
@@ -236,113 +240,6 @@ namespace DeepOrbitValidation
                 rigWorld + camera.transform.right * -0.18f + camera.transform.up * 0.15f + camera.transform.forward * -0.24f,
                 rigWorld + camera.transform.forward * 0.04f + camera.transform.right * 0.04f,
                 42f);
-        }
-
-        // =====================================================================
-        // CUSTOM URP FRESNEL VOLUMETRIC BEAM SHADER
-        // =====================================================================
-        private static Shader EnsureVolumetricBeamShader()
-        {
-            string fullPath = Path.Combine(Directory.GetParent(Application.dataPath).FullName, BeamShaderAssetPath);
-            Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
-
-            const string hlsl = @"Shader ""DeepOrbit/VolumetricBeam""
-{
-    Properties
-    {
-        _BeamColor (""Beam Color"", Color) = (1, 0.96, 0.88, 1)
-        _Intensity (""Intensity"", Float) = 0.85
-        _EdgePower (""Fresnel Edge Power"", Float) = 2.6
-        _AxialPower (""Axial Falloff Power"", Float) = 1.6
-        _NoiseMap (""Noise Map"", 2D) = ""white"" {}
-        _NoiseStrength (""Noise Strength"", Range(0,1)) = 0.28
-    }
-    SubShader
-    {
-        Tags
-        {
-            ""RenderPipeline"" = ""UniversalPipeline""
-            ""RenderType"" = ""Transparent""
-            ""Queue"" = ""Transparent+25""
-            ""IgnoreProjector"" = ""True""
-        }
-        Pass
-        {
-            Name ""VolumetricBeam""
-            Blend One One
-            ZWrite Off
-            Cull Off
-
-            HLSLPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-            #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl""
-
-            TEXTURE2D(_NoiseMap);
-            SAMPLER(sampler_NoiseMap);
-
-            CBUFFER_START(UnityPerMaterial)
-                float4 _BeamColor;
-                float _Intensity;
-                float _EdgePower;
-                float _AxialPower;
-                float4 _NoiseMap_ST;
-                float _NoiseStrength;
-            CBUFFER_END
-
-            struct Attributes
-            {
-                float4 positionOS : POSITION;
-                float3 normalOS : NORMAL;
-                float2 uv : TEXCOORD0;
-            };
-
-            struct Varyings
-            {
-                float4 positionCS : SV_POSITION;
-                float3 positionWS : TEXCOORD0;
-                float3 normalWS : TEXCOORD1;
-                float2 uv : TEXCOORD2;
-            };
-
-            Varyings vert(Attributes IN)
-            {
-                Varyings OUT;
-                VertexPositionInputs posInputs = GetVertexPositionInputs(IN.positionOS.xyz);
-                VertexNormalInputs normInputs = GetVertexNormalInputs(IN.normalOS);
-                OUT.positionCS = posInputs.positionCS;
-                OUT.positionWS = posInputs.positionWS;
-                OUT.normalWS = normInputs.normalWS;
-                OUT.uv = IN.uv;
-                return OUT;
-            }
-
-            half4 frag(Varyings IN) : SV_Target
-            {
-                float3 viewDir = normalize(GetWorldSpaceViewDir(IN.positionWS));
-                float ndv = saturate(abs(dot(normalize(IN.normalWS), viewDir)));
-                float edge = pow(ndv, _EdgePower);
-                float axial = pow(saturate(1.0 - IN.uv.y), _AxialPower) * smoothstep(0.0, 0.055, IN.uv.y);
-                float2 noiseUv = float2(IN.uv.x * 2.0, IN.uv.y * 1.4);
-                float n = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, noiseUv).r;
-                float dust = lerp(1.0, 0.65 + 0.70 * n, _NoiseStrength);
-                float glow = edge * axial * dust * _Intensity;
-                return half4(_BeamColor.rgb * glow, 1.0);
-            }
-            ENDHLSL
-        }
-    }
-    FallBack Off
-}
-";
-            File.WriteAllText(fullPath, hlsl);
-            AssetDatabase.ImportAsset(BeamShaderAssetPath, ImportAssetOptions.ForceSynchronousImport);
-            var shader = AssetDatabase.LoadAssetAtPath<Shader>(BeamShaderAssetPath);
-            if (shader == null || !shader.isSupported)
-                Debug.LogWarning("Reference06 custom beam shader missing/unsupported, falling back to URP/Unlit.");
-            else
-                Debug.Log("Reference06 custom shader compiled cleanly: " + shader.name);
-            return shader;
         }
 
         // =====================================================================
@@ -1083,239 +980,6 @@ namespace DeepOrbitValidation
         }
 
         // =====================================================================
-        // FOREGROUND GLOVED HAND + FLASHLIGHT + CUSTOM FRESNEL VOLUMETRIC BEAM
-        // =====================================================================
-        private static GameObject BuildFlashlightRig(
-            Transform root,
-            Transform cameraTransform,
-            GameObject flashlightPrefab,
-            Shader beamShader)
-        {
-            var rig = new GameObject("FlashlightHandRig");
-            rig.transform.SetParent(root, false);
-
-            // Slightly rotated & angled so bright lens lip, caution yellow label, white glove,
-            // slim 16-flute matte navy-cobalt collar & rust-orange sleeve stripe all frame cleanly!
-            Vector3 localPos = cameraTransform.position
-                + cameraTransform.right * 0.260f
-                + cameraTransform.up * -0.100f
-                + cameraTransform.forward * 0.76f;
-            Vector3 aimWorld = new Vector3(0.00f, -0.05f, 1.90f);
-            rig.transform.position = localPos;
-            rig.transform.rotation = Quaternion.LookRotation((aimWorld - localPos).normalized, cameraTransform.up);
-
-            var flash = UnityEngine.Object.Instantiate(flashlightPrefab, Vector3.zero, Quaternion.identity, rig.transform);
-            flash.name = "tactical_flashlight";
-            flash.transform.localPosition = Vector3.zero;
-            flash.transform.localRotation = Quaternion.identity;
-
-            // Shared immutable EVA right hand grips the existing flashlight barrel. Hand-local
-            // -X is the lens direction; only the whole-hand rigid pose is scene-specific.
-            Quaternion sharedHandRotation = BuildSharedFlashlightHandRotation(rig.transform);
-            Vector3 sharedGripCenter = rig.transform.position + rig.transform.forward * -0.015f;
-            var sharedHand = new SharedEvaHands().AtGrip(
-                EvaHand.Right,
-                rig.transform,
-                sharedGripCenter,
-                sharedHandRotation);
-            sharedHand.name = "shared_eva_right_hand_flashlight_grip";
-
-            foreach (var r in flash.GetComponentsInChildren<MeshRenderer>(true))
-            {
-                if (r.name.ToLowerInvariant().Contains("emitter_lens"))
-                {
-                    var m = new Material(r.sharedMaterial);
-                    SetBaseColor(m, new Color(1f, 0.98f, 0.92f, 1f));
-                    SetEmissive(m, new Color(1.0f, 0.96f, 0.88f) * 6.5f);
-                    r.sharedMaterial = m;
-                }
-                r.shadowCastingMode = ShadowCastingMode.Off;
-            }
-
-            // Dual Fresnel-softened volumetric beam cones (longer brighter shaft across wet footprints!).
-            var noiseTex = CreateBeamNoiseTexture();
-            CreateVolumetricBeamCone(rig.transform, "beam_outer_scatter", beamShader, noiseTex, 0.032f, 0.48f, 3.55f, 1.85f, 0.86f, 0.88f, new Color(0.93f, 0.96f, 1.0f));
-            CreateVolumetricBeamCone(rig.transform, "beam_inner_core", beamShader, noiseTex, 0.026f, 0.22f, 2.75f, 2.25f, 1.02f, 1.35f, new Color(1.0f, 0.98f, 0.92f));
-            CreateBeamRibbon(rig.transform, cameraTransform, "beam_outer_soft_ribbon", 2.95f, 0.060f, 0.58f, 0.30f, new Color(0.76f, 0.84f, 0.94f));
-            CreateBeamRibbon(rig.transform, cameraTransform, "beam_inner_crisp_ribbon", 2.70f, 0.040f, 0.34f, 0.62f, new Color(1.0f, 0.98f, 0.90f));
-
-            // Refined incandescent lens muzzle glow Sprite right in front of bezel lip.
-            var flare = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            flare.name = "flashlight_lens_flare";
-            flare.transform.SetParent(rig.transform, false);
-            Vector3 flarePos = rig.transform.TransformPoint(new Vector3(0f, 0f, 0.118f));
-            flare.transform.position = flarePos;
-            flare.transform.rotation = Quaternion.LookRotation(flarePos - cameraTransform.position, Vector3.up);
-            flare.transform.localScale = new Vector3(0.19f, 0.19f, 1f);
-            var flareMr = flare.GetComponent<MeshRenderer>();
-            flareMr.sharedMaterial = BuildLensFlareMaterial();
-            flareMr.shadowCastingMode = ShadowCastingMode.Off;
-            flareMr.receiveShadows = false;
-            UnityEngine.Object.DestroyImmediate(flare.GetComponent<Collider>());
-
-            return rig;
-        }
-
-        private static Quaternion BuildSharedFlashlightHandRotation(Transform rig)
-        {
-            // The shared right hand's grip axis is local +X and the flashlight lens must face -X.
-            // Roll 140 degrees about that barrel axis so wrist-to-fingers points up/left on screen
-            // while the forearm recedes down/right and the dorsal glove remains camera-visible.
-            Vector3 xHand = -rig.forward;
-            Vector3 zHand = rig.right * Mathf.Cos(140f * Mathf.Deg2Rad)
-                          + rig.up * Mathf.Sin(140f * Mathf.Deg2Rad);
-            zHand -= xHand * Vector3.Dot(zHand, xHand);
-            zHand.Normalize();
-            Vector3 yHand = Vector3.Cross(zHand, xHand).normalized;
-            return Quaternion.LookRotation(zHand, yHand);
-        }
-
-        private static void CreateBeamRibbon(
-            Transform rig,
-            Transform cameraTransform,
-            string name,
-            float len,
-            float r0,
-            float r1,
-            float strength,
-            Color color)
-        {
-            Vector3 axisWorld = rig.forward;
-            Vector3 midWorld = rig.TransformPoint(new Vector3(0f, 0f, len * 0.5f));
-            Vector3 viewWorld = (midWorld - cameraTransform.position).normalized;
-            Vector3 widthWorld = Vector3.Cross(axisWorld, viewWorld);
-            if (widthWorld.sqrMagnitude < 1e-5f)
-                widthWorld = Vector3.Cross(axisWorld, cameraTransform.up);
-            widthWorld.Normalize();
-            Vector3 widthLocal = rig.InverseTransformDirection(widthWorld).normalized;
-
-            const int stations = 24;
-            var verts = new List<Vector3>();
-            var uvs = new List<Vector2>();
-            var tris = new List<int>();
-            for (int i = 0; i <= stations; i++)
-            {
-                float t = i / (float)stations;
-                float z = Mathf.Lerp(0.12f, len, t);
-                float radius = Mathf.Lerp(r0, r1, t);
-                Vector3 center = new Vector3(0f, 0f, z);
-                verts.Add(center - widthLocal * radius);
-                verts.Add(center + widthLocal * radius);
-                uvs.Add(new Vector2(0f, t));
-                uvs.Add(new Vector2(1f, t));
-            }
-            for (int i = 0; i < stations; i++)
-            {
-                int a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-                tris.Add(a); tris.Add(c); tris.Add(b);
-                tris.Add(b); tris.Add(c); tris.Add(d);
-            }
-
-            var mesh = new Mesh { name = name + "_mesh" };
-            mesh.SetVertices(verts);
-            mesh.SetUVs(0, uvs);
-            mesh.SetTriangles(tris, 0);
-            mesh.RecalculateNormals();
-
-            var go = new GameObject(name);
-            go.transform.SetParent(rig, false);
-            go.transform.localPosition = Vector3.zero;
-            go.transform.localRotation = Quaternion.identity;
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name + "_mat" };
-            mat.SetTexture("_BaseMap", CreateBeamRibbonTexture());
-            mat.SetColor("_BaseColor", new Color(color.r * strength, color.g * strength, color.b * strength, 1f));
-            mat.SetFloat("_Surface", 1f);
-            mat.SetFloat("_AlphaClip", 0f);
-            mat.SetInt("_SrcBlend", (int)BlendMode.One);
-            mat.SetInt("_DstBlend", (int)BlendMode.One);
-            mat.SetInt("_ZWrite", 0);
-            mat.SetInt("_Cull", 0);
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.SetOverrideTag("RenderType", "Transparent");
-            mat.renderQueue = (int)RenderQueue.Transparent + 23;
-
-            var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = mat;
-            mr.shadowCastingMode = ShadowCastingMode.Off;
-            mr.receiveShadows = false;
-        }
-
-        private static Texture2D CreateBeamRibbonTexture()
-        {
-            const int w = 128;
-            const int h = 128;
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[w * h];
-            for (int y = 0; y < h; y++)
-            {
-                float v = y / (float)(h - 1);
-                float axialIn = SmoothRange(0.0f, 0.035f, v);
-                float axial = Mathf.Lerp(1.0f, 0.38f, v) * axialIn;
-                for (int x = 0; x < w; x++)
-                {
-                    float u = x / (float)(w - 1);
-                    float dx = (u - 0.5f) * 2f;
-                    float softEdge = Mathf.Exp(-5.4f * dx * dx) * 0.64f + Mathf.Exp(-19f * dx * dx) * 0.46f;
-                    float glow = softEdge * axial * SmoothRange(1.0f, 0.55f, Mathf.Abs(dx));
-                    byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(glow * 255f), 0, 255);
-                    px[y * w + x] = new Color32(b, b, b, b);
-                }
-            }
-            tex.SetPixels32(px);
-            tex.Apply();
-            return tex;
-        }
-
-        private static void CreateVolumetricBeamCone(
-            Transform rig,
-            string name,
-            Shader shader,
-            Texture2D noiseTex,
-            float r0,
-            float r1,
-            float len,
-            float edgePower,
-            float axialPower,
-            float intensity,
-            Color color)
-        {
-            var cone = new GameObject(name);
-            cone.transform.SetParent(rig, false);
-            cone.transform.localPosition = new Vector3(0f, 0f, 0.116f);
-            cone.transform.localRotation = Quaternion.identity;
-            cone.AddComponent<MeshFilter>().sharedMesh = CreateOpenConeMesh(r0, r1, len, 40, 20);
-            var mr = cone.AddComponent<MeshRenderer>();
-            Material mat;
-            if (shader != null && shader.isSupported)
-            {
-                mat = new Material(shader) { name = name + "_mat" };
-                mat.SetColor("_BeamColor", color);
-                mat.SetFloat("_Intensity", intensity);
-                mat.SetFloat("_EdgePower", edgePower);
-                mat.SetFloat("_AxialPower", axialPower);
-                mat.SetTexture("_NoiseMap", noiseTex);
-                mat.SetFloat("_NoiseStrength", 0.28f);
-            }
-            else
-            {
-                mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name + "_fallback" };
-                mat.SetColor("_BaseColor", color * (intensity * 0.25f));
-                mat.SetFloat("_Surface", 1f);
-                mat.SetInt("_SrcBlend", (int)BlendMode.One);
-                mat.SetInt("_DstBlend", (int)BlendMode.One);
-                mat.SetInt("_ZWrite", 0);
-                mat.SetInt("_Cull", 0);
-                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                mat.renderQueue = (int)RenderQueue.Transparent + 25;
-            }
-            mr.sharedMaterial = mat;
-            mr.shadowCastingMode = ShadowCastingMode.Off;
-            mr.receiveShadows = false;
-        }
-
-        // =====================================================================
         // LIGHTING & URP POST-PROCESSING
         // =====================================================================
         private static void SetupLighting(GameObject root, Transform flashlightRig, Transform heroPod)
@@ -1841,59 +1505,7 @@ namespace DeepOrbitValidation
                 }
             }
             tex.SetPixels32(px); tex.Apply();
-            return MakeTransparentUnlit(name, Color.white, tex);
-        }
-
-        private static Texture2D CreateBeamNoiseTexture()
-        {
-            const int sz = 128;
-            var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-            var px = new Color32[sz * sz];
-            for (int y = 0; y < sz; y++)
-            for (int x = 0; x < sz; x++)
-            {
-                float n = Fbm01(x / (float)sz * 2f, y / (float)sz * 2f, 9913);
-                byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(n * 255f), 0, 255);
-                px[y * sz + x] = new Color32(b, b, b, 255);
-            }
-            tex.SetPixels32(px); tex.Apply();
-            return tex;
-        }
-
-        private static Material BuildLensFlareMaterial()
-        {
-            const int sz = 128;
-            var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[sz * sz];
-            for (int y = 0; y < sz; y++)
-            {
-                float dy = (y / (float)(sz - 1) - 0.5f) * 2f;
-                for (int x = 0; x < sz; x++)
-                {
-                    float dx = (x / (float)(sz - 1) - 0.5f) * 2f;
-                    float r = Mathf.Sqrt(dx * dx + dy * dy);
-                    float glow = (Mathf.Exp(-14f * r * r) * 0.9f + Mathf.Exp(-3.8f * r * r) * 0.35f) * SmoothRange(1.0f, 0.72f, r);
-                    byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(glow * 255f), 0, 255);
-                    px[y * sz + x] = new Color32(b, b, b, b);
-                }
-            }
-            tex.SetPixels32(px); tex.Apply();
-
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "flashlight_lens_flare_mat" };
-            mat.SetTexture("_BaseMap", tex);
-            mat.SetColor("_BaseColor", new Color(1.10f, 1.05f, 0.96f, 1f));
-            mat.SetFloat("_Surface", 1f);
-            mat.SetFloat("_Blend", 2f);
-            mat.SetFloat("_AlphaClip", 0f);
-            mat.DisableKeyword("_ALPHATEST_ON");
-            mat.SetInt("_SrcBlend", (int)BlendMode.One);
-            mat.SetInt("_DstBlend", (int)BlendMode.One);
-            mat.SetInt("_ZWrite", 0);
-            mat.SetInt("_Cull", 0);
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.SetOverrideTag("RenderType", "Transparent");
-            mat.renderQueue = (int)RenderQueue.Transparent + 30;
-            return mat;
+            return MakeTransparentUnlit(name, Color.white, tex, doubleSided: true, queueOffset: 10);
         }
 
         // =====================================================================
@@ -2012,37 +1624,6 @@ namespace DeepOrbitValidation
             return res;
         }
 
-        private static Mesh CreateOpenConeMesh(float r0, float r1, float len, int segs, int rings)
-        {
-            var verts = new List<Vector3>();
-            var uvs = new List<Vector2>();
-            var tris = new List<int>();
-            for (int i = 0; i <= rings; i++)
-            {
-                float v = i / (float)rings;
-                float r = Mathf.Lerp(r0, r1, v);
-                float z = v * len;
-                for (int j = 0; j <= segs; j++)
-                {
-                    float u = j / (float)segs;
-                    float a = u * Mathf.PI * 2f;
-                    verts.Add(new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, z));
-                    uvs.Add(new Vector2(u, v));
-                }
-            }
-            int stride = segs + 1;
-            for (int i = 0; i < rings; i++)
-            for (int j = 0; j < segs; j++)
-            {
-                int a = i * stride + j, b = a + 1, c = (i + 1) * stride + j, d = c + 1;
-                tris.Add(a); tris.Add(c); tris.Add(b); tris.Add(b); tris.Add(c); tris.Add(d);
-            }
-            var mesh = new Mesh { name = "open_beam_cone" };
-            mesh.SetVertices(verts); mesh.SetUVs(0, uvs); mesh.SetTriangles(tris, 0);
-            mesh.RecalculateNormals();
-            return mesh;
-        }
-
         private static Mesh CreateTaperedIcicleMesh()
         {
             const int segs = 7;
@@ -2137,33 +1718,8 @@ namespace DeepOrbitValidation
         }
 
         // Rich industrial grime + vertical condensation rust-drip weathering!
-        private static Texture2D CreateGrimeAlbedoTexture(string name, Color baseCol, int seed, float amplitude, float dripAmt)
-        {
-            const int sz = 256;
-            var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, true, false) { name = name };
-            var px = new Color32[sz * sz];
-            for (int y = 0; y < sz; y++)
-            {
-                float v = y / (float)sz;
-                for (int x = 0; x < sz; x++)
-                {
-                    float u = x / (float)sz;
-                    float wu = u + (Fbm01(u, v, seed + 101) - 0.5f) * 0.14f;
-                    float wv = v + (Fbm01(u, v, seed + 149) - 0.5f) * 0.12f;
-                    float large = Fbm01(wu, wv, seed);
-                    float fine = TileableNoise(wu * 28f, wv * 28f, 28, 28, seed + 17);
-                    float streak = TileableNoise(wu * 20f, wv * 3.5f, 20, 4, seed + 53);
-                    float drip = SmoothRange(0.66f, 0.90f, streak) * dripAmt;
-                    float dirt = SmoothRange(0.28f, 0.78f, large) * 0.70f + fine * 0.30f;
-                    float mult = Mathf.Clamp01(1f - amplitude * dirt - drip * 0.45f);
-                    float rust = Mathf.Clamp01((large - 0.62f) * 1.4f + drip * 0.85f) * 0.34f;
-                    Color c = Color.Lerp(baseCol * mult, new Color(0.22f, 0.13f, 0.07f), rust);
-                    px[y * sz + x] = new Color(c.r, c.g, c.b, 1f);
-                }
-            }
-            tex.SetPixels32(px); tex.Apply();
-            return tex;
-        }
+        private static Texture2D CreateGrimeAlbedoTexture(string name, Color baseCol, int seed, float amplitude, float dripAmt) =>
+            ValidationMaterials.CreateGrimeDripAlbedo(name, baseCol, seed, amplitude, dripAmt);
 
         private static float EllipDist(float u, float v, float cu, float cv, float rx, float ry)
         {
@@ -2171,47 +1727,6 @@ namespace DeepOrbitValidation
             return Mathf.Sqrt(dx * dx + dy * dy);
         }
 
-        private static Material MakeTransparentLit(string name, Color col, float metallic, float smoothness)
-        {
-            var m = ValidationUtility.MakeMaterial(name, col, metallic, smoothness);
-            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
-            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)RenderQueue.Transparent;
-            return m;
-        }
-
-        private static Material MakeTransparentUnlit(string name, Color col, Texture2D tex)
-        {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name };
-            m.SetColor("_BaseColor", col); m.SetTexture("_BaseMap", tex);
-            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
-            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            m.SetFloat("_ZWrite", 0f); m.SetFloat("_Cull", 0f);
-            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent + 10;
-            return m;
-        }
-
-        private static Material CloneAndScaleEmissive(Material src, float scale)
-        {
-            if (src == null) return null;
-            var copy = new Material(src); ScaleEmissive(copy, scale); return copy;
-        }
-
-        private static void ScaleEmissive(Material m, float scale)
-        {
-            if (m.HasProperty("emissiveFactor")) m.SetColor("emissiveFactor", m.GetColor("emissiveFactor") * scale);
-            if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", m.GetColor("_EmissionColor") * scale);
-        }
-
-        private static void SetEmissive(Material m, Color col)
-        {
-            if (m.HasProperty("emissiveFactor")) m.SetColor("emissiveFactor", col);
-            if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", col);
-        }
-
-        private static bool HasBaseColor(Material m) => m.HasProperty("baseColorFactor") || m.HasProperty("_BaseColor");
-        private static void SetBaseColor(Material m, Color c) { if (m.HasProperty("baseColorFactor")) m.SetColor("baseColorFactor", c); if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c); }
         private static MeshRenderer FindRendererByName(Transform root, string substring)
         {
             string key = substring.ToLowerInvariant();
@@ -2220,19 +1735,7 @@ namespace DeepOrbitValidation
             return null;
         }
 
-        private static void LogProjectedBounds(Camera camera, GameObject go, string label)
-        {
-            if (!ValidationUtility.TryComputeBounds(go, out Bounds b)) return;
-            float minX = 1e9f, minY = 1e9f, maxX = -1e9f, maxY = -1e9f;
-            for (int xi = 0; xi < 2; xi++)
-            for (int yi = 0; yi < 2; yi++)
-            for (int zi = 0; zi < 2; zi++)
-            {
-                Vector3 vp = camera.WorldToViewportPoint(new Vector3(xi == 0 ? b.min.x : b.max.x, yi == 0 ? b.min.y : b.max.y, zi == 0 ? b.min.z : b.max.z));
-                minX = Mathf.Min(minX, vp.x); maxX = Mathf.Max(maxX, vp.x);
-                minY = Mathf.Min(minY, vp.y); maxY = Mathf.Max(maxY, vp.y);
-            }
-            Debug.Log($"Reference06 projection {label}: vx=[{minX:0.00},{maxX:0.00}] vy=[{minY:0.00},{maxY:0.00}]");
-        }
+        private static void LogProjectedBounds(Camera camera, GameObject go, string label) =>
+            ValidationUtility.LogProjectedBounds(camera, go, "Reference06", label);
     }
 }

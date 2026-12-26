@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using static DeepOrbitValidation.ValidationMapMath;
+using static DeepOrbitValidation.ValidationMaterials;
 using static DeepOrbitValidation.ValidationSurface;
 
 namespace DeepOrbitValidation
@@ -69,13 +70,13 @@ namespace DeepOrbitValidation
             // 4. Authoritative hard-surface zero-G props + documented Unity-native substitutions
             BuildZeroGPropsAndSubstitutions(root, vestibule, matPipe, out Vector3 photoCenter);
 
-            // 5. Shared read-only EVA right hand (pinned external kit): static extended-index pose,
-            // positioned only as a whole rigid hand reaching toward the floating family photograph.
-            var sharedEvaHands = new SharedEvaHands();
+            // 5. Shared EVA open reaching right hand (native Sculta UVs): static extended-finger
+            // pose reaching toward the floating family photograph.
             Vector3 gloveWrist = new Vector3(0.352f, 1.018f, -1.506f);
             Vector3 reachDir = (photoCenter + new Vector3(0.01f, 0.035f, 0.02f) - gloveWrist).normalized;
             Quaternion gloveRotation = Quaternion.LookRotation(reachDir, new Vector3(0.30f, 0.88f, -0.36f));
-            GameObject gloveRoot = sharedEvaHands.AtWrist(EvaHand.Right, root.transform, gloveWrist, gloveRotation);
+            GameObject gloveRoot = SharedEvaTools.MountHandPose(
+                "eva_gloved_hand_open_right", "RIGHT", root.transform, gloveWrist, gloveRotation);
 
             // 6. Lighting rig, analytical volumetric sunlight shafts, dust motes & cinema grading
             BuildLightingAndShafts(root, shaftApertures);
@@ -107,21 +108,7 @@ namespace DeepOrbitValidation
 
         private static void ConfigureRenderPipeline()
         {
-            PlayerSettings.colorSpace = ColorSpace.Linear;
-            int pcQuality = Array.IndexOf(QualitySettings.names, "PC");
-            if (pcQuality >= 0)
-                QualitySettings.SetQualityLevel(pcQuality, true);
-
-            var urpAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/SourceFiles/Settings/PC_RPAsset.asset");
-            if (urpAsset != null)
-            {
-                GraphicsSettings.defaultRenderPipeline = urpAsset;
-                QualitySettings.renderPipeline = urpAsset;
-                urpAsset.shadowDistance = 22f;
-                urpAsset.shadowDepthBias = 0.012f;
-                urpAsset.shadowNormalBias = 0.025f;
-                urpAsset.supportsHDR = true;
-            }
+            ReferenceLookdev.ConfigureUrp(22f, depthBias: 0.012f, normalBias: 0.025f);
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -1633,7 +1620,7 @@ namespace DeepOrbitValidation
             RenderSettings.sun = sun;
 
             ValidationUtility.AddPointLight(root, "emergency_beacon_red_point",
-                new Vector3(-0.58f, 1.62f, -0.71f), 0.82f, 0.46f, new Color(1.0f, 0.08f, 0.03f), true);
+                new Vector3(-0.58f, 1.62f, -0.71f), 0.82f, 0.46f, new Color(1.0f, 0.08f, 0.03f), false);
 
             // Restrained warm sunlit floor bounce so crisp mullioned floor patches don't blow out into white glare
             ValidationUtility.AddPointLight(root, "floor_bounce_bay_a",
@@ -1706,8 +1693,8 @@ namespace DeepOrbitValidation
                 sp.shadows = LightShadows.None;
             }
 
-            var shaftMat = CreateSunShaftAdditiveMaterial();
-            var dustMat = CreateDustMoteMaterial();
+            var shaftMat = ValidationVolumetrics.CreateSunShaftAdditiveMaterial();
+            var dustMat = ValidationVolumetrics.CreateDustMoteMaterial();
             var rng = new System.Random(73103);
 
             for (int i = 0; i < shaftApertures.Count; i++)
@@ -1715,78 +1702,8 @@ namespace DeepOrbitValidation
                 Bounds ap = shaftApertures[i];
                 float reach = i <= 1 ? 2.15f : 1.85f;
                 float alphaScale = i <= 1 ? 0.058f : 0.034f;
-                BuildSunShaftSlices(root.transform, "sun_shaft_" + i, ap, reach, alphaScale, shaftMat);
-                SpawnDustMotesInShaft(root.transform, "dust_motes_" + i, ap, reach, i <= 1 ? 28 : 10, dustMat, rng);
-            }
-        }
-
-        private static void BuildSunShaftSlices(
-            Transform parent, string name, Bounds aperture, float length, float sliceAlpha, Material baseMat)
-        {
-            var group = new GameObject(name);
-            group.transform.SetParent(parent, false);
-
-            Vector3 dir = SunTravelDir;
-            Vector3 start = aperture.center;
-            Vector3 end = start + dir * length;
-
-            Vector3 upPerp = Vector3.Cross(dir, Vector3.forward).normalized;
-            Vector3 zAxis = Vector3.Cross(upPerp, dir).normalized;
-
-            int slices = 6;
-            for (int s = 0; s < slices; s++)
-            {
-                float frac = (s - (slices - 1) * 0.5f) / Mathf.Max(1f, (slices - 1) * 0.5f);
-                Vector3 offset = upPerp * (frac * aperture.extents.y * 0.72f);
-
-                var mesh = new Mesh { name = name + "_slice_" + s };
-                float w0 = aperture.extents.z * 0.90f;
-                float w1 = w0 * 1.32f;
-                mesh.vertices = new[]
-                {
-                    start + offset - zAxis * w0,
-                    start + offset + zAxis * w0,
-                    end + offset + zAxis * w1,
-                    end + offset - zAxis * w1
-                };
-                mesh.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
-                mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
-                mesh.RecalculateBounds();
-
-                var go = new GameObject("slice_" + s);
-                go.transform.SetParent(group.transform, false);
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var mr = go.AddComponent<MeshRenderer>();
-                var m = new Material(baseMat);
-                m.SetColor("_BaseColor", new Color(1.0f, 0.96f, 0.90f, sliceAlpha * (1f - Mathf.Abs(frac) * 0.42f)));
-                mr.sharedMaterial = m;
-                mr.shadowCastingMode = ShadowCastingMode.Off;
-                mr.receiveShadows = false;
-            }
-        }
-
-        private static void SpawnDustMotesInShaft(
-            Transform parent, string name, Bounds aperture, float length, int count, Material mat, System.Random rng)
-        {
-            var g = new GameObject(name);
-            g.transform.SetParent(parent, false);
-            for (int i = 0; i < count; i++)
-            {
-                float t = (float)rng.NextDouble() * 0.86f;
-                Vector3 p = aperture.center + SunTravelDir * (t * length)
-                    + new Vector3(
-                        (float)(rng.NextDouble() - 0.5) * aperture.size.x * 1.35f,
-                        (float)(rng.NextDouble() - 0.5) * aperture.size.y * 1.50f,
-                        (float)(rng.NextDouble() - 0.5) * aperture.size.z * 1.50f);
-                var speck = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                speck.name = "mote_" + i;
-                speck.transform.SetParent(g.transform, false);
-                speck.transform.position = p;
-                speck.transform.localScale = Vector3.one * (0.0020f + (float)rng.NextDouble() * 0.0032f);
-                var mr = speck.GetComponent<MeshRenderer>();
-                mr.sharedMaterial = mat;
-                mr.shadowCastingMode = ShadowCastingMode.Off;
-                mr.receiveShadows = false;
+                ValidationVolumetrics.BuildSunShaftSlices(root.transform, "sun_shaft_" + i, ap, SunTravelDir, reach, alphaScale, shaftMat);
+                ValidationVolumetrics.SpawnDustMotesInShaft(root.transform, "dust_motes_" + i, ap, SunTravelDir, reach, i <= 1 ? 28 : 10, dustMat, rng);
             }
         }
 
@@ -1819,56 +1736,6 @@ namespace DeepOrbitValidation
             return tex;
         }
 
-        private static Material CreateSunShaftAdditiveMaterial()
-        {
-            const int w = 128;
-            const int h = 256;
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, true, false) { name = "sun_shaft_beam_tex" };
-            var px = new Color[w * h];
-            for (int y = 0; y < h; y++)
-            {
-                float v = y / (float)h;
-                float axial = SmoothRange(0.0f, 0.05f, v) * Mathf.Exp(-v * 2.0f) * (1f - SmoothRange(0.84f, 1.0f, v));
-                for (int x = 0; x < w; x++)
-                {
-                    float u = x / (float)w;
-                    float edge = SmoothRange(0.0f, 0.22f, u) * SmoothRange(0.0f, 0.22f, 1f - u);
-                    float ray = 0.92f + 0.08f * Mathf.Sin(u * 15f + 0.3f) * Mathf.Cos(u * 7f);
-                    px[y * w + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(axial * edge * ray));
-                }
-            }
-            tex.SetPixels(px);
-            tex.Apply(true, false);
-
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-            var m = new Material(shader) { name = "sun_shaft_additive_mat" };
-            m.SetTexture("_BaseMap", tex);
-            m.SetColor("_BaseColor", new Color(1f, 0.96f, 0.90f, 0.12f));
-            m.SetFloat("_Surface", 1f);
-            m.SetFloat("_Blend", 2f);
-            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            m.SetFloat("_DstBlend", (float)BlendMode.One);
-            m.SetFloat("_ZWrite", 0f);
-            m.SetFloat("_Cull", 0f);
-            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            m.renderQueue = (int)RenderQueue.Transparent + 10;
-            return m;
-        }
-
-        private static Material CreateDustMoteMaterial()
-        {
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-            var m = new Material(shader) { name = "dust_mote_mat" };
-            m.SetColor("_BaseColor", new Color(1.0f, 0.94f, 0.84f, 0.50f));
-            m.SetFloat("_Surface", 1f);
-            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            m.SetFloat("_DstBlend", (float)BlendMode.One);
-            m.SetFloat("_ZWrite", 0f);
-            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            m.renderQueue = (int)RenderQueue.Transparent + 20;
-            return m;
-        }
-
         private static void CreatePostProcessingVolume(GameObject root)
         {
             var profile = ReferenceLookdev.CreateProfile(root, "scene03", priority: 30f,
@@ -1885,48 +1752,37 @@ namespace DeepOrbitValidation
         // 7. REUSABLE MATERIAL-CLASS PBR PIPELINE (PHASE 2 REALISM UPGRADE)
         // =========================================================================
 
-        private class MaterialSet
-        {
-            public Texture2D albedo;
-            public Texture2D normal;
-            public Texture2D metallicSmooth;
-            public float uvScale;
-            public float bumpScale;
-            public float defaultMetallic;
-            public float defaultSmoothness;
-        }
-
         private class SceneMaterialPipeline
         {
-            private readonly MaterialSet quiltedPad;
-            private readonly MaterialSet floorSteel;
-            private readonly MaterialSet wornEnamel;
-            private readonly MaterialSet lockerEnamel;
-            private readonly MaterialSet darkSteel;
-            private readonly MaterialSet paintedYellow;
-            private readonly MaterialSet webbingStrap;
-            private readonly MaterialSet agedRubber;
-            private readonly MaterialSet redCanvas;
+            private readonly SurfaceMaterialSet quiltedPad;
+            private readonly SurfaceMaterialSet floorSteel;
+            private readonly SurfaceMaterialSet wornEnamel;
+            private readonly SurfaceMaterialSet lockerEnamel;
+            private readonly SurfaceMaterialSet darkSteel;
+            private readonly SurfaceMaterialSet paintedYellow;
+            private readonly SurfaceMaterialSet webbingStrap;
+            private readonly SurfaceMaterialSet agedRubber;
+            private readonly SurfaceMaterialSet redCanvas;
             private readonly Dictionary<string, Material> matCache = new Dictionary<string, Material>();
 
             public SceneMaterialPipeline()
             {
-                quiltedPad = BuildBroadQuiltedPadSet(512);
-                floorSteel = BuildScratchedSteelSet(512, true);
-                wornEnamel = BuildWornEnamelSet(512, false);
-                lockerEnamel = BuildWornEnamelSet(512, true);
-                darkSteel = BuildScratchedSteelSet(256, false);
-                paintedYellow = BuildPaintedMetalSet(256, 0.24f, 0.42f);
-                webbingStrap = BuildFineCanvasSet(256, 0.18f, 0.16f, 0.26f);
-                agedRubber = BuildNoiseSet(256, 0.08f, 0.02f, 0.18f, 2.0f, 0.25f);
-                redCanvas = BuildFineCanvasSet(256, 0.24f, 0.14f, 0.34f);
+                quiltedPad = ValidationMaterials.BuildBroadQuiltedPadSet(512);
+                floorSteel = ValidationMaterials.BuildScratchedSteelSet(512, true);
+                wornEnamel = ValidationMaterials.BuildWornEnamelSet(512, false);
+                lockerEnamel = ValidationMaterials.BuildWornEnamelSet(512, true);
+                darkSteel = ValidationMaterials.BuildScratchedSteelSet(256, false);
+                paintedYellow = ValidationMaterials.BuildPaintedMetalSet(256, 0.24f, 0.42f);
+                webbingStrap = ValidationMaterials.BuildFineCanvasSet(256, 0.18f, 0.16f, 0.26f);
+                agedRubber = ValidationMaterials.BuildNoiseSet(256, 0.08f, 0.02f, 0.18f, 2.0f, 0.25f);
+                redCanvas = ValidationMaterials.BuildFineCanvasSet(256, 0.24f, 0.14f, 0.34f);
             }
 
             public Material CreateCorridorSubfloorMaterial()
             {
                 var m = MakeLitPbr("corridor_subfloor_brushed_steel",
-                    floorSteel.albedo, floorSteel.normal, floorSteel.metallicSmooth,
-                    floorSteel.defaultMetallic, floorSteel.defaultSmoothness, 0.55f);
+                    floorSteel.Albedo, floorSteel.Normal, floorSteel.MetallicSmooth,
+                    floorSteel.DefaultMetallic, floorSteel.DefaultSmoothness, 0.55f);
                 m.SetColor("_BaseColor", new Color(0.62f, 0.64f, 0.66f, 1f));
                 m.SetVector("_BaseMap_ST", new Vector4(1.2f, 1.6f, 0f, 0f));
                 return m;
@@ -1935,8 +1791,8 @@ namespace DeepOrbitValidation
             public Material CreateQuiltedPadSkinMaterial()
             {
                 var m = MakeLitPbr("procedural_continuous_quilted_pad",
-                    quiltedPad.albedo, quiltedPad.normal, quiltedPad.metallicSmooth,
-                    quiltedPad.defaultMetallic, quiltedPad.defaultSmoothness, 1.35f);
+                    quiltedPad.Albedo, quiltedPad.Normal, quiltedPad.MetallicSmooth,
+                    quiltedPad.DefaultMetallic, quiltedPad.DefaultSmoothness, 1.35f);
                 m.SetColor("_BaseColor", new Color(0.66f, 0.58f, 0.45f, 1f));
                 return m;
             }
@@ -1977,17 +1833,17 @@ namespace DeepOrbitValidation
                         float srcRough = m.HasProperty("roughnessFactor") ? m.GetFloat("roughnessFactor")
                             : (m.HasProperty("_Smoothness") ? 1f - m.GetFloat("_Smoothness") : 0.55f);
 
-                        MaterialSet set = Classify(mname, rname);
-                        bestScale = set.uvScale;
+                        SurfaceMaterialSet set = Classify(mname, rname);
+                        bestScale = set.UvScale;
 
                         Color tint = AdjustTint(baseCol, mname);
-                        string key = mname + "|" + set.uvScale.ToString("F2");
+                        string key = mname + "|" + set.UvScale.ToString("F2");
                         if (!matCache.TryGetValue(key, out Material urpMat))
                         {
-                            urpMat = MakeLitPbr(m.name + "_pbr", set.albedo, set.normal, set.metallicSmooth,
-                                Mathf.Clamp01(Mathf.Lerp(srcMetal, set.defaultMetallic, 0.50f)),
-                                Mathf.Clamp01(Mathf.Lerp(1f - srcRough, set.defaultSmoothness, 0.50f)),
-                                set.bumpScale);
+                            urpMat = MakeLitPbr(m.name + "_pbr", set.Albedo, set.Normal, set.MetallicSmooth,
+                                Mathf.Clamp01(Mathf.Lerp(srcMetal, set.DefaultMetallic, 0.50f)),
+                                Mathf.Clamp01(Mathf.Lerp(1f - srcRough, set.DefaultSmoothness, 0.50f)),
+                                set.BumpScale);
                             urpMat.SetColor("_BaseColor", tint);
                             matCache[key] = urpMat;
                         }
@@ -2003,7 +1859,7 @@ namespace DeepOrbitValidation
                 }
             }
 
-            private MaterialSet Classify(string mname, string rname)
+            private SurfaceMaterialSet Classify(string mname, string rname)
             {
                 if (mname.Contains("pad_ivory") || rname.Contains("wall_pad"))
                     return quiltedPad;
@@ -2102,249 +1958,6 @@ namespace DeepOrbitValidation
                 m.SetColor("_EmissionColor", new Color(1.9f, 1.25f, 0.58f));
                 return m;
             }
-
-            /// <summary>
-            /// Broad soft-stitched quilted insulation blanket with diagonal fabric tension folds
-            /// and a prominent dark coffee/rust water-stain splash and drip streaks.
-            /// </summary>
-            private static MaterialSet BuildBroadQuiltedPadSet(int size)
-            {
-                var alb = new Texture2D(size, size, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Repeat };
-                var nrm = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-                var ms = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-
-                var ap = new Color[size * size];
-                var mp = new Color[size * size];
-                float[] hmap = new float[size * size];
-
-                for (int y = 0; y < size; y++)
-                {
-                    float v = y / (float)size;
-                    for (int x = 0; x < size; x++)
-                    {
-                        float u = x / (float)size;
-                        // Broad relaxed 2x2 insulation panels (no small bathroom-tile look!)
-                        float gx = Mathf.Abs(Mathf.Sin(u * Mathf.PI * 2f));
-                        float gy = Mathf.Abs(Mathf.Sin(v * Mathf.PI * 2f));
-                        float pillow = Mathf.Pow(gx * gy, 0.34f);
-                        float diagFold = Fbm2(u * 4.5f + v * 3.0f, v * 9.0f - u * 2.0f, 14) * 0.34f;
-                        float fineCrease = Fbm2(u * 16f, v * 16f, 22) * 0.12f;
-                        hmap[y * size + x] = pillow * 0.34f + diagFold + fineCrease;
-
-                        // Prominent irregular water/coffee/rust leak stain + vertical drip streaks
-                        float warp = (Fbm2(u * 5f, v * 5f, 81) - 0.5f) * 0.16f;
-                        float bigDist = Vector2.Distance(new Vector2((u + warp) * 1.15f, v + warp * 0.7f), new Vector2(0.56f, 0.48f));
-                        float bigBlob = 1f - SmoothRange(0.14f, 0.34f, bigDist);
-                        float tideLine = SmoothRange(0.24f, 0.29f, bigDist) * (1f - SmoothRange(0.29f, 0.35f, bigDist));
-                        float drip = SmoothRange(0.60f, 0.86f, Fbm2(u * 16f, v * 2.4f, 89)) * SmoothRange(0.08f, 0.58f, 1f - v);
-                        float seamDirt = 1f - SmoothRange(0.0f, 0.20f, gx * gy);
-
-                        Color baseC = Color.Lerp(new Color(0.82f, 0.79f, 0.72f), new Color(0.43f, 0.38f, 0.30f), Mathf.Clamp01(seamDirt * 0.42f + diagFold * 0.74f));
-                        float stainAmt = Mathf.Clamp01(bigBlob * 0.68f + tideLine * 0.40f + drip * 0.42f);
-                        baseC = Color.Lerp(baseC, new Color(0.38f, 0.22f, 0.11f), stainAmt);
-                        baseC *= 0.93f + 0.08f * pillow;
-                        ap[y * size + x] = baseC;
-                        mp[y * size + x] = new Color(0f, 0f, 0f, Mathf.Lerp(0.12f, 0.26f, stainAmt));
-                    }
-                }
-                BakeNormalMap(nrm, hmap, 4.4f, xInAlpha: true);
-                alb.SetPixels(ap); alb.Apply(true, false);
-                ms.SetPixels(mp); ms.Apply(true, false);
-                return new MaterialSet { albedo = alb, normal = nrm, metallicSmooth = ms, uvScale = 0.82f, bumpScale = 1.15f, defaultMetallic = 0.0f, defaultSmoothness = 0.15f };
-            }
-
-            private static MaterialSet BuildScratchedSteelSet(int size, bool isFloor)
-            {
-                var alb = new Texture2D(size, size, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Repeat };
-                var nrm = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-                var ms = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-
-                var ap = new Color[size * size];
-                var mp = new Color[size * size];
-                float[] hmap = new float[size * size];
-
-                for (int y = 0; y < size; y++)
-                {
-                    float v = y / (float)size;
-                    for (int x = 0; x < size; x++)
-                    {
-                        float u = x / (float)size;
-                        float grime = Fbm2(u * 5f, v * 5f, isFloor ? 21 : 41);
-                        float streak = Fbm2(u * 42f, v * 3.5f, isFloor ? 23 : 43);
-                        float scratch = SmoothRange(isFloor ? 0.58f : 0.72f, 0.90f, streak);
-                        hmap[y * size + x] = grime * 0.40f - scratch * 0.34f;
-
-                        // Gritty dark gunmetal deck on floors; lighter worn brushed gunmetal on structural steel ribs/bezels
-                        float baseV = isFloor ? Mathf.Lerp(0.56f, 0.86f, grime) : Mathf.Lerp(0.54f, 0.76f, grime);
-                        Color c = new Color(baseV * 0.98f, baseV, baseV * 1.03f, 1f);
-                        c = Color.Lerp(c, new Color(0.98f, 0.98f, 0.96f), scratch * (isFloor ? 0.82f : 0.52f));
-                        float rust = SmoothRange(0.62f, 0.86f, grime) * (isFloor ? 0.30f : 0.18f);
-                        c = Color.Lerp(c, new Color(0.42f, 0.26f, 0.15f), rust);
-                        ap[y * size + x] = c;
-
-                        float metal = isFloor ? 0.14f : 0.55f;
-                        float smooth = isFloor ? Mathf.Lerp(0.10f, 0.24f, scratch * 0.55f + (1f - grime) * 0.45f)
-                                               : Mathf.Lerp(0.24f, 0.42f, scratch * 0.6f + (1f - grime) * 0.4f);
-                        mp[y * size + x] = new Color(metal, 0f, 0f, smooth);
-                    }
-                }
-                BakeNormalMap(nrm, hmap, 1.5f, xInAlpha: true);
-                alb.SetPixels(ap); alb.Apply(true, false);
-                ms.SetPixels(mp); ms.Apply(true, false);
-                return new MaterialSet { albedo = alb, normal = nrm, metallicSmooth = ms, uvScale = isFloor ? 1.35f : 1.8f, bumpScale = 0.65f, defaultMetallic = isFloor ? 0.24f : 0.58f, defaultSmoothness = isFloor ? 0.24f : 0.28f };
-            }
-
-            private static MaterialSet BuildWornEnamelSet(int size, bool chippedLocker)
-            {
-                var alb = new Texture2D(size, size, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Repeat };
-                var nrm = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-                var ms = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-
-                var ap = new Color[size * size];
-                var mp = new Color[size * size];
-                float[] hmap = new float[size * size];
-
-                for (int y = 0; y < size; y++)
-                {
-                    float v = y / (float)size;
-                    for (int x = 0; x < size; x++)
-                    {
-                        float u = x / (float)size;
-                        float blotch = Fbm2(u * 4.5f, v * 4.5f, chippedLocker ? 63 : 61);
-                        float drip = Fbm2(u * 20f, v * 2.5f, 67);
-                        float chip = SmoothRange(chippedLocker ? 0.70f : 0.78f, chippedLocker ? 0.86f : 0.91f, Fbm2(u * 18f, v * 18f, 71));
-                        hmap[y * size + x] = blotch * 0.25f - chip * 0.52f;
-
-                        Color paintHi = chippedLocker ? new Color(0.84f, 0.86f, 0.86f) : new Color(0.88f, 0.87f, 0.84f);
-                        Color dirtCol = chippedLocker ? new Color(0.50f, 0.49f, 0.46f) : new Color(0.62f, 0.57f, 0.50f);
-                        Color c = Color.Lerp(paintHi, dirtCol, Mathf.Clamp01(blotch * 0.88f + drip * 0.48f));
-                        c = Color.Lerp(c, new Color(0.34f, 0.32f, 0.30f), chip * (chippedLocker ? 0.48f : 0.40f));
-                        ap[y * size + x] = c;
-                        mp[y * size + x] = new Color(Mathf.Lerp(0.18f, 0.76f, chip), 0f, 0f, Mathf.Lerp(0.36f, 0.18f, blotch));
-                    }
-                }
-                BakeNormalMap(nrm, hmap, 1.35f, xInAlpha: true);
-                alb.SetPixels(ap); alb.Apply(true, false);
-                ms.SetPixels(mp); ms.Apply(true, false);
-                return new MaterialSet { albedo = alb, normal = nrm, metallicSmooth = ms, uvScale = chippedLocker ? 1.55f : 1.25f, bumpScale = 0.58f, defaultMetallic = chippedLocker ? 0.34f : 0.22f, defaultSmoothness = 0.28f };
-            }
-
-            private static MaterialSet BuildPaintedMetalSet(int size, float metal, float smooth)
-            {
-                var alb = new Texture2D(size, size, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Repeat };
-                var nrm = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-                var ms = new Texture2D(16, 16, TextureFormat.RGBA32, false, true);
-                var ap = new Color[size * size];
-                float[] h = new float[size * size];
-                for (int y = 0; y < size; y++)
-                    for (int x = 0; x < size; x++)
-                    {
-                        float n = Fbm2(x / (float)size * 8f, y / (float)size * 8f, 131);
-                        float chip = SmoothRange(0.75f, 0.90f, Fbm2(x / (float)size * 22f, y / (float)size * 22f, 137));
-                        h[y * size + x] = n * 0.15f - chip * 0.4f;
-                        float v = Mathf.Lerp(0.95f, 0.62f, n * 0.45f + chip * 0.55f);
-                        ap[y * size + x] = new Color(v, v, v, 1f);
-                    }
-                BakeNormalMap(nrm, h, 0.9f, xInAlpha: true);
-                alb.SetPixels(ap); alb.Apply(true, false);
-                var mp = new Color[256];
-                for (int i = 0; i < 256; i++) mp[i] = new Color(metal, 0f, 0f, smooth);
-                ms.SetPixels(mp); ms.Apply(false, false);
-                return new MaterialSet { albedo = alb, normal = nrm, metallicSmooth = ms, uvScale = 2.0f, bumpScale = 0.25f, defaultMetallic = metal, defaultSmoothness = smooth };
-            }
-
-            private static MaterialSet BuildFineCanvasSet(int size, float grimeAmp, float smooth, float bump)
-            {
-                var alb = CreateSubtleFabricAlbedo("canvas_alb", Color.white, grimeAmp);
-                var nrm = CreateFineFabricNormal("canvas_nrm");
-                var ms = new Texture2D(16, 16, TextureFormat.RGBA32, false, true);
-                var mp = new Color[256];
-                for (int i = 0; i < 256; i++) mp[i] = new Color(0f, 0f, 0f, smooth);
-                ms.SetPixels(mp); ms.Apply(false, false);
-                return new MaterialSet { albedo = alb, normal = nrm, metallicSmooth = ms, uvScale = 2.2f, bumpScale = bump, defaultMetallic = 0f, defaultSmoothness = smooth };
-            }
-
-            private static MaterialSet BuildNoiseSet(int size, float amp, float metal, float smooth, float uvScale, float bump)
-            {
-                var alb = new Texture2D(size, size, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Repeat };
-                var nrm = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-                var ms = new Texture2D(16, 16, TextureFormat.RGBA32, false, true);
-                var ap = new Color[size * size];
-                float[] h = new float[size * size];
-                for (int y = 0; y < size; y++)
-                    for (int x = 0; x < size; x++)
-                    {
-                        float n = Fbm2(x / (float)size * 8f, y / (float)size * 8f, 97);
-                        h[y * size + x] = n;
-                        float v = 1f - amp * n;
-                        ap[y * size + x] = new Color(v, v, v, 1f);
-                    }
-                BakeNormalMap(nrm, h, 1.0f, xInAlpha: true);
-                alb.SetPixels(ap); alb.Apply(true, false);
-                var mp = new Color[256];
-                for (int i = 0; i < 256; i++) mp[i] = new Color(metal, 0f, 0f, smooth);
-                ms.SetPixels(mp); ms.Apply(false, false);
-                return new MaterialSet { albedo = alb, normal = nrm, metallicSmooth = ms, uvScale = uvScale, bumpScale = bump, defaultMetallic = metal, defaultSmoothness = smooth };
-            }
-        }
-
-        private static Texture2D CreateSubtleFabricAlbedo(string name, Color tint, float contrast)
-        {
-            const int s = 256;
-            var tex = new Texture2D(s, s, TextureFormat.RGBA32, true, false) { name = name, wrapMode = TextureWrapMode.Repeat };
-            var px = new Color[s * s];
-            for (int y = 0; y < s; y++)
-            {
-                float v = y / (float)s;
-                for (int x = 0; x < s; x++)
-                {
-                    float u = x / (float)s;
-                    float micro = ((x + y) % 2 == 0 ? 0.024f : -0.024f);
-                    float grime = Fbm2(u * 5.5f, v * 5.5f, 113);
-                    float crease = Fbm2(u * 2.5f, v * 9.0f, 127) * 0.35f;
-                    float mod = Mathf.Clamp01(1f - contrast * (grime * 0.65f + crease) + micro);
-                    px[y * s + x] = new Color(tint.r * mod, tint.g * mod, tint.b * mod, 1f);
-                }
-            }
-            tex.SetPixels(px);
-            tex.Apply(true, false);
-            return tex;
-        }
-
-        private static Texture2D CreateFineFabricNormal(string name)
-        {
-            const int s = 256;
-            var tex = new Texture2D(s, s, TextureFormat.RGBA32, true, true) { name = name, wrapMode = TextureWrapMode.Repeat };
-            var h = new float[s * s];
-            for (int y = 0; y < s; y++)
-                for (int x = 0; x < s; x++)
-                    h[y * s + x] = Fbm2(x / (float)s * 12f, y / (float)s * 12f, 151) * 0.35f
-                                 + (((x % 4 < 2) ^ (y % 4 < 2)) ? 0.06f : -0.06f);
-            BakeNormalMap(tex, h, 1.0f, xInAlpha: true);
-            return tex;
-        }
-
-        private static float Fbm2(float x, float y, int seed)
-        {
-            return ValueNoise(x, y, seed) * 0.52f
-                 + ValueNoise(x * 2.02f, y * 2.02f, seed + 7) * 0.28f
-                 + ValueNoise(x * 4.05f, y * 4.05f, seed + 13) * 0.14f
-                 + ValueNoise(x * 8.10f, y * 8.10f, seed + 19) * 0.06f;
-        }
-
-        private static float ValueNoise(float x, float y, int seed)
-        {
-            int ix = Mathf.FloorToInt(x);
-            int iy = Mathf.FloorToInt(y);
-            float fx = x - ix;
-            float fy = y - iy;
-            fx = fx * fx * (3f - 2f * fx);
-            fy = fy * fy * (3f - 2f * fy);
-            float a = LatticeHash(ix, iy, seed);
-            float b = LatticeHash(ix + 1, iy, seed);
-            float c = LatticeHash(ix, iy + 1, seed);
-            float d = LatticeHash(ix + 1, iy + 1, seed);
-            return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
         }
     }
 }

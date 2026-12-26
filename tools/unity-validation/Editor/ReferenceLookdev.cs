@@ -1,4 +1,5 @@
 using System;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -7,6 +8,30 @@ namespace DeepOrbitValidation
 {
     internal static class ReferenceLookdev
     {
+        internal static UniversalRenderPipelineAsset ConfigureUrp(
+            float shadowDistance,
+            float? depthBias = null,
+            float? normalBias = null)
+        {
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            int pcQuality = Array.IndexOf(QualitySettings.names, "PC");
+            if (pcQuality >= 0)
+                QualitySettings.SetQualityLevel(pcQuality, true);
+
+            var urpAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(
+                "Assets/SourceFiles/Settings/PC_RPAsset.asset");
+            if (urpAsset != null)
+            {
+                GraphicsSettings.defaultRenderPipeline = urpAsset;
+                QualitySettings.renderPipeline = urpAsset;
+                urpAsset.shadowDistance = shadowDistance;
+                if (depthBias.HasValue) urpAsset.shadowDepthBias = depthBias.Value;
+                if (normalBias.HasValue) urpAsset.shadowNormalBias = normalBias.Value;
+                urpAsset.supportsHDR = true;
+            }
+            return urpAsset;
+        }
+
         // Scene-specific grading (split toning, lift/gamma/gain) stays with the scene.
         internal static VolumeProfile CreateProfile(GameObject root, string name, float priority,
             float exposure, float contrast, float saturation)

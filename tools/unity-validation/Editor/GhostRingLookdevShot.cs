@@ -4,6 +4,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using static DeepOrbitValidation.ValidationSurface;
 
 namespace DeepOrbitValidation
 {
@@ -183,6 +184,14 @@ namespace DeepOrbitValidation
             if (error > 0.0001f)
                 throw new InvalidDataException("EVA grip displaced by " + error + " m");
             Debug.Log("GhostRingLookdev platform grip center error (m)=" + error);
+
+            // Clip the shared EVA safety carabiner and braided tether line to the open rail span
+            // to the left of the gloved hand (between posts at local x=0.55 and x=1.10), pitched
+            // down around the rail axis so the free end trails cleanly past the lower frame edge
+            // instead of terminating in mid-air across the station ring.
+            var tetherPoint = new Vector3(0.76f, 1.05f, 0.615f);
+            SharedEvaTools.MountRailTether(platform.transform, platform.transform.TransformPoint(tetherPoint),
+                frame * Quaternion.AngleAxis(44f, Vector3.right));
         }
 
         private static void CreateDistantGhostFleet(GameObject root)
@@ -488,41 +497,17 @@ namespace DeepOrbitValidation
             // glTFast ignores *_ST vectors unless _TEXTURE_TRANSFORM is enabled.
             material.EnableKeyword("_TEXTURE_TRANSFORM");
 
-            material.SetTexture("baseColorTexture", profile.Albedo);
-            material.SetTextureScale("baseColorTexture", scale);
-            material.SetTextureOffset("baseColorTexture", offset);
-            if (material.HasProperty("baseColorTexture_ST"))
-                material.SetVector("baseColorTexture_ST", st);
-
-            if (profile.MetallicRoughness != null && material.HasProperty("metallicRoughnessTexture"))
-            {
-                material.SetTexture("metallicRoughnessTexture", profile.MetallicRoughness);
-                material.SetTextureScale("metallicRoughnessTexture", scale);
-                material.SetTextureOffset("metallicRoughnessTexture", offset);
-                if (material.HasProperty("metallicRoughnessTexture_ST"))
-                    material.SetVector("metallicRoughnessTexture_ST", st);
-            }
-
+            BindGltfTexture(material, "baseColorTexture", profile.Albedo, scale, offset, st);
+            BindGltfTexture(material, "metallicRoughnessTexture", profile.MetallicRoughness, scale, offset, st);
             if (profile.Normal != null && material.HasProperty("normalTexture"))
             {
-                material.SetTexture("normalTexture", profile.Normal);
-                material.SetTextureScale("normalTexture", scale);
-                material.SetTextureOffset("normalTexture", offset);
-                if (material.HasProperty("normalTexture_ST"))
-                    material.SetVector("normalTexture_ST", st);
-                if (material.HasProperty("normalTexture_scale"))
-                    material.SetFloat("normalTexture_scale", profile.NormalScale);
+                BindGltfTexture(material, "normalTexture", profile.Normal, scale, offset, st);
+                SetFloatIfPresent(material, "normalTexture_scale", profile.NormalScale);
             }
-
             if (profile.Occlusion != null && material.HasProperty("occlusionTexture"))
             {
-                material.SetTexture("occlusionTexture", profile.Occlusion);
-                material.SetTextureScale("occlusionTexture", scale);
-                material.SetTextureOffset("occlusionTexture", offset);
-                if (material.HasProperty("occlusionTexture_ST"))
-                    material.SetVector("occlusionTexture_ST", st);
-                if (material.HasProperty("occlusionTexture_strength"))
-                    material.SetFloat("occlusionTexture_strength", profile.OcclusionStrength);
+                BindGltfTexture(material, "occlusionTexture", profile.Occlusion, scale, offset, st);
+                SetFloatIfPresent(material, "occlusionTexture_strength", profile.OcclusionStrength);
                 material.EnableKeyword("_OCCLUSION");
             }
         }
@@ -709,7 +694,7 @@ namespace DeepOrbitValidation
             material.name = source.name + "_lookdev_" + bucket;
             string n = source.name.ToLowerInvariant();
             float hash = (bucket + 0.5f) / 8f;
-            Color baseColor = GetBaseColor(source);
+            Color baseColor = ReadBaseColor(source, Color.gray);
 
             ClassifySurface(n, out bool habitatArchitecture, out bool isSpineAny, out bool isSpineCladding, out bool isSpineIdBand, out bool armor, out bool isArmorEdge, out bool isPatchOrRepair, out bool isInnerRim, out bool _);
 
@@ -1002,37 +987,6 @@ namespace DeepOrbitValidation
 
             SetBaseColor(material, tuned);
             return material;
-        }
-
-        private static Color GetBaseColor(Material material)
-        {
-            if (material.HasProperty("baseColorFactor"))
-                return material.GetColor("baseColorFactor");
-            if (material.HasProperty("_BaseColor"))
-                return material.GetColor("_BaseColor");
-            if (material.HasProperty("_Color"))
-                return material.GetColor("_Color");
-            return Color.gray;
-        }
-
-        private static void SetBaseColor(Material material, Color color)
-        {
-            if (material.HasProperty("baseColorFactor"))
-                material.SetColor("baseColorFactor", color);
-            if (material.HasProperty("_BaseColor"))
-                material.SetColor("_BaseColor", color);
-            if (material.HasProperty("_Color"))
-                material.SetColor("_Color", color);
-        }
-
-        private static void SetFloatIfPresent(Material material, string property, float value)
-        {
-            if (material.HasProperty(property))
-                material.SetFloat(property, value);
-            if (property == "_Metallic" && material.HasProperty("metallicFactor"))
-                material.SetFloat("metallicFactor", value);
-            if (property == "_Smoothness" && material.HasProperty("roughnessFactor"))
-                material.SetFloat("roughnessFactor", Mathf.Clamp01(1.0f - value));
         }
 
         private static void CreatePostVolume(GameObject root)

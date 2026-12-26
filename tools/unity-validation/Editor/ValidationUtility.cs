@@ -331,6 +331,84 @@ namespace DeepOrbitValidation
             return light;
         }
 
+        internal static Light AddDirectionalLight(
+            GameObject parent,
+            string name,
+            Quaternion rotation,
+            Color color,
+            float intensity,
+            bool shadows = false,
+            float shadowStrength = 0.8f,
+            int cullingMask = ~0)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent.transform, false);
+            go.transform.rotation = rotation;
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = color;
+            light.intensity = intensity;
+            light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
+            light.shadowStrength = shadowStrength;
+            light.cullingMask = cullingMask;
+            return light;
+        }
+
+        internal static Light AddSpotLight(
+            GameObject parent,
+            string name,
+            Vector3 position,
+            Vector3 target,
+            float range,
+            float spotAngle,
+            float innerSpotAngle,
+            float intensity,
+            Color color,
+            bool shadows = false,
+            float shadowStrength = 0.8f,
+            int cullingMask = ~0)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent.transform, false);
+            go.transform.position = position;
+            go.transform.LookAt(target);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.range = Mathf.Max(range, 0.4f);
+            light.spotAngle = spotAngle;
+            light.innerSpotAngle = innerSpotAngle;
+            light.intensity = intensity;
+            light.color = color;
+            light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
+            light.shadowStrength = shadowStrength;
+            light.cullingMask = cullingMask;
+            return light;
+        }
+
+        internal static void SetLayerRecursively(GameObject root, int layer)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                t.gameObject.layer = layer;
+        }
+
+        internal static void LogProjectedBounds(Camera camera, GameObject root, string prefix, string label)
+        {
+            if (root == null || !TryComputeBounds(root, out Bounds b)) return;
+            float minX = 1e9f, minY = 1e9f, maxX = -1e9f, maxY = -1e9f;
+            for (int xi = 0; xi < 2; xi++)
+            for (int yi = 0; yi < 2; yi++)
+            for (int zi = 0; zi < 2; zi++)
+            {
+                Vector3 vp = camera.WorldToViewportPoint(new Vector3(
+                    xi == 0 ? b.min.x : b.max.x,
+                    yi == 0 ? b.min.y : b.max.y,
+                    zi == 0 ? b.min.z : b.max.z));
+                minX = Mathf.Min(minX, vp.x); maxX = Mathf.Max(maxX, vp.x);
+                minY = Mathf.Min(minY, vp.y); maxY = Mathf.Max(maxY, vp.y);
+            }
+            Debug.Log($"{prefix} projection {label}: vx=[{minX:0.00},{maxX:0.00}] vy=[{minY:0.00},{maxY:0.00}]");
+        }
+
         public static Camera CreateCamera(GameObject parent, string name)
         {
             var go = new GameObject(name);

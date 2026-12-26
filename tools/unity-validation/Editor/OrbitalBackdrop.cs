@@ -300,36 +300,7 @@ namespace DeepOrbitValidation
                 return mat;
             }
             Debug.LogWarning("OrbitalBackdrop atmosphere shader failed for " + shaderName + "; falling back to flat transparent unlit.");
-            return MakeTransparentUnlitMaterial(name, fallbackColor);
-        }
-
-        private static Material MakeTransparentUnlitMaterial(string name, Color color)
-        {
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (shader == null)
-                shader = Shader.Find("Unlit/Transparent");
-            var material = new Material(shader) { name = name };
-            if (material.HasProperty("_BaseColor"))
-                material.SetColor("_BaseColor", color);
-            if (material.HasProperty("_Color"))
-                material.SetColor("_Color", color);
-            if (material.HasProperty("_Surface"))
-                material.SetFloat("_Surface", 1.0f);
-            if (material.HasProperty("_Blend"))
-                material.SetFloat("_Blend", 0.0f);
-            if (material.HasProperty("_SrcBlend"))
-                material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            if (material.HasProperty("_DstBlend"))
-                material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            if (material.HasProperty("_SrcBlendAlpha"))
-                material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-            if (material.HasProperty("_DstBlendAlpha"))
-                material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-            if (material.HasProperty("_ZWrite"))
-                material.SetFloat("_ZWrite", 0.0f);
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.renderQueue = (int)RenderQueue.Transparent;
-            return material;
+            return ValidationSurface.MakeTransparentUnlit(name, fallbackColor);
         }
     }
 }

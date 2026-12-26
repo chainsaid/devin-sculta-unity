@@ -1,0 +1,137 @@
+# Deep Orbit — Shared EVA Safety Carabiner & Braided Tether Line
+# Meters, Z-up. Canonical origin (0, 0, 0) = center of horizontal r=0.022 m safety rail (axis=X),
+# matching eva_service_platform.sculta top rail. Tether sweeps forward in -Y (Unity +Z).
+# Preview/identification materials only; final PBR profiles applied via SemanticMaterialProfiles.
+
+units("m")
+
+col_steel   = (0.60, 0.63, 0.66)
+col_gate    = (0.14, 0.16, 0.19)
+col_fast    = (0.76, 0.78, 0.80)
+col_cord    = (0.74, 0.72, 0.65)
+col_orange  = (0.86, 0.30, 0.08)
+
+# Pear/D-shaped forged steel carabiner spine wrapping cleanly around rail (r=0.022 m)
+# with >= 5 mm radial clearance inside the loop.
+carabiner_spine = tube([
+  (0.000, -0.022,  0.036),
+  (0.000,  0.008,  0.041),
+  (0.000,  0.034,  0.030),
+  (0.000,  0.043,  0.002),
+  (0.000,  0.035, -0.027),
+  (0.000,  0.006, -0.043),
+  (0.000, -0.042, -0.049),
+  (0.000, -0.086, -0.043),
+  (0.000, -0.100, -0.020),
+  (0.000, -0.084,  0.002)
+], r=0.0076, segs=18)
+  | smooth(angle=48)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_carabiner_steel", color=col_steel, metallic=0.86, roughness=0.30)
+  | group("eva_tether/carabiner")
+
+# Spring gate rod embedded cleanly into both endpoints of the C-spine.
+carabiner_gate = tube([
+  (0.000, -0.085,  0.001),
+  (0.000, -0.021,  0.036)
+], r=0.0056, segs=16)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_gate_anodized", color=col_gate, metallic=0.78, roughness=0.38)
+  | group("eva_tether/carabiner/gate")
+
+# Knurled locking barrel sleeve seated coaxially on the spring gate.
+carabiner_lock_sleeve = tube([
+  (0.000, -0.068,  0.010),
+  (0.000, -0.038,  0.027)
+], r=0.0094, segs=22)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_gate_anodized", color=col_gate, metallic=0.76, roughness=0.42)
+  | group("eva_tether/carabiner/gate")
+
+carabiner_lock_ring_a = tube([
+  (0.000, -0.065,  0.012),
+  (0.000, -0.060,  0.015)
+], r=0.0106, segs=22)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_fastener_steel", color=col_fast, metallic=0.90, roughness=0.24)
+  | group("eva_tether/carabiner/gate")
+
+carabiner_lock_ring_b = tube([
+  (0.000, -0.046,  0.022),
+  (0.000, -0.041,  0.025)
+], r=0.0106, segs=22)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_fastener_steel", color=col_fast, metallic=0.90, roughness=0.24)
+  | group("eva_tether/carabiner/gate")
+
+# Gate hinge and keeper rivet pins.
+carabiner_hinge_pin = cyl(0.0044, 0.018, segs=16, axis=x, at=(0.000, -0.084, 0.002))
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_fastener_steel", color=col_fast, metallic=0.90, roughness=0.24)
+  | group("eva_tether/carabiner/fasteners")
+
+carabiner_keeper_pin = cyl(0.0044, 0.018, segs=16, axis=x, at=(0.000, -0.022, 0.036))
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_fastener_steel", color=col_fast, metallic=0.90, roughness=0.24)
+  | group("eva_tether/carabiner/fasteners")
+
+# Stainless eye collar & swaged crimp ferrule attached directly to the lower-front nose.
+tether_eye_collar = torus(0.014, 0.0058, segs=24, rings=10)
+  | rot(0, 90, 0)
+  | move(0.000, -0.107, -0.026)
+  | smooth(angle=52)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_ferrule_steel", color=col_steel, metallic=0.88, roughness=0.26)
+  | group("eva_tether/ferrule")
+
+tether_crimp_ferrule = tube([
+  (0.000, -0.114, -0.028),
+  (0.000, -0.156, -0.032)
+], r=0.0112, segs=22)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_ferrule_steel", color=col_steel, metallic=0.88, roughness=0.28)
+  | group("eva_tether/ferrule")
+
+tether_boot_collar = tube([
+  (0.000, -0.152, -0.032),
+  (0.000, -0.180, -0.034)
+], r=0.0094, segs=20)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_gate_anodized", color=col_gate, metallic=0.08, roughness=0.78)
+  | group("eva_tether/ferrule")
+
+# Long gently curving braided safety tether sweeping out toward the station rings (-Y = Unity +Z).
+def cord_x(t) = 0.055 * sin(t * 2.1 * pi) + 0.34 * t * t
+def cord_y(t) = -0.135 - 3.65 * t
+def cord_z(t) = -0.030 - 0.14 * sin(t * pi) + 0.22 * t * t
+
+tether_cord_ivory = tube([
+  (cord_x(i / 64.0), cord_y(i / 64.0), cord_z(i / 64.0)) for i in range(65)
+], r=0.0095, segs=14)
+  | smooth(angle=52)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_cord_ivory", color=col_cord, metallic=0.0, roughness=0.88)
+  | group("eva_tether/cord")
+
+# Orange reflective marker sleeves seated coaxially along the braided tether curve.
+def cord_band(t0, t1) = tube([
+  (cord_x(t0), cord_y(t0), cord_z(t0)),
+  (cord_x((t0 + t1) * 0.5), cord_y((t0 + t1) * 0.5), cord_z((t0 + t1) * 0.5)),
+  (cord_x(t1), cord_y(t1), cord_z(t1))
+], r=0.0106, segs=16)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tether_band_orange", color=col_orange, metallic=0.0, roughness=0.82)
+  | group("eva_tether/cord/bands")
+
+tether_band_0  = cord_band(0.035, 0.052)
+tether_band_1  = cord_band(0.095, 0.112)
+tether_band_2  = cord_band(0.155, 0.172)
+tether_band_3  = cord_band(0.220, 0.237)
+tether_band_4  = cord_band(0.290, 0.307)
+tether_band_5  = cord_band(0.365, 0.382)
+tether_band_6  = cord_band(0.445, 0.462)
+tether_band_7  = cord_band(0.530, 0.547)
+tether_band_8  = cord_band(0.620, 0.637)
+tether_band_9  = cord_band(0.715, 0.732)
+tether_band_10 = cord_band(0.810, 0.827)
+tether_band_11 = cord_band(0.905, 0.922)

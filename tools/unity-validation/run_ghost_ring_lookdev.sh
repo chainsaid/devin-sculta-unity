@@ -8,6 +8,8 @@ UNITY="${UNITY_EDITOR:-/Applications/Unity/Hub/Editor/6000.6.0f1/Unity.app/Conte
 LOG="$VALIDATION_ROOT/logs/unity-ghost-ring-lookdev.log"
 ASSEMBLY_GLB="$ROOT/build/sculta/ghost_ring_assembly_validation.glb"
 PROJECT_GLB="$PROJECT/Assets/ValidationContent/GLB/ghost_ring_assembly_validation.glb"
+TETHER_GLB="$ROOT/build/sculta/eva_tether_carabiner.glb"
+PROJECT_TETHER_GLB="$PROJECT/Assets/ValidationContent/GLB/eva_tether_carabiner.glb"
 
 if [[ ! -x "$UNITY" ]]; then
   echo "Unity editor not found/executable: $UNITY" >&2
@@ -26,6 +28,7 @@ fi
 "$ROOT/tools/unity-validation/stage_eva_hands.sh" "$ROOT"
 mkdir -p "$VALIDATION_ROOT/logs" "$VALIDATION_ROOT/screenshots" "$(dirname "$PROJECT_GLB")"
 cp -f "$ASSEMBLY_GLB" "$PROJECT_GLB"
+cp -f "$TETHER_GLB" "$PROJECT_TETHER_GLB"
 
 set +e
 "$UNITY" \

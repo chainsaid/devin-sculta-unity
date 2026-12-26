@@ -1,0 +1,141 @@
+# Deep Orbit — Shared Ruggedized EVA Handheld Datapad / Scanner Tablet
+# Meters, Z-up. Canonical origin (0, 0, 0) = chassis center.
+# Dimensions: width X = 0.162 m, thickness Y = 0.020 m, height Z = 0.224 m.
+# Front display faces -Y (Unity +Z). Native unwrap() UVs authored on chassis, bezel and screen.
+# Preview/identification materials only; final PBR profiles applied via SemanticMaterialProfiles.
+
+units("m")
+
+col_chassis = (0.14, 0.16, 0.19)
+col_bezel   = (0.09, 0.10, 0.12)
+col_rubber  = (0.06, 0.07, 0.08)
+col_steel   = (0.66, 0.69, 0.72)
+col_screen  = (0.18, 0.12, 0.03)
+col_amber   = (1.00, 0.58, 0.12)
+col_green   = (0.14, 0.92, 0.48)
+
+# Main beveled anodized aluminum housing
+datapad_chassis = box(0.156, 0.018, 0.218, at=(0, 0, 0))
+  | bevel(all, 0.004, segs=2)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_chassis_anodized", color=col_chassis, metallic=0.72, roughness=0.38)
+  | group("eva_datapad/chassis")
+
+# Corner wrap-around rubber shock bumpers overlapping chassis corners
+_bumper_proto = box(0.036, 0.024, 0.036)
+  | bevel(all, 0.0045, segs=2)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_bumper_rubber", color=col_rubber, metallic=0.02, roughness=0.84)
+datapad_bumpers = inst(_bumper_proto,
+  at=[(-0.067, 0, -0.098), (0.067, 0, -0.098), (-0.067, 0, 0.098), (0.067, 0, 0.098)],
+  name="datapad_bumper", group="eva_datapad/bumpers")
+
+# Left/right textured grip side rails
+datapad_grip_left = box(0.014, 0.022, 0.138, at=(-0.076, 0, 0))
+  | bevel(all, 0.003, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_bumper_rubber", color=col_rubber, metallic=0.02, roughness=0.86)
+  | group("eva_datapad/bumpers")
+
+datapad_grip_right = box(0.014, 0.022, 0.138, at=(0.076, 0, 0))
+  | bevel(all, 0.003, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_bumper_rubber", color=col_rubber, metallic=0.02, roughness=0.86)
+  | group("eva_datapad/bumpers")
+
+# Front perimeter raised protective bezel enclosing the 0.126 x 0.178 display opening
+datapad_bezel_top = box(0.148, 0.006, 0.022, at=(0, -0.0095, 0.100))
+  | bevel(all, 0.0018, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_bezel_dark", color=col_bezel, metallic=0.58, roughness=0.44)
+  | group("eva_datapad/bezel")
+
+datapad_bezel_bottom = box(0.148, 0.006, 0.022, at=(0, -0.0095, -0.096))
+  | bevel(all, 0.0018, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_bezel_dark", color=col_bezel, metallic=0.58, roughness=0.44)
+  | group("eva_datapad/bezel")
+
+datapad_bezel_left = box(0.016, 0.006, 0.184, at=(-0.068, -0.0095, 0.002))
+  | bevel(all, 0.0018, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_bezel_dark", color=col_bezel, metallic=0.58, roughness=0.44)
+  | group("eva_datapad/bezel")
+
+datapad_bezel_right = box(0.016, 0.006, 0.184, at=(0.068, -0.0095, 0.002))
+  | bevel(all, 0.0018, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_bezel_dark", color=col_bezel, metallic=0.58, roughness=0.44)
+  | group("eva_datapad/bezel")
+
+# Recessed flat screen panel with native unwrap() UVs for Unity UI schematic binding
+datapad_screen_glass = box(0.128, 0.006, 0.180, at=(0, -0.0072, 0.002))
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_screen_emissive", color=col_screen, metallic=0.0, roughness=0.14, emissive=(1.0, 0.62, 0.14), emissive_strength=0.65)
+  | group("eva_datapad/screen")
+
+# 8 bezel perimeter hex fasteners
+_screw_proto = cyl(0.0026, 0.005, segs=6, axis=y)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_fastener_steel", color=col_steel, metallic=0.90, roughness=0.25)
+datapad_bezel_screws = inst(_screw_proto,
+  at=[
+    (-0.068, -0.0115,  0.098), (0.068, -0.0115,  0.098),
+    (-0.068, -0.0115, -0.094), (0.068, -0.0115, -0.094),
+    (-0.068, -0.0115,  0.036), (0.068, -0.0115,  0.036),
+    (-0.068, -0.0115, -0.032), (0.068, -0.0115, -0.032)
+  ],
+  name="datapad_screw", group="eva_datapad/fasteners")
+
+# Top sensor bar and amber/green status indicator LEDs
+datapad_sensor_bar = box(0.048, 0.005, 0.009, at=(0, -0.0118, 0.100))
+  | bevel(all, 0.0012, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_chassis_anodized", color=col_chassis, metallic=0.72, roughness=0.38)
+  | group("eva_datapad/sensors")
+
+datapad_led_amber = cyl(0.0026, 0.005, segs=14, axis=y, at=(-0.036, -0.0118, 0.100))
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_led_amber", color=col_amber, metallic=0.0, roughness=0.22, emissive=(1.0, 0.56, 0.10), emissive_strength=1.8)
+  | group("eva_datapad/sensors")
+
+datapad_led_green = cyl(0.0026, 0.005, segs=14, axis=y, at=(-0.046, -0.0118, 0.100))
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_led_green", color=col_green, metallic=0.0, roughness=0.22, emissive=(0.12, 0.92, 0.45), emissive_strength=1.6)
+  | group("eva_datapad/sensors")
+
+# Bottom front physical function keys
+_key_proto = box(0.022, 0.005, 0.008)
+  | bevel(all, 0.001, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_bumper_rubber", color=col_rubber, metallic=0.04, roughness=0.80)
+datapad_keys = inst(_key_proto,
+  at=[(-0.034, -0.0118, -0.096), (0.000, -0.0118, -0.096), (0.034, -0.0118, -0.096)],
+  name="datapad_key", group="eva_datapad/controls")
+
+# Rear battery pack, cooling ribs, latch slider, and bottom lanyard D-ring
+datapad_rear_pack = box(0.118, 0.006, 0.146, at=(0, 0.0095, -0.008))
+  | bevel(all, 0.002, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_chassis_anodized", color=col_chassis, metallic=0.68, roughness=0.42)
+  | group("eva_datapad/rear")
+
+_rib_proto = box(0.096, 0.0045, 0.006)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_bezel_dark", color=col_bezel, metallic=0.60, roughness=0.45)
+datapad_rear_ribs = inst(_rib_proto,
+  at=[(0, 0.0122, -0.052 + 0.016 * i) for i in range(6)],
+  name="datapad_rear_rib", group="eva_datapad/rear")
+
+datapad_rear_latch = box(0.034, 0.006, 0.012, at=(0, 0.0102, 0.078))
+  | bevel(all, 0.0015, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_fastener_steel", color=col_steel, metallic=0.88, roughness=0.28)
+  | group("eva_datapad/rear")
+
+datapad_lanyard_ring = torus(0.011, 0.0036, segs=20, rings=8)
+  | rot(90, 0, 0)
+  | move(0, 0, -0.114)
+  | unwrap(angle=45, margin=0.01)
+  | mat("datapad_fastener_steel", color=col_steel, metallic=0.90, roughness=0.24)
+  | group("eva_datapad/rear")

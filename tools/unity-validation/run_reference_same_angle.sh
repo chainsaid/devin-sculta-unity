@@ -12,9 +12,9 @@ EVA_REV=09c8e545bb031ec068369f78db53167bef3a6134
 scene="${1:-}"
 case "$scene" in
   02) word=Two
-      meshes=(gf731_hull_shoulder_module) ;;
+      meshes=(gf731_hull_shoulder_module eva_gloved_hand_grip_right) ;;
   03) word=Three
-      meshes=(crew_airlock_vestibule_bay crew_locker_bank crew_viewport_bay_frame crew_zero_g_props_kit) ;;
+      meshes=(crew_airlock_vestibule_bay crew_locker_bank crew_viewport_bay_frame crew_zero_g_props_kit eva_gloved_hand_open_right) ;;
   04) word=Four
       meshes=(avionics_bay_bulkhead machinery_shaft_spool_deck machinery_shaft_abyss_ring
               machinery_shaft_service_wall scene04_floating_hardware) ;;

@@ -797,11 +797,14 @@ namespace DeepOrbitValidation
         {
             // Warm amber practical glow from the tall vertical bulkhead light bar (no wall hotspot).
             ValidationUtility.AddPointLight(parent.gameObject, "light_bulkhead_amber_bar", new Vector3(-0.26f, 1.66f, 0.42f),
-                2.0f, 0.22f, new Color(1.0f, 0.62f, 0.22f), shadows: true);
+                2.0f, 0.22f, new Color(1.0f, 0.62f, 0.22f), shadows: false);
 
             // Warm amber bay-throat ceiling LEDs recessed deeper inside throat to eliminate pale hotspot above bay.
-            ValidationUtility.AddPointLight(parent.gameObject, "light_bay_throat_amber", new Vector3(-0.04f, 1.04f, 0.14f),
-                1.8f, 0.42f, new Color(1.0f, 0.70f, 0.36f), shadows: true);
+            // Use a Spot light (1 shadow map instead of 6 cubemap faces) so URP's 2048x2048 shadow atlas stays full-res.
+            ValidationUtility.AddSpotLight(parent.gameObject, "light_bay_throat_amber",
+                new Vector3(-0.04f, 1.04f, 0.14f), new Vector3(-0.04f, 0.55f, 0.65f),
+                range: 2.0f, spotAngle: 115f, innerSpotAngle: 60f, intensity: 0.72f,
+                color: new Color(1.0f, 0.70f, 0.36f), shadows: true, shadowStrength: 0.80f);
 
             // Balanced neutral-warm raking highlight grazing cleanly across the 52 burnished copper cooling fins.
             ValidationUtility.AddPointLight(parent.gameObject, "light_copper_fin_rake", finCenter + new Vector3(-0.34f, 0.12f, 0.28f),
@@ -1110,34 +1113,34 @@ namespace DeepOrbitValidation
         private static MaterialLib BuildMaterialLibrary()
         {
             var lib = new MaterialLib();
-            lib.IvoryAlbedo = CreateWeatheredPaintAlbedo(1024, new Color(0.74f, 0.73f, 0.70f), new Color(0.32f, 0.30f, 0.28f), 1013, 0.52f);
-            lib.IvoryNormal = CreateWeatheredNormal(1024, 1013, 1.8f);
-            lib.IvoryMetalGloss = CreateRoughnessMap(1024, 1013, 0.20f, 0.52f);
+            lib.IvoryAlbedo = ValidationMaterials.CreateWeatheredPaintAlbedo(1024, new Color(0.74f, 0.73f, 0.70f), new Color(0.32f, 0.30f, 0.28f), 1013, 0.52f);
+            lib.IvoryNormal = ValidationMaterials.CreateWeatheredNormal(1024, 1013, 1.8f);
+            lib.IvoryMetalGloss = ValidationMaterials.CreateRoughnessMap(1024, 1013, 0.20f, 0.52f);
 
-            lib.OchreAlbedo = CreateWeatheredPaintAlbedo(1024, new Color(0.78f, 0.61f, 0.24f), new Color(0.28f, 0.22f, 0.11f), 2027, 0.46f);
-            lib.OchreNormal = CreateWeatheredNormal(512, 2027, 1.5f);
+            lib.OchreAlbedo = ValidationMaterials.CreateWeatheredPaintAlbedo(1024, new Color(0.78f, 0.61f, 0.24f), new Color(0.28f, 0.22f, 0.11f), 2027, 0.46f);
+            lib.OchreNormal = ValidationMaterials.CreateWeatheredNormal(512, 2027, 1.5f);
 
-            lib.CopperAlbedo = CreateBrushedMetalAlbedo(512, new Color(0.95f, 0.78f, 0.60f), new Color(0.34f, 0.22f, 0.13f), 3037);
-            lib.CopperNormal = CreateBrushedNormal(512, 3037, 1.0f);
+            lib.CopperAlbedo = ValidationMaterials.CreateBrushedMetalAlbedo(512, new Color(0.95f, 0.78f, 0.60f), new Color(0.34f, 0.22f, 0.13f), 3037);
+            lib.CopperNormal = ValidationMaterials.CreateBrushedNormal(512, 3037, 1.0f);
 
-            lib.SteelAlbedo = CreateBrushedMetalAlbedo(512, new Color(0.74f, 0.76f, 0.78f), new Color(0.30f, 0.32f, 0.35f), 4049);
-            lib.SteelNormal = CreateBrushedNormal(512, 4049, 1.2f);
+            lib.SteelAlbedo = ValidationMaterials.CreateBrushedMetalAlbedo(512, new Color(0.74f, 0.76f, 0.78f), new Color(0.30f, 0.32f, 0.35f), 4049);
+            lib.SteelNormal = ValidationMaterials.CreateBrushedNormal(512, 4049, 1.2f);
 
-            lib.GunmetalAlbedo = CreateBrushedMetalAlbedo(512, new Color(0.28f, 0.30f, 0.32f), new Color(0.10f, 0.11f, 0.13f), 5059);
-            lib.GunmetalNormal = CreateWeatheredNormal(512, 5059, 1.4f);
+            lib.GunmetalAlbedo = ValidationMaterials.CreateBrushedMetalAlbedo(512, new Color(0.28f, 0.30f, 0.32f), new Color(0.10f, 0.11f, 0.13f), 5059);
+            lib.GunmetalNormal = ValidationMaterials.CreateWeatheredNormal(512, 5059, 1.4f);
 
-            lib.FabricAlbedo = CreateWovenFabricAlbedo(512, new Color(0.84f, 0.81f, 0.75f), new Color(0.56f, 0.52f, 0.46f), 6067);
-            lib.FabricNormal = CreateWovenNormal(512, 0.65f);
+            lib.FabricAlbedo = ValidationMaterials.CreateWovenFabricAlbedo(512, new Color(0.84f, 0.81f, 0.75f), new Color(0.56f, 0.52f, 0.46f), 6067);
+            lib.FabricNormal = ValidationMaterials.CreateWovenNormal(512, 0.65f);
 
-            lib.PouchCanvasAlbedo = CreateWovenFabricAlbedo(512, new Color(0.46f, 0.44f, 0.36f), new Color(0.22f, 0.20f, 0.16f), 7079);
-            lib.PouchCanvasNormal = CreateWovenNormal(512, 1.35f);
+            lib.PouchCanvasAlbedo = ValidationMaterials.CreateWovenFabricAlbedo(512, new Color(0.46f, 0.44f, 0.36f), new Color(0.22f, 0.20f, 0.16f), 7079);
+            lib.PouchCanvasNormal = ValidationMaterials.CreateWovenNormal(512, 1.35f);
 
-            lib.CoverScratchNormal = CreateBrushedNormal(512, 3313, 0.45f);
-            lib.CoverDustGloss = CreateRoughnessMap(512, 3391, 0.86f, 0.99f);
+            lib.CoverScratchNormal = ValidationMaterials.CreateBrushedNormal(512, 3313, 0.45f);
+            lib.CoverDustGloss = ValidationMaterials.CreateRoughnessMap(512, 3391, 0.86f, 0.99f);
 
             CreateHeroPcbTextures(1024, 1792, out lib.PcbAlbedo, out lib.PcbEmission);
             lib.EnvCubemap = CreateBayReflectionCubemap(128);
-            lib.HazeAlpha = CreateHazeAlphaTexture(256, 9173);
+            lib.HazeAlpha = ValidationVolumetrics.CreateHazeAlphaTexture(256, 9173);
             return lib;
         }
 
@@ -1166,145 +1169,6 @@ namespace DeepOrbitValidation
                 col.a = 1f;
                 return col;
             });
-        }
-
-        private static Texture2D CreateWeatheredPaintAlbedo(int size, Color baseCol, Color grimeCol, int seed, float grimeStrength)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
-            var px = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            {
-                float v = y / (float)size;
-                for (int x = 0; x < size; x++)
-                {
-                    float u = x / (float)size;
-                    float wu = u + (Fbm01(u, v, seed + 13) - 0.5f) * 0.045f;
-                    float wv = v + (Fbm01(u, v, seed + 29) - 0.5f) * 0.045f;
-                    float blotch = Fbm01(wu, wv, seed);
-                    float fine = TileableNoise(u * 64f, v * 64f, 64, 64, seed + 7);
-                    // Vertical gravity oil streaking + corner edge dirt accumulation.
-                    float drip = TileableNoise(wu * 34f, wv * 5f, 34, 5, seed + 41);
-                    float dripMask = SmoothRange(0.68f, 0.90f, drip) * (0.25f + 0.45f * (1f - v));
-                    float edgeDist = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
-                    float edgeDirt = (1f - SmoothRange(0.0f, 0.10f, edgeDist)) * 0.18f;
-                    float grime = (SmoothRange(0.48f, 0.84f, blotch) * 0.32f + dripMask * 0.32f + edgeDirt) * grimeStrength;
-                    // Realistic fine chipped paint flecks revealing dark bare steel underneath.
-                    float chipNoise = TileableNoise(u * 96f, v * 96f, 96, 96, seed + 83);
-                    float chip = (chipNoise > 0.982f && edgeDist < 0.16f) || fine > 0.992f ? 0.52f : 0f;
-                    // Sparse hairline scratches elongated along both panel axes. Contouring a stretched
-                    // value-noise field gives thin broken lines instead of broad cloudy stains.
-                    float hsNoise = TileableNoise(u * 5f, v * 170f, 5, 170, seed + 101);
-                    float vsNoise = TileableNoise(u * 170f, v * 5f, 170, 5, seed + 103);
-                    float hsLine = 1f - SmoothRange(0.012f, 0.040f, Mathf.Abs(hsNoise - 0.58f));
-                    float vsLine = 1f - SmoothRange(0.012f, 0.040f, Mathf.Abs(vsNoise - 0.58f));
-                    float scratchMask = SmoothRange(0.58f, 0.86f, Fbm01(u, v, seed + 109));
-                    float scratch = (hsLine * 0.20f + vsLine * 0.14f) * scratchMask;
-                    Color c = Color.Lerp(baseCol, grimeCol, Mathf.Clamp01(grime + (fine - 0.5f) * 0.065f));
-                    c = Color.Lerp(c, new Color(0.17f, 0.16f, 0.145f), scratch);
-                    c = Color.Lerp(c, new Color(0.14f, 0.15f, 0.17f), chip);
-                    px[y * size + x] = c;
-                }
-            }
-            tex.SetPixels32(px);
-            tex.Apply(true, false);
-            return tex;
-        }
-
-        private static Texture2D CreateWeatheredNormal(int size, int seed, float strength)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat, anisoLevel = 4 };
-            var h = new float[size * size];
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float u = x / (float)size, v = y / (float)size;
-                h[y * size + x] = Fbm01(u, v, seed) * 0.45f + TileableNoise(u * 48f, v * 48f, 48, 48, seed + 7) * 0.55f;
-            }
-            BakeNormalMap(tex, h, strength);
-            return tex;
-        }
-
-        private static Texture2D CreateRoughnessMap(int size, int seed, float minGloss, float maxGloss)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-            var px = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float n = Fbm01(x / (float)size, y / (float)size, seed + 97);
-                byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(minGloss, maxGloss, n) * 255f), 0, 255);
-                px[y * size + x] = new Color32(42, 42, 42, g);
-            }
-            tex.SetPixels32(px);
-            tex.Apply(true, false);
-            return tex;
-        }
-
-        private static Texture2D CreateBrushedMetalAlbedo(int size, Color lightCol, Color darkCol, int seed)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
-            var px = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            {
-                float v = y / (float)size;
-                for (int x = 0; x < size; x++)
-                {
-                    float u = x / (float)size;
-                    float brush = TileableNoise(u * 8f, v * 64f, 8, 64, seed);
-                    float blotch = Fbm01(u, v, seed + 19);
-                    Color c = Color.Lerp(darkCol, lightCol, Mathf.Clamp01(brush * 0.45f + blotch * 0.55f));
-                    px[y * size + x] = c;
-                }
-            }
-            tex.SetPixels32(px);
-            tex.Apply(true, false);
-            return tex;
-        }
-
-        private static Texture2D CreateBrushedNormal(int size, int seed, float strength)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-            var h = new float[size * size];
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float u = x / (float)size, v = y / (float)size;
-                h[y * size + x] = TileableNoise(u * 8f, v * 64f, 8, 64, seed) * 0.7f + TileableNoise(u * 32f, v * 32f, 32, 32, seed + 11) * 0.3f;
-            }
-            BakeNormalMap(tex, h, strength);
-            return tex;
-        }
-
-        private static Texture2D CreateWovenFabricAlbedo(int size, Color hi, Color lo, int seed)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
-            var px = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float u = x / (float)size, v = y / (float)size;
-                float weave = (Mathf.Sin(x * 1.55f) * 0.5f + 0.5f) * 0.5f + (Mathf.Sin(y * 1.55f) * 0.5f + 0.5f) * 0.5f;
-                float dirt = Fbm01(u, v, seed);
-                Color c = Color.Lerp(lo, hi, Mathf.Clamp01(weave * 0.18f + (1f - dirt) * 0.82f));
-                px[y * size + x] = c;
-            }
-            tex.SetPixels32(px);
-            tex.Apply(true, false);
-            return tex;
-        }
-
-        private static Texture2D CreateWovenNormal(int size, float strength)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-            var h = new float[size * size];
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float checker = ((x / 3 + y / 3) % 2 == 0) ? Mathf.Sin(x * 1.05f) : Mathf.Sin(y * 1.05f);
-                h[y * size + x] = checker * 0.5f + 0.5f;
-            }
-            BakeNormalMap(tex, h, strength);
-            return tex;
         }
 
         private static void CreateHeroPcbTextures(int w, int h, out Texture2D albedo, out Texture2D emission)
@@ -1543,110 +1407,18 @@ namespace DeepOrbitValidation
             return mesh;
         }
 
-        private static Texture2D CreateHazeAlphaTexture(int size, int seed)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true, true)
-            {
-                name = "s04_haze_alpha",
-                wrapMode = TextureWrapMode.Clamp
-            };
-            var px = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float u = (x + 0.5f) / size;
-                float v = (y + 0.5f) / size;
-                float dx = (u - 0.5f) * 1.18f;
-                float dy = (v - 0.5f) * 0.86f;
-                float radius = Mathf.Sqrt(dx * dx + dy * dy) * 2f;
-                float radial = 1f - SmoothRange(0.18f, 0.98f, radius);
-                float noise = 0.66f + 0.34f * Fbm01(u * 3.0f, v * 3.0f, seed);
-                float alpha = Mathf.Pow(Mathf.Clamp01(radial * noise), 1.28f);
-                px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
-            }
-            tex.SetPixels32(px);
-            tex.Apply(true, false);
-            return tex;
-        }
-
         private static void CreateAtmosphericHazeCard(
             Transform parent,
             string name,
             Vector3 pos,
             Vector2 size,
             Color color,
-            Texture2D alphaTex)
-        {
-            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            q.name = name;
-            q.transform.SetParent(parent, false);
-            q.transform.position = pos;
-            // Perpendicular to the hero camera shaft sightline; double-sided below.
-            Vector3 heroCamPos = new Vector3(-0.84f, 1.24f, 1.56f);
-            Vector3 toCam = heroCamPos - pos;
-            q.transform.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
-            q.transform.localScale = new Vector3(size.x, size.y, 1f);
-            var collider = q.GetComponent<Collider>();
-            if (collider != null) UnityEngine.Object.DestroyImmediate(collider);
+            Texture2D alphaTex) =>
+            ValidationVolumetrics.CreateAtmosphericHazeCard(
+                parent, name, pos, new Vector3(-0.84f, 1.24f, 1.56f), size, color, alphaTex);
 
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name + "_mat" };
-            mat.SetTexture("_BaseMap", alphaTex);
-            mat.SetColor("_BaseColor", color);
-            mat.SetFloat("_Surface", 1f);
-            mat.SetFloat("_Blend", 0f);
-            mat.SetFloat("_Cull", 0f);
-            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            mat.SetFloat("_DstBlend", (float)BlendMode.One);
-            mat.SetFloat("_ZWrite", 0f);
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.SetOverrideTag("RenderType", "Transparent");
-            mat.renderQueue = (int)RenderQueue.Transparent + 5;
-            var r = q.GetComponent<MeshRenderer>();
-            r.sharedMaterial = mat;
-            r.shadowCastingMode = ShadowCastingMode.Off;
-            r.receiveShadows = false;
-        }
-
-        private static void CreateVolumetricCone(Transform parent, string name, float length, float radius, Color color)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = Vector3.zero;
-            go.transform.localRotation = Quaternion.identity;
-
-            int segs = 24;
-            var verts = new Vector3[segs + 2];
-            var cols = new Color[segs + 2];
-            verts[0] = Vector3.zero;
-            cols[0] = color;
-            for (int i = 0; i <= segs; i++)
-            {
-                float a = i * Mathf.PI * 2f / segs;
-                verts[i + 1] = new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius, length);
-                cols[i + 1] = new Color(color.r, color.g, color.b, 0f);
-            }
-            var tris = new int[segs * 6];
-            for (int i = 0; i < segs; i++)
-            {
-                tris[i * 6 + 0] = 0; tris[i * 6 + 1] = i + 1; tris[i * 6 + 2] = i + 2;
-                tris[i * 6 + 3] = 0; tris[i * 6 + 4] = i + 2; tris[i * 6 + 5] = i + 1;
-            }
-            var mesh = new Mesh { name = name + "_mesh" };
-            mesh.vertices = verts;
-            mesh.colors = cols;
-            mesh.triangles = tris;
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-
-            var shader = Shader.Find("Sprites/Default");
-            var mat = new Material(shader) { name = "drone_cone_additive" };
-            mat.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
-            mat.SetInt("_DstBlend", (int)BlendMode.One);
-            mat.SetInt("_ZWrite", 0);
-            var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = mat;
-            mr.shadowCastingMode = ShadowCastingMode.Off;
-            mr.receiveShadows = false;
-        }
+        private static void CreateVolumetricCone(Transform parent, string name, float length, float radius, Color color) =>
+            ValidationVolumetrics.CreateAdditiveCone(parent, name, length, radius, color);
 
         private static Texture2D CreateStencilTexture(int w, int h, Action<Color32[]> draw)
         {

@@ -56,8 +56,22 @@ All four scenes stage the pinned shared EVA hand kit last.
 | `ReferenceLookdev` | ACES, bloom, film grain, vignette and HDR cubemap generation. Scenes supply grading values and a function that samples the environment by direction. |
 | `BoxProjection` | Reuse one local projection cache per scene, keyed by source mesh and UV scale. Use `ApplyWorld` for continuous surfaces across modules. It creates a separate mesh per renderer. |
 | `OrbitalBackdrop` | Shared procedural starfield dome and curved Earth sphere with dual-layer Rayleigh Fresnel atmosphere shells (`Hidden/DeepOrbit/*`). Used by Ghost Ring and Scene 02. |
-| `ValidationSurface` | Material setup, base color lookup, deterministic variation and height-to-normal baking. Airlock maps need `xInAlpha: true`. |
+| `ValidationMaterials` | Shared procedural PBR material-class maps (quilted pads, scratched steel, worn enamel, painted metal, brushed metal, weathered paint, woven canvas, grime drips). |
+| `ValidationVolumetrics` | Shared `DeepOrbit/VolumetricBeam` shader, open cone meshes, beam ribbons, lens flares, haze cards, sun-shaft slices and dust motes. |
+| `SharedEvaTools` | Reusable rigid mounts combining pinned `SharedEvaHands`, pose variants (`MountHandPose`), cross-scene Sculta tools (`MountTacticalFlashlight`, `MountRailTether`, `MountDatapad` with procedural orbital schematic UI). |
+| `SemanticMaterialProfiles` | Explicit `(assetKey, materialName)` semantic PBR applicator (9 classes) preserving native Sculta `TEXCOORD_0` + `TANGENT` with seamless non-paneled paint wear and `BoxProjection` fallback. |
+| `ValidationSurface` | Material setup, base color/metallic/smoothness/emissive/glTF texture binding, transparent material builders, deterministic variation and height-to-normal baking. Airlock maps need `xInAlpha: true`. |
 | `ValidationMapMath` | Existing tileable noise, lattice hash and smooth transitions. This file also ships in the pinned hand kit. |
+
+All four reference scenes (`02`, `03`, `04`, `06`) now run with zero URP additional-light shadow-atlas reduction warnings.
+
+For isolated lookdev of the newly authored shared EVA hand poses, tether carabiner, datapad, and native-UV `SemanticMaterialProfiles` pilot (`gf731_hull_shoulder_module`), run:
+
+```bash
+tools/unity-validation/run_shared_props_lookdev.sh
+```
+
+This writes `shared_props_{hand_open_right,hand_grip_right,tether_carabiner,datapad,semantic_uv_pilot}.png` under `build/unity-validation/screenshots/`.
 
 Keep composition, prop placement, material classification, lighting positions and
 scene-specific shading in the scene files. To check a refactor, back up the PNGs

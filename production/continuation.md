@@ -297,3 +297,7 @@ Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` 
 ## Important interaction rule
 
 Sculta materials are preview/identification materials only. Final photorealism must come from Unity materials, decals, wear masks, lighting, volumetrics and physically correct scale. Do not use reference images as projected gameplay shortcuts.
+
+The optional Reference-02 cinematic view now stages the existing native
+cockpit in front of the tunnel while retaining the fixed mouth inspection
+camera. See `production/asset-review-cloud-reference02-cinematic.md`.

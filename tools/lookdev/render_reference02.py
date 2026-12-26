@@ -101,7 +101,7 @@ def material_table(materials):
     return np.asarray(rows, dtype=np.float32)
 
 
-def flatten(glb, settings):
+def flatten(glb, settings, *, cockpit_preview=False):
     g, b = read_glb(glb)
     materials = material_table(g["materials"])
     vertices, normals, indices, matids, lights = [], [], [], [], []
@@ -116,6 +116,8 @@ def flatten(glb, settings):
             for p in g["meshes"][node["mesh"]]["primitives"]:
                 if p.get("mode", 4) != 4:
                     raise ValueError("Only the Sculta GLB triangle geometry is supported")
+                if cockpit_preview and g["materials"][p["material"]].get("name", "").startswith(("canopy_glass", "hud_")):
+                    continue
                 xyz = load_accessor(g, b, p["attributes"]["POSITION"]) @ world[:3, :3].T + world[:3, 3]
                 n = load_accessor(g, b, p["attributes"]["NORMAL"]) @ np.linalg.inv(world[:3,:3])
                 tri = load_accessor(g, b, p["indices"]).reshape(-1,3)
@@ -185,6 +187,29 @@ def flatten(glb, settings):
                   np.asarray(lights, dtype=np.float32)))
 
 
+def with_cockpit(tunnel_data, cockpit_glb, settings, translation):
+    """Place separately exported native cockpit for optional composition.
+
+    Embree's opaque inspection renderer omits glazing only in this view.
+    The preview also omits raised HUD hardware (the reference has a panel display).
+    The source cockpit GLB retains its glass, HUD and independent materials.
+    """
+    verts, norms, tris, matids, mats, lights = tunnel_data
+    v, n, t, ids, m, l = flatten(cockpit_glb, {**settings, "fill_lights": []},
+                                    cockpit_preview=True)
+    # Cockpit faces -Y in Sculta coordinates; tunnel faces +Y.
+    turn = np.array([-1., 1., -1.], dtype=np.float32)
+    offset = source_point(translation)
+    v = v * turn + offset
+    n = n * turn
+    l[:, :3] = l[:, :3] * turn + offset
+    l[:, 6] *= .25  # avoid cockpit practicals overwhelming tunnel lighting
+    return tuple(np.ascontiguousarray(x) for x in (
+        np.concatenate([verts, v]), np.concatenate([norms, n]),
+        np.concatenate([tris, t + len(verts)]),
+        np.concatenate([matids, ids + len(mats)]),
+        np.concatenate([mats, m]), np.concatenate([lights, l])))
+
 def compile_native(out):
     path = out / "reference02_raytrace.so"
     source = HERE / "reference02_raytrace.cpp"
@@ -231,27 +256,33 @@ def render(args):
     lib=compile_native(out)
     print(f"Exact GLB triangles: {len(tris):,}; vertices: {len(verts):,}; lights: {len(lights)}; materials: {len(mats)}",flush=True)
     for view in args.views:
-        cam=recipe["cameras"][view]
+        view_data = (verts,norms,tris,matids,mats,lights)
+        if view == "docking_cinematic":
+            view_data = with_cockpit(view_data, args.cockpit_glb.resolve(), settings,
+                                     recipe["cockpit_preview"]["translation"])
+        vv,nn,tt,ii,mm,ll = view_data
+        cam=recipe["cockpit_preview"]["camera"] if view == "docking_cinematic" else recipe["cameras"][view]
         width=args.width
         height=round(width*cam["height"]/cam["width"])
         camera=np.asarray([*source_point(cam["eye"]),*source_point(cam["target"]),
                            *source_point(cam["up"]),cam["fov_y_degrees"]],dtype=np.float32)
         rgb=np.zeros((height,width,3),np.float32)
         start=monotonic()
-        extra = settings["views"][view].get("additional_lights", [])
-        view_lights = lights
+        view_settings = settings["views"]["mouth" if view == "docking_cinematic" else view]
+        extra = view_settings.get("additional_lights", [])
+        view_lights = ll
         if extra:
-            view_lights = np.ascontiguousarray(np.concatenate([lights, np.asarray([
+            view_lights = np.ascontiguousarray(np.concatenate([ll, np.asarray([
                 [*source_point(l["position"]),*l["color"],l["power"],l["radius"],l["range"]]
                 for l in extra], dtype=np.float32)]))
-        result=lib.render_reference02(verts,norms,len(verts),tris,matids,len(tris),
-            mats,view_lights,len(view_lights),camera,environment_table(settings),width,height,args.samples,args.ao,rgb)
+        result=lib.render_reference02(vv,nn,len(vv),tt,ii,len(tt),
+            mm,view_lights,len(view_lights),camera,environment_table(settings),width,height,args.samples,args.ao,rgb)
         if result != 0 or not np.isfinite(rgb).all() or rgb.max()<=0:
             raise RuntimeError(f"Embree failed: status={result}")
         print(f"{view}: {width}x{height}, {args.samples} spp, {args.ao} AO, {monotonic()-start:.2f}s; range {rgb.min():.4f}..{rgb.max():.4f}",flush=True)
-        image=Image.fromarray(grade(rgb,settings["views"][view]["exposure"],settings["bloom"]))
+        image=Image.fromarray(grade(rgb,view_settings["exposure"],settings["bloom"]))
         image.save(out/f"{view}_lit.png")
-        if args.compare:
+        if args.compare and view != "docking_cinematic":
             flat=Image.open(ASSEMBLY/f"{view}.png").convert("RGB").resize(image.size,Image.Resampling.LANCZOS)
             comparison=Image.new("RGB",(width*2,height),(12,14,18))
             comparison.paste(flat,(0,0));comparison.paste(image,(width,0));comparison.save(out/f"{view}_compare.jpg",quality=93)
@@ -260,6 +291,7 @@ def render(args):
 if __name__ == "__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--glb",type=Path,default=ASSEMBLY/"reference02_tunnel.glb")
+    p.add_argument("--cockpit-glb", type=Path, default=ROOT/"build/sculta/cockpit_console_canopy.glb")
     p.add_argument("--out",type=Path,default=ASSEMBLY/"lookdev")
     p.add_argument("--views",nargs="+",default=["approach","gate","chamber"])
     p.add_argument("--width",type=int,default=1250)

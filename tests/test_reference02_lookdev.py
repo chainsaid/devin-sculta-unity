@@ -46,6 +46,29 @@ class Reference02LookdevTests(unittest.TestCase):
         self.assertLess(int(triangles.max()), len(vertices))
         self.assertLess(int(ids.max()), len(materials))
 
+    def test_optional_cinematic_keeps_baseline_geometry(self):
+        import numpy as np
+        import subprocess
+        from render_reference02 import with_cockpit, flatten, source_point
+        out = Path(self.work.name) / "cockpit.glb"
+        subprocess.run(["sculta", "eval", "--strict", "--scene", "--out", str(out),
+                        str(ROOT / "assets/sculta/cockpit_console_canopy.sculta")],
+                       check=True, capture_output=True)
+        recipe = json.loads((ROOT / "assets/assembly/reference02_tunnel.json").read_text())
+        spec = recipe["cockpit_preview"]
+        joined = with_cockpit(self.data, out, self.settings, spec["translation"])
+        for base, combined in zip(self.data, joined):
+            np.testing.assert_array_equal(base, combined[:len(base)])
+            self.assertTrue(np.isfinite(combined).all())
+        cockpit = flatten(out, {**self.settings, "fill_lights": []}, cockpit_preview=True)
+        v,n,t,ids,m,l = self.data
+        np.testing.assert_allclose(joined[0][len(v):],
+            cockpit[0]*[-1,1,-1]+source_point(spec["translation"]), atol=1e-6)
+        self.assertEqual(int(joined[2][len(t):].min()), len(v))
+        self.assertLess(int(joined[2].max()), len(joined[0]))
+        self.assertGreater(len(joined[2]),len(t))
+        self.assertNotIn("docking_cinematic", recipe["cameras"])
+
     def test_mouth_strip_emissions_have_distributed_sources(self):
         import numpy as np
         lights = self.data[-1]

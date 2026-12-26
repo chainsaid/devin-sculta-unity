@@ -26,6 +26,7 @@ namespace DeepOrbitValidation
         {
             public ValidationProceduralAgingUtility.ProceduralWeatheringSet SuitFabric;
             public ValidationProceduralAgingUtility.ProceduralWeatheringSet SuitShadow;
+            public ValidationProceduralAgingUtility.ProceduralWeatheringSet Quilt;
             public ValidationProceduralAgingUtility.ProceduralWeatheringSet OrangeBand;
             public ValidationProceduralAgingUtility.ProceduralWeatheringSet WristBlue;
             public ValidationProceduralAgingUtility.ProceduralWeatheringSet WristDark;
@@ -78,12 +79,12 @@ namespace DeepOrbitValidation
 
             var leftHand = UnityEngine.Object.Instantiate(leftPrefab, Vector3.zero, Quaternion.identity, root.transform);
             leftHand.name = "eva_gloved_hand_left_instance";
-            var leftStats = ApplySharedHandMaterials(leftHand, lib);
+            var leftStats = ApplySharedHandMaterials(leftHand, lib, LeftRailCenter);
             LogHandStats("LEFT", leftHand, leftStats);
 
             var rightHand = UnityEngine.Object.Instantiate(rightPrefab, Vector3.zero, Quaternion.identity, root.transform);
             rightHand.name = "eva_gloved_hand_right_instance";
-            var rightStats = ApplySharedHandMaterials(rightHand, lib);
+            var rightStats = ApplySharedHandMaterials(rightHand, lib, RightToolCenter);
             LogHandStats("RIGHT", rightHand, rightStats);
 
             var yellowRail = CreateWitnessYellowRail(root, LeftRailCenter, LeftRailRadius);
@@ -196,6 +197,8 @@ namespace DeepOrbitValidation
             return new HandMaterialLibrary
             {
                 SuitFabric = ValidationProceduralAgingUtility.CreateSuitFabricWeatheringSet("eva_suit_fabric", 3101, 0.74f),
+                Quilt = ValidationProceduralAgingUtility.CreateSuitFabricWeatheringSet(
+                    "eva_suit_quilt", 3113, 0.68f, stitchedYoke: true),
                 SuitShadow = ValidationProceduralAgingUtility.CreateSuitFabricWeatheringSet("eva_suit_shadow", 3109, 0.68f),
                 OrangeBand = ValidationProceduralAgingUtility.CreateSuitOrangeBandWeatheringSet("eva_suit_orange", 3121, 0.72f, stitched: true),
                 WristBlue = ValidationProceduralAgingUtility.CreateAnodizedMetalWeatheringSet(
@@ -249,7 +252,50 @@ namespace DeepOrbitValidation
             return mesh;
         }
 
-        private static ApplyStats ApplySharedHandMaterials(GameObject handRoot, HandMaterialLibrary lib)
+        // The fabric panels cross both hinges. Follow the arc around the bar
+        // so the weave stays continuous across the packed Sculta UV islands.
+        private static Mesh CreateFingerMesh(MeshFilter filter, Transform wrist, Vector3 grip)
+        {
+            var mesh = UnityEngine.Object.Instantiate(filter.sharedMesh);
+            var toWrist = wrist.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+            var vertices = mesh.vertices;
+            var uv = new Vector2[vertices.Length];
+            const float clothRepeat = 0.055f;
+            const float dorsalRadius = 0.041f;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                var offset = toWrist.MultiplyPoint3x4(vertices[i]) - grip;
+                float arc = Mathf.Atan2(offset.z, offset.y) * dorsalRadius;
+                uv[i] = new Vector2(offset.x, arc) / clothRepeat;
+            }
+            mesh.uv = uv;
+            mesh.RecalculateTangents();
+            return mesh;
+        }
+
+        // Top projection in wrist space, 120 by 110 mm. Only the back-of-hand
+        // yoke uses this map, so the sewing follows the same landmarks on both hands.
+        private static Mesh CreateYokeMesh(MeshFilter filter, Transform wrist)
+        {
+            var mesh = UnityEngine.Object.Instantiate(filter.sharedMesh);
+            var toWrist = wrist.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+            var vertices = mesh.vertices;
+            var uv = new Vector2[vertices.Length];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                var p = toWrist.MultiplyPoint3x4(vertices[i]);
+                // Unroll the downward turn along the outer 14 mm of the yoke.
+                float edge = Mathf.Max(0f, Mathf.Abs(p.x) - 0.036f);
+                float arc = edge * Mathf.Clamp01((0.029f - p.y) / 0.024f) * 0.68f;
+                uv[i] = new Vector2(0.5f + (p.x + Mathf.Sign(p.x) * arc) / 0.12f,
+                    (p.z - 0.025f) / 0.11f);
+            }
+            mesh.uv = uv;
+            mesh.RecalculateTangents();
+            return mesh;
+        }
+
+        private static ApplyStats ApplySharedHandMaterials(GameObject handRoot, HandMaterialLibrary lib, Vector3 grip)
         {
             var stats = new ApplyStats();
             var variantCache = new Dictionary<string, Material>();
@@ -286,6 +332,12 @@ namespace DeepOrbitValidation
                 if (mf != null && mats.Length == 1 && mats[0] != null &&
                     mats[0].name.Contains("eva_suit_orange_band"))
                     mf.sharedMesh = CreateBandMesh(mf, handRoot.transform);
+                else if (mf != null && mats.Length == 1 && mats[0] != null &&
+                    mats[0].name.Contains("eva_suit_quilt"))
+                    mf.sharedMesh = CreateYokeMesh(mf, handRoot.transform);
+                else if (mf != null && mats.Length == 1 && mats[0] != null &&
+                    mats[0].name.Contains("eva_suit_finger"))
+                    mf.sharedMesh = CreateFingerMesh(mf, handRoot.transform, grip);
                 var updated = new Material[mats.Length];
                 for (int i = 0; i < mats.Length; i++)
                 {
@@ -320,6 +372,17 @@ namespace DeepOrbitValidation
                     mat, lib.OrangeBand, Color.white,
                     Vector2.one,
                     0.0f, 1.0f, 0.50f, 0.65f);
+            }
+            else if (matName.Contains("eva_suit_quilt"))
+            {
+                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
+                    mat, lib.Quilt, new Color(0.95f, 0.94f, 0.93f, 1f), Vector2.one, 0f, 1f, 0.32f, 0.74f);
+            }
+            else if (matName.Contains("eva_suit_finger"))
+            {
+                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
+                    mat, lib.SuitFabric, new Color(0.88f, 0.87f, 0.86f, 1f),
+                    Vector2.one, 0f, 1f, 0.42f, 0.78f);
             }
             else if (matName.Contains("eva_suit_fabric_fold"))
             {
@@ -365,9 +428,9 @@ namespace DeepOrbitValidation
             else if (matName.Contains("eva_knuckle_dome_rubber"))
             {
                 ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.KnuckleRubber, new Color(0.76f, 0.79f, 0.83f, 1f),
+                    mat, lib.KnuckleRubber, new Color(1.13f, 1.13f, 1.12f, 1f),
                     new Vector2(6.0f * uvFactor, 6.0f * uvFactor),
-                    0.0f, 0.94f, 0.18f, 0.45f);
+                    0.0f, 0.63f, 0.10f, 0.45f);
             }
             else if (matName.Contains("eva_wrist_gasket_rubber"))
             {

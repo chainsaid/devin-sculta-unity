@@ -319,7 +319,8 @@ namespace DeepOrbitValidation
         public static ProceduralWeatheringSet CreateSuitFabricWeatheringSet(
             string namePrefix,
             int seed,
-            float grimeStrength = 0.55f)
+            float grimeStrength = 0.55f,
+            bool stitchedYoke = false)
         {
             const int size = 512;
             var albedoPx = new Color32[size * size];
@@ -377,6 +378,33 @@ namespace DeepOrbitValidation
                     b = Mathf.Lerp(b, 0.34f, grime * 0.74f);
 
                     float valleyShade = 1f - weaveValley * 0.10f;
+                    float seamHeight = 0f;
+                    float seamShade = 0f;
+                    if (stitchedYoke)
+                    {
+                        // Millimetres from the wrist. Twin rows straddle the curved
+                        // join, with a single return seam down each side of the pad.
+                        float across = (u - 0.5f) * 120f;
+                        float forward = v * 110f + 25f;
+                        float arc = forward - 81f + 0.004f * across * across;
+                        float edge = Mathf.Abs(across) - 36f - 0.12f * (forward - 81f);
+                        bool sideSeam = Mathf.Abs(edge) < Mathf.Abs(arc);
+                        float distance = sideSeam ? edge : arc;
+                        float along = sideSeam ? forward : across;
+                        float cover = 1f - SmoothRange(38f, 42f, Mathf.Abs(across));
+                        cover *= 1f - SmoothRange(99f, 105f, forward);
+                        if (!sideSeam) cover *= 1f - SmoothRange(35f, 36f, Mathf.Abs(across));
+                        float groove = 1f - SmoothRange(0.12f, 0.95f, Mathf.Abs(distance));
+                        float row = Mathf.Abs(distance - (sideSeam ? -1.45f : Mathf.Sign(distance) * 1.45f));
+                        float phase = Mathf.Abs(Mathf.Repeat(along / 3.3f, 1f) - 0.5f);
+                        float thread = (1f - SmoothRange(0.29f, 0.43f, phase)) *
+                            (1f - SmoothRange(0.13f, 0.46f, row));
+                        float hole = SmoothRange(0.33f, 0.47f, phase) * (1f - SmoothRange(0.1f, 0.55f, row));
+                        seamHeight = cover * (thread * 0.72f - groove * 0.8f - hole * 0.65f);
+                        seamShade = cover * (groove * 0.31f + hole * 0.44f +
+                            0.16f * (1f - SmoothRange(0.5f, 2.8f, Mathf.Abs(distance))));
+                        valleyShade *= 1f - seamShade + thread * cover * 0.2f;
+                    }
                     int idx = y * size + x;
                     albedoPx[idx] = new Color32(
                         ToByte(Mathf.Clamp01(r * valleyShade)),
@@ -387,10 +415,10 @@ namespace DeepOrbitValidation
                     float roughness = Mathf.Clamp01(Mathf.Lerp(0.84f, 0.96f, grime * 0.65f + weaveValley * 0.35f + dustNoise * 0.12f));
                     mrPx[idx] = new Color32(255, ToByte(roughness), 0, 255);
 
-                    byte aoB = ToByte(Mathf.Clamp01(1f - weaveValley * 0.15f - grime * 0.14f));
+                    byte aoB = ToByte(Mathf.Clamp01(1f - weaveValley * 0.15f - grime * 0.14f - seamShade * 0.5f));
                     aoPx[idx] = new Color32(aoB, aoB, aoB, 255);
 
-                    heights[idx] = weave * 0.28f + ripstop * 0.16f + (dustNoise - 0.5f) * 0.03f;
+                    heights[idx] = seamHeight + weave * 0.28f + ripstop * 0.16f + (dustNoise - 0.5f) * 0.03f;
                 }
             }
 

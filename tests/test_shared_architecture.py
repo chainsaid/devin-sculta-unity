@@ -13,7 +13,11 @@ SPEC.loader.exec_module(ARCH)
 def _seed_minimal_repo(base: Path) -> None:
     (base / "tools" / "unity-validation" / "Editor").mkdir(parents=True)
     (base / "tools" / "unity-validation" / "scenes").mkdir(parents=True)
+    (base / "production").mkdir(parents=True)
     (base / "assets" / "sculta").mkdir(parents=True)
+    (base / "production" / "continuation.md").write_text(
+        "- `assets/sculta/sample_mesh.sculta`\n", encoding="utf-8"
+    )
     (base / "tools" / "unity-validation" / "run_reference_same_angle.sh").write_text(
         f"#!/usr/bin/env bash\nEVA_REV={ARCH.EXPECTED_EVA_REV}\n", encoding="utf-8"
     )
@@ -56,6 +60,9 @@ class SharedArchitectureTests(unittest.TestCase):
                 encoding="utf-8",
             )
             (base / "assets" / "sculta" / "BadName.sculta").write_text("units(\"m\")\n", encoding="utf-8")
+            (base / "tools" / "unity-validation" / "run_reference99_same_angle.sh").write_text(
+                "#!/usr/bin/env bash\n", encoding="utf-8"
+            )
             (base / "tools" / "bad_tool.py").write_text("subprocess.run(['blender'])\n", encoding="utf-8")
 
             errors = "\n".join(ARCH.check_repo(base))
@@ -66,6 +73,8 @@ class SharedArchitectureTests(unittest.TestCase):
             self.assertIn("re-declares shared helper 'CreateCamera'", errors)
             self.assertIn("AddPointLight", errors)
             self.assertIn("BadName.sculta", errors)
+            self.assertIn("missing from production/continuation.md", errors)
+            self.assertIn("run_reference99_same_angle.sh", errors)
             self.assertIn("Blender", errors)
 
 

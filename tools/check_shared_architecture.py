@@ -10,6 +10,7 @@ from pathlib import Path
 EXPECTED_EVA_REV = "09c8e545bb031ec068369f78db53167bef3a6134"
 SCULTA_NAME_RE = re.compile(r"^[a-z0-9_]+\.sculta$")
 SCENE_ENV_RE = re.compile(r"^scene_([0-9]{2})\.env$")
+WRAPPER_RE = re.compile(r"^run_reference([0-9]{2})_same_angle\.sh$")
 WORD_RE = re.compile(r"^WORD=([A-Za-z]+)\s*$", re.MULTILINE)
 MESHES_RE = re.compile(r"^MESHES=\(([^)]*)\)\s*$", re.MULTILINE)
 DUP_HELPER_RE = re.compile(
@@ -106,13 +107,27 @@ def check_repo(root: Path) -> list[str]:
                     continue
                 errors.append(f"{path.relative_to(root)}:{idx} contains disallowed Blender reference")
 
-    # 5. All authoritative Sculta filenames use lowercase snake_case.
+    # 5. All authoritative Sculta filenames use lowercase snake_case and stay synced with continuation.md.
+    continuation = root / "production" / "continuation.md"
+    continuation_text = continuation.read_text(encoding="utf-8") if continuation.is_file() else None
     if sculta_dir.is_dir():
         for sculta_path in sorted(sculta_dir.iterdir()):
             if sculta_path.suffix != ".sculta":
                 continue
             if not SCULTA_NAME_RE.match(sculta_path.name):
                 errors.append(f"{sculta_path.relative_to(root)} must use lowercase snake_case")
+            if continuation_text is not None and f"assets/sculta/{sculta_path.name}" not in continuation_text:
+                errors.append(f"{sculta_path.relative_to(root)} is missing from production/continuation.md")
+
+    # 6. Every run_referenceXX_same_angle.sh wrapper maps to a scenes/scene_XX.env manifest.
+    if unity_dir.is_dir():
+        for wrapper_path in sorted(unity_dir.glob("run_reference[0-9][0-9]_same_angle.sh")):
+            wm = WRAPPER_RE.match(wrapper_path.name)
+            if not wm:
+                continue
+            env_path = scenes_dir / f"scene_{wm.group(1)}.env"
+            if not env_path.is_file():
+                errors.append(f"{wrapper_path.relative_to(root)} missing matching manifest {env_path.relative_to(root)}")
 
     return errors
 

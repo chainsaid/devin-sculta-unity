@@ -436,5 +436,134 @@ namespace DeepOrbitValidation
             tex.Apply();
             return tex;
         }
+
+        // =========================================================================
+        // Shared Scene 05 / 07 lookdev maps (foil, wet concrete, night Earth)
+        // =========================================================================
+
+        internal static Texture2D CreateCrinkledFoilNormal(int size, int seed, float strength)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true, true)
+            {
+                name = "crinkled_foil_normal",
+                wrapMode = TextureWrapMode.Repeat,
+                anisoLevel = 8
+            };
+            var h = new float[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float v = y / (float)size;
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size;
+                    // Multi-scale ridged crease facets approximating crumpled Kapton/MLI foil.
+                    float n1 = Mathf.Abs(TileableNoise(u * 8f, v * 8f, 8, 8, seed) * 2f - 1f);
+                    float n2 = Mathf.Abs(TileableNoise(u * 18f + 0.17f, v * 18f - 0.11f, 18, 18, seed + 19) * 2f - 1f);
+                    float n3 = Mathf.Abs(TileableNoise(u * 40f - 0.23f, v * 40f + 0.31f, 40, 40, seed + 47) * 2f - 1f);
+                    float ridge = (1f - n1) * 0.52f + (1f - n2) * 0.32f + (1f - n3) * 0.16f;
+                    float facet = Mathf.Pow(Mathf.Clamp01(ridge), 1.35f);
+                    h[y * size + x] = facet;
+                }
+            }
+            BakeNormalMap(tex, h, strength);
+            return tex;
+        }
+
+        internal static Texture2D CreateWetConcreteAlbedo(int size, Color baseCol, int seed)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true, false)
+            {
+                name = "wet_concrete_albedo",
+                wrapMode = TextureWrapMode.Repeat,
+                anisoLevel = 8
+            };
+            var px = new Color32[size * size];
+            Color moss = new Color(0.14f, 0.21f, 0.10f);
+            Color dampDark = new Color(baseCol.r * 0.42f, baseCol.g * 0.44f, baseCol.b * 0.46f);
+            for (int y = 0; y < size; y++)
+            {
+                float v = y / (float)size;
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size;
+                    float wu = u + (Fbm01(u, v, seed + 11) - 0.5f) * 0.08f;
+                    float wv = v + (Fbm01(u, v, seed + 23) - 0.5f) * 0.08f;
+                    float macro = Fbm01(wu, wv, seed);
+                    float grain = TileableNoise(u * 64f, v * 64f, 64, 64, seed + 37);
+                    float streak = TileableNoise(wu * 22f, wv * 4f, 22, 4, seed + 71);
+                    float damp = SmoothRange(0.46f, 0.80f, macro * 0.65f + streak * 0.35f);
+                    float mossPatch = SmoothRange(0.60f, 0.88f, TileableNoise(wu * 10f, wv * 10f, 10, 10, seed + 109))
+                                    * SmoothRange(0.35f, 0.80f, macro);
+                    Color c = Color.Lerp(baseCol, dampDark, damp * 0.68f);
+                    c = Color.Lerp(c, moss, mossPatch * 0.48f);
+                    float speck = (grain - 0.5f) * 0.08f;
+                    px[y * size + x] = new Color(
+                        Mathf.Clamp01(c.r + speck),
+                        Mathf.Clamp01(c.g + speck),
+                        Mathf.Clamp01(c.b + speck),
+                        1f);
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(true, false);
+            return tex;
+        }
+
+        internal static Texture2D CreateNightCityLightsTexture(int width, int height, int seed)
+        {
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, true, false)
+            {
+                name = "night_earth_city_lights",
+                wrapMode = TextureWrapMode.Repeat,
+                anisoLevel = 8
+            };
+            var px = new Color32[width * height];
+            Color ocean = new Color(0.006f, 0.015f, 0.042f);
+            Color land = new Color(0.014f, 0.020f, 0.032f);
+            Color cloudTint = new Color(0.030f, 0.048f, 0.088f);
+            Color cityAmber = new Color(1.00f, 0.72f, 0.34f);
+            Color cityCore = new Color(1.00f, 0.89f, 0.68f);
+            Color airglow = new Color(0.03f, 0.14f, 0.30f);
+
+            for (int y = 0; y < height; y++)
+            {
+                float v = y / (float)(height - 1);
+                float latBand = Mathf.Sin(v * Mathf.PI);
+                float horizonGlow = Mathf.Pow(1f - latBand, 2.4f) * 0.18f;
+                for (int x = 0; x < width; x++)
+                {
+                    float u = x / (float)width;
+                    float continent = Fbm01(u * 2f, v * 2f, seed) * 0.72f
+                                    + TileableNoise(u * 12f, v * 6f, 12, 6, seed + 17) * 0.28f;
+                    bool isLand = continent > 0.48f;
+                    Color c = isLand ? land : ocean;
+
+                    // Soft coastal scatter and night cloud veil.
+                    float coast = 1f - SmoothRange(0.0f, 0.055f, Mathf.Abs(continent - 0.48f));
+                    float clouds = SmoothRange(0.56f, 0.86f, TileableNoise(u * 16f, v * 8f, 16, 8, seed + 53));
+                    if (isLand)
+                    {
+                        float region = Fbm01(u * 6f, v * 6f, seed + 83);
+                        float hubNoise = TileableNoise(u * 48f, v * 24f, 48, 24, seed + 113);
+                        float fine = TileableNoise(u * 192f, v * 96f, 192, 96, seed + 149);
+                        float roads = 1f - SmoothRange(0.0f, 0.035f, Mathf.Abs(TileableNoise(u * 36f, v * 18f, 36, 18, seed + 191) - 0.50f));
+                        float urbanMask = SmoothRange(0.46f, 0.78f, region) * (0.45f + 0.55f * coast);
+                        float clusters = SmoothRange(0.68f, 0.94f, hubNoise) * urbanMask;
+                        float pinpoints = SmoothRange(0.76f, 0.98f, fine) * (clusters * 2.2f + coast * 0.35f);
+                        float filaments = roads * clusters * 0.55f;
+                        float glow = Mathf.Clamp01((pinpoints * 1.45f + filaments + clusters * 0.22f) * (1f - clouds * 0.55f));
+                        Color lights = Color.Lerp(cityAmber, cityCore, SmoothRange(0.45f, 0.95f, glow));
+                        c += lights * glow * 1.25f;
+                    }
+
+                    c = Color.Lerp(c, cloudTint, clouds * 0.26f);
+                    c += airglow * horizonGlow;
+                    px[y * width + x] = new Color(Mathf.Clamp01(c.r), Mathf.Clamp01(c.g), Mathf.Clamp01(c.b), 1f);
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(true, false);
+            return tex;
+        }
     }
 }

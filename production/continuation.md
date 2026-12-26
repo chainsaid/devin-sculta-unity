@@ -111,7 +111,8 @@ Completed locally:
 101. Combined `main` (`85d281d`) macOS Unity `6000.6.0f1` 7-runner serial validation, data-core cartridge/lock/plunger articulation & 42 mm pull-handle sleeve audit, `67/67` strict Sculta check, `check_eva_grip.py`, and Python suite (`37` passed, `9` skipped without Embree): `production/main-unity-validation-2026-12-26.md`.
 102. Scene 02 refactor and cloud-native integration (`OrbitalBackdrop.cs` extracted from `GhostRingLookdevShot.cs` `-277` lines, `run_reference_same_angle.sh` + `README.md` build `reference02_tunnel.glb`, copy `gf731_hull_shoulder_module.glb`, and stage pinned `EVA_REV=09c8e545...` last; `ReferenceTwoSameAngleShot.cs` `1,420 -> 768` lines with single-window canopy, dynamic viewer-left/right shared EVA hands, seamless curved shoulder mating, `HideContextBulkheadCheeks`, and zero URP shadow-atlas reduction warnings via single Spot shadow caster; regression-verified across `common`, `ghost_ring` max diff `0.00064/255`, and `reference02`): `production/scene02-refactor-001.md`.
 103. Unity shared-resource consolidation (`ValidationMaterials.cs`, `ValidationVolumetrics.cs`, `SharedEvaTools.cs`; extended `ValidationSurface.cs`, `ReferenceLookdev.cs`, `ValidationUtility.cs`; migrated `OrbitalBackdrop`, `GhostRing`, and Scenes `02`/`03`/`04`/`06`; eliminated URP shadow-atlas reduction warnings across all four reference scenes `02`/`03`/`04`/`06`; all 7 Unity runners exit `0` with zero compiler/runtime/shader errors and zero shadow warnings): `production/unity-refactor-002.md`.
-104. Shared EVA assets, semantic material profiles & native Sculta UV pilot (4 new strict-verified `.sculta` assets `eva_gloved_hand_open_right`, `eva_gloved_hand_grip_right`, `eva_tether_carabiner`, `eva_datapad`, native `unwrap()` pilot `17/24` on `gf731_hull_shoulder_module`, reusable `SemanticMaterialProfiles.cs` with seamless non-paneled paint wear, `SharedEvaTools` extensions + `CS0104` fix, standalone `run_shared_props_lookdev.sh`, Scene `01`/`02`/`03` integration, 0 CS/shader/shadow/unclassified warnings, `ghost_ring` non-EVA max diff `0.00058/255`; uncommitted in working tree): `production/shared-assets-and-uv-pilot-001.md`.
+104. Shared EVA assets, semantic material profiles & native Sculta UV pilot (4 new strict-verified `.sculta` assets `eva_gloved_hand_open_right`, `eva_gloved_hand_grip_right`, `eva_tether_carabiner`, `eva_datapad`, native `unwrap()` pilot `17/24` on `gf731_hull_shoulder_module`, reusable `SemanticMaterialProfiles.cs` with seamless non-paneled paint wear, `SharedEvaTools` extensions + `CS0104` fix, standalone `run_shared_props_lookdev.sh`, Scene `01`/`02`/`03` integration, 0 CS/shader/shadow/unclassified warnings, `ghost_ring` non-EVA max diff `0.00058/255`; committed in `0b1ce12`): `production/shared-assets-and-uv-pilot-001.md`.
+105. Parallel integration of Scenes `05` (Habitat Ring), `07` (Hull Breach), and `08` (Drone Upgrade) plus Master Controller shared-module upgrades (`ValidationMaterials` foil/wet-concrete/night-city maps, `SemanticMaterialProfiles.RegisterAsset`/`ApplyWithTable` + `Foil`/`Glass`/`Insulation`, `OrbitalBackdrop.CreateNightEarthWithAurora`, externalized `tools/unity-validation/scenes/scene_0{2..8}.env`, `tools/check_shared_architecture.py` + tests); **all 8 Deep Orbit scenes (`01`–`08`) now have repeatable Unity harnesses on `main`**, `79/79` strict Sculta pass, `48` unit tests pass (`9` skipped), `ARCH_OK scenes=7 shots=7 sculta=79`, serial Unity `shared_props`/`05`/`07`/`08`/`02` pass with `0` CS/shader/shadow/unclassified warnings (uncommitted): `production/integration-scenes-05-07-08.md`.
 
 ## Scene integration on 2026-12-26
 
@@ -122,7 +123,7 @@ Branch `modeling/ghost-ring` includes Crew Airlock (`b15d3b0`), Data Core Recove
 - Comparing the main views to references 03, 04 and 06 still shows a bright, narrow glove silhouette in 03, simpler shaft lighting in 04 and lighter floor haze in 06. The prior URP additional-light shadow-atlas reduction warnings in Scenes `02`, `03`, and `04` are now resolved (`0` warnings across all four reference scenes; see `production/unity-refactor-002.md`).
 - The separate common validation run imported 33 assets, passed 42 scenes and rendered 178 images. No missing material slots, shaders or scripts, slot mismatches, winding failures or axis warnings. The common run clears the screenshot directory, so run it before the scene scripts when retaining both sets of images.
 
-Current Sculta masters (71):
+Current Sculta masters (79):
 
 - `assets/sculta/airlock_corridor_connection_trim.sculta`
 - `assets/sculta/airlock_corridor_damaged_variant.sculta`
@@ -155,12 +156,15 @@ Current Sculta masters (71):
 - `assets/sculta/docking_tunnel_ring.sculta`
 - `assets/sculta/docking_tunnel_service_dressing.sculta`
 - `assets/sculta/docking_tunnel_side_bay.sculta`
+- `assets/sculta/drone_upgrade_bay_kit.sculta`
 - `assets/sculta/drone_workbench_kit.sculta`
+- `assets/sculta/drone_workshop_bulkhead.sculta`
 - `assets/sculta/eva_datapad.sculta`
 - `assets/sculta/eva_flashlight_arm_proxy.sculta`
 - `assets/sculta/eva_gloved_hand_grip_right.sculta`
 - `assets/sculta/eva_gloved_hand_left.sculta`
 - `assets/sculta/eva_gloved_hand_open_right.sculta`
+- `assets/sculta/eva_gloved_hand_pinch_right.sculta`
 - `assets/sculta/eva_gloved_hand_right.sculta`
 - `assets/sculta/eva_service_platform.sculta`
 - `assets/sculta/eva_tether_carabiner.sculta`
@@ -182,6 +186,11 @@ Current Sculta masters (71):
 - `assets/sculta/ghost_ring_spine_truss.sculta`
 - `assets/sculta/ghost_ring_spoke_truss.sculta`
 - `assets/sculta/ghost_ring_tank_cluster.sculta`
+- `assets/sculta/habitat_ring_foreground_props.sculta`
+- `assets/sculta/habitat_ring_monorail_viaduct.sculta`
+- `assets/sculta/habitat_ring_walkway_module.sculta`
+- `assets/sculta/hull_breach_corridor_shell.sculta`
+- `assets/sculta/hull_breach_debris_rig.sculta`
 - `assets/sculta/hull_breach_fragment_kit.sculta`
 - `assets/sculta/hull_breach_noncircular_variant.sculta`
 - `assets/sculta/hull_breach_tear_presets.sculta`
@@ -375,4 +384,5 @@ Combined main integration and fresh native validation: `production/integration-r
 Fresh combined `main` (`85d281d`) Unity `6000.6.0f1` 7-runner serial validation and data-core articulation audit: `production/main-unity-validation-2026-12-26.md`.
 Scene 02 refactor, `OrbitalBackdrop.cs` extraction, cloud-native tunnel/shoulder integration, pinned shared EVA hands, and shadow-atlas fix: `production/scene02-refactor-001.md`.
 Unity shared-resource consolidation (`ValidationMaterials`, `ValidationVolumetrics`, `SharedEvaTools`, `ValidationSurface`/`ReferenceLookdev`/`ValidationUtility` extensions) and zero shadow-atlas warnings across Scenes `02`/`03`/`04`/`06`: `production/unity-refactor-002.md`.
-Shared EVA assets (`eva_gloved_hand_open_right`, `eva_gloved_hand_grip_right`, `eva_tether_carabiner`, `eva_datapad`), `SemanticMaterialProfiles.cs`, `gf731_hull_shoulder_module` native `unwrap()` pilot, and Scene `01`/`02`/`03` integration (uncommitted): `production/shared-assets-and-uv-pilot-001.md`.
+Shared EVA assets (`eva_gloved_hand_open_right`, `eva_gloved_hand_grip_right`, `eva_tether_carabiner`, `eva_datapad`), `SemanticMaterialProfiles.cs`, `gf731_hull_shoulder_module` native `unwrap()` pilot, and Scene `01`/`02`/`03` integration (committed in `0b1ce12`): `production/shared-assets-and-uv-pilot-001.md`.
+Parallel integration of Scenes `05`/`07`/`08`, shared-module upgrades, `scenes/*.env` manifests, and static architecture gate (`tools/check_shared_architecture.py`, uncommitted): `production/integration-scenes-05-07-08.md`.

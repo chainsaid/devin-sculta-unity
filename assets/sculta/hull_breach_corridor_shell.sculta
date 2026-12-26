@@ -1,0 +1,593 @@
+# Deep Orbit — Scene 07 Hull Breach Corridor Shell
+# Meters, Z-up. Corridor axis is -Y (Sculta s = 0..15.6 -> Unity +Z = 0..15.6).
+# Viewer LEFT wall is a = 0 deg (sx = +R -> Unity -X); CEILING is a = +90 deg;
+# Viewer RIGHT breach side is a = +180 deg (sx = -R -> Unity +X).
+# Preview/identification materials only; final PBR weathering, curved GF-731 stencil,
+# deck perforations, and crinkled gold MLI foil flaps come from Unity lookdev.
+
+units("m")
+
+cz = 1.42
+r_in = 1.76
+r_out = 2.00
+deck_z = 0.00
+deck_t = 0.065
+
+ivory = (0.64, 0.63, 0.57)
+ivory_warm = (0.56, 0.55, 0.49)
+ivory_inner = (0.46, 0.47, 0.43)
+dark_steel = (0.11, 0.125, 0.125)
+worn_steel = (0.28, 0.30, 0.29)
+bright_fracture = (0.54, 0.56, 0.53)
+scorch_black = (0.025, 0.020, 0.015)
+honeycomb_al = (0.58, 0.59, 0.54)
+ochre = (0.78, 0.46, 0.065)
+ochre_dark = (0.44, 0.22, 0.030)
+rubber_black = (0.025, 0.030, 0.032)
+pack_dark = (0.13, 0.14, 0.13)
+strap_orange = (0.82, 0.26, 0.05)
+cable_red = (0.48, 0.045, 0.022)
+cable_grey = (0.24, 0.26, 0.27)
+copper = (0.72, 0.28, 0.07)
+warm_lamp = (1.0, 0.68, 0.26)
+chevron_ivory = (0.82, 0.80, 0.74)
+
+# Helper: annular sector extruded along corridor depth s0..s1 (maps to Sculta sy = -s, Unity +Z).
+def arc_seg(r0, r1, a0, a1, s0, s1, n=12) = extrude2d(
+  [(r1 * cos((a0 + (a1 - a0) * i / n) * pi / 180),
+    cz + r1 * sin((a0 + (a1 - a0) * i / n) * pi / 180)) for i in range(n + 1)]
+  + [(r0 * cos((a1 - (a1 - a0) * i / n) * pi / 180),
+      cz + r0 * sin((a1 - (a1 - a0) * i / n) * pi / 180)) for i in range(n + 1)],
+  s0, s1) | rot(90, 0, 0)
+
+def arc_pt(r, a, s) = (r * cos(a * pi / 180), -s, cz + r * sin(a * pi / 180))
+def arc_x(r, a) = r * cos(a * pi / 180)
+def arc_z(r, a) = cz + r * sin(a * pi / 180)
+
+# Curved jagged torn hull petal spanning axial depth s0..s1 and arc a0..a1.
+def torn_hull_petal(r_base, a0, a1, s0, s1, curl_r, seed, thick=0.014, edge_s0=0) = sheet([
+  [
+    (
+      (r_base + curl_r * (i / 3) * (i / 3) + 0.024 * sin(j * 1.9 + i * 1.1 + seed))
+      * cos((a0 + (a1 - a0) * j / 6) * pi / 180),
+      -(s0 + (s1 - s0) * i / 3 + 0.14 * sin(j * 2.1 + seed) * (edge_s0 * max(0, 1 - i) + (1 - edge_s0) * max(0, i - 2))),
+      cz + (r_base + curl_r * (i / 3) * (i / 3) + 0.024 * sin(j * 1.9 + i * 1.1 + seed))
+      * sin((a0 + (a1 - a0) * j / 6) * pi / 180)
+    ) for j in range(7)
+  ] for i in range(4)
+], t=thick)
+
+# =============================================================================
+# 1. LEFT CURVED INTACT WALL (s = -1.20 .. 5.40, a = -56 .. +104 deg)
+# =============================================================================
+
+left_pressure_backing = arc_seg(1.84, 1.98, -56, 104, -1.20, 5.40, 28)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_backing_dark", color=(0.065, 0.072, 0.074), metallic=0.68, roughness=0.44)
+  | group("corridor/left_wall/backing")
+
+# Cladding bays (s = 0.05..5.35) separated by narrow axial and radial seam gaps.
+# Row A (lower wall -54..-5 deg), Row B (mid -3..+30 deg), Row C (upper +32..+66 deg), Row D (crown +68..+102 deg).
+# In bays 0..2 (s = 0.05..2.85), Row B is reserved for the dedicated ochre GF-731 band panel.
+def wall_plate(r0, r1, a0, a1, s0, s1, mname, mcol) = arc_seg(r0, r1, a0, a1, s0, s1, 8)
+  | unwrap(angle=45, margin=0.01)
+  | mat(mname, color=mcol, metallic=0.22, roughness=0.56)
+  | group("corridor/left_wall/cladding")
+
+# Foreground rear apron wall behind camera (s = -1.16..-0.02)
+wall_plate_rear_a = wall_plate(1.74, 1.85, -54, -5, -1.16, -0.02, "corridor_panel_ivory", ivory)
+wall_plate_rear_b = wall_plate(1.74, 1.85, -3, 30, -1.16, -0.02, "corridor_panel_warm_ivory", ivory_warm)
+wall_plate_rear_c = wall_plate(1.74, 1.85, 32, 66, -1.16, -0.02, "corridor_panel_ivory", ivory)
+wall_plate_rear_d = wall_plate(1.74, 1.85, 68, 102, -1.16, -0.02, "corridor_panel_warm_ivory", ivory_warm)
+
+# Bay 0 (s = 0.04..0.95)
+wall_b0_a = wall_plate(1.74, 1.85, -54, -6, 0.04, 0.95, "corridor_panel_ivory", ivory)
+wall_b0_c = wall_plate(1.74, 1.85, 31, 66, 0.04, 0.95, "corridor_panel_ivory", ivory)
+wall_b0_d = wall_plate(1.74, 1.85, 68, 102, 0.04, 0.95, "corridor_panel_warm_ivory", ivory_warm)
+
+# Bay 1 (s = 1.00..1.92)
+wall_b1_a = wall_plate(1.74, 1.85, -54, -6, 1.00, 1.92, "corridor_panel_warm_ivory", ivory_warm)
+wall_b1_c = wall_plate(1.74, 1.85, 31, 66, 1.00, 1.92, "corridor_panel_warm_ivory", ivory_warm)
+wall_b1_d = wall_plate(1.74, 1.85, 68, 102, 1.00, 1.92, "corridor_panel_ivory", ivory)
+
+# Bay 2 (s = 1.97..2.86)
+wall_b2_a = wall_plate(1.74, 1.85, -54, -6, 1.97, 2.86, "corridor_panel_ivory", ivory)
+wall_b2_c = wall_plate(1.74, 1.85, 31, 66, 1.97, 2.86, "corridor_panel_ivory", ivory)
+wall_b2_d = wall_plate(1.74, 1.85, 68, 102, 1.97, 2.86, "corridor_panel_warm_ivory", ivory_warm)
+
+# Bay 3 (s = 2.91..3.95)
+wall_b3_a = wall_plate(1.74, 1.85, -54, -6, 2.91, 3.95, "corridor_panel_warm_ivory", ivory_warm)
+wall_b3_b = wall_plate(1.74, 1.85, -4, 29, 2.91, 3.95, "corridor_panel_ivory", ivory)
+wall_b3_c = wall_plate(1.74, 1.85, 31, 66, 2.91, 3.95, "corridor_panel_warm_ivory", ivory_warm)
+wall_b3_d = wall_plate(1.74, 1.85, 68, 102, 2.91, 3.95, "corridor_panel_ivory", ivory)
+
+# Bay 4 (s = 4.00..5.35)
+wall_b4_a = wall_plate(1.74, 1.85, -54, -6, 4.00, 5.35, "corridor_panel_ivory", ivory)
+wall_b4_b = wall_plate(1.74, 1.85, -4, 29, 4.00, 5.35, "corridor_panel_warm_ivory", ivory_warm)
+wall_b4_c = wall_plate(1.74, 1.85, 31, 66, 4.00, 5.35, "corridor_panel_ivory", ivory)
+wall_b4_d = wall_plate(1.74, 1.85, 68, 102, 4.00, 5.35, "corridor_panel_warm_ivory", ivory_warm)
+
+# Dedicated curved ochre GF-731 band panel + dark backing/trim rails.
+gf731_ochre_band_backing = arc_seg(1.742, 1.85, -4, 28, 0.05, 2.88, 16)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_backing_dark", color=(0.065, 0.072, 0.074), metallic=0.68, roughness=0.44)
+  | group("corridor/left_wall/gf731_band")
+
+gf731_ochre_band_panel = arc_seg(1.716, 1.746, -4, 28, 0.05, 2.88, 20)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_gf731_ochre_band", color=ochre, metallic=0.12, roughness=0.58)
+  | group("corridor/left_wall/gf731_band")
+
+gf731_band_rail_bot_a = arc_seg(1.708, 1.750, -5.2, -3.6, 0.03, 1.47, 4)
+  | mat("corridor_trim_ochre_dark", color=ochre_dark, metallic=0.35, roughness=0.50)
+  | group("corridor/left_wall/gf731_band")
+gf731_band_rail_bot_b = arc_seg(1.708, 1.750, -5.2, -3.6, 1.45, 2.89, 4)
+  | mat("corridor_trim_ochre_dark", color=ochre_dark, metallic=0.35, roughness=0.50)
+  | group("corridor/left_wall/gf731_band")
+gf731_band_rail_top_a = arc_seg(1.708, 1.750, 27.6, 29.2, 0.03, 1.47, 4)
+  | mat("corridor_trim_ochre_dark", color=ochre_dark, metallic=0.35, roughness=0.50)
+  | group("corridor/left_wall/gf731_band")
+gf731_band_rail_top_b = arc_seg(1.708, 1.750, 27.6, 29.2, 1.45, 2.89, 4)
+  | mat("corridor_trim_ochre_dark", color=ochre_dark, metallic=0.35, roughness=0.50)
+  | group("corridor/left_wall/gf731_band")
+
+_band_fastener = cyl(0.013, 0.022, segs=12, axis=x)
+  | mat("corridor_fastener_steel", color=worn_steel, metallic=0.88, roughness=0.28)
+gf731_band_fasteners = inst(_band_fastener,
+  at=[arc_pt(1.714, -1.5 + 27.0 * (k % 2), 0.16 + 0.87 * floor(k / 2)) for k in range(8)],
+  rot=[(0, -(-1.5 + 27.0 * (k % 2)), 0) for k in range(8)],
+  name="gf731_band_fastener", group="corridor/left_wall/gf731_band/fasteners")
+
+# Circumferential structural ribs on left wall (omitting s=1.95 so GF-731 bay stays unobstructed)
+_left_rib = arc_seg(1.70, 1.85, -55, 102, -0.045, 0.045, 20)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.82, roughness=0.32)
+left_ring_ribs = inst(_left_rib,
+  at=[(0, -s, 0) for s in [-0.15, 0.88, 2.92, 4.10, 5.38]],
+  name="left_ring_rib", group="corridor/left_wall/structure")
+
+# Longitudinal left-wall stringers (split axially to satisfy strict aspect/wall checks)
+_left_stringer = cyl(0.040, 3.35, segs=14, axis=y)
+  | mat("corridor_stringer_steel", color=worn_steel, metallic=0.84, roughness=0.32)
+left_stringers = inst(_left_stringer,
+  at=[arc_pt(1.725, -36 + 34.3 * (k % 4), 0.50 + 3.22 * floor(k / 4)) for k in range(8)],
+  name="left_stringer", group="corridor/left_wall/structure")
+
+# Strapped wall equipment pack positioned below the GF-731 bay (s = 1.64..2.26, a = -32..-15 deg)
+pack_center_a = -23.5
+pack_center_s = 1.95
+pack_r = 1.635
+pack_cx = arc_x(pack_r, pack_center_a)
+pack_cy = -pack_center_s
+pack_cz = arc_z(pack_r, pack_center_a)
+
+wall_pack_body = box(0.24, 0.62, 0.48)
+  | bevel(all, 0.022, segs=2)
+  | rot(0, -pack_center_a, 0)
+  | move(pack_cx, pack_cy, pack_cz)
+  | unwrap(angle=45, margin=0.01)
+  | mat("wall_pack_case_dark", color=pack_dark, metallic=0.42, roughness=0.52)
+  | group("corridor/left_wall/equipment_pack")
+
+wall_pack_lid_seam = box(0.252, 0.630, 0.024)
+  | rot(0, -pack_center_a, 0)
+  | move(pack_cx, pack_cy, pack_cz + 0.08)
+  | mat("corridor_rubber_black", color=rubber_black, metallic=0.04, roughness=0.82)
+  | group("corridor/left_wall/equipment_pack")
+
+wall_pack_strap_a = box(0.268, 0.048, 0.505)
+  | bevel(all, 0.008, segs=1)
+  | rot(0, -pack_center_a, 0)
+  | move(pack_cx, -(pack_center_s - 0.17), pack_cz)
+  | mat("pack_strap_orange", color=strap_orange, metallic=0.05, roughness=0.68)
+  | group("corridor/left_wall/equipment_pack")
+
+wall_pack_strap_b = box(0.268, 0.048, 0.505)
+  | bevel(all, 0.008, segs=1)
+  | rot(0, -pack_center_a, 0)
+  | move(pack_cx, -(pack_center_s + 0.17), pack_cz)
+  | mat("pack_strap_orange", color=strap_orange, metallic=0.05, roughness=0.68)
+  | group("corridor/left_wall/equipment_pack")
+
+_pack_buckle = box(0.036, 0.068, 0.072)
+  | bevel(all, 0.005, segs=1)
+  | mat("corridor_fastener_steel", color=bright_fracture, metallic=0.88, roughness=0.26)
+wall_pack_buckles = inst(_pack_buckle,
+  at=[(pack_cx - 0.130 * cos(pack_center_a * pi / 180), -(pack_center_s - 0.17), pack_cz - 0.130 * sin(pack_center_a * pi / 180)),
+      (pack_cx - 0.130 * cos(pack_center_a * pi / 180), -(pack_center_s + 0.17), pack_cz - 0.130 * sin(pack_center_a * pi / 180))],
+  rot=[(0, -pack_center_a, 0), (0, -pack_center_a, 0)],
+  name="wall_pack_buckle", group="corridor/left_wall/equipment_pack")
+
+wall_pack_handle = tube([
+  (pack_cx - 0.04 * cos(pack_center_a * pi / 180), -(pack_center_s - 0.11), pack_cz + 0.24),
+  (pack_cx - 0.04 * cos(pack_center_a * pi / 180), -(pack_center_s - 0.11), pack_cz + 0.295),
+  (pack_cx - 0.04 * cos(pack_center_a * pi / 180), -(pack_center_s + 0.11), pack_cz + 0.295),
+  (pack_cx - 0.04 * cos(pack_center_a * pi / 180), -(pack_center_s + 0.11), pack_cz + 0.24)
+], r=0.011)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.82, roughness=0.32)
+  | group("corridor/left_wall/equipment_pack")
+
+_pack_bracket = box(0.18, 0.048, 0.056)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.84, roughness=0.30)
+wall_pack_brackets = inst(_pack_bracket,
+  at=[arc_pt(1.72, -15, 1.74), arc_pt(1.72, -15, 2.15), arc_pt(1.72, -32, 1.74), arc_pt(1.72, -32, 2.15)],
+  rot=[(0, 15, 0), (0, 15, 0), (0, 32, 0), (0, 32, 0)],
+  name="wall_pack_bracket", group="corridor/left_wall/equipment_pack")
+
+# Near-left wall latch / junction box (s = 0.42..0.72, a = -14..-2 deg)
+jbox_cx = arc_x(1.69, -8.5)
+jbox_cy = -0.57
+jbox_cz = arc_z(1.69, -8.5)
+wall_junction_box = box(0.14, 0.28, 0.26)
+  | bevel(all, 0.012, segs=1)
+  | rot(0, 8.5, 0)
+  | move(jbox_cx, jbox_cy, jbox_cz)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_jbox_steel", color=worn_steel, metallic=0.72, roughness=0.38)
+  | group("corridor/left_wall/junction_box")
+
+wall_junction_latch = box(0.055, 0.085, 0.042)
+  | bevel(all, 0.005, segs=1)
+  | rot(0, 8.5, 0)
+  | move(jbox_cx - 0.072, jbox_cy - 0.05, jbox_cz + 0.02)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.86, roughness=0.28)
+  | group("corridor/left_wall/junction_box")
+
+wall_junction_conduit = tube([
+  (jbox_cx + 0.02, jbox_cy + 0.12, jbox_cz),
+  (jbox_cx + 0.04, jbox_cy + 0.36, jbox_cz - 0.04),
+  arc_pt(1.74, -10.5, 0.10)
+], r=0.016)
+  | mat("corridor_cable_grey", color=cable_grey, metallic=0.18, roughness=0.62)
+  | group("corridor/left_wall/junction_box")
+
+# Recessed floor strip lights along left wall-deck junction (s = 0.65..12.65)
+floor_lamp_s = [0.65 + 1.20 * i for i in range(11)]
+_floor_lamp_housing = box(0.16, 0.36, 0.115)
+  | bevel(all, 0.010, segs=1)
+  | rot(0, 18, 0)
+  | mat("corridor_lamp_housing_dark", color=dark_steel, metallic=0.82, roughness=0.30)
+floor_lamp_housings = inst(_floor_lamp_housing,
+  at=[(0.96, -s, 0.075) for s in floor_lamp_s],
+  name="floor_lamp_housing", group="corridor/lighting/floor_strips")
+
+_floor_lamp_lens = box(0.085, 0.28, 0.068)
+  | rot(0, 18, 0)
+  | mat("corridor_floor_lamp_emissive", color=warm_lamp, metallic=0.0, roughness=0.18,
+        emissive=(1.0, 0.48, 0.10), emissive_strength=2.8)
+floor_lamp_lenses = inst(_floor_lamp_lens,
+  at=[(0.92, -s, 0.072) for s in floor_lamp_s],
+  name="floor_lamp_lens", group="corridor/lighting/floor_strips")
+
+_floor_lamp_cage = box(0.032, 0.31, 0.018)
+  | rot(0, 18, 0)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.86, roughness=0.28)
+floor_lamp_cages = inst(_floor_lamp_cage,
+  at=[(0.885, -s, 0.095) for s in floor_lamp_s],
+  name="floor_lamp_cage", group="corridor/lighting/floor_strips")
+
+# Overhead warm light bars along upper-left arch (a = +62 deg, r = 1.66)
+over_lamp_s = [0.90 + 1.20 * i for i in range(11)]
+_over_lamp_shroud = box(0.18, 0.56, 0.095)
+  | bevel(all, 0.008, segs=1)
+  | rot(0, -62, 0)
+  | mat("corridor_lamp_housing_dark", color=dark_steel, metallic=0.82, roughness=0.30)
+over_lamp_shrouds = inst(_over_lamp_shroud,
+  at=[arc_pt(1.69, 62, s) for s in over_lamp_s],
+  name="over_lamp_shroud", group="corridor/lighting/overhead_bars")
+
+_over_lamp_strip = box(0.095, 0.48, 0.042)
+  | rot(0, -62, 0)
+  | mat("corridor_overhead_lamp_emissive", color=warm_lamp, metallic=0.0, roughness=0.16,
+        emissive=(1.0, 0.56, 0.14), emissive_strength=3.0)
+over_lamp_strips = inst(_over_lamp_strip,
+  at=[arc_pt(1.655, 62, s) for s in over_lamp_s],
+  name="over_lamp_strip", group="corridor/lighting/overhead_bars")
+
+# =============================================================================
+# 2. PERFORATED STEEL DECK GRATING WALKWAY (s = -1.20 .. 15.60, sz = 0.00)
+# =============================================================================
+
+# Wide foreground apron deck where the EVA winch rests (s = -1.20..1.32, sx = -0.92..+1.04)
+deck_apron_plate = box(1.96, 2.52, deck_t, at=(0.06, -0.06, -deck_t / 2))
+  | bevel(all, 0.006, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_deck_grating_steel", color=(0.20, 0.21, 0.20), metallic=0.82, roughness=0.38)
+  | group("corridor/deck")
+
+# Breach-side ragged walkway plates (s = 1.32..5.40), jagged right edge tapering in.
+# Polygon vertices strictly CCW in horizontal (x, y=-s) plane; no X rotation so plates stay flat at z=deck_z!
+def ragged_deck_ccw(s0, s1, x_left, x_r0, x_r1, x_rm) = extrude2d([
+  (x_left, -s0),
+  (x_r0, -s0),
+  (x_rm, -(s0 + (s1 - s0) * 0.48)),
+  (x_r1, -s1),
+  (x_left, -s1)
+], -deck_t, deck_z)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_deck_grating_steel", color=(0.20, 0.21, 0.20), metallic=0.82, roughness=0.38)
+  | mat("corridor_fracture_bright", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | group("corridor/deck")
+
+deck_breach_p1 = ragged_deck_ccw(1.30, 2.38, 1.04, -0.82, -0.58, -0.70)
+deck_breach_p2 = ragged_deck_ccw(2.36, 3.55, 1.04, -0.60, -0.72, -0.46)
+deck_breach_p3 = ragged_deck_ccw(3.53, 4.65, 1.04, -0.70, -0.92, -0.62)
+deck_breach_p4 = ragged_deck_ccw(4.63, 5.45, 1.04, -0.92, -1.04, -0.96)
+
+# Far receding intact tunnel walkway (s = 5.43..15.60)
+deck_far_walkway = box(2.08, 10.17, deck_t, at=(0.0, -10.515, -deck_t / 2))
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_deck_grating_steel", color=(0.20, 0.21, 0.20), metallic=0.82, roughness=0.38)
+  | group("corridor/deck")
+
+# Left deck curb rail (split into two axial sections for clean aspect ratio) + recessed tie-down pockets/rings
+deck_left_curb_near = box(0.24, 6.62, 0.075, at=(0.94, -2.10, 0.015))
+  | bevel(all, 0.008, segs=1)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.82, roughness=0.34)
+  | group("corridor/deck/curb")
+deck_left_curb_far = box(0.24, 10.22, 0.075, at=(0.94, -10.49, 0.015))
+  | bevel(all, 0.008, segs=1)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.82, roughness=0.34)
+  | group("corridor/deck/curb")
+
+_tiedown_pocket = box(0.11, 0.14, 0.022)
+  | bevel(all, 0.004, segs=1)
+  | mat("corridor_backing_dark", color=(0.065, 0.072, 0.074), metallic=0.72, roughness=0.40)
+deck_tiedown_pockets = inst(_tiedown_pocket,
+  at=[(0.62, -s, 0.004) for s in [0.35, 0.95, 1.55, 2.15, 3.05, 4.15]],
+  name="deck_tiedown_pocket", group="corridor/deck/curb")
+
+_tiedown_ring = torus(0.028, 0.006, segs=18, rings=8)
+  | mat("corridor_fastener_steel", color=worn_steel, metallic=0.88, roughness=0.28)
+deck_tiedown_rings = inst(_tiedown_ring,
+  at=[(0.62, -s, 0.018) for s in [0.35, 0.95, 1.55, 2.15, 3.05, 4.15]],
+  name="deck_tiedown_ring", group="corridor/deck/curb")
+
+# Under-deck structural cross-beams
+_deck_beam = box(1.76, 0.095, 0.16)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.84, roughness=0.32)
+deck_cross_beams = inst(_deck_beam,
+  at=[(0.06, -s, -0.115) for s in [0.20, 1.15, 2.15, 3.20, 4.30, 5.40, 7.20, 9.20, 11.40, 13.60]],
+  name="deck_cross_beam", group="corridor/deck/structure")
+
+# Cross seam strips across the walkway grating
+_deck_seam = box(1.48, 0.045, 0.012)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.84, roughness=0.34)
+deck_seam_strips = inst(_deck_seam,
+  at=[(0.12, -s, 0.002) for s in [1.30, 2.36, 3.53, 4.63, 5.43, 6.80, 8.20, 9.60, 11.00]],
+  name="deck_seam_strip", group="corridor/deck")
+
+# Raised directional chevron plate (s = 2.40..3.15, sx = -0.26..+0.08 -> right side of walkway)
+chevron_plate = box(0.36, 0.78, 0.014, at=(-0.10, -2.78, 0.003))
+  | bevel(all, 0.004, segs=1)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.72, roughness=0.42)
+  | group("corridor/deck/chevrons")
+
+def chevron_arrow_ccw(cy) = extrude2d([
+  (-0.22, cy + 0.02),
+  (-0.10, cy - 0.12),
+  ( 0.02, cy + 0.02),
+  ( 0.02, cy + 0.08),
+  (-0.10, cy - 0.06),
+  (-0.22, cy + 0.08)
+], 0.006, 0.016)
+  | mat("corridor_chevron_ivory", color=chevron_ivory, metallic=0.14, roughness=0.52)
+  | group("corridor/deck/chevrons")
+
+chevron_1 = chevron_arrow_ccw(-2.54)
+chevron_2 = chevron_arrow_ccw(-2.78)
+chevron_3 = chevron_arrow_ccw(-3.02)
+
+# =============================================================================
+# 3. BLOWN-OUT RAGGED RIGHT HULL BREACH ARCH (a = +96 .. +252 deg)
+# =============================================================================
+
+# Heavy far breach boundary arch (s = 4.65..5.55) transitioning to intact deep tunnel
+breach_far_ring_outer = arc_seg(1.74, 2.02, 96, 248, 4.68, 5.55, 28)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.80, roughness=0.35)
+  | group("corridor/breach/arch")
+
+breach_far_ring_trim = arc_seg(1.66, 1.78, 96, 248, 4.78, 5.45, 24)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_panel_ivory", color=ivory, metallic=0.25, roughness=0.55)
+  | group("corridor/breach/arch")
+
+# Torn curved skin petals framing the far arch lip (pointing toward -s / camera)
+breach_petal_top_far = torn_hull_petal(1.76, 98, 134, 3.85, 4.95, 0.09, 2.1, 0.015, edge_s0=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_panel_ivory", color=ivory, metallic=0.28, roughness=0.50)
+  | mat("corridor_fracture_bright", color=bright_fracture, metallic=0.90, roughness=0.24, faces=rim)
+  | group("corridor/breach/skin_petals")
+
+breach_petal_mid_far = torn_hull_petal(1.78, 140, 178, 4.10, 4.95, 0.14, 5.4, 0.015, edge_s0=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_panel_warm_ivory", color=ivory_warm, metallic=0.28, roughness=0.52)
+  | mat("corridor_scorched_edge", color=scorch_black, metallic=0.45, roughness=0.64, faces=rim)
+  | group("corridor/breach/skin_petals")
+
+breach_petal_low_far = torn_hull_petal(1.77, 192, 232, 3.92, 4.95, 0.12, 8.7, 0.015, edge_s0=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_panel_ivory", color=ivory, metallic=0.28, roughness=0.52)
+  | mat("corridor_scorched_edge", color=scorch_black, metallic=0.45, roughness=0.64, faces=rim)
+  | group("corridor/breach/skin_petals")
+
+# Upper-center overhang with exposed hexagonal honeycomb sandwich core (s = 1.55..3.45, a = +96..+146 deg)
+overhang_outer_skin = arc_seg(1.94, 1.98, 96, 146, 1.55, 3.55, 16)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_panel_ivory", color=ivory, metallic=0.26, roughness=0.52)
+  | mat("corridor_fracture_bright", color=bright_fracture, metallic=0.90, roughness=0.24, faces=rim)
+  | group("corridor/breach/honeycomb_overhang")
+
+overhang_inner_liner = arc_seg(1.73, 1.76, 98, 128, 2.35, 3.55, 12)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_liner_worn", color=ivory_inner, metallic=0.38, roughness=0.52)
+  | mat("corridor_scorched_edge", color=scorch_black, metallic=0.48, roughness=0.62, faces=rim)
+  | group("corridor/breach/honeycomb_overhang")
+
+overhang_core_backing = arc_seg(1.90, 1.945, 98, 144, 1.62, 3.45, 14)
+  | mat("corridor_backing_dark", color=(0.065, 0.072, 0.074), metallic=0.55, roughness=0.48)
+  | group("corridor/breach/honeycomb_overhang")
+
+overhang_frame_lip = torn_hull_petal(1.96, 94, 148, 1.15, 2.05, 0.16, 11.3, 0.016, edge_s0=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_panel_warm_ivory", color=ivory_warm, metallic=0.28, roughness=0.52)
+  | mat("corridor_fracture_bright", color=bright_fracture, metallic=0.90, roughness=0.24, faces=rim)
+  | group("corridor/breach/honeycomb_overhang")
+
+# 36 staggered hollow hexagonal honeycomb cells oriented radially along the hull normal.
+_hc_cell = pipe(0.062, 0.052, 0.145, segs=6)
+  | rot(0, 90, 0)
+  | mat("corridor_honeycomb_al", color=honeycomb_al, metallic=0.84, roughness=0.32)
+overhang_honeycomb_cells = inst(_hc_cell,
+  at=[arc_pt(1.84, 102 + 7.2 * (k % 6) + (floor(k / 6) % 2) * 3.6, 1.72 + 0.175 * floor(k / 6))
+      for k in range(36)],
+  rot=[(0, -(102 + 7.2 * (k % 6) + (floor(k / 6) % 2) * 3.6), 0)
+      for k in range(36)],
+  name="overhang_honeycomb_cell", group="corridor/breach/honeycomb_overhang")
+
+# Upper-right foreground torn framing shard (s = 0.0..1.45, a = 112..148 deg) framing top-right corner
+fore_top_right_rim = torn_hull_petal(1.86, 110, 152, 0.25, 1.48, 0.14, 17.5, 0.016, edge_s0=0)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_panel_ivory", color=ivory, metallic=0.28, roughness=0.52)
+  | mat("corridor_scorched_edge", color=scorch_black, metallic=0.46, roughness=0.62, faces=rim)
+  | group("corridor/breach/skin_petals")
+
+# Heavy curved cable & conduit bundles wrapping inside upper breach arch (s = 2.60..4.85, a = +88..+145 deg)
+breach_cable_black_1 = tube([arc_pt(1.68, 86 + 7.5 * i, 4.65 - 0.18 * i) for i in range(9)], r=0.036)
+  | mat("corridor_rubber_black", color=rubber_black, metallic=0.04, roughness=0.80)
+  | group("corridor/breach/cables")
+breach_cable_black_2 = tube([arc_pt(1.61, 88 + 7.0 * i, 4.48 - 0.16 * i) for i in range(9)], r=0.026)
+  | mat("corridor_rubber_black", color=rubber_black, metallic=0.04, roughness=0.80)
+  | group("corridor/breach/cables")
+breach_cable_red_1 = tube([arc_pt(1.56, 90 + 6.5 * i, 4.35 - 0.14 * i) for i in range(9)], r=0.021)
+  | mat("breach_cable_red", color=cable_red, metallic=0.08, roughness=0.64)
+  | group("corridor/breach/cables")
+breach_cable_grey_1 = tube([arc_pt(1.64, 92 + 6.8 * i, 4.10 - 0.12 * i) for i in range(9)], r=0.019)
+  | mat("corridor_cable_grey", color=cable_grey, metallic=0.14, roughness=0.58)
+  | group("corridor/breach/cables")
+
+# Trailing severed cable loops arcing into the breach opening
+trailing_loop_upper_a = tube([
+  arc_pt(1.64, 118, 3.85),
+  arc_pt(1.48, 128, 3.55),
+  arc_pt(1.36, 140, 3.68),
+  arc_pt(1.52, 148, 4.05)
+], r=0.014)
+  | mat("corridor_rubber_black", color=rubber_black, metallic=0.04, roughness=0.80)
+  | group("corridor/breach/cables")
+
+trailing_loop_upper_b = tube([
+  arc_pt(1.62, 122, 3.92),
+  arc_pt(1.40, 136, 3.30),
+  arc_pt(1.32, 148, 3.05)
+], r=0.011)
+  | mat("breach_cable_red", color=cable_red, metallic=0.08, roughness=0.66)
+  | group("corridor/breach/cables")
+
+trailing_loop_upper_c = tube([
+  arc_pt(1.68, 108, 2.75),
+  arc_pt(1.55, 118, 2.38),
+  arc_pt(1.48, 126, 2.12)
+], r=0.010)
+  | mat("corridor_copper_wire", color=copper, metallic=0.82, roughness=0.34)
+  | group("corridor/breach/cables")
+
+# Low-profile ragged lower-right torn hull lip petals (staying below sz < 0.42 m so Earth limb is clear)
+lower_petal_near = torn_hull_petal(1.78, 224, 248, 0.45, 1.95, 0.14, 19.2, 0.015, edge_s0=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_panel_warm_ivory", color=ivory_warm, metallic=0.28, roughness=0.54)
+  | mat("corridor_scorched_edge", color=scorch_black, metallic=0.45, roughness=0.64, faces=rim)
+  | group("corridor/breach/lower_rim")
+lower_petal_mid = torn_hull_petal(1.80, 226, 250, 1.85, 3.35, 0.11, 23.7, 0.015, edge_s0=0)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_panel_ivory", color=ivory, metallic=0.28, roughness=0.54)
+  | mat("corridor_fracture_bright", color=bright_fracture, metallic=0.90, roughness=0.25, faces=rim)
+  | group("corridor/breach/lower_rim")
+lower_petal_far = torn_hull_petal(1.78, 224, 248, 3.25, 4.75, 0.13, 27.4, 0.015, edge_s0=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_panel_warm_ivory", color=ivory_warm, metallic=0.28, roughness=0.54)
+  | mat("corridor_scorched_edge", color=scorch_black, metallic=0.45, roughness=0.64, faces=rim)
+  | group("corridor/breach/lower_rim")
+
+# Fractured lower steel flange ribs along the torn deck edge
+lower_flange_rib_a = arc_seg(1.71, 1.84, 228, 236, 0.55, 2.30, 8)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.84, roughness=0.32)
+  | group("corridor/breach/lower_rim")
+lower_flange_rib_b = arc_seg(1.71, 1.84, 228, 236, 2.55, 4.65, 8)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.84, roughness=0.32)
+  | group("corridor/breach/lower_rim")
+
+# Bent structural ribs projecting from the low jagged right edge without blocking Earth's horizon
+def bent_rib(sx0, sy0, sz0, sx1, sy1, sz1, r=0.032) = tube([
+  (sx0, sy0, sz0),
+  ((sx0 + sx1) * 0.52, (sy0 + sy1) * 0.48, (sz0 + sz1) * 0.55 + 0.06),
+  (sx1, sy1, sz1)
+], r=r)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.84, roughness=0.32)
+  | group("corridor/breach/bent_ribs")
+
+bent_rib_1 = bent_rib(-1.14, -0.78, -0.02, -1.56, -0.92, 0.42, 0.038)
+bent_rib_2 = bent_rib(-1.08, -1.42, -0.04, -1.68, -1.55, 0.56, 0.036)
+bent_rib_3 = bent_rib(-0.98, -2.18, -0.02, -1.52, -2.28, 0.48, 0.032)
+bent_rib_4 = bent_rib(-1.54, -0.92, 0.40, -1.66, -1.54, 0.54, 0.024)
+
+# Trailing lower-right cables anchored into lower rim
+trailing_low_a = tube([
+  (-1.05, -1.25, 0.06),
+  (-1.34, -1.42, 0.28),
+  (-1.52, -1.68, 0.40),
+  (-1.38, -1.96, 0.18)
+], r=0.014)
+  | mat("corridor_rubber_black", color=rubber_black, metallic=0.04, roughness=0.80)
+  | group("corridor/breach/cables")
+
+trailing_low_b = tube([
+  (-0.92, -1.82, 0.04),
+  (-1.22, -2.02, 0.22),
+  (-1.34, -2.26, 0.34)
+], r=0.011)
+  | mat("breach_cable_red", color=cable_red, metallic=0.08, roughness=0.66)
+  | group("corridor/breach/cables")
+
+trailing_low_c = tube([
+  (-0.82, -2.85, 0.05),
+  (-1.14, -3.12, 0.32),
+  (-1.36, -3.45, 0.44),
+  (-1.52, -3.88, 0.22)
+], r=0.012)
+  | mat("corridor_cable_grey", color=cable_grey, metallic=0.14, roughness=0.58)
+  | group("corridor/breach/cables")
+
+# Mid-far arch framing brackets / fracture caps along the torn rim
+_rim_cap = box(0.085, 0.14, 0.095)
+  | bevel(all, 0.008, segs=1)
+  | mat("corridor_fracture_bright", color=bright_fracture, metallic=0.92, roughness=0.22)
+breach_arch_caps = inst(_rim_cap,
+  at=[arc_pt(1.76, a, 4.70) for a in [104, 128, 152, 176, 202, 224]],
+  rot=[(8, -a, 5) for a in [104, 128, 152, 176, 202, 224]],
+  name="breach_arch_cap", group="corridor/breach/arch")
+
+# =============================================================================
+# 4. DEEP RECEDING INTACT TUNNEL (s = 5.40 .. 15.60) + REAR / FAR SEALS
+# =============================================================================
+
+deep_tunnel_shell = arc_seg(1.76, 1.98, -56, 236, 5.40, 15.60, 32)
+  | unwrap(angle=45, margin=0.01)
+  | mat("corridor_panel_warm_ivory", color=ivory_warm, metallic=0.26, roughness=0.56)
+  | group("corridor/deep_tunnel")
+
+_deep_rib = arc_seg(1.66, 1.80, -56, 236, -0.055, 0.055, 28)
+  | mat("corridor_rib_steel", color=dark_steel, metallic=0.82, roughness=0.32)
+deep_ring_ribs = inst(_deep_rib,
+  at=[(0, -s, 0) for s in [5.55, 6.75, 7.95, 9.15, 10.35, 11.55, 12.75, 13.95, 15.15]],
+  name="deep_ring_rib", group="corridor/deep_tunnel")
+
+far_end_bulkhead = box(4.20, 0.24, 4.20, at=(0.0, -15.65, cz))
+  | mat("corridor_backing_dark", color=(0.035, 0.040, 0.042), metallic=0.65, roughness=0.48)
+  | group("corridor/deep_tunnel/caps")
+
+rear_bulkhead_left = arc_seg(1.72, 2.02, -56, 110, -1.30, -1.16, 20)
+  | mat("corridor_backing_dark", color=(0.055, 0.062, 0.064), metallic=0.68, roughness=0.44)
+  | group("corridor/left_wall/backing")

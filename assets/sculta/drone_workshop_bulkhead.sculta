@@ -1,0 +1,614 @@
+# Deep Orbit — Scene 08 Drone Workshop Rear Bulkhead & Dressing
+# Meters, Z-up. Front faces -Y (Unity +Z). Aligned to drone_workbench_kit.sculta tabletop (Z = 0.785 m).
+# Curved concave rear wall clears bench corners (±0.625, +0.340) with R_in = 2.10 m centered at (0, -1.65, 0).
+# Preview/identification materials only; final PBR wear, monitor schematic, and emblems come from Unity.
+
+units("m")
+
+wall_cx = 0.0
+wall_cy = -1.65
+r_in = 2.10
+r_out = 2.22
+r_mid = (r_in + r_out) / 2.0
+wall_z0 = 0.40
+wall_z1 = 1.78
+wall_a0 = -34.0
+wall_a1 = 34.0
+bench_z = 0.785
+
+a_port = -13.5
+port_z = 1.24
+port_r = 0.225
+
+a_mon = -1.2
+mon_z = 1.24
+
+a_lamp = 6.5
+lamp_z = 1.29
+
+a_org = 16.0
+org_z = 1.23
+
+ivory = (0.64, 0.62, 0.56)
+ivory_dark = (0.46, 0.45, 0.41)
+dark_steel = (0.11, 0.125, 0.128)
+worn_steel = (0.34, 0.36, 0.35)
+bright_steel = (0.58, 0.60, 0.59)
+rubber_black = (0.03, 0.035, 0.038)
+oxidized_yellow = (0.76, 0.46, 0.075)
+copper = (0.76, 0.31, 0.085)
+canvas_olive = (0.17, 0.20, 0.13)
+webbing_dark = (0.045, 0.05, 0.045)
+warm_amber = (1.0, 0.62, 0.20)
+warm_hot = (1.0, 0.88, 0.58)
+green_led = (0.12, 0.88, 0.38)
+screen_blue = (0.06, 0.16, 0.24)
+glass_tint = (0.68, 0.82, 0.94)
+
+def wall_x(r, a) = wall_cx + r * sin(a * pi / 180.0)
+def wall_y(r, a) = wall_cy + r * cos(a * pi / 180.0)
+def wall_pt(r, a, z) = (wall_x(r, a), wall_y(r, a), z)
+
+def arc_solid(r0, r1, a0, a1, z0, z1, n=36) = extrude2d(
+  [(wall_x(r1, a0 + (a1 - a0) * i / n), wall_y(r1, a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+  + [(wall_x(r0, a1 - (a1 - a0) * i / n), wall_y(r0, a1 - (a1 - a0) * i / n)) for i in range(n + 1)],
+  z0, z1
+)
+
+def arc_pipe(r, a0, a1, z, tube_r, n=32) = tube(
+  [wall_pt(r, a0 + (a1 - a0) * i / n, z) for i in range(n + 1)],
+  r=tube_r
+)
+
+def mount_on_wall(expr, r, a, z) = expr | rot(0, 0, -a) | move(wall_x(r, a), wall_y(r, a), z)
+
+# -----------------------------------------------------------------------------
+# 1. CURVED REAR WORKSHOP BULKHEAD WALL, RIBS & CONDUITS
+
+_port_cutter = cyl(port_r, 0.42, segs=40, axis=y)
+  | rot(0, 0, -a_port)
+  | move(wall_x(r_mid, a_port), wall_y(r_mid, a_port), port_z)
+
+bulkhead_shell = arc_solid(r_in, r_out, wall_a0, wall_a1, wall_z0, wall_z1, 48)
+  | cut(_port_cutter)
+  | unwrap(angle=45, margin=0.01)
+  | mat("workshop_bulkhead_ivory", color=ivory, metallic=0.22, roughness=0.58)
+  | group("workshop/bulkhead")
+
+# Curved dado wainscot cladding band below the porthole/monitor row
+bulkhead_lower_dado = arc_solid(r_in - 0.018, r_in + 0.008, wall_a0, wall_a1, wall_z0, 0.96, 40)
+  | unwrap(angle=45, margin=0.01)
+  | mat("workshop_bulkhead_lower_steel", color=ivory_dark, metallic=0.45, roughness=0.52)
+  | group("workshop/bulkhead")
+
+# Curved horizontal top valence beam & rear ledge trim
+bulkhead_top_valence = arc_solid(r_in - 0.055, r_in + 0.010, wall_a0, wall_a1, 1.62, wall_z1, 40)
+  | mat("workshop_rib_dark_steel", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("workshop/bulkhead/ribs")
+
+bulkhead_bench_batten = arc_solid(r_in - 0.032, r_in + 0.008, wall_a0, wall_a1, 0.78, 0.84, 40)
+  | mat("workshop_rib_dark_steel", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("workshop/bulkhead/ribs")
+
+# Explicit curved structural vertical frame ribs framing porthole, lamp bay, and tool wall
+rib_far_left = arc_solid(r_in - 0.050, r_in + 0.012, -24.5, -23.0, wall_z0, wall_z1, 4)
+  | mat("workshop_rib_dark_steel", color=dark_steel, metallic=0.80, roughness=0.36)
+  | group("workshop/bulkhead/ribs")
+rib_mid_right = arc_solid(r_in - 0.058, r_in + 0.012, 8.8, 10.2, wall_z0, wall_z1, 4)
+  | mat("workshop_rib_worn_steel", color=worn_steel, metallic=0.78, roughness=0.38)
+  | group("workshop/bulkhead/ribs")
+rib_mid_right_flange = arc_solid(r_in - 0.072, r_in - 0.052, 9.0, 10.0, wall_z0 + 0.02, wall_z1 - 0.02, 4)
+  | mat("workshop_rib_dark_steel", color=dark_steel, metallic=0.82, roughness=0.34)
+  | group("workshop/bulkhead/ribs")
+rib_far_right = arc_solid(r_in - 0.052, r_in + 0.012, 23.8, 25.4, wall_z0, wall_z1, 4)
+  | mat("workshop_rib_dark_steel", color=dark_steel, metallic=0.80, roughness=0.36)
+  | group("workshop/bulkhead/ribs")
+rib_left_mid = arc_solid(r_in - 0.044, r_in + 0.012, -5.8, -4.6, wall_z0, wall_z1, 4)
+  | mat("workshop_rib_worn_steel", color=worn_steel, metallic=0.76, roughness=0.40)
+  | group("workshop/bulkhead/ribs")
+
+# Rib fasteners along the curved structural frame ribs
+_rib_bolt = cyl(0.008, 0.012, segs=8, axis=y)
+  | mat("workshop_bolt_bright", color=bright_steel, metallic=0.90, roughness=0.26)
+bulkhead_rib_bolts = inst(_rib_bolt,
+  at=[wall_pt(r_in - 0.074, 9.5, z) for z in [0.92, 1.08, 1.24, 1.40, 1.56]]
+   + [wall_pt(r_in - 0.046, -5.2, z) for z in [0.96, 1.16, 1.36, 1.56]]
+   + [wall_pt(r_in - 0.052, -23.75, z) for z in [0.96, 1.20, 1.44]]
+   + [wall_pt(r_in - 0.054, 24.6, z) for z in [0.96, 1.20, 1.44]],
+  rot=[(0, 0, -9.5) for i in range(5)]
+    + [(0, 0, 5.2) for i in range(4)]
+    + [(0, 0, 23.75) for i in range(3)]
+    + [(0, 0, -24.6) for i in range(3)],
+  name="bulkhead_rib_bolt",
+  group="workshop/bulkhead/fasteners")
+
+# Horizontal conduit pipes running behind the bench along the curved wall
+conduit_lower = arc_pipe(r_in - 0.032, -28.0, 28.0, 0.88, 0.016, 36)
+  | mat("workshop_conduit_steel", color=worn_steel, metallic=0.84, roughness=0.34)
+  | group("workshop/bulkhead/conduits")
+conduit_mid = arc_pipe(r_in - 0.028, -28.0, 28.0, 0.94, 0.011, 36)
+  | mat("workshop_conduit_copper", color=copper, metallic=0.86, roughness=0.30)
+  | group("workshop/bulkhead/conduits")
+conduit_upper = arc_pipe(r_in - 0.034, -26.0, 26.0, 1.56, 0.015, 36)
+  | mat("workshop_conduit_steel", color=worn_steel, metallic=0.84, roughness=0.34)
+  | group("workshop/bulkhead/conduits")
+
+_clamp_proto = box(0.024, 0.044, 0.046)
+  | bevel(all, 0.003, segs=1)
+  | mat("workshop_rib_dark_steel", color=dark_steel, metallic=0.82, roughness=0.32)
+conduit_clamps = inst(_clamp_proto,
+  at=[wall_pt(r_in - 0.022, a, 0.88) for a in [-20.0, -9.0, 1.0, 13.0, 21.0]]
+   + [wall_pt(r_in - 0.022, a, 1.56) for a in [-19.0, -8.0, 3.0, 15.0]],
+  rot=[(0, 0, -a) for a in [-20.0, -9.0, 1.0, 13.0, 21.0, -19.0, -8.0, 3.0, 15.0]],
+  name="conduit_clamp",
+  group="workshop/bulkhead/conduits")
+
+# Upper bulkhead panel trim plates on left and center-right for richer depth
+trim_plate_upper_left = mount_on_wall(box(0.28, 0.018, 0.16) | bevel(all, 0.004, segs=1), r_in - 0.006, -21.0, 1.48)
+  | mat("workshop_bulkhead_lower_steel", color=ivory_dark, metallic=0.42, roughness=0.54)
+  | group("workshop/bulkhead")
+trim_plate_lamp_back = mount_on_wall(box(0.22, 0.018, 0.44) | bevel(all, 0.004, segs=1), r_in - 0.006, a_lamp, 1.28)
+  | mat("workshop_bulkhead_lower_steel", color=ivory_dark, metallic=0.44, roughness=0.52)
+  | group("workshop/bulkhead")
+
+# Overhead curved pipe elbow entering above the caged lamp (matches top-right silhouette)
+lamp_feed_riser = tube([
+  wall_pt(r_in - 0.036, a_lamp, 1.38),
+  wall_pt(r_in - 0.042, a_lamp, 1.50),
+  wall_pt(r_in - 0.036, a_lamp + 2.2, 1.56),
+  wall_pt(r_in - 0.034, a_lamp + 4.5, 1.56)
+], r=0.014)
+  | mat("workshop_conduit_copper", color=copper, metallic=0.86, roughness=0.30)
+  | group("workshop/bulkhead/conduits")
+
+# -----------------------------------------------------------------------------
+# 2. HEAVY BOLTED CIRCULAR PORTHOLE FRAME + GLAZING
+
+porthole_barrel = mount_on_wall(
+  pipe(0.246, 0.214, 0.160, segs=44) | rot(90, 0, 0),
+  r_mid - 0.012, a_port, port_z)
+  | unwrap(angle=45, margin=0.01)
+  | mat("porthole_barrel_dark", color=dark_steel, metallic=0.82, roughness=0.34)
+  | group("workshop/porthole")
+
+porthole_outer_flange = mount_on_wall(
+  pipe(0.288, 0.216, 0.042, segs=44) | bevel(all, 0.005, segs=1) | rot(90, 0, 0),
+  r_in - 0.020, a_port, port_z)
+  | unwrap(angle=45, margin=0.01)
+  | mat("porthole_flange_steel", color=worn_steel, metallic=0.78, roughness=0.38)
+  | group("workshop/porthole")
+
+porthole_bezel_lip = mount_on_wall(
+  pipe(0.264, 0.213, 0.026, segs=44) | bevel(all, 0.004, segs=1) | rot(90, 0, 0),
+  r_in - 0.040, a_port, port_z)
+  | unwrap(angle=45, margin=0.01)
+  | mat("porthole_lip_bright", color=bright_steel, metallic=0.88, roughness=0.28)
+  | group("workshop/porthole")
+
+porthole_inner_gasket = mount_on_wall(
+  pipe(0.222, 0.209, 0.036, segs=44) | rot(90, 0, 0),
+  r_in - 0.022, a_port, port_z)
+  | mat("porthole_gasket_rubber", color=rubber_black, metallic=0.04, roughness=0.80)
+  | group("workshop/porthole")
+
+# 18 radial flange hex bolts positioned cleanly around the porthole outer flange
+_port_bolt = cyl(0.011, 0.024, segs=6, axis=y)
+  | mat("workshop_bolt_bright", color=bright_steel, metallic=0.92, roughness=0.24)
+porthole_bolts = inst(_port_bolt,
+  at=[
+    (wall_x(r_in - 0.044, a_port) + 0.258 * cos(2 * pi * k / 18.0) * cos(a_port * pi / 180.0),
+     wall_y(r_in - 0.044, a_port) - 0.258 * cos(2 * pi * k / 18.0) * sin(a_port * pi / 180.0),
+     port_z + 0.258 * sin(2 * pi * k / 18.0))
+    for k in range(18)
+  ],
+  rot=[(0, 0, -a_port) for k in range(18)],
+  name="porthole_bolt",
+  group="workshop/porthole/fasteners")
+
+# 4 heavy perimeter dog clamps gripping the porthole bezel
+_dog_clamp = box(0.034, 0.032, 0.056) | bevel(all, 0.004, segs=1)
+  | mat("porthole_barrel_dark", color=dark_steel, metallic=0.84, roughness=0.32)
+porthole_dog_clamps = inst(_dog_clamp,
+  at=[
+    (wall_x(r_in - 0.048, a_port) + 0.268 * cos(deg * pi / 180.0) * cos(a_port * pi / 180.0),
+     wall_y(r_in - 0.048, a_port) - 0.268 * cos(deg * pi / 180.0) * sin(a_port * pi / 180.0),
+     port_z + 0.268 * sin(deg * pi / 180.0))
+    for deg in [45.0, 135.0, 225.0, 315.0]
+  ],
+  rot=[(0, deg - 90.0, -a_port) for deg in [45.0, 135.0, 225.0, 315.0]],
+  name="porthole_dog_clamp",
+  group="workshop/porthole")
+
+# Separate thin transparent glazing disk inside the gasket seat
+porthole_glazing_disk = mount_on_wall(
+  cyl(0.213, 0.008, segs=44, axis=y),
+  r_in - 0.010, a_port, port_z)
+  | unwrap(angle=45, margin=0.01)
+  | mat("porthole_glass_clear", color=glass_tint, metallic=0.05, roughness=0.08)
+  | group("workshop/porthole/glazing")
+
+# -----------------------------------------------------------------------------
+# 3. RECESSED WALL DIAGNOSTIC MONITOR HOUSING + SWITCHES / LEDS
+
+monitor_housing = mount_on_wall(
+  box(0.256, 0.078, 0.236) | bevel(all, 0.010, segs=2),
+  r_in - 0.032, a_mon, mon_z)
+  | unwrap(angle=45, margin=0.01)
+  | mat("monitor_housing_worn", color=worn_steel, metallic=0.68, roughness=0.44)
+  | group("workshop/monitor")
+
+# Four perimeter bezel bars enclosing the recessed screen opening (0.194 x 0.136 m)
+monitor_bezel_top = mount_on_wall(box(0.242, 0.024, 0.030) | bevel(all, 0.003, segs=1), r_in - 0.068, a_mon, mon_z + 0.094)
+  | mat("monitor_bezel_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("workshop/monitor/bezel")
+monitor_bezel_bottom = mount_on_wall(box(0.242, 0.028, 0.056) | bevel(all, 0.003, segs=1), r_in - 0.068, a_mon, mon_z - 0.082)
+  | mat("monitor_bezel_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("workshop/monitor/bezel")
+monitor_bezel_left = mount_on_wall(box(0.028, 0.024, 0.160) | bevel(all, 0.003, segs=1), r_in - 0.068, a_mon - 2.92, mon_z + 0.018)
+  | mat("monitor_bezel_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("workshop/monitor/bezel")
+monitor_bezel_right = mount_on_wall(box(0.028, 0.024, 0.160) | bevel(all, 0.003, segs=1), r_in - 0.068, a_mon + 2.92, mon_z + 0.018)
+  | mat("monitor_bezel_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("workshop/monitor/bezel")
+
+# Recessed flat screen panel with native unwrap() UVs for Unity schematic binding
+monitor_screen_panel = mount_on_wall(
+  box(0.194, 0.010, 0.136),
+  r_in - 0.060, a_mon, mon_z + 0.016)
+  | unwrap(angle=45, margin=0.01)
+  | mat("monitor_screen_emissive", color=screen_blue, metallic=0.0, roughness=0.14, emissive=(0.14, 0.42, 0.58), emissive_strength=0.90)
+  | group("workshop/monitor/screen")
+
+# Lower chin switches, rotary knobs, LED buttons, and bezel bolts
+_mon_led_amber = box(0.012, 0.010, 0.009)
+  | mat("monitor_led_amber", color=warm_amber, metallic=0.0, roughness=0.22, emissive=(1.0, 0.54, 0.10), emissive_strength=2.2)
+monitor_leds_amber = inst(_mon_led_amber,
+  at=[
+    (wall_x(r_in - 0.082, a_mon) + ox * cos(a_mon * pi / 180.0),
+     wall_y(r_in - 0.082, a_mon) - ox * sin(a_mon * pi / 180.0),
+     mon_z - 0.072)
+    for ox in [-0.082, -0.062, -0.042, 0.078]
+  ],
+  rot=[(0, 0, -a_mon) for i in range(4)],
+  name="monitor_led_amber",
+  group="workshop/monitor/controls")
+
+monitor_led_green = mount_on_wall(
+  box(0.014, 0.010, 0.009),
+  r_in - 0.082, a_mon - 0.55, mon_z - 0.072)
+  | mat("monitor_led_green", color=green_led, metallic=0.0, roughness=0.22, emissive=(0.10, 0.90, 0.36), emissive_strength=2.0)
+  | group("workshop/monitor/controls")
+
+_mon_knob = cyl(0.011, 0.018, segs=18, axis=y)
+  | mat("monitor_knob_rubber", color=rubber_black, metallic=0.14, roughness=0.62)
+monitor_knobs = inst(_mon_knob,
+  at=[
+    (wall_x(r_in - 0.084, a_mon) + ox * cos(a_mon * pi / 180.0),
+     wall_y(r_in - 0.084, a_mon) - ox * sin(a_mon * pi / 180.0),
+     mon_z - 0.088)
+    for ox in [0.022, 0.056]
+  ],
+  rot=[(0, 0, -a_mon) for i in range(2)],
+  name="monitor_knob",
+  group="workshop/monitor/controls")
+
+_mon_toggle = cyl(0.0032, 0.020, segs=10, axis=y)
+  | mat("workshop_bolt_bright", color=bright_steel, metallic=0.92, roughness=0.22)
+monitor_toggles = inst(_mon_toggle,
+  at=[
+    (wall_x(r_in - 0.084, a_mon) + ox * cos(a_mon * pi / 180.0),
+     wall_y(r_in - 0.084, a_mon) - ox * sin(a_mon * pi / 180.0),
+     mon_z - 0.094)
+    for ox in [-0.052, -0.024]
+  ],
+  rot=[(18, 0, -a_mon), (-14, 0, -a_mon)],
+  name="monitor_toggle",
+  group="workshop/monitor/controls")
+
+_mon_bolt = cyl(0.0055, 0.010, segs=6, axis=y)
+  | mat("workshop_bolt_bright", color=bright_steel, metallic=0.92, roughness=0.24)
+monitor_bolts = inst(_mon_bolt,
+  at=[
+    (wall_x(r_in - 0.080, a_mon) + ox * cos(a_mon * pi / 180.0),
+     wall_y(r_in - 0.080, a_mon) - ox * sin(a_mon * pi / 180.0),
+     mon_z + oz)
+    for (ox, oz) in [
+      (-0.108, 0.098), (0.108, 0.098), (-0.108, -0.096), (0.108, -0.096),
+      (-0.108, 0.016), (0.108, 0.016), (-0.042, 0.098), (0.042, 0.098)
+    ]
+  ],
+  rot=[(0, 0, -a_mon) for i in range(8)],
+  name="monitor_bolt",
+  group="workshop/monitor/fasteners")
+
+# Side ribbed black power conduit looping down from left flank of monitor into wall
+monitor_side_cable = tube([
+  (wall_x(r_in - 0.042, a_mon) - 0.125 * cos(a_mon * pi / 180.0),
+   wall_y(r_in - 0.042, a_mon) + 0.125 * sin(a_mon * pi / 180.0),
+   mon_z - 0.035),
+  (wall_x(r_in - 0.048, a_mon) - 0.156 * cos(a_mon * pi / 180.0),
+   wall_y(r_in - 0.048, a_mon) + 0.156 * sin(a_mon * pi / 180.0),
+   mon_z - 0.095),
+  (wall_x(r_in - 0.036, a_mon) - 0.145 * cos(a_mon * pi / 180.0),
+   wall_y(r_in - 0.036, a_mon) + 0.145 * sin(a_mon * pi / 180.0),
+   mon_z - 0.185),
+  (wall_x(r_in - 0.018, a_mon) - 0.112 * cos(a_mon * pi / 180.0),
+   wall_y(r_in - 0.018, a_mon) + 0.112 * sin(a_mon * pi / 180.0),
+   mon_z - 0.245)
+], r=0.011)
+  | mat("monitor_cable_rubber", color=rubber_black, metallic=0.06, roughness=0.76)
+  | group("workshop/monitor/cables")
+
+# -----------------------------------------------------------------------------
+# 4. CAGED WARM BULKHEAD WORK LAMP
+
+lx = wall_x(r_in - 0.092, a_lamp)
+ly = wall_y(r_in - 0.092, a_lamp)
+
+lamp_wall_plate = mount_on_wall(
+  box(0.088, 0.022, 0.106) | bevel(all, 0.005, segs=1),
+  r_in - 0.018, a_lamp, lamp_z + 0.088)
+  | mat("lamp_housing_dark", color=dark_steel, metallic=0.84, roughness=0.34)
+  | group("workshop/work_lamp")
+
+lamp_gooseneck = tube([
+  wall_pt(r_in - 0.022, a_lamp, lamp_z + 0.096),
+  wall_pt(r_in - 0.072, a_lamp, lamp_z + 0.104),
+  wall_pt(r_in - 0.092, a_lamp, lamp_z + 0.072),
+  wall_pt(r_in - 0.092, a_lamp, lamp_z + 0.048)
+], r=0.014)
+  | mat("lamp_housing_dark", color=dark_steel, metallic=0.84, roughness=0.34)
+  | group("workshop/work_lamp")
+
+lamp_top_cap = cyl(0.052, 0.036, segs=28, axis=z, at=(lx, ly, lamp_z + 0.048))
+  | bevel(all, 0.004, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("lamp_housing_dark", color=dark_steel, metallic=0.84, roughness=0.32)
+  | group("workshop/work_lamp")
+
+lamp_bulb_glass = cyl(0.037, 0.104, segs=24, axis=z, at=(lx, ly, lamp_z - 0.012))
+  | add(sphere(0.037, segs=24, rings=12, at=(lx, ly, lamp_z - 0.064)))
+  | unwrap(angle=45, margin=0.01)
+  | mat("lamp_bulb_warm_emissive", color=warm_amber, metallic=0.0, roughness=0.14, emissive=(1.0, 0.56, 0.16), emissive_strength=3.6)
+  | group("workshop/work_lamp/emitter")
+
+lamp_filament_core = cyl(0.010, 0.056, segs=14, axis=z, at=(lx, ly, lamp_z - 0.018))
+  | mat("lamp_filament_hot", color=warm_hot, metallic=0.0, roughness=0.10, emissive=(1.0, 0.88, 0.52), emissive_strength=6.0)
+  | group("workshop/work_lamp/emitter")
+
+# Physical wire cage: top flange collar + 2 guard hoops + lower cap ring + 6 curved steel rods
+lamp_cage_ring_top = torus(0.048, 0.0042, segs=28, rings=10)
+  | move(lx, ly, lamp_z + 0.024)
+  | mat("lamp_cage_steel", color=worn_steel, metallic=0.88, roughness=0.30)
+  | group("workshop/work_lamp/cage")
+lamp_cage_ring_mid = torus(0.051, 0.0038, segs=28, rings=10)
+  | move(lx, ly, lamp_z - 0.022)
+  | mat("lamp_cage_steel", color=worn_steel, metallic=0.88, roughness=0.30)
+  | group("workshop/work_lamp/cage")
+lamp_cage_ring_low = torus(0.045, 0.0038, segs=28, rings=10)
+  | move(lx, ly, lamp_z - 0.072)
+  | mat("lamp_cage_steel", color=worn_steel, metallic=0.88, roughness=0.30)
+  | group("workshop/work_lamp/cage")
+lamp_cage_bottom_hub = cyl(0.016, 0.008, segs=18, axis=z, at=(lx, ly, lamp_z - 0.114))
+  | mat("lamp_cage_steel", color=worn_steel, metallic=0.88, roughness=0.30)
+  | group("workshop/work_lamp/cage")
+
+def cage_wire(ang_deg) = tube([
+  (lx + 0.047 * cos(ang_deg * pi / 180.0), ly + 0.047 * sin(ang_deg * pi / 180.0), lamp_z + 0.036),
+  (lx + 0.051 * cos(ang_deg * pi / 180.0), ly + 0.051 * sin(ang_deg * pi / 180.0), lamp_z - 0.022),
+  (lx + 0.045 * cos(ang_deg * pi / 180.0), ly + 0.045 * sin(ang_deg * pi / 180.0), lamp_z - 0.072),
+  (lx + 0.028 * cos(ang_deg * pi / 180.0), ly + 0.028 * sin(ang_deg * pi / 180.0), lamp_z - 0.104),
+  (lx + 0.010 * cos(ang_deg * pi / 180.0), ly + 0.010 * sin(ang_deg * pi / 180.0), lamp_z - 0.114)
+], r=0.0032)
+
+lamp_wire_0 = cage_wire(0.0)   | mat("lamp_cage_steel", color=worn_steel, metallic=0.88, roughness=0.30) | group("workshop/work_lamp/cage")
+lamp_wire_1 = cage_wire(60.0)  | mat("lamp_cage_steel", color=worn_steel, metallic=0.88, roughness=0.30) | group("workshop/work_lamp/cage")
+lamp_wire_2 = cage_wire(120.0) | mat("lamp_cage_steel", color=worn_steel, metallic=0.88, roughness=0.30) | group("workshop/work_lamp/cage")
+lamp_wire_3 = cage_wire(180.0) | mat("lamp_cage_steel", color=worn_steel, metallic=0.88, roughness=0.30) | group("workshop/work_lamp/cage")
+lamp_wire_4 = cage_wire(240.0) | mat("lamp_cage_steel", color=worn_steel, metallic=0.88, roughness=0.30) | group("workshop/work_lamp/cage")
+lamp_wire_5 = cage_wire(300.0) | mat("lamp_cage_steel", color=worn_steel, metallic=0.88, roughness=0.30) | group("workshop/work_lamp/cage")
+
+# -----------------------------------------------------------------------------
+# 5. HANGING CANVAS / RAIL WALL TOOL ORGANIZER + 7 TOOLS
+
+def org_place(expr, ox, oy, oz) = expr
+  | move(ox, oy, oz)
+  | rot(0, 0, -a_org)
+  | move(wall_x(r_in - 0.036, a_org), wall_y(r_in - 0.036, a_org), org_z)
+
+organizer_rail = org_place(cyl(0.009, 0.400, segs=16, axis=x), 0.0, 0.004, 0.156)
+  | mat("organizer_rail_steel", color=bright_steel, metallic=0.88, roughness=0.28)
+  | group("workshop/tool_organizer")
+
+_rail_standoff = box(0.022, 0.044, 0.026) | bevel(all, 0.003, segs=1)
+  | mat("workshop_rib_dark_steel", color=dark_steel, metallic=0.84, roughness=0.32)
+organizer_standoffs = inst(_rail_standoff,
+  at=[
+    (wall_x(r_in - 0.020, a_org) + ox * cos(a_org * pi / 180.0),
+     wall_y(r_in - 0.020, a_org) - ox * sin(a_org * pi / 180.0),
+     org_z + 0.156)
+    for ox in [-0.175, 0.175]
+  ],
+  rot=[(0, 0, -a_org) for i in range(2)],
+  name="organizer_standoff",
+  group="workshop/tool_organizer")
+
+organizer_apron = org_place(box(0.360, 0.012, 0.270) | bevel(all, 0.004, segs=1), 0.0, 0.0, 0.004)
+  | unwrap(angle=45, margin=0.01)
+  | mat("organizer_canvas_olive", color=canvas_olive, metallic=0.0, roughness=0.90)
+  | group("workshop/tool_organizer")
+
+organizer_top_flap = org_place(box(0.364, 0.018, 0.034) | bevel(all, 0.004, segs=1), 0.0, -0.003, 0.132)
+  | unwrap(angle=45, margin=0.01)
+  | mat("organizer_canvas_olive", color=canvas_olive, metallic=0.0, roughness=0.90)
+  | group("workshop/tool_organizer")
+
+organizer_hanging_loop_l = org_place(box(0.026, 0.018, 0.034) | bevel(all, 0.003, segs=1), -0.140, 0.002, 0.150)
+  | mat("organizer_webbing_dark", color=webbing_dark, metallic=0.02, roughness=0.86)
+  | group("workshop/tool_organizer")
+organizer_hanging_loop_r = org_place(box(0.026, 0.018, 0.034) | bevel(all, 0.003, segs=1), 0.140, 0.002, 0.150)
+  | mat("organizer_webbing_dark", color=webbing_dark, metallic=0.02, roughness=0.86)
+  | group("workshop/tool_organizer")
+
+organizer_strap_main = org_place(box(0.364, 0.022, 0.032) | bevel(all, 0.003, segs=1), 0.0, -0.012, -0.006)
+  | mat("organizer_webbing_dark", color=webbing_dark, metallic=0.02, roughness=0.86)
+  | group("workshop/tool_organizer")
+
+organizer_bottom_pocket = org_place(box(0.362, 0.024, 0.068) | bevel(all, 0.003, segs=1), 0.0, -0.010, -0.098)
+  | mat("organizer_canvas_olive", color=canvas_olive, metallic=0.0, roughness=0.90)
+  | group("workshop/tool_organizer")
+
+# 7 vertical hand tools seated cleanly inside the webbing loops
+# 1) Flat wooden/ivory-handle chisel
+org_tool_chisel = org_place(
+  box(0.018, 0.014, 0.088) | bevel(all, 0.003, segs=1)
+  | add(cyl(0.004, 0.072, segs=12, axis=z, at=(0, 0, 0.074))),
+  -0.138, -0.014, 0.012)
+  | mat("tool_handle_ivory", color=ivory, metallic=0.08, roughness=0.62)
+  | group("workshop/tool_organizer/tools")
+
+# 2) Long steel screwdriver
+org_tool_driver_a_shaft = org_place(cyl(0.0038, 0.125, segs=12, axis=z), -0.092, -0.014, 0.068)
+  | mat("tool_steel_bright", color=bright_steel, metallic=0.92, roughness=0.22)
+  | group("workshop/tool_organizer/tools")
+org_tool_driver_a_grip = org_place(cyl(0.011, 0.076, segs=14, axis=z) | bevel(all, 0.002, segs=1), -0.092, -0.014, -0.020)
+  | mat("tool_steel_dark", color=dark_steel, metallic=0.72, roughness=0.40)
+  | group("workshop/tool_organizer/tools")
+
+# 3) Phillips driver
+org_tool_driver_b_shaft = org_place(cyl(0.0042, 0.118, segs=12, axis=z), -0.052, -0.014, 0.062)
+  | mat("tool_steel_bright", color=bright_steel, metallic=0.92, roughness=0.22)
+  | group("workshop/tool_organizer/tools")
+org_tool_driver_b_grip = org_place(cyl(0.012, 0.080, segs=14, axis=z) | bevel(all, 0.002, segs=1), -0.052, -0.014, -0.022)
+  | mat("tool_steel_worn", color=worn_steel, metallic=0.78, roughness=0.36)
+  | group("workshop/tool_organizer/tools")
+
+# 4) Fine awl / precision probe
+org_tool_probe = org_place(
+  cyl(0.0026, 0.132, segs=10, axis=z, at=(0, 0, 0.050))
+  | add(cyl(0.0075, 0.058, segs=12, axis=z, at=(0, 0, -0.028))),
+  -0.018, -0.014, 0.006)
+  | mat("tool_steel_bright", color=bright_steel, metallic=0.90, roughness=0.25)
+  | group("workshop/tool_organizer/tools")
+
+# 5) Yellow-handled needle-nose pliers (hero silhouette on right tool wall)
+org_pliers_handle_l = org_place(box(0.013, 0.010, 0.092) | bevel(all, 0.003, segs=1) | rot(0, -10, 0), 0.024, -0.016, -0.036)
+  | mat("tool_yellow_grip", color=oxidized_yellow, metallic=0.04, roughness=0.66)
+  | group("workshop/tool_organizer/tools")
+org_pliers_handle_r = org_place(box(0.013, 0.010, 0.092) | bevel(all, 0.003, segs=1) | rot(0, 10, 0), 0.056, -0.016, -0.036)
+  | mat("tool_yellow_grip", color=oxidized_yellow, metallic=0.04, roughness=0.66)
+  | group("workshop/tool_organizer/tools")
+org_pliers_head = org_place(
+  cyl(0.015, 0.012, segs=18, axis=y, at=(0, 0, 0.018))
+  | add(box(0.012, 0.010, 0.072, at=(-0.005, 0, 0.058)) | rot(0, -6, 0))
+  | add(box(0.012, 0.010, 0.072, at=(0.005, 0, 0.058)) | rot(0, 6, 0)),
+  0.040, -0.016, 0.002)
+  | mat("tool_steel_bright", color=bright_steel, metallic=0.94, roughness=0.20)
+  | group("workshop/tool_organizer/tools")
+
+# 6) Large steel adjustable crescent wrench
+org_wrench = org_place(
+  box(0.026, 0.008, 0.168) | bevel(all, 0.002, segs=1)
+  | add(
+    cyl(0.031, 0.011, segs=22, axis=y, at=(0, 0, 0.094))
+    | cut(box(0.022, 0.026, 0.038, at=(0.006, 0, 0.114)))
+  )
+  | add(cyl(0.011, 0.014, segs=14, axis=x, at=(0.010, 0, 0.074))),
+  0.106, -0.016, 0.010)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tool_steel_bright", color=bright_steel, metallic=0.94, roughness=0.20)
+  | group("workshop/tool_organizer/tools")
+
+# 7) Cylindrical oil / pressure gauge tube
+org_tool_tube_body = org_place(cyl(0.014, 0.140, segs=18, axis=z), 0.156, -0.016, 0.008)
+  | mat("tool_glass_tube", color=(0.56, 0.62, 0.64), metallic=0.20, roughness=0.22)
+  | group("workshop/tool_organizer/tools")
+org_tool_tube_cap = org_place(cyl(0.016, 0.022, segs=18, axis=z), 0.156, -0.016, 0.082)
+  | mat("tool_steel_dark", color=dark_steel, metallic=0.84, roughness=0.34)
+  | group("workshop/tool_organizer/tools")
+
+# -----------------------------------------------------------------------------
+# 6. TALL BRUSHED-STEEL CANISTER ON LEFT (seated on benchtop Z = 0.785 m)
+
+can_x = -0.575
+can_y = -0.040
+
+canister_body = cyl(0.048, 0.214, segs=36, axis=z, at=(can_x, can_y, bench_z + 0.107))
+  | unwrap(angle=45, margin=0.01)
+  | mat("canister_steel_brushed", color=bright_steel, metallic=0.90, roughness=0.26)
+  | group("workshop/left_canister")
+
+canister_base_rim = pipe(0.051, 0.045, 0.012, segs=36)
+  | move(can_x, can_y, bench_z + 0.006)
+  | mat("canister_rim_worn", color=worn_steel, metallic=0.88, roughness=0.30)
+  | group("workshop/left_canister")
+
+canister_waist_band = pipe(0.050, 0.046, 0.008, segs=36)
+  | move(can_x, can_y, bench_z + 0.064)
+  | mat("canister_rim_worn", color=worn_steel, metallic=0.88, roughness=0.30)
+  | group("workshop/left_canister")
+
+canister_shoulder = cone(0.048, 0.024, 0.026, segs=36)
+  | move(can_x, can_y, bench_z + 0.227)
+  | mat("canister_steel_brushed", color=bright_steel, metallic=0.90, roughness=0.26)
+  | group("workshop/left_canister")
+
+canister_neck = cyl(0.018, 0.036, segs=24, axis=z, at=(can_x, can_y, bench_z + 0.254))
+  | mat("canister_rim_worn", color=worn_steel, metallic=0.86, roughness=0.30)
+  | group("workshop/left_canister")
+
+canister_valve_wheel = cyl(0.026, 0.014, segs=18, axis=z, at=(can_x, can_y, bench_z + 0.278))
+  | bevel(all, 0.002, segs=1)
+  | mat("workshop_rib_dark_steel", color=dark_steel, metallic=0.86, roughness=0.32)
+  | group("workshop/left_canister")
+
+# -----------------------------------------------------------------------------
+# 7. YELLOW RUGGED TOOL CASE ON RIGHT (seated on benchtop Z = 0.785 m)
+
+case_x = 0.545
+case_y = 0.110
+case_yaw = 18.0
+
+def case_place(expr, ox, oy, oz) = expr
+  | move(ox, oy, oz)
+  | rot(0, 0, case_yaw)
+  | move(case_x, case_y, bench_z)
+
+case_base = case_place(box(0.220, 0.145, 0.088) | bevel(all, 0.009, segs=2), 0.0, 0.0, 0.044)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tool_case_yellow", color=oxidized_yellow, metallic=0.08, roughness=0.56)
+  | group("workshop/yellow_tool_case")
+
+case_lid = case_place(box(0.224, 0.149, 0.040) | bevel(all, 0.009, segs=2), 0.0, 0.0, 0.106)
+  | unwrap(angle=45, margin=0.01)
+  | mat("tool_case_yellow", color=oxidized_yellow, metallic=0.08, roughness=0.56)
+  | group("workshop/yellow_tool_case")
+
+case_latch_left = case_place(box(0.026, 0.014, 0.036) | bevel(all, 0.002, segs=1), -0.062, -0.074, 0.084)
+  | mat("workshop_rib_dark_steel", color=dark_steel, metallic=0.82, roughness=0.36)
+  | group("workshop/yellow_tool_case")
+
+case_latch_right = case_place(box(0.026, 0.014, 0.036) | bevel(all, 0.002, segs=1), 0.062, -0.074, 0.084)
+  | mat("workshop_rib_dark_steel", color=dark_steel, metallic=0.82, roughness=0.36)
+  | group("workshop/yellow_tool_case")
+
+case_handle = case_place(
+  tube([(-0.042, -0.068, 0.122), (-0.042, -0.074, 0.138), (0.042, -0.074, 0.138), (0.042, -0.068, 0.122)], r=0.007),
+  0.0, 0.0, 0.0)
+  | mat("monitor_cable_rubber", color=rubber_black, metallic=0.04, roughness=0.78)
+  | group("workshop/yellow_tool_case")
+
+case_lid_rib_a = case_place(box(0.180, 0.014, 0.008) | bevel(all, 0.002, segs=1), 0.0, -0.026, 0.126)
+  | mat("tool_case_yellow", color=oxidized_yellow, metallic=0.08, roughness=0.56)
+  | group("workshop/yellow_tool_case")
+case_lid_rib_b = case_place(box(0.180, 0.014, 0.008) | bevel(all, 0.002, segs=1), 0.0, 0.026, 0.126)
+  | mat("tool_case_yellow", color=oxidized_yellow, metallic=0.08, roughness=0.56)
+  | group("workshop/yellow_tool_case")
+
+# Compact dark-steel cylindrical barrel tool resting on bench near the right rear wall
+bench_barrel_tool = cyl(0.017, 0.118, segs=20, axis=x)
+  | rot(0, 0, -14.0)
+  | move(0.380, 0.165, bench_z + 0.017)
+  | bevel(all, 0.002, segs=1)
+  | mat("tool_steel_dark", color=dark_steel, metallic=0.84, roughness=0.34)
+  | group("workshop/yellow_tool_case")

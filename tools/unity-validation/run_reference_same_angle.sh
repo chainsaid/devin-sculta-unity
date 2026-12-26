@@ -10,18 +10,15 @@ UNITY="${UNITY_EDITOR:-/Applications/Unity/Hub/Editor/6000.6.0f1/Unity.app/Conte
 EVA_REV=09c8e545bb031ec068369f78db53167bef3a6134
 
 scene="${1:-}"
-case "$scene" in
-  02) word=Two
-      meshes=(gf731_hull_shoulder_module eva_gloved_hand_grip_right) ;;
-  03) word=Three
-      meshes=(crew_airlock_vestibule_bay crew_locker_bank crew_viewport_bay_frame crew_zero_g_props_kit eva_gloved_hand_open_right) ;;
-  04) word=Four
-      meshes=(avionics_bay_bulkhead machinery_shaft_spool_deck machinery_shaft_abyss_ring
-              machinery_shaft_service_wall scene04_floating_hardware) ;;
-  06) word=Six
-      meshes=(cryo_archive_pod cryo_archive_bay cryo_archive_endwall tactical_flashlight cryo_umbilical_plugs) ;;
-  *) echo "Usage: $0 {02|03|04|06}" >&2; exit 2 ;;
-esac
+scene_env="$TOOLS/scenes/scene_${scene}.env"
+if [[ -z "$scene" || ! "$scene" =~ ^[0-9]{2}$ || ! -f "$scene_env" ]]; then
+  echo "Usage: $0 {scene-number} (available: $(ls "$TOOLS/scenes"/scene_*.env | sed -E 's/.*scene_([0-9]{2})\.env/\1/' | paste -sd'|' -))" >&2
+  exit 2
+fi
+# shellcheck source=/dev/null
+source "$scene_env"
+word="$WORD"
+meshes=("${MESHES[@]}")
 if [[ ! -x "$UNITY" ]]; then
   echo "Unity editor not found/executable: $UNITY" >&2
   exit 1
@@ -75,5 +72,17 @@ if [[ "$scene" == 02 ]]; then
 elif [[ "$scene" == 04 ]]; then
   echo "Cartridge detail: $VALIDATION_ROOT/screenshots/reference04_detail_cartridge.png"
   echo "Overview screenshot: $VALIDATION_ROOT/screenshots/reference04_overview.png"
+elif [[ "$scene" == 05 ]]; then
+  echo "Datapad/hand diagnostic: $VALIDATION_ROOT/screenshots/reference05_diag_datapad_hand.png"
+  echo "Viaduct/vault diagnostic: $VALIDATION_ROOT/screenshots/reference05_diag_viaduct_vault.png"
+  echo "Walkway/bicycle diagnostic: $VALIDATION_ROOT/screenshots/reference05_diag_walkway_bicycle.png"
+elif [[ "$scene" == 07 ]]; then
+  echo "Winch/hand diagnostic: $VALIDATION_ROOT/screenshots/reference07_diag_winch_hand.png"
+  echo "Breach rim diagnostic: $VALIDATION_ROOT/screenshots/reference07_diag_breach_rim.png"
+  echo "Drone/cargo diagnostic: $VALIDATION_ROOT/screenshots/reference07_diag_drone_cargo.png"
+elif [[ "$scene" == 08 ]]; then
+  echo "Bay/module diagnostic: $VALIDATION_ROOT/screenshots/reference08_diag_bay_module.png"
+  echo "Porthole/bench diagnostic: $VALIDATION_ROOT/screenshots/reference08_diag_porthole_bench.png"
+  echo "Parts/tools diagnostic: $VALIDATION_ROOT/screenshots/reference08_diag_parts_tools.png"
 fi
 exit "$result"

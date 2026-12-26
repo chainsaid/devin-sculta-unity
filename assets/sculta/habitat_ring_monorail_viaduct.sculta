@@ -1,0 +1,345 @@
+# Deep Orbit — Scene 05 Habitat Ring Monorail Viaduct, Twin-Car Train & Glazed Arch Vault
+# Meters, Z-up. Repeatable 8.0 m viaduct/vault span along Y = 0.0 .. 8.0 m.
+# Cleanly separated groups:
+#   viaduct/piers             - sculpted brutalist concrete T-pier centered at X=+5.20, Y=4.00
+#   viaduct/guideway          - elevated concrete box girder, rails, maintenance decks & handrail
+#   viaduct/underlights       - warm amber recessed under-track luminaire bars
+#   viaduct/train             - weathered twin-car monorail train with ochre accent stripe
+#   viaduct/vault_rib         - massive curving glazed steel habitat-ring arch ribs & purlins
+#   viaduct/vault_truss_spoke - toggleable diagonal overhead hub/spoke truss across vault
+# Preview/identification materials only; final lookdev & organic overgrowth applied in Unity.
+
+units("m")
+
+span_len = 8.0
+vx = 5.20
+
+# Vault geometry centered laterally at (vx_arch, vz_arch)
+ax = 2.80
+az = 3.20
+r_in = 14.50
+r_out = 15.22
+
+# Preview material palette
+col_conc_pier   = (0.58, 0.56, 0.51)
+col_conc_girder = (0.55, 0.53, 0.48)
+col_rail_steel  = (0.34, 0.35, 0.36)
+col_handrail    = (0.20, 0.21, 0.22)
+col_underlight  = (1.00, 0.62, 0.16)
+col_train_ivory = (0.68, 0.66, 0.60)
+col_train_ochre = (0.68, 0.40, 0.09)
+col_train_dark  = (0.14, 0.15, 0.16)
+col_train_glass = (0.09, 0.13, 0.16)
+col_vault_steel = (0.38, 0.37, 0.34)
+col_vault_dark  = (0.24, 0.25, 0.24)
+col_vault_glass = (0.86, 0.90, 0.88)
+
+# Annular-sector solid in XZ plane extruded along Y_s via rot(90, 0, 0).
+# Angle 0 deg = +X (right foot), 90 deg = +Z (overhead crown), 180 deg = -X (left foot).
+def arch_band(r0, r1, a0, a1, y_center, depth_y, segs=36) = extrude2d(
+  [(ax + r1 * cos((a0 + (a1 - a0) * i / segs) * pi / 180.0),
+    az + r1 * sin((a0 + (a1 - a0) * i / segs) * pi / 180.0)) for i in range(segs + 1)]
+  + [(ax + r0 * cos((a1 - (a1 - a0) * i / segs) * pi / 180.0),
+      az + r0 * sin((a1 - (a1 - a0) * i / segs) * pi / 180.0)) for i in range(segs + 1)],
+  -depth_y * 0.5, depth_y * 0.5)
+  | rot(90, 0, 0)
+  | move(0, y_center, 0)
+
+def arch_pt(r, ang_deg, y) = (ax + r * cos(ang_deg * pi / 180.0), y, az + r * sin(ang_deg * pi / 180.0))
+
+# -----------------------------------------------------------------------------
+# 1. SCULPTED BRUTALIST CONCRETE T-PIER (X = +5.20, Y = 4.00)
+
+pier_footing = box(2.38, 1.38, 0.52, at=(vx, 4.00, 0.08))
+  | bevel(all, 0.045, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("viaduct_pier_concrete", color=col_conc_pier, metallic=0.0, roughness=0.88)
+  | group("viaduct/piers")
+
+# Concave-flared sculptural concrete column profile extruded along Y
+_pier_profile = [
+  (-1.02, 0.28), (-0.82, 0.65), (-0.64, 1.25), (-0.54, 1.95),
+  (-0.56, 2.55), (-0.72, 3.05), (-1.18, 3.55), (-1.28, 3.96),
+  ( 1.28, 3.96), ( 1.18, 3.55), ( 0.72, 3.05), ( 0.56, 2.55),
+  ( 0.54, 1.95), ( 0.64, 1.25), ( 0.82, 0.65), ( 1.02, 0.28)
+]
+pier_column = extrude2d(_pier_profile, -0.52, 0.52)
+  | rot(90, 0, 0)
+  | move(vx, 4.00, 0.0)
+  | bevel(all, 0.025, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("viaduct_pier_concrete", color=col_conc_pier, metallic=0.0, roughness=0.86)
+  | group("viaduct/piers")
+
+# Side recessed bearing ribs on hammerhead capital
+_pier_rib_proto = box(0.24, 1.16, 0.58)
+  | bevel(all, 0.02, segs=1)
+  | mat("viaduct_pier_concrete", color=col_conc_girder, metallic=0.0, roughness=0.88)
+pier_ribs = inst(_pier_rib_proto,
+  at=[(vx - 0.92, 4.00, 3.66), (vx + 0.92, 4.00, 3.66)],
+  name="pier_bearing_rib", group="viaduct/piers")
+
+pier_cap_beam = box(2.68, 1.26, 0.24, at=(vx, 4.00, 3.94))
+  | bevel(all, 0.024, segs=1)
+  | mat("viaduct_pier_concrete", color=col_conc_girder, metallic=0.0, roughness=0.86)
+  | group("viaduct/piers")
+
+# -----------------------------------------------------------------------------
+# 2. ELEVATED CONCRETE MONORAIL GUIDEWAY DECK, RAILS & HANDRAIL (Y = 0..8 m)
+
+guideway_girder = box(1.56, span_len, 0.56, at=(vx, span_len * 0.5, 4.24))
+  | bevel(all, 0.028, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("viaduct_girder_concrete", color=col_conc_girder, metallic=0.0, roughness=0.86)
+  | group("viaduct/guideway")
+
+guideway_deck = box(2.62, span_len, 0.22, at=(vx, span_len * 0.5, 4.52))
+  | bevel(all, 0.018, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("viaduct_girder_concrete", color=col_conc_pier, metallic=0.0, roughness=0.84)
+  | group("viaduct/guideway")
+
+guideway_spine = box(0.92, span_len, 0.14, at=(vx, span_len * 0.5, 4.66))
+  | bevel(all, 0.012, segs=1)
+  | mat("viaduct_girder_concrete", color=col_conc_girder, metallic=0.0, roughness=0.88)
+  | group("viaduct/guideway")
+
+_rail_proto = box(0.085, span_len, 0.085)
+  | mat("viaduct_rail_steel", color=col_rail_steel, metallic=0.86, roughness=0.36)
+guideway_rails = inst(_rail_proto,
+  at=[(vx - 0.68, span_len * 0.5, 4.65), (vx + 0.68, span_len * 0.5, 4.65)],
+  name="guideway_rail", group="viaduct/guideway")
+
+_clip_proto = box(0.16, 0.10, 0.05)
+  | mat("viaduct_handrail_steel", color=col_handrail, metallic=0.80, roughness=0.44)
+guideway_clips = inst(_clip_proto,
+  at=[(vx - 0.68, 0.5 + 1.0 * i, 4.63) for i in range(8)]
+    + [(vx + 0.68, 0.5 + 1.0 * i, 4.63) for i in range(8)],
+  name="rail_clip", group="viaduct/guideway")
+
+# Walkway-facing inner safety curb & railing stanchions
+guideway_curb_inner = box(0.14, span_len, 0.18, at=(vx - 1.24, span_len * 0.5, 4.68))
+  | bevel(all, 0.012, segs=1)
+  | mat("viaduct_girder_concrete", color=col_conc_girder, metallic=0.0, roughness=0.86)
+  | group("viaduct/guideway")
+
+_stanchion_proto = cyl(0.024, 0.88, segs=10, axis=z)
+  | mat("viaduct_handrail_steel", color=col_handrail, metallic=0.80, roughness=0.42)
+guideway_stanchions = inst(_stanchion_proto,
+  at=[(vx - 1.26, 0.6 + 1.7 * i, 5.14) for i in range(5)],
+  name="guideway_stanchion", group="viaduct/guideway")
+
+guideway_rail_top = cyl(0.044, span_len, segs=10, axis=y, at=(vx - 1.26, span_len * 0.5, 5.56))
+  | mat("viaduct_handrail_steel", color=col_handrail, metallic=0.82, roughness=0.40)
+  | group("viaduct/guideway")
+
+guideway_rail_mid = cyl(0.044, span_len, segs=10, axis=y, at=(vx - 1.26, span_len * 0.5, 5.18))
+  | mat("viaduct_handrail_steel", color=col_handrail, metallic=0.82, roughness=0.40)
+  | group("viaduct/guideway")
+
+# Warm amber recessed under-track strip lights facing walkway (-X / downward)
+_underlight_housing = box(0.18, 1.32, 0.10)
+  | bevel(all, 0.010, segs=1)
+  | mat("viaduct_handrail_steel", color=col_handrail, metallic=0.72, roughness=0.46)
+guideway_underlight_housings = inst(_underlight_housing,
+  at=[(vx - 0.96, 1.4, 4.38), (vx - 0.96, 4.0, 4.38), (vx - 0.96, 6.6, 4.38)],
+  name="underlight_housing", group="viaduct/underlights")
+
+_underlight_lens = box(0.14, 1.18, 0.065)
+  | mat("viaduct_underlight_warm", color=col_underlight, metallic=0.0, roughness=0.20, emissive=(1.0, 0.58, 0.14), emissive_strength=3.4)
+guideway_underlight_lenses = inst(_underlight_lens,
+  at=[(vx - 0.98, 1.4, 4.35), (vx - 0.98, 4.0, 4.35), (vx - 0.98, 6.6, 4.35)],
+  name="underlight_lens", group="viaduct/underlights")
+
+# -----------------------------------------------------------------------------
+# 3. WEATHERED TWIN-CAR MONORAIL TRAIN (toggleable in Unity per span)
+
+# Rounded cross-section car body (width 2.52 m, height 2.34 m above skirt)
+def car_section(w, h) = [
+  (-w * 0.44, 0.00), (-w * 0.50, 0.22), (-w * 0.50, h * 0.72),
+  (-w * 0.44, h * 0.90), (-w * 0.30, h), (w * 0.30, h),
+  ( w * 0.44, h * 0.90), ( w * 0.50, h * 0.72), ( w * 0.50, 0.22), (w * 0.44, 0.00)
+]
+
+train_car1_body = extrude2d(car_section(2.48, 2.24), -3.20, 3.20)
+  | rot(90, 0, 0)
+  | move(vx, 3.80, 4.86)
+  | bevel(all, 0.06, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("train_body_ivory", color=col_train_ivory, metallic=0.20, roughness=0.58)
+  | group("viaduct/train")
+
+# Sculpted slightly tapered front nose cab facing -Y (toward camera)
+train_car1_nose = loft([
+  (0.00, car_section(2.46, 2.20)),
+  (0.55, car_section(2.36, 2.08)),
+  (0.95, car_section(2.12, 1.80))
+])
+  | rot(90, 0, 0)
+  | move(vx, 0.62, 4.88)
+  | smooth(angle=42)
+  | unwrap(angle=45, margin=0.01)
+  | mat("train_body_ivory", color=col_train_ivory, metallic=0.20, roughness=0.56)
+  | group("viaduct/train")
+
+# Prominent oxidized ochre waist stripe wrapping both cars and front nose
+train_car1_stripe_l = box(0.06, 6.46, 0.34, at=(vx - 1.24, 3.80, 5.56))
+  | unwrap(angle=45, margin=0.01)
+  | mat("train_stripe_ochre", color=col_train_ochre, metallic=0.14, roughness=0.62)
+  | group("viaduct/train")
+train_car1_stripe_r = box(0.06, 6.46, 0.34, at=(vx + 1.24, 3.80, 5.56))
+  | mat("train_stripe_ochre", color=col_train_ochre, metallic=0.14, roughness=0.62)
+  | group("viaduct/train")
+train_nose_stripe = box(2.32, 0.42, 0.34, at=(vx, -0.02, 5.56))
+  | bevel(all, 0.04, segs=1)
+  | mat("train_stripe_ochre", color=col_train_ochre, metallic=0.14, roughness=0.62)
+  | group("viaduct/train")
+
+# Front cab wrap-around dark windshield, headlights & rubber bumper
+train_windshield = box(1.94, 0.24, 0.72, at=(vx, -0.18, 6.18))
+  | bevel(all, 0.04, segs=1)
+  | mat("train_window_glass", color=col_train_glass, metallic=0.22, roughness=0.10)
+  | group("viaduct/train")
+
+_headlight = cyl(0.11, 0.14, segs=14, axis=y)
+  | mat("viaduct_underlight_warm", color=col_underlight, metallic=0.0, roughness=0.18, emissive=(1.0, 0.78, 0.42), emissive_strength=2.2)
+train_headlights = inst(_headlight,
+  at=[(vx - 0.72, -0.32, 5.26), (vx + 0.72, -0.32, 5.26)],
+  name="train_headlight", group="viaduct/train")
+
+train_bumper = box(2.22, 0.28, 0.24, at=(vx, -0.26, 4.96))
+  | bevel(all, 0.04, segs=1)
+  | mat("train_pillar_dark", color=col_train_dark, metallic=0.15, roughness=0.78)
+  | group("viaduct/train")
+
+# Lower bogie skirts straddling the guideway cleanly
+_skirt_proto = box(0.24, 5.80, 0.44)
+  | bevel(all, 0.025, segs=1)
+  | mat("train_pillar_dark", color=col_train_dark, metallic=0.45, roughness=0.62)
+train_skirts_c1 = inst(_skirt_proto,
+  at=[(vx - 1.10, 3.80, 4.78), (vx + 1.10, 3.80, 4.78)],
+  name="train_skirt_c1", group="viaduct/train")
+
+# Side recessed passenger windows + vertical dark pillars on Car 1
+_win_side_proto = box(0.055, 1.02, 0.74)
+  | bevel(all, 0.012, segs=1)
+  | mat("train_window_glass", color=col_train_glass, metallic=0.18, roughness=0.12)
+train_car1_windows = inst(_win_side_proto,
+  at=[(vx - 1.24, 1.45 + 1.56 * i, 6.26) for i in range(4)]
+    + [(vx + 1.24, 1.45 + 1.56 * i, 6.26) for i in range(4)],
+  name="car1_window", group="viaduct/train")
+
+_door_frame_proto = box(0.07, 1.10, 1.62)
+  | bevel(all, 0.015, segs=1)
+  | mat("train_pillar_dark", color=col_train_dark, metallic=0.42, roughness=0.56)
+train_car1_doors = inst(_door_frame_proto,
+  at=[(vx - 1.235, 3.00, 5.92), (vx + 1.235, 3.00, 5.92)],
+  name="car1_door", group="viaduct/train")
+
+# Flexible ribbed gangway bellows connecting Car 1 to Car 2
+_bellows_rib = extrude2d(car_section(2.14, 1.98), -0.07, 0.07)
+  | rot(90, 0, 0)
+  | mat("train_pillar_dark", color=col_train_dark, metallic=0.05, roughness=0.84)
+train_gangway = inst(_bellows_rib,
+  at=[(vx, 7.06 + 0.16 * i, 4.98) for i in range(4)],
+  name="train_bellows", group="viaduct/train")
+
+# Trailing Car 2
+train_car2_body = extrude2d(car_section(2.48, 2.24), -3.20, 3.20)
+  | rot(90, 0, 0)
+  | move(vx, 10.74, 4.86)
+  | bevel(all, 0.06, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("train_body_ivory", color=col_train_ivory, metallic=0.20, roughness=0.58)
+  | group("viaduct/train")
+
+train_car2_stripe_l = box(0.06, 6.42, 0.34, at=(vx - 1.24, 10.74, 5.56))
+  | mat("train_stripe_ochre", color=col_train_ochre, metallic=0.14, roughness=0.62)
+  | group("viaduct/train")
+train_car2_stripe_r = box(0.06, 6.42, 0.34, at=(vx + 1.24, 10.74, 5.56))
+  | mat("train_stripe_ochre", color=col_train_ochre, metallic=0.14, roughness=0.62)
+  | group("viaduct/train")
+
+train_car2_windows = inst(_win_side_proto,
+  at=[(vx - 1.24, 8.39 + 1.56 * i, 6.26) for i in range(4)]
+    + [(vx + 1.24, 8.39 + 1.56 * i, 6.26) for i in range(4)],
+  name="car2_window", group="viaduct/train")
+
+train_skirts_c2 = inst(_skirt_proto,
+  at=[(vx - 1.10, 10.74, 4.78), (vx + 1.10, 10.74, 4.78)],
+  name="train_skirt_c2", group="viaduct/train")
+
+# Roof HVAC pods across both cars
+_hvac_proto = box(1.38, 1.85, 0.24)
+  | bevel(all, 0.03, segs=1)
+  | mat("viaduct_pier_concrete", color=col_conc_girder, metallic=0.35, roughness=0.64)
+train_hvac_pods = inst(_hvac_proto,
+  at=[(vx, 2.8, 7.16), (vx, 5.4, 7.16), (vx, 9.6, 7.16), (vx, 12.2, 7.16)],
+  name="train_hvac", group="viaduct/train")
+
+# -----------------------------------------------------------------------------
+# 4. MASSIVE CURVING GLAZED STEEL HABITAT-RING ARCH RIBS & SKYLIGHT GRID
+
+# Primary deep steel arch ribs (every 4.0 m along Y)
+vault_primary_rib_a = arch_band(r_in, r_out, -18, 198, 0.42, 0.42, segs=40)
+  | unwrap(angle=45, margin=0.01)
+  | mat("vault_steel_rib", color=col_vault_steel, metallic=0.68, roughness=0.52)
+  | group("viaduct/vault_rib")
+
+vault_primary_rib_b = arch_band(r_in, r_out, -18, 198, 4.42, 0.42, segs=40)
+  | unwrap(angle=45, margin=0.01)
+  | mat("vault_steel_rib", color=col_vault_steel, metallic=0.68, roughness=0.52)
+  | group("viaduct/vault_rib")
+
+# Inner/outer wide flange chords on primary ribs for authentic I-girder silhouette
+vault_flange_in_a = arch_band(r_in - 0.24, r_in + 0.08, -18, 198, 0.42, 0.78, segs=40)
+  | mat("vault_steel_dark", color=col_vault_dark, metallic=0.72, roughness=0.48)
+  | group("viaduct/vault_rib")
+vault_flange_in_b = arch_band(r_in - 0.24, r_in + 0.08, -18, 198, 4.42, 0.78, segs=40)
+  | mat("vault_steel_dark", color=col_vault_dark, metallic=0.72, roughness=0.48)
+  | group("viaduct/vault_rib")
+
+# Secondary intermediate mullion ribs at Y = 2.42 and Y = 6.42
+vault_mid_rib_a = arch_band(r_in + 0.08, r_out + 0.08, -18, 198, 2.42, 0.34, segs=36)
+  | mat("vault_steel_dark", color=col_vault_dark, metallic=0.66, roughness=0.52)
+  | group("viaduct/vault_rib")
+vault_mid_rib_b = arch_band(r_in + 0.08, r_out + 0.08, -18, 198, 6.42, 0.34, segs=36)
+  | mat("vault_steel_dark", color=col_vault_dark, metallic=0.66, roughness=0.52)
+  | group("viaduct/vault_rib")
+
+# 17 longitudinal purlin stringers spanning Y = 0..8 m to build the skylight grid
+_purlin_angles = [-12 + 12.75 * i for i in range(17)]
+_purlin_proto = box(0.24, span_len + 0.06, 0.34)
+  | mat("vault_steel_dark", color=col_vault_dark, metallic=0.68, roughness=0.50)
+vault_purlins = inst(_purlin_proto,
+  at=[arch_pt(r_in + 0.56, a, span_len * 0.5) for a in _purlin_angles],
+  rot=[(0, a - 90, 0) for a in _purlin_angles],
+  name="vault_purlin", group="viaduct/vault_rib")
+
+# Translucent skylight glazing shell segmented outside the purlins (shadow-casting disabled in Unity)
+vault_glazing_panel = arch_band(r_out - 0.14, r_out + 0.12, -18, 198, span_len * 0.5, span_len, segs=36)
+  | mat("vault_glazing_panel", color=col_vault_glass, metallic=0.04, roughness=0.14, alpha=0.20)
+  | group("viaduct/vault_rib")
+
+# Toggleable overhead diagonal hub/spoke truss (enabled on distant spans 7 & 10)
+spoke_hub = cyl(1.25, 0.85, segs=20, axis=y, at=(ax + 1.5, 4.0, az + 11.4))
+  | mat("vault_steel_rib", color=col_vault_steel, metallic=0.66, roughness=0.50)
+  | group("viaduct/vault_truss_spoke")
+
+spoke_hub_ring = pipe(1.75, 1.32, 0.42, segs=24)
+  | rot(90, 0, 0)
+  | move(ax + 1.5, 4.0, az + 11.4)
+  | mat("vault_steel_dark", color=col_vault_dark, metallic=0.72, roughness=0.46)
+  | group("viaduct/vault_truss_spoke")
+
+spoke_beam_upper = tube([(ax + 1.5, 4.0, az + 11.4), arch_pt(r_in + 0.30, 128, 4.0)], r=0.26, segs=12)
+  | mat("vault_steel_rib", color=col_vault_steel, metallic=0.68, roughness=0.48)
+  | group("viaduct/vault_truss_spoke")
+
+spoke_beam_lower = tube([(ax + 1.5, 4.0, az + 11.4), arch_pt(r_in + 0.30, 38, 4.0)], r=0.26, segs=12)
+  | mat("vault_steel_rib", color=col_vault_steel, metallic=0.68, roughness=0.48)
+  | group("viaduct/vault_truss_spoke")
+
+spoke_beam_diag = tube([(ax + 1.5, 4.0, az + 11.4), arch_pt(r_in + 0.30, 96, 4.0)], r=0.20, segs=10)
+  | mat("vault_steel_dark", color=col_vault_dark, metallic=0.68, roughness=0.50)
+  | group("viaduct/vault_truss_spoke")

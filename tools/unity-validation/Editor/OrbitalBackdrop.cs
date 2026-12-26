@@ -179,6 +179,179 @@ namespace DeepOrbitValidation
             return earth;
         }
 
+        internal static GameObject CreateNightEarthWithAurora(
+            GameObject root,
+            string name,
+            Vector3 position,
+            Quaternion rotation,
+            float diameter,
+            Vector3 sunLimbWorldDir,
+            float auroraIntensity = 1.0f,
+            int layer = 0)
+        {
+            Mesh sphereMesh = ValidationProceduralAgingUtility.CreateHighResSphereMesh(
+                name + " night sphere mesh", 160, 80, 0.5f);
+
+            var earth = new GameObject(name);
+            earth.transform.SetParent(root.transform, false);
+            earth.transform.position = position;
+            earth.transform.rotation = rotation;
+            earth.transform.localScale = Vector3.one * diameter;
+            earth.layer = layer;
+            earth.AddComponent<MeshFilter>().sharedMesh = sphereMesh;
+            var earthRenderer = earth.AddComponent<MeshRenderer>();
+            earthRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            earthRenderer.receiveShadows = false;
+
+            Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (unlit == null)
+                unlit = Shader.Find("Unlit/Texture");
+            var earthMaterial = new Material(unlit) { name = name + " night material" };
+            Texture2D nightTex = ValidationMaterials.CreateNightCityLightsTexture(2048, 1024, 7091);
+            if (earthMaterial.HasProperty("_BaseColor"))
+                earthMaterial.SetColor("_BaseColor", Color.white);
+            if (earthMaterial.HasProperty("_BaseMap"))
+                earthMaterial.SetTexture("_BaseMap", nightTex);
+            if (earthMaterial.HasProperty("_MainTex"))
+                earthMaterial.SetTexture("_MainTex", nightTex);
+            earthRenderer.sharedMaterial = earthMaterial;
+
+            // Reuse dual Rayleigh atmosphere shells at restrained night intensity.
+            var innerAtmo = new GameObject(name + " rayleigh rim");
+            innerAtmo.transform.SetParent(root.transform, false);
+            innerAtmo.transform.position = position;
+            innerAtmo.transform.localScale = Vector3.one * (diameter * InnerShellRatio);
+            innerAtmo.layer = layer;
+            innerAtmo.AddComponent<MeshFilter>().sharedMesh = sphereMesh;
+            var innerRenderer = innerAtmo.AddComponent<MeshRenderer>();
+            innerRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            innerRenderer.receiveShadows = false;
+            innerRenderer.sharedMaterial = CreateAtmosphereMaterial(
+                name + " night rayleigh inner",
+                isOuterHalo: false,
+                DefaultInnerIntensity * 0.72f,
+                new Color(0.12f, 0.42f, 0.90f, 0.12f));
+
+            var outerAtmo = new GameObject(name + " outer atmosphere halo");
+            outerAtmo.transform.SetParent(root.transform, false);
+            outerAtmo.transform.position = position;
+            outerAtmo.transform.localScale = Vector3.one * (diameter * OuterShellRatio);
+            outerAtmo.layer = layer;
+            outerAtmo.AddComponent<MeshFilter>().sharedMesh = sphereMesh;
+            var outerRenderer = outerAtmo.AddComponent<MeshRenderer>();
+            outerRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            outerRenderer.receiveShadows = false;
+            outerRenderer.sharedMaterial = CreateAtmosphereMaterial(
+                name + " night rayleigh outer",
+                isOuterHalo: true,
+                DefaultOuterIntensity * 0.65f,
+                new Color(0.08f, 0.34f, 0.85f, 0.08f));
+
+            // Additive emerald aurora curtain shell slightly above the Rayleigh limb.
+            var aurora = new GameObject(name + " orbital aurora shell");
+            aurora.transform.SetParent(root.transform, false);
+            aurora.transform.position = position;
+            aurora.transform.rotation = rotation;
+            aurora.transform.localScale = Vector3.one * (diameter * 1.014f);
+            aurora.layer = layer;
+            aurora.AddComponent<MeshFilter>().sharedMesh = sphereMesh;
+            var auroraRenderer = aurora.AddComponent<MeshRenderer>();
+            auroraRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            auroraRenderer.receiveShadows = false;
+            auroraRenderer.sharedMaterial = CreateAuroraMaterial(name + " aurora material", auroraIntensity);
+
+            // Optional warm sunrise limb flare quad on the sunlit horizon direction.
+            if (sunLimbWorldDir.sqrMagnitude > 1e-4f)
+            {
+                Vector3 dir = sunLimbWorldDir.normalized;
+                var flare = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                flare.name = name + " horizon sunrise flare";
+                flare.transform.SetParent(root.transform, false);
+                flare.transform.position = position + dir * (diameter * 0.505f);
+                flare.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+                flare.transform.localScale = Vector3.one * (diameter * 0.22f);
+                flare.layer = layer;
+                var flareRenderer = flare.GetComponent<MeshRenderer>();
+                flareRenderer.sharedMaterial = ValidationVolumetrics.BuildLensFlareMaterial();
+                flareRenderer.shadowCastingMode = ShadowCastingMode.Off;
+                flareRenderer.receiveShadows = false;
+                Object.DestroyImmediate(flare.GetComponent<Collider>());
+            }
+
+            return earth;
+        }
+
+        private static Material CreateAuroraMaterial(string name, float intensity)
+        {
+            const string shaderSource = @"Shader ""Hidden/DeepOrbit/OrbitalAurora""
+{
+    Properties
+    {
+        _LowColor (""Low Emerald"", Color) = (0.08, 0.96, 0.52, 1.0)
+        _HighColor (""High Teal"", Color) = (0.12, 0.58, 0.92, 1.0)
+        _Intensity (""Intensity"", Float) = 1.0
+    }
+    SubShader
+    {
+        Tags { ""RenderType""=""Transparent"" ""Queue""=""Transparent+20"" ""RenderPipeline""=""UniversalPipeline"" }
+        Pass
+        {
+            Cull Back
+            ZWrite Off
+            ZTest LEqual
+            Blend SrcAlpha One
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl""
+            CBUFFER_START(UnityPerMaterial)
+                half4 _LowColor;
+                half4 _HighColor;
+                half _Intensity;
+            CBUFFER_END
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float3 positionWS : TEXCOORD1; float2 uv : TEXCOORD2; };
+            Varyings vert(Attributes input)
+            {
+                Varyings output;
+                float3 posWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionWS = posWS;
+                output.positionCS = TransformWorldToHClip(posWS);
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                output.uv = input.uv;
+                return output;
+            }
+            half4 frag(Varyings input) : SV_Target
+            {
+                float3 N = normalize(input.normalWS);
+                float3 V = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                float ndotv = saturate(dot(N, V));
+                float limbFade = smoothstep(0.02, 0.24, ndotv) * (1.0 - smoothstep(0.32, 0.72, ndotv));
+                float waveA = sin(input.uv.x * 25.1327 + sin(input.uv.y * 18.8495) * 1.4);
+                float waveB = cos(input.uv.x * 43.9822 - input.uv.y * 12.5664);
+                float curtain = smoothstep(0.25, 0.92, 0.5 + 0.35 * waveA + 0.25 * waveB);
+                float latBand = exp(-pow((input.uv.y - 0.62) / 0.16, 2.0));
+                float rays = 0.65 + 0.35 * sin(input.uv.x * 160.0 + waveA * 2.2);
+                float glow = limbFade * curtain * latBand * rays * _Intensity;
+                half3 col = lerp(_LowColor.rgb, _HighColor.rgb, saturate(waveB * 0.5 + 0.5));
+                return half4(col * glow, saturate(glow));
+            }
+            ENDHLSL
+        }
+    }
+}";
+            Shader shader = ShaderUtil.CreateShaderAsset(shaderSource);
+            if (shader != null && !ShaderUtil.ShaderHasError(shader) && shader.isSupported)
+            {
+                var mat = new Material(shader) { name = name };
+                mat.SetFloat("_Intensity", intensity);
+                Debug.Log("OrbitalBackdrop compiled aurora shader Hidden/DeepOrbit/OrbitalAurora");
+                return mat;
+            }
+            Debug.LogWarning("OrbitalBackdrop aurora shader failed; falling back to flat transparent unlit.");
+            return ValidationSurface.MakeTransparentUnlit(name, new Color(0.08f, 0.88f, 0.48f, 0.10f * intensity));
+        }
+
         private static Material CreateAtmosphereMaterial(
             string name,
             bool isOuterHalo,

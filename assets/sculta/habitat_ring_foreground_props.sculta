@@ -1,0 +1,313 @@
+# Deep Orbit — Scene 05 Habitat Ring Foreground Vintage Utility Bicycle
+# Meters, Z-up. Upright centered at X=0, rear axle Y=-0.56 m, front axle Y=+0.56 m.
+# Tire bottom rests exactly at Z=0.000 m (axle height Z=0.345 m, outer tire radius=0.345 m).
+# Preview/identification materials only; weathered enamel, rust, and rubber roughness in Unity.
+
+units("m")
+
+ay = 0.56
+az = 0.345
+tire_R = 0.323
+tire_r = 0.022
+rim_R = 0.303
+
+# Preview material palette
+col_frame_blue = (0.19, 0.33, 0.44)
+col_chrome     = (0.66, 0.68, 0.70)
+col_tire_dark  = (0.09, 0.095, 0.10)
+col_leather    = (0.30, 0.16, 0.09)
+col_rust_wire  = (0.34, 0.32, 0.29)
+col_reflector  = (0.72, 0.12, 0.08)
+
+# Helper: fender arc in YZ plane around wheel center (0, wy, az)
+def fender_arc(wy, r, a0, a1, n=18) = [
+  (0, wy + r * cos((a0 + (a1 - a0) * i / n) * pi / 180.0), az + r * sin((a0 + (a1 - a0) * i / n) * pi / 180.0))
+  for i in range(n + 1)
+]
+
+# -----------------------------------------------------------------------------
+# 1. FRONT & REAR SPOKED WHEELS (bottom strictly at Z=0.000 m)
+
+_tire_proto = torus(tire_R, tire_r, segs=36, rings=12)
+  | rot(0, 90, 0)
+  | smooth(angle=55)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_tire_rubber", color=col_tire_dark, metallic=0.02, roughness=0.86)
+bike_tires = inst(_tire_proto,
+  at=[(0, -ay, az), (0, ay, az)],
+  name="bike_tire", group="bicycle/wheels")
+
+_rim_proto = torus(rim_R, 0.012, segs=36, rings=10)
+  | rot(0, 90, 0)
+  | smooth(angle=45)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.86, roughness=0.34)
+bike_rims = inst(_rim_proto,
+  at=[(0, -ay, az), (0, ay, az)],
+  name="bike_rim", group="bicycle/wheels")
+
+_hub_proto = cyl(0.024, 0.096, segs=16, axis=x)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.82, roughness=0.38)
+bike_hubs = inst(_hub_proto,
+  at=[(0, -ay, az), (0, ay, az)],
+  name="bike_hub", group="bicycle/wheels")
+
+_spoke_proto = cyl(0.0040, rim_R * 2.01, segs=6, axis=z)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.84, roughness=0.36)
+bike_spokes_rear = inst(_spoke_proto,
+  at=[(0.0, -ay, az) for i in range(8)],
+  rot=[(22.5 * i, 0, 0) for i in range(8)],
+  name="bike_spoke_rear", group="bicycle/wheels")
+bike_spokes_front = inst(_spoke_proto,
+  at=[(0.0, ay, az) for i in range(8)],
+  rot=[(22.5 * i, 0, 0) for i in range(8)],
+  name="bike_spoke_front", group="bicycle/wheels")
+
+# -----------------------------------------------------------------------------
+# 2. CURVED METAL FENDERS, STAYS, DYNAMO LAMP & REAR REFLECTOR
+
+bike_fender_rear = tube(fender_arc(-ay, 0.358, 35, 200, 18), r=0.024, segs=10)
+  | scale(1.22, 1.0, 1.0)
+  | smooth(angle=45)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.72, roughness=0.44)
+  | group("bicycle/fenders")
+
+bike_fender_front = tube(fender_arc(ay, 0.358, -10, 140, 16), r=0.024, segs=10)
+  | scale(1.22, 1.0, 1.0)
+  | smooth(angle=45)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.72, roughness=0.44)
+  | group("bicycle/fenders")
+
+# V-shaped stays tying fenders into wheel axles (separate named parts -> zero FLOATING_SHELL)
+stay_rear_l = tube([(-0.044, -ay, az), (-0.026, -ay - 0.34, az + 0.08)], r=0.0055, segs=8)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.78, roughness=0.42)
+  | group("bicycle/fenders")
+stay_rear_r = tube([(0.044, -ay, az), (0.026, -ay - 0.34, az + 0.08)], r=0.0055, segs=8)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.78, roughness=0.42)
+  | group("bicycle/fenders")
+stay_front_l = tube([(-0.044, ay, az), (-0.026, ay + 0.33, az + 0.04)], r=0.0055, segs=8)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.78, roughness=0.42)
+  | group("bicycle/fenders")
+stay_front_r = tube([(0.044, ay, az), (0.026, ay + 0.33, az + 0.04)], r=0.0055, segs=8)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.78, roughness=0.42)
+  | group("bicycle/fenders")
+
+bike_rear_reflector = cyl(0.022, 0.026, segs=14, axis=y, at=(0, -ay - 0.362, az + 0.06))
+  | mat("bike_reflector_red", color=col_reflector, metallic=0.05, roughness=0.28)
+  | group("bicycle/fenders")
+
+bike_front_lamp = cyl(0.026, 0.056, segs=14, axis=y, at=(0, ay + 0.02, 0.72))
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.84, roughness=0.32)
+  | group("bicycle/fenders")
+
+# -----------------------------------------------------------------------------
+# 3. STEP-THROUGH UTILITY FRAME, FORK & CHAINGUARD (faded teal-blue enamel)
+
+bike_head_tube = tube([(0, 0.44, 0.62), (0, 0.36, 0.85)], r=0.021, segs=12)
+  | smooth(angle=45)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.26, roughness=0.58)
+  | group("bicycle/frame")
+
+bike_seat_tube = tube([(0, -0.06, 0.29), (0, -0.22, 0.79)], r=0.019, segs=12)
+  | smooth(angle=45)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.26, roughness=0.58)
+  | group("bicycle/frame")
+
+bike_down_tube = tube(bezier([(0, 0.41, 0.67), (0, 0.16, 0.34), (0, -0.06, 0.30)], segs=16), r=0.018, segs=12)
+  | smooth(angle=45)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.26, roughness=0.58)
+  | group("bicycle/frame")
+
+bike_step_tube = tube(bezier([(0, 0.38, 0.79), (0, 0.12, 0.56), (0, -0.16, 0.59)], segs=16), r=0.014, segs=12)
+  | smooth(angle=45)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.26, roughness=0.58)
+  | group("bicycle/frame")
+
+# Twin chain stays & seat stays connecting rear axle to bottom bracket / seat collar
+bike_chainstay_l = tube([(-0.022, -0.06, 0.29), (-0.044, -ay, az)], r=0.011, segs=10)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.26, roughness=0.58)
+  | group("bicycle/frame")
+bike_chainstay_r = tube([(0.022, -0.06, 0.29), (0.044, -ay, az)], r=0.011, segs=10)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.26, roughness=0.58)
+  | group("bicycle/frame")
+bike_seatstay_l = tube([(-0.018, -0.21, 0.76), (-0.044, -ay, az)], r=0.0095, segs=10)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.26, roughness=0.58)
+  | group("bicycle/frame")
+bike_seatstay_r = tube([(0.018, -0.21, 0.76), (0.044, -ay, az)], r=0.0095, segs=10)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.26, roughness=0.58)
+  | group("bicycle/frame")
+
+# Fork crown + curved twin blades
+bike_fork_crown = box(0.112, 0.042, 0.038, at=(0, 0.44, 0.62))
+  | bevel(all, 0.008, segs=1)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.28, roughness=0.56)
+  | group("bicycle/frame")
+bike_fork_l = tube(bezier([(-0.046, 0.44, 0.62), (-0.046, 0.50, 0.47), (-0.046, ay, az)], segs=12), r=0.012, segs=10)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.26, roughness=0.58)
+  | group("bicycle/frame")
+bike_fork_r = tube(bezier([(0.046, 0.44, 0.62), (0.046, 0.50, 0.47), (0.046, ay, az)], segs=12), r=0.012, segs=10)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.26, roughness=0.58)
+  | group("bicycle/frame")
+
+# Half chainguard on right side (+X)
+bike_chainguard = box(0.022, 0.48, 0.13, at=(0.056, -0.24, 0.34))
+  | bevel(all, 0.010, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_frame_blue", color=col_frame_blue, metallic=0.28, roughness=0.56)
+  | group("bicycle/frame")
+
+# -----------------------------------------------------------------------------
+# 4. DRIVETRAIN & LEATHER CRUISER SADDLE
+
+bike_bb_shell = cyl(0.026, 0.095, segs=16, axis=x, at=(0, -0.06, 0.29))
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.80, roughness=0.42)
+  | group("bicycle/drivetrain")
+
+bike_chainring = cyl(0.088, 0.012, segs=24, axis=x, at=(0.044, -0.06, 0.29))
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.82, roughness=0.38)
+  | group("bicycle/drivetrain")
+
+bike_crank_r = tube([(0.056, -0.06, 0.29), (0.064, 0.06, 0.18)], r=0.010, segs=8)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.82, roughness=0.38)
+  | group("bicycle/drivetrain")
+bike_crank_l = tube([(-0.056, -0.06, 0.29), (-0.064, -0.18, 0.40)], r=0.010, segs=8)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.82, roughness=0.38)
+  | group("bicycle/drivetrain")
+
+_pedal_proto = box(0.088, 0.096, 0.024)
+  | bevel(all, 0.005, segs=1)
+  | mat("bike_tire_rubber", color=col_tire_dark, metallic=0.05, roughness=0.82)
+bike_pedals = inst(_pedal_proto,
+  at=[(0.104, 0.06, 0.18), (-0.104, -0.18, 0.40)],
+  name="bike_pedal", group="bicycle/drivetrain")
+
+bike_seat_post = tube([(0, -0.22, 0.78), (0, -0.26, 0.94)], r=0.014, segs=12)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.86, roughness=0.32)
+  | group("bicycle/saddle")
+
+bike_saddle_leather = loft([
+  (-0.14, [(-0.095, -0.01), (-0.075, 0.028), (0.0, 0.036), (0.075, 0.028), (0.095, -0.01), (0.06, -0.024), (-0.06, -0.024)]),
+  (-0.04, [(-0.082, -0.01), (-0.060, 0.026), (0.0, 0.034), (0.060, 0.026), (0.082, -0.01), (0.05, -0.022), (-0.05, -0.022)]),
+  ( 0.06, [(-0.036, -0.005), (-0.028, 0.020), (0.0, 0.026), (0.028, 0.020), (0.036, -0.005), (0.02, -0.016), (-0.02, -0.016)]),
+  ( 0.13, [(-0.022,  0.00), (-0.018, 0.016), (0.0, 0.020), (0.018, 0.016), (0.022,  0.00), (0.012, -0.010), (-0.012, -0.010)]),
+])
+  | rot(-90, 0, 0)
+  | move(0, -0.25, 0.96)
+  | subsurf(levels=1)
+  | smooth(angle=52)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_saddle_leather", color=col_leather, metallic=0.0, roughness=0.72)
+  | group("bicycle/saddle")
+
+# -----------------------------------------------------------------------------
+# 5. SWEPT DUTCH HANDLEBARS, GRIPS & FRONT WIRE UTILITY BASKET
+
+bike_stem = tube([(0, 0.36, 0.84), (0, 0.32, 1.04), (0, 0.37, 1.06)], r=0.014, segs=12)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.86, roughness=0.30)
+  | group("bicycle/handlebars")
+
+bike_handlebar = tube(bezier([
+  (-0.29, 0.18, 1.09),
+  (-0.26, 0.36, 1.08),
+  ( 0.00, 0.39, 1.06),
+  ( 0.26, 0.36, 1.08),
+  ( 0.29, 0.18, 1.09)
+], segs=22), r=0.013, segs=12)
+  | smooth(angle=50)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.86, roughness=0.30)
+  | group("bicycle/handlebars")
+
+_grip_proto = cyl(0.018, 0.125, segs=12, axis=y)
+  | mat("bike_tire_rubber", color=col_leather, metallic=0.0, roughness=0.78)
+bike_grips = inst(_grip_proto,
+  at=[(-0.285, 0.21, 1.09), (0.285, 0.21, 1.09)],
+  rot=[(0, 0, -10), (0, 0, 10)],
+  name="bike_grip", group="bicycle/handlebars")
+
+# Tapered wire front basket ahead of head tube (Y = +0.44 .. +0.72, Z = 0.69 .. 0.94)
+def basket_loop(hw, y0, y1, z) = [
+  (-hw, y0, z), (hw, y0, z), (hw, y1, z), (-hw, y1, z), (-hw, y0, z)
+]
+
+basket_rim_top = tube(basket_loop(0.178, 0.43, 0.72, 0.94), r=0.0075, segs=8)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_basket_wire", color=col_rust_wire, metallic=0.72, roughness=0.58)
+  | group("bicycle/basket")
+
+basket_rim_mid1 = tube(basket_loop(0.168, 0.445, 0.705, 0.855), r=0.0046, segs=6)
+  | mat("bike_basket_wire", color=col_rust_wire, metallic=0.72, roughness=0.60)
+  | group("bicycle/basket")
+
+basket_rim_mid2 = tube(basket_loop(0.158, 0.46, 0.69, 0.775), r=0.0046, segs=6)
+  | mat("bike_basket_wire", color=col_rust_wire, metallic=0.72, roughness=0.60)
+  | group("bicycle/basket")
+
+basket_rim_bot = tube(basket_loop(0.148, 0.475, 0.675, 0.695), r=0.0062, segs=8)
+  | mat("bike_basket_wire", color=col_rust_wire, metallic=0.72, roughness=0.58)
+  | group("bicycle/basket")
+
+# Vertical wire ribs along front/back & sides
+_vwire_fb = cyl(0.0042, 0.255, segs=6, axis=z)
+  | mat("bike_basket_wire", color=col_rust_wire, metallic=0.72, roughness=0.60)
+basket_wires_front = inst(_vwire_fb,
+  at=[(-0.14 + 0.056 * i, 0.695, 0.818) for i in range(6)],
+  rot=[(-10, 0, 0) for i in range(6)],
+  name="basket_wf", group="bicycle/basket")
+basket_wires_back = inst(_vwire_fb,
+  at=[(-0.14 + 0.056 * i, 0.455, 0.818) for i in range(6)],
+  rot=[(10, 0, 0) for i in range(6)],
+  name="basket_wb", group="bicycle/basket")
+
+basket_wires_left = inst(_vwire_fb,
+  at=[(-0.163, 0.49 + 0.055 * i, 0.818) for i in range(4)],
+  rot=[(0, -7, 0) for i in range(4)],
+  name="basket_wl", group="bicycle/basket")
+basket_wires_right = inst(_vwire_fb,
+  at=[(0.163, 0.49 + 0.055 * i, 0.818) for i in range(4)],
+  rot=[(0, 7, 0) for i in range(4)],
+  name="basket_wr", group="bicycle/basket")
+
+_bgrid_proto = cyl(0.0044, 0.296, segs=6, axis=x)
+  | mat("bike_basket_wire", color=col_rust_wire, metallic=0.72, roughness=0.60)
+basket_bottom_grid = inst(_bgrid_proto,
+  at=[(0, 0.50 + 0.046 * i, 0.695) for i in range(4)],
+  name="basket_bgrid", group="bicycle/basket")
+
+# Basket mount brackets to head tube & twin support stays to front axle
+basket_mount = box(0.18, 0.075, 0.032, at=(0, 0.415, 0.82))
+  | mat("bike_basket_wire", color=col_rust_wire, metallic=0.76, roughness=0.52)
+  | group("bicycle/basket")
+basket_stay_l = tube([(-0.046, ay, az), (-0.125, 0.59, 0.698)], r=0.0058, segs=8)
+  | mat("bike_basket_wire", color=col_rust_wire, metallic=0.76, roughness=0.54)
+  | group("bicycle/basket")
+basket_stay_r = tube([(0.046, ay, az), (0.125, 0.59, 0.698)], r=0.0058, segs=8)
+  | mat("bike_basket_wire", color=col_rust_wire, metallic=0.76, roughness=0.54)
+  | group("bicycle/basket")
+
+# -----------------------------------------------------------------------------
+# 6. REAR LUGGAGE RACK
+
+rack_frame = tube([(-0.092, -0.25, 0.74), (0.092, -0.25, 0.74), (0.092, -0.78, 0.74), (-0.092, -0.78, 0.74), (-0.092, -0.25, 0.74)], r=0.008, segs=8)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.72, roughness=0.46)
+  | group("bicycle/rack")
+
+_rack_slat = cyl(0.006, 0.188, segs=6, axis=x)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.72, roughness=0.46)
+rack_slats = inst(_rack_slat,
+  at=[(0, -0.34 - 0.10 * i, 0.74) for i in range(5)],
+  name="rack_slat", group="bicycle/rack")
+
+rack_stay_l = tube([(-0.046, -ay, az), (-0.088, -0.71, 0.74)], r=0.0065, segs=8)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.74, roughness=0.46)
+  | group("bicycle/rack")
+rack_stay_r = tube([(0.046, -ay, az), (0.088, -0.71, 0.74)], r=0.0065, segs=8)
+  | mat("bike_chrome_steel", color=col_chrome, metallic=0.74, roughness=0.46)
+  | group("bicycle/rack")

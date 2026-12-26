@@ -1,0 +1,494 @@
+# Deep Orbit — Scene 05 Habitat Ring Walkway, Planter & A-17 Residence Module
+# Meters, Z-up. Repeatable 6.0 m bay along Y = 0.0 .. 6.0 m; walkway top Z = 0.00 m.
+#   -X : left side (planter retaining curb, drain pipe, A-17 concrete residence)
+#   +X : right side (wooden/steel park bench, path bollard lamp, low stone curb)
+#   +Y : forward along habitat ring walkway
+#   +Z : up (radial inward toward hub)
+# Preview/identification materials only; final weathered PBR, A-17 stencil, and moss/wetness
+# are applied in Unity via ReferenceFiveSameAngleShot.cs.
+
+units("m")
+
+bay_len = 6.0
+slab_t = 0.055
+
+# Preview material palette
+col_conc_wall   = (0.63, 0.61, 0.56)
+col_conc_dark   = (0.44, 0.43, 0.39)
+col_conc_coping = (0.56, 0.55, 0.50)
+col_slab_dry    = (0.61, 0.58, 0.52)
+col_slab_damp   = (0.46, 0.44, 0.39)
+col_slab_moss   = (0.40, 0.42, 0.34)
+col_soil        = (0.16, 0.12, 0.09)
+col_ochre_sign  = (0.70, 0.44, 0.10)
+col_frame_dark  = (0.14, 0.14, 0.13)
+col_door_wood   = (0.28, 0.21, 0.15)
+col_glass       = (0.14, 0.20, 0.24)
+col_rust_iron   = (0.24, 0.16, 0.12)
+col_grate_iron  = (0.18, 0.17, 0.16)
+col_bench_wood  = (0.39, 0.28, 0.19)
+col_steel_dark  = (0.13, 0.14, 0.15)
+col_warm_lamp   = (1.00, 0.66, 0.22)
+col_interior    = (0.22, 0.20, 0.17)
+col_intercom    = (0.52, 0.53, 0.51)
+
+# -----------------------------------------------------------------------------
+# 1. WALKWAY SUB-BASE, STAGGERED PAVING SLABS & RECESSED STEEL DRAINAGE GRATES
+
+walkway_subbase = box(4.90, bay_len, 0.19, at=(0.05, bay_len * 0.5, -0.125))
+  | mat("walkway_subbase_concrete", color=col_conc_dark, metallic=0.0, roughness=0.92)
+  | group("walkway/paving")
+
+# Recessed catch-basin troughs beneath both grates (at X=-0.32, Y=1.70 and Y=4.65)
+_grate_positions = [(-0.32, 1.70), (-0.32, 4.65)]
+
+# Regular paving rows along Y; leave recessed wells around grate footprints
+# Rows: [0.00..1.42], [1.42..1.98] (grate split), [1.98..3.15], [3.15..4.37],
+#       [4.37..4.93] (grate split), [4.93..6.00]
+_slab_dry_proto = box(1.06, 1.12, slab_t)
+  | bevel(all, 0.006, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("walkway_slab_dry", color=col_slab_dry, metallic=0.0, roughness=0.80)
+
+_slab_damp_proto = box(1.06, 1.12, slab_t)
+  | bevel(all, 0.006, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("walkway_slab_damp", color=col_slab_damp, metallic=0.0, roughness=0.46)
+
+_slab_moss_proto = box(1.06, 1.12, slab_t)
+  | bevel(all, 0.006, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("walkway_slab_mossy", color=col_slab_moss, metallic=0.0, roughness=0.86)
+
+# Left edge moss-bordered slabs (X=-1.45, width 1.06 -> -1.98..-0.92)
+walkway_slabs_moss = inst(_slab_moss_proto,
+  at=[
+    (-1.45, 0.62, -0.0275),
+    (-1.45, 2.58, -0.0275),
+    (-1.45, 3.76, -0.0275),
+    (-1.45, 5.42, -0.0275),
+    ( 1.62, 0.62, -0.0275),
+    ( 1.62, 3.76, -0.0275),
+  ],
+  scale=[
+    (1.00, 1.08, 1.0),
+    (1.00, 1.06, 1.0),
+    (1.00, 1.04, 1.0),
+    (1.00, 1.02, 1.0),
+    (0.96, 1.08, 1.0),
+    (0.96, 1.04, 1.0),
+  ],
+  name="slab_moss", group="walkway/paving")
+
+# Center damp slabs running down the wet drainage channel
+walkway_slabs_damp = inst(_slab_damp_proto,
+  at=[
+    (-0.32, 0.66, -0.0275),
+    (-0.32, 2.58, -0.0275),
+    (-0.32, 3.76, -0.0275),
+    (-0.32, 5.46, -0.0275),
+    (-1.45, 1.70, -0.0275),
+    (-1.45, 4.65, -0.0275),
+  ],
+  scale=[
+    (1.08, 1.18, 1.0),
+    (1.08, 1.06, 1.0),
+    (1.08, 1.06, 1.0),
+    (1.08, 0.94, 1.0),
+    (1.00, 0.68, 1.0),
+    (1.00, 0.68, 1.0),
+  ],
+  name="slab_damp", group="walkway/paving")
+
+# Right-side dry warm stone slabs + grate-row flankers
+walkway_slabs_dry = inst(_slab_dry_proto,
+  at=[
+    (0.68, 0.62, -0.0275),
+    (0.68, 1.70, -0.0275),
+    (0.68, 2.58, -0.0275),
+    (0.68, 3.76, -0.0275),
+    (0.68, 4.65, -0.0275),
+    (0.68, 5.46, -0.0275),
+    (1.62, 1.70, -0.0275),
+    (1.62, 2.58, -0.0275),
+    (1.62, 4.65, -0.0275),
+    (1.62, 5.46, -0.0275),
+  ],
+  scale=[
+    (0.92, 1.08, 1.0),
+    (0.92, 0.72, 1.0),
+    (0.92, 1.04, 1.0),
+    (0.92, 1.04, 1.0),
+    (0.92, 0.72, 1.0),
+    (0.92, 0.94, 1.0),
+    (0.96, 0.72, 1.0),
+    (0.96, 1.04, 1.0),
+    (0.96, 0.72, 1.0),
+    (0.96, 0.94, 1.0),
+  ],
+  name="slab_dry", group="walkway/paving")
+
+# Small filler paving strips bridging around each grate opening (leaving X=-0.59..-0.05, Y=g±0.18 open)
+_filler_proto = box(0.28, 0.50, slab_t)
+  | bevel(all, 0.005, segs=1)
+  | mat("walkway_slab_damp", color=col_slab_damp, metallic=0.0, roughness=0.46)
+walkway_grate_flanks = inst(_filler_proto,
+  at=[
+    (-0.74, 1.70, -0.0275), (0.10, 1.70, -0.0275),
+    (-0.74, 4.65, -0.0275), (0.10, 4.65, -0.0275),
+  ],
+  name="grate_flank_slab", group="walkway/paving")
+
+# Recessed catch-basin steel grate frames & slotted bars
+_grate_frame_proto = box(0.58, 0.40, 0.055)
+  | cut(box(0.46, 0.28, 0.09))
+  | bevel(all, 0.004, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("walkway_grate_iron", color=col_grate_iron, metallic=0.76, roughness=0.58)
+walkway_grate_frames = inst(_grate_frame_proto,
+  at=[(gx, gy, -0.029) for (gx, gy) in _grate_positions],
+  name="grate_frame", group="walkway/grates")
+
+_grate_well_proto = box(0.54, 0.36, 0.045)
+  | mat("planter_soil_dark", color=(0.05, 0.05, 0.05), metallic=0.0, roughness=0.95)
+walkway_grate_wells = inst(_grate_well_proto,
+  at=[(gx, gy, -0.068) for (gx, gy) in _grate_positions],
+  name="grate_well", group="walkway/grates")
+
+_grate_bar_proto = box(0.016, 0.31, 0.024)
+  | mat("walkway_grate_iron", color=col_grate_iron, metallic=0.78, roughness=0.54)
+walkway_grate_bars = inst(_grate_bar_proto,
+  at=[(-0.32 - 0.195 + 0.04875 * i, 1.70, -0.018) for i in range(9)]
+    + [(-0.32 - 0.195 + 0.04875 * i, 4.65, -0.018) for i in range(9)],
+  name="grate_bar", group="walkway/grates")
+
+_grate_crossbar_proto = box(0.49, 0.018, 0.022)
+  | mat("walkway_grate_iron", color=col_grate_iron, metallic=0.78, roughness=0.54)
+walkway_grate_crossbars = inst(_grate_crossbar_proto,
+  at=[(gx, gy, -0.020) for (gx, gy) in _grate_positions]
+    + [(gx, gy - 0.075, -0.020) for (gx, gy) in _grate_positions]
+    + [(gx, gy + 0.075, -0.020) for (gx, gy) in _grate_positions],
+  name="grate_crossbar", group="walkway/grates")
+
+# -----------------------------------------------------------------------------
+# 2. LEFT PLANTER RETAINING CURB, SOIL BED, RIGHT CURB & PROTRUDING DRAIN PIPE
+
+planter_wall = box(0.96, bay_len, 0.68, at=(-2.42, bay_len * 0.5, 0.30))
+  | bevel(all, 0.012, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("planter_wall_concrete", color=col_conc_wall, metallic=0.0, roughness=0.88)
+  | group("walkway/planter")
+
+planter_coping_front = box(0.22, bay_len + 0.02, 0.12, at=(-1.97, bay_len * 0.5, 0.68))
+  | bevel(all, 0.014, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("planter_coping_concrete", color=col_conc_coping, metallic=0.0, roughness=0.84)
+  | group("walkway/planter")
+
+planter_coping_rear = box(0.18, bay_len + 0.02, 0.12, at=(-2.83, bay_len * 0.5, 0.68))
+  | bevel(all, 0.012, segs=1)
+  | mat("planter_coping_concrete", color=col_conc_coping, metallic=0.0, roughness=0.84)
+  | group("walkway/planter")
+
+# Vertical pilaster joints along retaining wall face (every 1.5 m)
+_joint_pilaster = box(0.04, 0.10, 0.64, at=(-1.938, 0, 0.30))
+  | bevel(all, 0.006, segs=1)
+  | mat("planter_wall_concrete", color=col_conc_dark, metallic=0.0, roughness=0.90)
+planter_joints = inst(_joint_pilaster,
+  at=[(0, 0.08, 0), (0, 1.80, 0), (0, 3.60, 0), (0, 5.92, 0)],
+  name="planter_joint", group="walkway/planter")
+
+planter_soil_bed = box(0.70, bay_len - 0.06, 0.10, at=(-2.40, bay_len * 0.5, 0.62))
+  | mat("planter_soil_dark", color=col_soil, metallic=0.0, roughness=0.96)
+  | group("walkway/planter")
+
+# Protruding cast-iron drainage pipe (separate toggleable group for Module 0)
+drain_flange = cyl(0.118, 0.036, segs=20, axis=x, at=(-1.945, 4.65, 0.54))
+  | bevel(all, 0.006, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("drain_pipe_rust_iron", color=col_rust_iron, metallic=0.68, roughness=0.72)
+  | group("walkway/drain_pipe")
+
+_flange_bolt = cyl(0.011, 0.046, segs=6, axis=x)
+  | mat("walkway_grate_iron", color=col_grate_iron, metallic=0.82, roughness=0.48)
+drain_flange_bolts = inst(_flange_bolt,
+  at=[(-1.932, 4.65 + 0.088 * cos(a * pi / 180.0), 0.54 + 0.088 * sin(a * pi / 180.0)) for a in [45, 135, 225, 315]],
+  name="drain_bolt", group="walkway/drain_pipe")
+
+drain_pipe_spout = pipe(0.072, 0.056, 0.34, segs=24)
+  | rot(0, 98, 0)
+  | move(-1.81, 4.65, 0.505)
+  | unwrap(angle=45, margin=0.01)
+  | mat("drain_pipe_rust_iron", color=col_rust_iron, metallic=0.66, roughness=0.74)
+  | group("walkway/drain_pipe")
+
+drain_pipe_lip = pipe(0.082, 0.056, 0.036, segs=24)
+  | rot(0, 98, 0)
+  | move(-1.66, 4.65, 0.484)
+  | bevel(all, 0.005, segs=1)
+  | mat("drain_pipe_rust_iron", color=col_rust_iron, metallic=0.70, roughness=0.68)
+  | group("walkway/drain_pipe")
+
+# Low right-side park curb edge
+right_curb = box(0.46, bay_len, 0.32, at=(2.32, bay_len * 0.5, 0.12))
+  | bevel(all, 0.018, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("planter_coping_concrete", color=col_conc_coping, metallic=0.0, roughness=0.88)
+  | group("walkway/right_curb")
+
+# -----------------------------------------------------------------------------
+# 3. LEFT A-17 MODULAR CONCRETE RESIDENCE (Ground Floor + Setback Upper Story)
+#    Facade plane X = -2.85 m, room depth X = -5.60 .. -2.85 m.
+
+# Solid back, floor, ceiling, and side walls closing interior room shadow volume
+res_back_wall = box(0.32, bay_len, 3.32, at=(-5.56, bay_len * 0.5, 1.66))
+  | mat("residence_interior_dark", color=col_interior, metallic=0.0, roughness=0.92)
+  | group("walkway/residence")
+
+res_side_south = box(2.85, 0.24, 3.32, at=(-4.25, 0.12, 1.66))
+  | mat("residence_concrete_panel", color=col_conc_wall, metallic=0.0, roughness=0.86)
+  | group("walkway/residence")
+
+res_side_north = box(2.85, 0.24, 3.32, at=(-4.25, bay_len - 0.12, 1.66))
+  | mat("residence_concrete_panel", color=col_conc_wall, metallic=0.0, roughness=0.86)
+  | group("walkway/residence")
+
+res_interior_floor = box(2.85, bay_len, 0.24, at=(-4.25, bay_len * 0.5, 0.54))
+  | mat("residence_interior_dark", color=col_interior, metallic=0.0, roughness=0.90)
+  | group("walkway/residence")
+
+# Simple lived-in interior table & chair visible inside the open doorway
+res_table_top = box(0.76, 0.96, 0.045, at=(-4.05, 4.10, 1.40))
+  | mat("bench_wood_weathered", color=col_bench_wood, metallic=0.0, roughness=0.80)
+  | group("walkway/residence")
+_table_leg = box(0.045, 0.045, 0.78)
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.55, roughness=0.50)
+res_table_legs = inst(_table_leg,
+  at=[(-3.74, 3.68, 1.01), (-4.36, 3.68, 1.01), (-3.74, 4.52, 1.01), (-4.36, 4.52, 1.01)],
+  name="interior_table_leg", group="walkway/residence")
+res_chair_seat = box(0.42, 0.42, 0.04, at=(-3.58, 4.12, 1.12))
+  | mat("bench_wood_weathered", color=col_bench_wood, metallic=0.0, roughness=0.80)
+  | group("walkway/residence")
+res_chair_back = box(0.04, 0.42, 0.44, at=(-3.39, 4.12, 1.34))
+  | mat("bench_wood_weathered", color=col_bench_wood, metallic=0.0, roughness=0.80)
+  | group("walkway/residence")
+
+# Ground-floor front precast concrete facade around Window (Y=1.62..3.18, Z=1.12..2.74)
+# and Open Doorway (Y=3.55..4.55, Z=0.60..2.72)
+res_pier_left = box(0.32, 1.66, 3.12, at=(-2.99, 0.83, 1.56))
+  | bevel(all, 0.012, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("residence_concrete_panel", color=col_conc_wall, metallic=0.0, roughness=0.84)
+  | group("walkway/residence")
+
+res_spandrel_win = box(0.32, 1.64, 1.16, at=(-2.99, 2.40, 0.58))
+  | bevel(all, 0.010, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("residence_concrete_panel", color=col_conc_wall, metallic=0.0, roughness=0.84)
+  | group("walkway/residence")
+
+res_pier_mid = box(0.32, 0.41, 3.12, at=(-2.99, 3.365, 1.56))
+  | bevel(all, 0.010, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("residence_concrete_panel", color=col_conc_wall, metallic=0.0, roughness=0.84)
+  | group("walkway/residence")
+
+res_pier_right = box(0.32, 1.50, 3.12, at=(-2.99, 5.25, 1.56))
+  | bevel(all, 0.012, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("residence_concrete_panel", color=col_conc_wall, metallic=0.0, roughness=0.84)
+  | group("walkway/residence")
+
+res_lintel_band = box(0.32, 4.46, 0.46, at=(-2.99, 3.77, 2.91))
+  | bevel(all, 0.010, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("residence_concrete_panel", color=col_conc_wall, metallic=0.0, roughness=0.84)
+  | group("walkway/residence")
+
+# Dedicated ochre A-17 stencil panel flush against front pier (toggleable on Module 0)
+a17_sign_band = box(0.028, 1.54, 0.72, at=(-2.828, 0.84, 2.24))
+  | bevel(all, 0.004, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("residence_a17_ochre", color=col_ochre_sign, metallic=0.06, roughness=0.78)
+  | group("walkway/a17_sign")
+
+# Deep-set residential ground-floor window frame, mullion, sill & recessed glazing
+win_sill = box(0.38, 1.66, 0.09, at=(-2.94, 2.40, 1.11))
+  | bevel(all, 0.010, segs=1)
+  | mat("planter_coping_concrete", color=col_conc_coping, metallic=0.0, roughness=0.82)
+  | group("walkway/residence")
+
+win_frame_top = box(0.14, 1.58, 0.07, at=(-2.99, 2.40, 2.69))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.62, roughness=0.46)
+  | group("walkway/residence")
+win_frame_bot = box(0.14, 1.58, 0.07, at=(-2.99, 2.40, 1.18))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.62, roughness=0.46)
+  | group("walkway/residence")
+win_frame_l = box(0.14, 0.07, 1.58, at=(-2.99, 1.65, 1.935))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.62, roughness=0.46)
+  | group("walkway/residence")
+win_frame_r = box(0.14, 0.07, 1.58, at=(-2.99, 3.15, 1.935))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.62, roughness=0.46)
+  | group("walkway/residence")
+win_mullion_v = box(0.09, 0.055, 1.52, at=(-3.00, 2.40, 1.935))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.62, roughness=0.46)
+  | group("walkway/residence")
+win_transom_h = box(0.08, 1.52, 0.045, at=(-3.00, 2.40, 2.18))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.62, roughness=0.46)
+  | group("walkway/residence")
+residence_window_glass = box(0.036, 1.46, 1.48, at=(-3.02, 2.40, 1.935))
+  | mat("residence_window_glass", color=col_glass, metallic=0.10, roughness=0.08, alpha=0.38)
+  | group("walkway/residence")
+
+# Open doorway frame, threshold, intercom keypad & inward-swung door leaf
+door_frame_l = box(0.24, 0.08, 2.16, at=(-2.97, 3.57, 1.66))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.58, roughness=0.50)
+  | group("walkway/residence")
+door_frame_r = box(0.24, 0.08, 2.16, at=(-2.97, 4.53, 1.66))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.58, roughness=0.50)
+  | group("walkway/residence")
+door_frame_top = box(0.24, 1.04, 0.08, at=(-2.97, 4.05, 2.70))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.58, roughness=0.50)
+  | group("walkway/residence")
+door_threshold = box(0.32, 1.06, 0.06, at=(-2.97, 4.05, 0.64))
+  | mat("walkway_grate_iron", color=col_grate_iron, metallic=0.72, roughness=0.56)
+  | group("walkway/residence")
+
+residence_door_leaf = box(0.055, 0.88, 2.04)
+  | rot(0, 0, -22)
+  | move(-3.48, 4.18, 1.66)
+  | bevel(all, 0.005, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("residence_door_wood", color=col_door_wood, metallic=0.05, roughness=0.76)
+  | group("walkway/residence")
+
+intercom_plate = box(0.035, 0.14, 0.22, at=(-2.826, 3.38, 1.68))
+  | bevel(all, 0.005, segs=1)
+  | mat("intercom_metal", color=col_intercom, metallic=0.65, roughness=0.40)
+  | group("walkway/residence")
+
+# Warm hooded wall sconce mounted centered above doorway
+sconce_backplate = cyl(0.075, 0.04, segs=16, axis=x, at=(-2.822, 4.05, 2.89))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.76, roughness=0.38)
+  | group("walkway/sconce")
+sconce_arm = box(0.14, 0.055, 0.045, at=(-2.76, 4.05, 2.91))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.76, roughness=0.38)
+  | group("walkway/sconce")
+sconce_hood = cone(0.135, 0.058, 0.085, segs=20, at=(-2.69, 4.05, 2.92))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.72, roughness=0.40)
+  | group("walkway/sconce")
+sconce_globe_warm = sphere(0.082, segs=18, rings=12, at=(-2.69, 4.05, 2.83))
+  | smooth(angle=55)
+  | mat("sconce_globe_warm", color=col_warm_lamp, metallic=0.0, roughness=0.18, emissive=(1.0, 0.62, 0.16), emissive_strength=3.6)
+  | group("walkway/sconce")
+sconce_guard_ring = torus(0.095, 0.009, segs=20, rings=8, at=(-2.69, 4.05, 2.82))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.76, roughness=0.40)
+  | group("walkway/sconce")
+
+# Cantilevered ground-floor roof eyebrow slab with soffit edge drip & terrace parapet
+res_eyebrow_slab = box(3.52, bay_len + 0.04, 0.32, at=(-3.98, bay_len * 0.5, 3.22))
+  | bevel(all, 0.016, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("residence_concrete_panel", color=col_conc_wall, metallic=0.0, roughness=0.84)
+  | group("walkway/residence")
+
+res_eyebrow_fascia = box(0.06, bay_len + 0.04, 0.36, at=(-2.23, bay_len * 0.5, 3.22))
+  | bevel(all, 0.010, segs=1)
+  | mat("planter_coping_concrete", color=col_conc_coping, metallic=0.0, roughness=0.84)
+  | group("walkway/residence")
+
+res_terrace_parapet = box(0.18, bay_len, 0.54, at=(-2.33, bay_len * 0.5, 3.60))
+  | bevel(all, 0.012, segs=1)
+  | mat("planter_coping_concrete", color=col_conc_coping, metallic=0.0, roughness=0.86)
+  | group("walkway/residence")
+
+# Second-story setback concrete residential module (Z = 3.36 .. 6.18 m)
+res_upper_core = box(2.18, bay_len - 0.16, 2.66, at=(-4.55, bay_len * 0.5, 4.69))
+  | bevel(all, 0.014, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("residence_concrete_panel", color=col_conc_wall, metallic=0.0, roughness=0.86)
+  | group("walkway/residence")
+
+res_upper_win_bezel = box(0.16, 3.80, 1.38, at=(-3.46, 3.00, 4.86))
+  | cut(box(0.24, 3.52, 1.12, at=(-3.46, 3.00, 4.86)))
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.60, roughness=0.46)
+  | group("walkway/residence")
+
+_upper_mullion = box(0.12, 0.06, 1.18)
+  | mat("residence_frame_dark", color=col_frame_dark, metallic=0.60, roughness=0.46)
+res_upper_mullions = inst(_upper_mullion,
+  at=[(-3.45, 1.85, 4.86), (-3.45, 3.00, 4.86), (-3.45, 4.15, 4.86)],
+  name="upper_mullion", group="walkway/residence")
+
+res_upper_glass = box(0.04, 3.50, 1.10, at=(-3.48, 3.00, 4.86))
+  | mat("residence_window_glass", color=col_glass, metallic=0.10, roughness=0.08, alpha=0.42)
+  | group("walkway/residence")
+
+res_upper_roof = box(2.74, bay_len + 0.04, 0.28, at=(-4.34, bay_len * 0.5, 6.06))
+  | bevel(all, 0.014, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("residence_concrete_panel", color=col_conc_wall, metallic=0.0, roughness=0.84)
+  | group("walkway/residence")
+
+# -----------------------------------------------------------------------------
+# 4. WOODEN / STEEL PARK BENCH (right side X=+2.22, Y=4.65, facing -X walkway)
+
+_bench_leg_xs = [3.95, 4.65, 5.35]
+_bench_leg_base = box(0.46, 0.055, 0.44) | bevel(all, 0.008, segs=1) | mat("bench_frame_steel", color=col_steel_dark, metallic=0.78, roughness=0.46)
+bench_legs_base = inst(_bench_leg_base,
+  at=[(2.20, ly, 0.22) for ly in _bench_leg_xs],
+  name="bench_leg_base", group="walkway/bench")
+
+_bench_leg_back = box(0.055, 0.055, 0.48) | rot(0, -14, 0) | bevel(all, 0.008, segs=1) | mat("bench_frame_steel", color=col_steel_dark, metallic=0.78, roughness=0.46)
+bench_legs_back = inst(_bench_leg_back,
+  at=[(2.40, ly, 0.64) for ly in _bench_leg_xs],
+  name="bench_leg_back", group="walkway/bench")
+
+_bench_arm = box(0.42, 0.055, 0.05) | bevel(all, 0.008, segs=1) | mat("bench_frame_steel", color=col_steel_dark, metallic=0.78, roughness=0.46)
+bench_arms = inst(_bench_arm,
+  at=[(2.20, ly, 0.62) for ly in _bench_leg_xs],
+  name="bench_arm", group="walkway/bench")
+
+_seat_slat_proto = box(0.072, 1.62, 0.036)
+  | bevel(all, 0.005, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bench_wood_weathered", color=col_bench_wood, metallic=0.0, roughness=0.82)
+bench_seat_slats = inst(_seat_slat_proto,
+  at=[(2.02 + 0.088 * i, 4.65, 0.445) for i in range(5)],
+  name="bench_seat_slat", group="walkway/bench")
+
+bench_back_slats = inst(_seat_slat_proto,
+  at=[(2.36 + 0.022 * i, 4.65, 0.56 + 0.086 * i) for i in range(4)],
+  rot=[(0, -104, 0) for i in range(4)],
+  name="bench_back_slat", group="walkway/bench")
+
+# -----------------------------------------------------------------------------
+# 5. WARM PATH BOLLARD LAMP (right side X=+1.96, Y=2.85, height 0.78 m)
+
+bollard_plinth = box(0.18, 0.18, 0.06, at=(1.96, 2.85, 0.03))
+  | bevel(all, 0.008, segs=1)
+  | mat("bollard_steel_dark", color=col_steel_dark, metallic=0.78, roughness=0.48)
+  | group("walkway/bollard")
+
+bollard_post = box(0.125, 0.125, 0.50, at=(1.96, 2.85, 0.30))
+  | bevel(all, 0.010, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bollard_steel_dark", color=col_steel_dark, metallic=0.78, roughness=0.46)
+  | group("walkway/bollard")
+
+bollard_lamp_warm = cyl(0.052, 0.185, segs=16, axis=z, at=(1.96, 2.85, 0.635))
+  | smooth(angle=50)
+  | mat("bollard_lamp_warm", color=col_warm_lamp, metallic=0.0, roughness=0.16, emissive=(1.0, 0.60, 0.14), emissive_strength=3.8)
+  | group("walkway/bollard")
+
+_bollard_strut = box(0.018, 0.018, 0.20)
+  | mat("bollard_steel_dark", color=col_steel_dark, metallic=0.80, roughness=0.44)
+bollard_cage = inst(_bollard_strut,
+  at=[(1.96 + sx, 2.85 + sy, 0.635) for (sx, sy) in [(-0.052, -0.052), (0.052, -0.052), (-0.052, 0.052), (0.052, 0.052)]],
+  name="bollard_strut", group="walkway/bollard")
+
+bollard_cap = box(0.155, 0.155, 0.065, at=(1.96, 2.85, 0.752))
+  | bevel(all, 0.012, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bollard_steel_dark", color=col_steel_dark, metallic=0.78, roughness=0.44)
+  | group("walkway/bollard")

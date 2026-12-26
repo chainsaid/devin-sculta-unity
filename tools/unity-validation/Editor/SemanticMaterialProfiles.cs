@@ -74,6 +74,7 @@ namespace DeepOrbitValidation
             public Texture2D FabricNrm;
             public Texture2D RubberAlb;
             public Texture2D RubberNrm;
+            public Texture2D CrinkledFoilNrm;
         }
 
         private static ProfileTextures BuildTextures()
@@ -92,7 +93,17 @@ namespace DeepOrbitValidation
                 FabricNrm = ValidationMaterials.CreateWovenNormal(512, 1.1f),
                 RubberAlb = ValidationProceduralAgingUtility.CreateGrimeTexture("semantic_rubber_albedo", 7109, 0.22f),
                 RubberNrm = ValidationMaterials.CreateWeatheredNormal(256, 7109, 1.2f),
+                CrinkledFoilNrm = ValidationMaterials.CreateCrinkledFoilNormal(512, 9133, 1.55f),
             };
+        }
+
+        internal static void RegisterAsset(string assetKey, Dictionary<string, SemanticMaterialClass> table)
+        {
+            if (string.IsNullOrEmpty(assetKey))
+                throw new ArgumentException("Asset key cannot be empty.", nameof(assetKey));
+            if (table == null)
+                throw new ArgumentNullException(nameof(table));
+            Registry[assetKey] = new Dictionary<string, SemanticMaterialClass>(table, StringComparer.OrdinalIgnoreCase);
         }
 
         internal static void ApplyToHierarchy(GameObject root, string assetKey, bool preserveAuthoredUvs = true)
@@ -102,6 +113,17 @@ namespace DeepOrbitValidation
                 Debug.LogWarning($"SemanticMaterialProfiles: no explicit slot table for asset '{assetKey}'");
                 return;
             }
+            ApplyWithTable(root, assetKey, table, preserveAuthoredUvs);
+        }
+
+        internal static void ApplyWithTable(
+            GameObject root,
+            string assetKey,
+            Dictionary<string, SemanticMaterialClass> table,
+            bool preserveAuthoredUvs = true)
+        {
+            if (table == null)
+                throw new ArgumentNullException(nameof(table));
 
             var textures = BuildTextures();
             var cache = new Dictionary<(Material src, SemanticMaterialClass cls), Material>();
@@ -253,10 +275,36 @@ namespace DeepOrbitValidation
                     break;
                 }
                 case SemanticMaterialClass.Glass:
-                case SemanticMaterialClass.Foil:
-                case SemanticMaterialClass.Insulation:
-                    // Preserved for downstream scene specialization.
+                {
+                    Color glassCol = new Color(baseCol.r, baseCol.g, baseCol.b, Mathf.Clamp(baseCol.a, 0.08f, 0.28f));
+                    m = MakeTransparentLit(slotName + "_Glass", glassCol, 0.0f, 0.92f);
                     break;
+                }
+                case SemanticMaterialClass.Foil:
+                {
+                    SetBaseColor(m, baseCol);
+                    SetMetallic(m, 0.90f);
+                    SetSmoothness(m, 0.78f);
+                    Vector2 foilScale = new Vector2(2.5f, 2.5f);
+                    Vector4 foilSt = new Vector4(2.5f, 2.5f, 0f, 0f);
+                    m.EnableKeyword("_TEXTURE_TRANSFORM");
+                    BindGltfTexture(m, "normalTexture", tex.CrinkledFoilNrm, foilScale, offset, foilSt);
+                    SetFloatIfPresent(m, "normalTexture_scale", 0.85f);
+                    break;
+                }
+                case SemanticMaterialClass.Insulation:
+                {
+                    SetBaseColor(m, baseCol);
+                    SetMetallic(m, 0.0f);
+                    SetSmoothness(m, 0.10f);
+                    Vector2 insScale = new Vector2(3.5f, 3.5f);
+                    Vector4 insSt = new Vector4(3.5f, 3.5f, 0f, 0f);
+                    m.EnableKeyword("_TEXTURE_TRANSFORM");
+                    BindGltfTexture(m, "baseColorTexture", tex.FabricAlb, insScale, offset, insSt);
+                    BindGltfTexture(m, "normalTexture", tex.FabricNrm, insScale, offset, insSt);
+                    SetFloatIfPresent(m, "normalTexture_scale", 0.55f);
+                    break;
+                }
             }
             return m;
         }

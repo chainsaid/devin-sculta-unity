@@ -36,16 +36,15 @@ Run the common validation first if you want to keep all images in one directory.
 ```bash
 tools/validate_sculta_assets.sh
 tools/unity-validation/run_validation.sh
-for scene in 02 03 04 06; do
+for scene in 02 03 04 05 06 07 08; do
   tools/unity-validation/run_reference_same_angle.sh "$scene" || exit 1
 done
 ```
 
-The original per-scene commands remain available. Each calls the same runner.
-Its case list contains only GLBs outside the common manifest. Scene 02 builds
+The original per-scene commands remain available (`run_reference0{2..8}_same_angle.sh`). Each calls `run_reference_same_angle.sh`, which loads `tools/unity-validation/scenes/scene_XX.env` (`WORD` and `MESHES` outside the common manifest). Scene 02 builds
 `build/reference02_tunnel/reference02_tunnel.glb` and copies
 `gf731_hull_shoulder_module.glb`; Scene 04 retains its automatic strict rebuild.
-All four scenes stage the pinned shared EVA hand kit last.
+All seven scenes stage the pinned shared EVA hand kit last. Run `python3 tools/check_shared_architecture.py` to verify manifest/wrapper parity and shared-module rules.
 
 ### Where to put changes
 
@@ -55,11 +54,11 @@ All four scenes stage the pinned shared EVA hand kit last.
 | `ValidationUtility` | Synchronous GLB loading, hierarchy selection, renderer bounds, lights, base materials and PNG capture. |
 | `ReferenceLookdev` | ACES, bloom, film grain, vignette and HDR cubemap generation. Scenes supply grading values and a function that samples the environment by direction. |
 | `BoxProjection` | Reuse one local projection cache per scene, keyed by source mesh and UV scale. Use `ApplyWorld` for continuous surfaces across modules. It creates a separate mesh per renderer. |
-| `OrbitalBackdrop` | Shared procedural starfield dome and curved Earth sphere with dual-layer Rayleigh Fresnel atmosphere shells (`Hidden/DeepOrbit/*`). Used by Ghost Ring and Scene 02. |
-| `ValidationMaterials` | Shared procedural PBR material-class maps (quilted pads, scratched steel, worn enamel, painted metal, brushed metal, weathered paint, woven canvas, grime drips). |
+| `OrbitalBackdrop` | Shared procedural starfield dome, sunlit curved Earth sphere (`CreateEarthWithAtmosphere`), and night Earth with city lights/emerald aurora/horizon flare (`CreateNightEarthWithAurora`) using dual-layer Rayleigh Fresnel shells (`Hidden/DeepOrbit/*`). |
+| `ValidationMaterials` | Shared procedural PBR material-class maps (quilted pads, scratched steel, worn enamel, painted metal, brushed metal, weathered paint, woven canvas, grime drips, crinkled foil normal, wet concrete, night Earth city lights). |
 | `ValidationVolumetrics` | Shared `DeepOrbit/VolumetricBeam` shader, open cone meshes, beam ribbons, lens flares, haze cards, sun-shaft slices and dust motes. |
 | `SharedEvaTools` | Reusable rigid mounts combining pinned `SharedEvaHands`, pose variants (`MountHandPose`), cross-scene Sculta tools (`MountTacticalFlashlight`, `MountRailTether`, `MountDatapad` with procedural orbital schematic UI). |
-| `SemanticMaterialProfiles` | Explicit `(assetKey, materialName)` semantic PBR applicator (9 classes) preserving native Sculta `TEXCOORD_0` + `TANGENT` with seamless non-paneled paint wear and `BoxProjection` fallback. |
+| `SemanticMaterialProfiles` | Explicit `(assetKey, materialName)` semantic PBR applicator (9 classes including `Foil`, `Glass`, `Insulation`) with `RegisterAsset`/`ApplyWithTable`, preserving native Sculta `TEXCOORD_0` + `TANGENT` with seamless non-paneled paint wear and `BoxProjection` fallback. |
 | `ValidationSurface` | Material setup, base color/metallic/smoothness/emissive/glTF texture binding, transparent material builders, deterministic variation and height-to-normal baking. Airlock maps need `xInAlpha: true`. |
 | `ValidationMapMath` | Existing tileable noise, lattice hash and smooth transitions. This file also ships in the pinned hand kit. |
 

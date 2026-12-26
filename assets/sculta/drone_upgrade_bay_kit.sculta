@@ -1,0 +1,368 @@
+# Deep Orbit — Scene 08 Drone Upgrade Bay Kit
+# Meters, Z-up, matching recovery_drone.sculta EXACT local coordinate frame:
+#   Front = -Y (Unity +Z), feet rest at Z = 0.0, body top = Z = 0.300 m.
+#   Top cavity: X in [-0.12, +0.12], Y in [-0.080, +0.090], Z in [0.2795, 0.300].
+#   Rear rubber feet at (±0.342, +0.196, 0.003..0.037).
+# Designed to mount as child of recovery_drone at local zero (uniform scale 0.63x in Scene 08).
+# Preview/identification materials only; final diagram/PCB/LED/wear maps come from Unity.
+
+units("m")
+
+ivory = (0.66, 0.64, 0.58)
+ivory_dark = (0.48, 0.47, 0.43)
+dark_steel = (0.115, 0.13, 0.132)
+worn_steel = (0.34, 0.36, 0.35)
+bright_steel = (0.58, 0.60, 0.59)
+anodized_blue = (0.09, 0.25, 0.48)
+rubber_black = (0.03, 0.035, 0.038)
+pcb_blue = (0.035, 0.24, 0.68)
+pcb_dark = (0.025, 0.065, 0.070)
+cyan = (0.08, 0.72, 1.0)
+copper = (0.80, 0.33, 0.09)
+gold_pin = (0.88, 0.64, 0.18)
+green_bar = (0.18, 0.96, 0.38)
+amber_bar = (1.0, 0.58, 0.12)
+
+hinge_y = 0.118
+hinge_z = 0.305
+hatch_open_deg = -98.0
+
+# -----------------------------------------------------------------------------
+# 1. OPEN HINGED TOP ARMOR HATCH (tilted 8 deg past vertical so inner diagram faces viewer)
+
+hatch_hinge_rod = cyl(0.011, 0.268, segs=20, axis=x, at=(0, hinge_y, hinge_z))
+  | mat("bay_hinge_steel", color=worn_steel, metallic=0.88, roughness=0.28)
+  | pivot((0, hinge_y, hinge_z))
+  | group("upgrade_kit/hatch")
+
+_hinge_bracket = box(0.026, 0.036, 0.028) | bevel(all, 0.003, segs=1)
+  | mat("bay_dark_steel", color=dark_steel, metallic=0.82, roughness=0.34)
+hatch_hinge_brackets = inst(_hinge_bracket,
+  at=[(-0.096, hinge_y + 0.008, hinge_z - 0.006), (0.096, hinge_y + 0.008, hinge_z - 0.006)],
+  name="hatch_hinge_bracket",
+  group="upgrade_kit/hatch")
+
+# Lid lies forward (-Y) from hinge when closed; rot(-98, 0, 0) swings it upright & 8 deg back
+def hatch_pose(expr) = expr
+  | rot(hatch_open_deg, 0, 0)
+  | move(0, hinge_y, hinge_z)
+  | pivot((0, hinge_y, hinge_z))
+
+hatch_outer_shell = hatch_pose(
+  box(0.278, 0.198, 0.024, at=(0, -0.096, 0.010))
+  | bevel(all, 0.006, segs=2)
+)
+  | unwrap(angle=45, margin=0.01)
+  | mat("hatch_outer_ivory", color=ivory, metallic=0.24, roughness=0.50)
+  | group("upgrade_kit/hatch")
+
+hatch_gasket_rim = hatch_pose(
+  box(0.256, 0.176, 0.010, at=(0, -0.096, -0.003))
+  | cut(box(0.228, 0.148, 0.024, at=(0, -0.096, -0.003)))
+  | bevel(all, 0.002, segs=1)
+)
+  | mat("hatch_gasket_dark", color=rubber_black, metallic=0.06, roughness=0.76)
+  | group("upgrade_kit/hatch")
+
+# Dedicated flat inner diagram plate facing camera (-Y / slightly +Z in open pose)
+hatch_inner_diagram_plate = hatch_pose(
+  box(0.228, 0.148, 0.008, at=(0, -0.096, -0.002))
+)
+  | unwrap(angle=45, margin=0.01)
+  | mat("hatch_inner_diagram_dark", color=(0.06, 0.075, 0.082), metallic=0.18, roughness=0.52)
+  | group("upgrade_kit/hatch/diagram")
+
+# Inner latch tongue and perimeter fasteners on the hatch underside
+hatch_latch_tongue = hatch_pose(
+  box(0.056, 0.020, 0.012, at=(0, -0.186, -0.008)) | bevel(all, 0.002, segs=1)
+)
+  | mat("bay_hinge_steel", color=worn_steel, metallic=0.86, roughness=0.30)
+  | group("upgrade_kit/hatch")
+
+_hatch_bolt = cyl(0.0045, 0.008, segs=6, axis=z)
+  | rot(hatch_open_deg, 0, 0)
+  | mat("bay_bolt_bright", color=bright_steel, metallic=0.92, roughness=0.24)
+_hcos = cos(hatch_open_deg * pi / 180.0)
+_hsin = sin(hatch_open_deg * pi / 180.0)
+hatch_inner_bolts = inst(_hatch_bolt,
+  at=[
+    (ox, hinge_y + oy * _hcos - oz * _hsin, hinge_z + oy * _hsin + oz * _hcos)
+    for (ox, oy, oz) in [
+      (-0.121, -0.024, -0.008), (0.121, -0.024, -0.008),
+      (-0.121, -0.096, -0.008), (0.121, -0.096, -0.008),
+      (-0.121, -0.168, -0.008), (0.121, -0.168, -0.008)
+    ]
+  ],
+  name="hatch_inner_bolt",
+  group="upgrade_kit/hatch")
+
+# Left-side gas-spring stay strut connecting bay rim (-0.118, 0.032, 0.304) to open lid
+hatch_stay_strut_barrel = tube([
+  (-0.118, 0.032, 0.304),
+  (-0.118, 0.078, 0.358)
+], r=0.0062)
+  | mat("bay_dark_steel", color=dark_steel, metallic=0.84, roughness=0.30)
+  | group("upgrade_kit/hatch")
+hatch_stay_strut_rod = tube([
+  (-0.118, 0.074, 0.353),
+  (-0.118, 0.128, 0.415)
+], r=0.0036)
+  | mat("bay_bolt_bright", color=bright_steel, metallic=0.94, roughness=0.20)
+  | group("upgrade_kit/hatch")
+
+# -----------------------------------------------------------------------------
+# 2. INTERNAL PCB SOCKET BAY, COPPER BUSBARS & GLOWING STATUS BAR
+
+bay_bezel_frame = box(0.268, 0.198, 0.018, at=(0, 0.004, 0.304))
+  | cut(box(0.224, 0.152, 0.040, at=(0, 0.004, 0.304)))
+  | bevel(all, 0.0035, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bay_dark_steel", color=dark_steel, metallic=0.82, roughness=0.34)
+  | group("upgrade_kit/socket_bay")
+
+bay_motherboard = box(0.222, 0.150, 0.010, at=(0, 0.004, 0.285))
+  | unwrap(angle=45, margin=0.01)
+  | mat("bay_pcb_dark", color=pcb_dark, metallic=0.18, roughness=0.38)
+  | group("upgrade_kit/socket_bay")
+
+_bay_screw = cyl(0.0052, 0.008, segs=6, axis=z)
+  | mat("bay_bolt_bright", color=bright_steel, metallic=0.92, roughness=0.24)
+bay_bezel_screws = inst(_bay_screw,
+  at=[
+    (-0.122, -0.082, 0.313), (0.122, -0.082, 0.313),
+    (-0.122,  0.090, 0.313), (0.122,  0.090, 0.313),
+    (-0.122,  0.004, 0.313), (0.122,  0.004, 0.313),
+    ( 0.000, -0.082, 0.313), (0.000,  0.090, 0.313)
+  ],
+  name="bay_bezel_screw",
+  group="upgrade_kit/socket_bay/fasteners")
+
+# Upright rear card-edge socket block with recessed slot & 12 gold/copper pins
+socket_housing = box(0.148, 0.036, 0.036, at=(0, 0.034, 0.305))
+  | cut(box(0.128, 0.014, 0.016, at=(0, 0.034, 0.320)))
+  | bevel(all, 0.0025, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bay_socket_polymer", color=rubber_black, metallic=0.12, roughness=0.58)
+  | group("upgrade_kit/socket_bay/socket")
+
+_socket_pin = box(0.0052, 0.006, 0.016)
+  | mat("bay_connector_gold", color=gold_pin, metallic=0.92, roughness=0.22)
+socket_pins = inst(_socket_pin,
+  at=[(-0.055 + 0.010 * i, 0.034, 0.315) for i in range(12)],
+  name="socket_pin",
+  group="upgrade_kit/socket_bay/socket")
+
+# Curved heavy copper power busbars inside left & right bay channels
+busbar_left = tube([
+  (-0.096, -0.052, 0.294),
+  (-0.098, -0.010, 0.306),
+  (-0.092,  0.036, 0.308),
+  (-0.072,  0.044, 0.304)
+], r=0.0055)
+  | mat("bay_busbar_copper", color=copper, metallic=0.90, roughness=0.26)
+  | group("upgrade_kit/socket_bay/busbars")
+
+busbar_right = tube([
+  (0.096, -0.052, 0.294),
+  (0.098, -0.010, 0.306),
+  (0.092,  0.036, 0.308),
+  (0.072,  0.044, 0.304)
+], r=0.0055)
+  | mat("bay_busbar_copper", color=copper, metallic=0.90, roughness=0.26)
+  | group("upgrade_kit/socket_bay/busbars")
+
+# Internal IC blocks and micro heatsink seated on motherboard
+bay_ic_left = box(0.034, 0.028, 0.012, at=(-0.068, -0.014, 0.294))
+  | bevel(all, 0.0018, segs=1)
+  | mat("bay_socket_polymer", color=rubber_black, metallic=0.20, roughness=0.44)
+  | group("upgrade_kit/socket_bay/components")
+
+bay_ic_right = box(0.028, 0.022, 0.010, at=(0.068, -0.010, 0.293))
+  | bevel(all, 0.0018, segs=1)
+  | mat("bay_socket_polymer", color=rubber_black, metallic=0.20, roughness=0.44)
+  | group("upgrade_kit/socket_bay/components")
+
+bay_cap_bank = inst(
+  cyl(0.006, 0.016, segs=14, axis=z) | mat("bay_hinge_steel", color=worn_steel, metallic=0.86, roughness=0.28),
+  at=[(0.048, -0.032, 0.296), (0.064, -0.032, 0.296), (0.080, -0.032, 0.296)],
+  name="bay_capacitor",
+  group="upgrade_kit/socket_bay/components")
+
+# Front status-bar housing with bright green central LED bar & amber flank LEDs
+status_bar_housing = box(0.132, 0.028, 0.020, at=(0, -0.056, 0.304))
+  | bevel(all, 0.0025, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("bay_hinge_steel", color=worn_steel, metallic=0.78, roughness=0.36)
+  | group("upgrade_kit/socket_bay/status_bar")
+
+status_bar_green_lens = box(0.068, 0.009, 0.008, at=(-0.008, -0.056, 0.314))
+  | mat("status_bar_green_emissive", color=green_bar, metallic=0.0, roughness=0.18, emissive=(0.14, 1.0, 0.34), emissive_strength=3.2)
+  | group("upgrade_kit/socket_bay/status_bar")
+
+status_bar_amber_lens = box(0.022, 0.009, 0.008, at=(0.042, -0.056, 0.314))
+  | mat("status_bar_amber_emissive", color=amber_bar, metallic=0.0, roughness=0.18, emissive=(1.0, 0.56, 0.08), emissive_strength=2.8)
+  | group("upgrade_kit/socket_bay/status_bar")
+
+# -----------------------------------------------------------------------------
+# 3. REMOVABLE GLOWING BLUE PCB UPGRADE CARTRIDGE (+ copper cooling-fin block at +X end)
+#    All parts share group "upgrade_kit/pcb_cartridge" & pivot at pc so Unity can move/rotate it cleanly.
+
+pc_x = 0.065
+pc_y = -0.010
+pc_z = 0.445
+pc_piv = (pc_x, pc_y, pc_z)
+
+def cart_at(ox, oy, oz) = (pc_x + ox, pc_y + oy, pc_z + oz)
+
+pcb_cartridge_board = box(0.118, 0.014, 0.074, at=pc_piv)
+  | bevel(all, 0.0025, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("pcb_cartridge_blue", color=pcb_blue, metallic=0.14, roughness=0.26, emissive=(0.04, 0.32, 0.90), emissive_strength=1.15)
+  | pivot(pc_piv)
+  | group("upgrade_kit/pcb_cartridge")
+
+# Top & bottom protective dark rails
+pcb_rail_top = box(0.118, 0.018, 0.008, at=cart_at(0.0, 0.0, 0.036))
+  | bevel(all, 0.0015, segs=1)
+  | mat("bay_dark_steel", color=dark_steel, metallic=0.80, roughness=0.34)
+  | pivot(pc_piv)
+  | group("upgrade_kit/pcb_cartridge")
+
+pcb_rail_bottom = box(0.118, 0.018, 0.008, at=cart_at(0.0, 0.0, -0.036))
+  | bevel(all, 0.0015, segs=1)
+  | mat("bay_dark_steel", color=dark_steel, metallic=0.80, roughness=0.34)
+  | pivot(pc_piv)
+  | group("upgrade_kit/pcb_cartridge")
+
+# Gold/copper contact edge strips on -X insertion edge
+_edge_pad = box(0.010, 0.016, 0.006)
+  | mat("bay_connector_gold", color=gold_pin, metallic=0.92, roughness=0.22)
+pcb_edge_contacts = inst(_edge_pad,
+  at=[cart_at(-0.056, 0.0, -0.022 + 0.011 * i) for i in range(5)],
+  name="pcb_edge_contact",
+  group="upgrade_kit/pcb_cartridge")
+
+# Surface IC chips and raised luminous cyan traces on the front (-Y) face
+pcb_chip_main = box(0.032, 0.008, 0.026, at=cart_at(-0.008, -0.007, 0.004))
+  | mat("bay_socket_polymer", color=rubber_black, metallic=0.24, roughness=0.40)
+  | pivot(pc_piv)
+  | group("upgrade_kit/pcb_cartridge")
+
+pcb_chip_aux = box(0.020, 0.008, 0.018, at=cart_at(0.028, -0.007, -0.010))
+  | mat("bay_socket_polymer", color=rubber_black, metallic=0.24, roughness=0.40)
+  | pivot(pc_piv)
+  | group("upgrade_kit/pcb_cartridge")
+
+_pcb_trace = box(0.034, 0.006, 0.0052)
+  | mat("pcb_trace_cyan_emissive", color=cyan, metallic=0.05, roughness=0.20, emissive=(0.06, 0.65, 1.0), emissive_strength=2.4)
+pcb_traces_front = inst(_pcb_trace,
+  at=[cart_at(-0.026, -0.007, -0.018), cart_at(-0.020, -0.007, 0.020), cart_at(0.026, -0.007, 0.018)],
+  name="pcb_trace_front",
+  group="upgrade_kit/pcb_cartridge")
+
+# Copper cooling-fin heatsink block at the +X end (viewer-right where EVA hand pinches!)
+copper_heatsink_spine = box(0.012, 0.024, 0.072, at=cart_at(0.060, 0.0, 0.0))
+  | bevel(all, 0.0018, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("pcb_heatsink_copper", color=copper, metallic=0.92, roughness=0.24)
+  | pivot(pc_piv)
+  | group("upgrade_kit/pcb_cartridge/heatsink")
+
+# 9 individual copper cooling fins (0.0052 m thickness -> avoids THIN_WALL & reads crisp at 0.63x scale)
+_copper_fin = box(0.044, 0.024, 0.0052)
+  | bevel(all, 0.0008, segs=1)
+  | mat("pcb_heatsink_copper", color=copper, metallic=0.92, roughness=0.24)
+pcb_copper_fins = inst(_copper_fin,
+  at=[cart_at(0.078, 0.0, -0.032 + 0.0080 * i) for i in range(9)],
+  name="pcb_copper_fin",
+  group="upgrade_kit/pcb_cartridge/heatsink")
+
+# 2 steel tie rods piercing the copper cooling-fin stack
+_fin_rod = cyl(0.0032, 0.074, segs=10, axis=z)
+  | mat("bay_bolt_bright", color=bright_steel, metallic=0.92, roughness=0.22)
+pcb_heatsink_rods = inst(_fin_rod,
+  at=[cart_at(0.088, -0.006, 0.0), cart_at(0.088, 0.006, 0.0)],
+  name="pcb_heatsink_rod",
+  group="upgrade_kit/pcb_cartridge/heatsink")
+
+# -----------------------------------------------------------------------------
+# 4. BOLTED WORKBENCH CLAMP JIGS (left sx < 0, right sx > 0, base flush at Z = 0.0)
+
+def make_clamp_jig(sx) = box(0.118, 0.220, 0.026, at=(sx * 0.342, 0.095, 0.013))
+  | bevel(all, 0.004, segs=1)
+  | unwrap(angle=45, margin=0.01)
+
+clamp_base_left = make_clamp_jig(-1)
+  | mat("clamp_base_steel", color=worn_steel, metallic=0.84, roughness=0.34)
+  | group("upgrade_kit/clamp_jigs/left")
+clamp_base_right = make_clamp_jig(1)
+  | mat("clamp_base_steel", color=worn_steel, metallic=0.84, roughness=0.34)
+  | group("upgrade_kit/clamp_jigs/right")
+
+_clamp_bolt = cyl(0.0095, 0.014, segs=6, axis=z)
+  | mat("bay_bolt_bright", color=bright_steel, metallic=0.92, roughness=0.24)
+clamp_base_bolts = inst(_clamp_bolt,
+  at=[
+    (-0.378, 0.008, 0.028), (-0.306, 0.008, 0.028),
+    (-0.378, 0.145, 0.028), (-0.306, 0.145, 0.028),
+    ( 0.378, 0.008, 0.028), ( 0.306, 0.008, 0.028),
+    ( 0.378, 0.145, 0.028), ( 0.306, 0.145, 0.028)
+  ],
+  name="clamp_base_bolt",
+  group="upgrade_kit/clamp_jigs/fasteners")
+
+# Twin machined upright clamp towers + overhead L-arm per side
+_clamp_post = box(0.026, 0.028, 0.122) | bevel(all, 0.003, segs=1)
+  | mat("bay_dark_steel", color=dark_steel, metallic=0.82, roughness=0.34)
+clamp_posts = inst(_clamp_post,
+  at=[
+    (-0.335, 0.006, 0.085), (-0.335, 0.070, 0.085),
+    ( 0.335, 0.006, 0.085), ( 0.335, 0.070, 0.085)
+  ],
+  name="clamp_post",
+  group="upgrade_kit/clamp_jigs")
+
+clamp_arm_left = box(0.118, 0.036, 0.024, at=(-0.292, 0.038, 0.136))
+  | bevel(all, 0.003, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("clamp_base_steel", color=worn_steel, metallic=0.84, roughness=0.34)
+  | group("upgrade_kit/clamp_jigs/left")
+clamp_arm_right = box(0.118, 0.036, 0.024, at=(0.292, 0.038, 0.136))
+  | bevel(all, 0.003, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("clamp_base_steel", color=worn_steel, metallic=0.84, roughness=0.34)
+  | group("upgrade_kit/clamp_jigs/right")
+
+# Blue anodized clamping yoke blocks + cross-bolts + rubber grip pads
+clamp_yoke_left = box(0.056, 0.054, 0.048, at=(-0.335, 0.038, 0.076))
+  | bevel(all, 0.004, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("clamp_anodized_blue", color=anodized_blue, metallic=0.76, roughness=0.32)
+  | group("upgrade_kit/clamp_jigs/left")
+clamp_yoke_right = box(0.056, 0.054, 0.048, at=(0.335, 0.038, 0.076))
+  | bevel(all, 0.004, segs=1)
+  | unwrap(angle=45, margin=0.01)
+  | mat("clamp_anodized_blue", color=anodized_blue, metallic=0.76, roughness=0.32)
+  | group("upgrade_kit/clamp_jigs/right")
+
+_yoke_pin = cyl(0.010, 0.072, segs=14, axis=x)
+  | mat("bay_bolt_bright", color=bright_steel, metallic=0.92, roughness=0.22)
+clamp_yoke_pins = inst(_yoke_pin,
+  at=[(-0.335, 0.038, 0.076), (0.335, 0.038, 0.076)],
+  name="clamp_yoke_pin",
+  group="upgrade_kit/clamp_jigs")
+
+# Bolted rear foot hold-down strap bridging across the rear rubber foot pad (Y = 0.196, Z = 0.042)
+clamp_strap_left = box(0.118, 0.026, 0.014, at=(-0.342, 0.196, 0.042))
+  | add(box(0.020, 0.026, 0.036, at=(-0.391, 0.196, 0.028)))
+  | add(box(0.020, 0.026, 0.036, at=(-0.293, 0.196, 0.028)))
+  | bevel(all, 0.002, segs=1)
+  | mat("bay_dark_steel", color=dark_steel, metallic=0.82, roughness=0.34)
+  | group("upgrade_kit/clamp_jigs/left")
+
+clamp_strap_right = box(0.118, 0.026, 0.014, at=(0.342, 0.196, 0.042))
+  | add(box(0.020, 0.026, 0.036, at=(0.391, 0.196, 0.028)))
+  | add(box(0.020, 0.026, 0.036, at=(0.293, 0.196, 0.028)))
+  | bevel(all, 0.002, segs=1)
+  | mat("bay_dark_steel", color=dark_steel, metallic=0.82, roughness=0.34)
+  | group("upgrade_kit/clamp_jigs/right")

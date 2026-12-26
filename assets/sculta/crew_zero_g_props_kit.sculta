@@ -1,0 +1,187 @@
+# Deep Orbit — Crew Airlock Hard-Surface Zero-G Props Kit (Scene 03)
+# Meters, Z-up. Every prop is cleanly isolated in its own top-level group so Unity
+# can extract and float each item independently in zero-G.
+# Flexible paper/photo curls, spilled liquid coffee droplets, and EVA gloved hand
+# are authored procedurally in Unity per AGENTS.md.
+
+units("m")
+
+ceramic_white = (0.76, 0.74, 0.69)
+rubber_black = (0.028, 0.030, 0.034)
+coffee_brown = (0.09, 0.04, 0.015)
+pencil_yellow = (0.86, 0.56, 0.08)
+wood_tan = (0.70, 0.52, 0.34)
+graphite = (0.05, 0.05, 0.055)
+ferrule_brass = (0.68, 0.58, 0.34)
+eraser_pink = (0.78, 0.34, 0.32)
+duffel_red = (0.38, 0.075, 0.068)
+strap_dark = (0.06, 0.058, 0.055)
+tag_ivory = (0.74, 0.70, 0.60)
+alu_silver = (0.58, 0.60, 0.59)
+dark_steel = (0.14, 0.16, 0.16)
+bright_steel = (0.68, 0.70, 0.68)
+tool_red = (0.66, 0.09, 0.06)
+
+# -----------------------------------------------------------------------------
+# 1. Crew Thermal Coffee Mug (centered around 0, 0, 0; opening faces +Z)
+mug_outer = cyl(0.044, 0.118, segs=32, axis=z, at=(0, 0, 0))
+  | shell(0.005, open_top=true)
+  | mat("mug_ceramic_white", color=ceramic_white, metallic=0.04, roughness=0.44)
+  | pivot((0, 0, 0))
+  | group("props/crew_mug")
+
+mug_lip_collar = pipe(0.0465, 0.0385, 0.024, segs=32)
+  | move(0, 0, 0.050)
+  | mat("mug_rim_black", color=rubber_black, metallic=0.06, roughness=0.58)
+  | pivot((0, 0, 0))
+  | group("props/crew_mug")
+
+mug_base_cap = cyl(0.042, 0.010, segs=28, axis=z, at=(0, 0, -0.056))
+  | mat("mug_base_steel", color=dark_steel, metallic=0.80, roughness=0.34)
+  | pivot((0, 0, 0))
+  | group("props/crew_mug")
+
+mug_coffee_pool = cyl(0.037, 0.006, segs=24, axis=z, at=(0, 0, 0.038))
+  | mat("mug_coffee_liquid", color=coffee_brown, metallic=0.0, roughness=0.14)
+  | pivot((0, 0, 0))
+  | group("props/crew_mug")
+
+# -----------------------------------------------------------------------------
+# 2. Hexagonal Wooden Crew Pencil (centered around 0.25, 0, 0; axis along X)
+px = 0.25
+pencil_barrel = cyl(0.0046, 0.146, segs=6, axis=x, at=(px, 0, 0))
+  | mat("pencil_paint_yellow", color=pencil_yellow, metallic=0.04, roughness=0.46)
+  | pivot((px, 0, 0))
+  | group("props/crew_pencil")
+
+pencil_wood_cone = cone(0.0045, 0.0014, 0.022, segs=12)
+  | rot(0, 90, 0)
+  | move(px + 0.084, 0, 0)
+  | mat("pencil_wood_cone", color=wood_tan, metallic=0.0, roughness=0.76)
+  | pivot((px, 0, 0))
+  | group("props/crew_pencil")
+
+pencil_tip = cone(0.0015, 0.0003, 0.007, segs=10)
+  | rot(0, 90, 0)
+  | move(px + 0.098, 0, 0)
+  | mat("pencil_graphite", color=graphite, metallic=0.25, roughness=0.36)
+  | pivot((px, 0, 0))
+  | group("props/crew_pencil")
+
+pencil_ferrule = cyl(0.0048, 0.015, segs=14, axis=x, at=(px - 0.080, 0, 0))
+  | mat("pencil_ferrule_brass", color=ferrule_brass, metallic=0.86, roughness=0.26)
+  | pivot((px, 0, 0))
+  | group("props/crew_pencil")
+
+pencil_eraser = cyl(0.0045, 0.012, segs=14, axis=x, at=(px - 0.093, 0, 0))
+  | mat("pencil_eraser_pink", color=eraser_pink, metallic=0.0, roughness=0.88)
+  | pivot((px, 0, 0))
+  | group("props/crew_pencil")
+
+# -----------------------------------------------------------------------------
+# 3. Red Crew Duffel Bag Proxy (centered around 0, 0.45, 0)
+dy = 0.45
+duffel_body = box(0.42, 0.215, 0.205, at=(0, dy, 0))
+  | bevel(all, 0.068, segs=4)
+  | mat("duffel_canvas_red", color=duffel_red, metallic=0.0, roughness=0.86)
+  | pivot((0, dy, 0))
+  | group("props/crew_duffel")
+
+duffel_end_cap_l = cyl(0.072, 0.024, segs=22, axis=x, at=(-0.205, dy, 0))
+  | mat("duffel_canvas_red", color=duffel_red, metallic=0.0, roughness=0.86)
+  | pivot((0, dy, 0))
+  | group("props/crew_duffel")
+
+duffel_end_cap_r = cyl(0.072, 0.024, segs=22, axis=x, at=(0.205, dy, 0))
+  | mat("duffel_canvas_red", color=duffel_red, metallic=0.0, roughness=0.86)
+  | pivot((0, dy, 0))
+  | group("props/crew_duffel")
+
+# Twin encircling dark nylon compression straps + top side-release buckles
+_duffel_strap = pipe(0.110, 0.095, 0.036, segs=28)
+  | rot(0, 90, 0)
+  | scale(1.0, 1.05, 1.01)
+  | mat("duffel_strap_dark", color=strap_dark, metallic=0.04, roughness=0.80)
+duffel_straps = inst(_duffel_strap,
+  at=[(-0.105, dy, 0), (0.105, dy, 0)],
+  name="duffel_compression_strap", group="props/crew_duffel")
+
+_duffel_buckle = box(0.042, 0.056, 0.022)
+  | bevel(all, 0.004, segs=1)
+  | mat("duffel_hardware_dark", color=dark_steel, metallic=0.45, roughness=0.44)
+duffel_buckles = inst(_duffel_buckle,
+  at=[(-0.105, dy - 0.112, 0.02), (0.105, dy - 0.112, 0.02)],
+  name="duffel_strap_buckle", group="props/crew_duffel")
+
+# Zipper ridge across top
+duffel_zipper = box(0.32, 0.016, 0.010, at=(0, dy, 0.106))
+  | mat("duffel_hardware_dark", color=dark_steel, metallic=0.45, roughness=0.44)
+  | pivot((0, dy, 0))
+  | group("props/crew_duffel")
+
+# Twin arched tubular carry handles rising from straps
+duffel_handle_front = arc_tube(center=(0, dy - 0.052, 0.088), rx=0.105, rz=0.082, start=0, end=180, r=0.010)
+  | mat("duffel_strap_dark", color=strap_dark, metallic=0.04, roughness=0.80)
+  | pivot((0, dy, 0))
+  | group("props/crew_duffel")
+
+duffel_handle_rear = arc_tube(center=(0, dy + 0.052, 0.088), rx=0.105, rz=0.082, start=0, end=180, r=0.010)
+  | mat("duffel_strap_dark", color=strap_dark, metallic=0.04, roughness=0.80)
+  | pivot((0, dy, 0))
+  | group("props/crew_duffel")
+
+# Side triangular caution patch and hanging white crew luggage ID tag
+duffel_patch = box(0.068, 0.008, 0.068, at=(0.0, dy - 0.108, 0.004))
+  | bevel(all, 0.003, segs=1)
+  | mat("duffel_patch_ivory", color=tag_ivory, metallic=0.0, roughness=0.78)
+  | pivot((0, dy, 0))
+  | group("props/crew_duffel")
+
+duffel_id_tag = box(0.054, 0.006, 0.092)
+  | bevel(all, 0.002, segs=1)
+  | rot(14, 18, -10)
+  | move(0.145, dy - 0.118, -0.058)
+  | mat("duffel_id_tag_ivory", color=tag_ivory, metallic=0.0, roughness=0.76)
+  | pivot((0, dy, 0))
+  | group("props/crew_duffel")
+
+duffel_id_loop = tube([(0.108, dy - 0.112, 0.006), (0.128, dy - 0.122, -0.010), (0.138, dy - 0.120, -0.024)], r=0.0022)
+  | mat("tool_carabiner_steel", color=bright_steel, metallic=0.92, roughness=0.22)
+  | pivot((0, dy, 0))
+  | group("props/crew_duffel")
+
+# -----------------------------------------------------------------------------
+# 4. Brushed Aluminum Crew Clipboard (centered around -0.35, 0, 0)
+cx = -0.35
+clipboard_board = box(0.22, 0.30, 0.005, at=(cx, 0, 0))
+  | bevel(all, 0.002, segs=1)
+  | mat("clipboard_aluminum", color=alu_silver, metallic=0.76, roughness=0.34)
+  | pivot((cx, 0, 0))
+  | group("props/crew_clipboard")
+
+clipboard_clip = box(0.115, 0.044, 0.018, at=(cx, 0.126, 0.010))
+  | bevel(all, 0.004, segs=1)
+  | mat("clipboard_clip_steel", color=bright_steel, metallic=0.88, roughness=0.24)
+  | pivot((cx, 0, 0))
+  | group("props/crew_clipboard")
+
+# -----------------------------------------------------------------------------
+# 5. Right-Wall Carabiner & Red-Handled Utility Tool (centered around 0.45, 0, 0)
+tx = 0.45
+carabiner_ring = torus(0.028, 0.0055, segs=20, rings=8)
+  | rot(90, 0, 0)
+  | scale(0.72, 1.0, 1.35)
+  | move(tx, 0, 0.03)
+  | mat("tool_carabiner_steel", color=bright_steel, metallic=0.92, roughness=0.22)
+  | pivot((tx, 0, 0))
+  | group("props/wall_carabiner_tool")
+
+utility_handle = cyl(0.012, 0.095, segs=14, axis=z, at=(tx + 0.042, 0, -0.02))
+  | mat("utility_tool_red", color=tool_red, metallic=0.06, roughness=0.58)
+  | pivot((tx, 0, 0))
+  | group("props/wall_carabiner_tool")
+
+utility_shaft = cyl(0.0045, 0.075, segs=10, axis=z, at=(tx + 0.042, 0, 0.055))
+  | mat("tool_carabiner_steel", color=bright_steel, metallic=0.92, roughness=0.22)
+  | pivot((tx, 0, 0))
+  | group("props/wall_carabiner_tool")

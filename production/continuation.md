@@ -301,3 +301,7 @@ Sculta materials are preview/identification materials only. Final photorealism m
 The optional Reference-02 cinematic view now stages the existing native
 cockpit in front of the tunnel while retaining the fixed mouth inspection
 camera. See `production/asset-review-cloud-reference02-cinematic.md`.
+
+The Ref02 optional cinematic composition uses the single-window inspection
+variant and adjusted cockpit staging. The original canopy and mouth assets
+remain available unchanged.

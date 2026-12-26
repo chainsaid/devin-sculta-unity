@@ -49,7 +49,7 @@ class Reference02LookdevTests(unittest.TestCase):
     def test_optional_cinematic_keeps_baseline_geometry(self):
         import numpy as np
         import subprocess
-        from render_reference02 import with_cockpit, flatten, source_point
+        from render_reference02 import with_cockpit, flatten, source_point, read_glb, CINEMATIC_OMIT_NODES
         out = Path(self.work.name) / "cockpit.glb"
         subprocess.run(["sculta", "eval", "--strict", "--scene", "--out", str(out),
                         str(ROOT / "assets/sculta/cockpit_console_canopy.sculta")],
@@ -68,6 +68,13 @@ class Reference02LookdevTests(unittest.TestCase):
         self.assertLess(int(joined[2].max()), len(joined[0]))
         self.assertGreater(len(joined[2]),len(t))
         self.assertNotIn("docking_cinematic", recipe["cameras"])
+        g, _ = read_glb(out)
+        names = {node.get("name") for node in g["nodes"]}
+        self.assertTrue(CINEMATIC_OMIT_NODES <= names)
+        self.assertEqual(CINEMATIC_OMIT_NODES, {
+            "canopy_front_mid_crossbeam", "canopy_front_lower_seal", "canopy_front_upper_seal"})
+        master = flatten(out, {**self.settings, "fill_lights": []})
+        self.assertLess(len(cockpit[2]), len(master[2]))
 
     def test_mouth_strip_emissions_have_distributed_sources(self):
         import numpy as np

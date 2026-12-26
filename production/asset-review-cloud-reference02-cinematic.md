@@ -35,3 +35,26 @@ and light arrays remain byte-identical prefixes of the optional composition.
 The final Embree view rendered at 1350 × 759, 16 spp / 5 AO, in 107.32 s.
 The comparison is compositional rather than same-camera and no source image
 is projected into the model.
+
+## Refined single-window composition
+
+The initial view split the tunnel opening with the canopy's horizontal
+mid-crossbeam, and placed the console too close to the eye. The optional
+cinematic view now stages the cockpit farther ahead of the observer with
+a slightly higher, less downward-directed eye. The front opening is treated
+as a single window in this opaque inspection variant: only the named middle
+crossbeam and the two split-pane rubber seals are excluded. Roof glazing is
+also correctly excluded from the opaque pass (the roof framework remains).
+The original cockpit asset and all exported parts are unmodified.
+
+The unobstructed inner ring and rear corridor are now visible as one
+continuous volume above the console; the display and control columns remain
+readable. The side framing, exterior silhouette, black space where the
+reference has Earth, and the lack of gloved hands remain visible differences.
+This pass is about visual staging, not a claim of pixel-aligned reconstruction.
+
+Validation of this refinement: all 50 native strict assets and all 44 tests
+passed; the actual 720 × 405 / 4 spp / 2 AO trial rendered in 23.03 s.
+The 1350 × 759 rerender was interrupted by the cloud connection reset; the
+comparison uses the verified lower-sample native trial rather than claiming
+a finished high-sample image.

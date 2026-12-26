@@ -101,6 +101,12 @@ def material_table(materials):
     return np.asarray(rows, dtype=np.float32)
 
 
+# Scene-local single front opening: remove the divided-glazing midpoint
+# frame and its two split-pane seals only from the opaque cinematic preview.
+CINEMATIC_OMIT_NODES = frozenset(("canopy_front_mid_crossbeam",
+                                "canopy_front_lower_seal", "canopy_front_upper_seal"))
+
+
 def flatten(glb, settings, *, cockpit_preview=False):
     g, b = read_glb(glb)
     materials = material_table(g["materials"])
@@ -111,12 +117,14 @@ def flatten(glb, settings, *, cockpit_preview=False):
     def walk(k, parent):
         nonlocal nverts
         node = g["nodes"][k]
+        if cockpit_preview and node.get("name") in CINEMATIC_OMIT_NODES:
+            return
         world = parent @ np.asarray(trs_matrix(node), dtype=np.float64)
         if "mesh" in node:
             for p in g["meshes"][node["mesh"]]["primitives"]:
                 if p.get("mode", 4) != 4:
                     raise ValueError("Only the Sculta GLB triangle geometry is supported")
-                if cockpit_preview and g["materials"][p["material"]].get("name", "").startswith(("canopy_glass", "hud_")):
+                if cockpit_preview and g["materials"][p["material"]].get("name", "").startswith(("canopy_glass", "canopy_roof_glass", "hud_")):
                     continue
                 xyz = load_accessor(g, b, p["attributes"]["POSITION"]) @ world[:3, :3].T + world[:3, 3]
                 n = load_accessor(g, b, p["attributes"]["NORMAL"]) @ np.linalg.inv(world[:3,:3])
@@ -191,7 +199,8 @@ def with_cockpit(tunnel_data, cockpit_glb, settings, translation):
     """Place separately exported native cockpit for optional composition.
 
     Embree's opaque inspection renderer omits glazing only in this view.
-    The preview also omits raised HUD hardware (the reference has a panel display).
+    The preview also omits raised HUD hardware (the reference has a panel display)
+    and the split front-window crossbeam/seals to frame a single opening.
     The source cockpit GLB retains its glass, HUD and independent materials.
     """
     verts, norms, tris, matids, mats, lights = tunnel_data

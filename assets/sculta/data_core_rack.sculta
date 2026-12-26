@@ -1,28 +1,45 @@
 # Deep Orbit — data-core recovery rack and partially extracted cartridge
 # Meters, Z-up. Rack face is X/Z, extraction direction is -Y.
+# Refined for Scene 04 hero working-distance inspection: elongated cassette,
+# 52 high-density dual-bank copper cooling fins with center clamp strap, twin
+# front copper heat-pipe U-loops, slotted lower telescoping rails, bent bare-steel
+# pull handle inside yellow yoke guard, recessed PCB with glowing amber edge bars,
+# 6 edge hold-down clamps over a smoked cobalt-blue cover, and 16-cell bay-throat LEDs.
 
-rack_w = 1.16
+units("m")
+
+rack_w = 0.92
 rack_h = 1.55
-frame_t = 0.075
-bay_w = 0.70
-bay_h = 0.46
-bay_z = 0.84
-core_w = 0.62
-core_h = 0.32
-core_d = 0.48
-core_y = -0.30
+frame_t = 0.068
+bay_w = 0.54
+bay_h = 0.34
+bay_z = 0.90
+bay_front_y = -0.105
+
+core_w = 0.44
+core_h = 0.24
+core_d = 0.80
+core_y = -0.46
 core_z = bay_z
+core_front_y = core_y - core_d / 2
+core_rear_y = core_y + core_d / 2
+core_top_z = core_z + core_h / 2
+core_bot_z = core_z - core_h / 2
 
 ivory = (0.66, 0.65, 0.59)
-dark_steel = (0.15, 0.17, 0.17)
-rail_steel = (0.28, 0.30, 0.30)
-copper = (0.72, 0.26, 0.075)
+dark_steel = (0.14, 0.16, 0.16)
+rail_steel = (0.31, 0.33, 0.33)
+bright_steel = (0.58, 0.60, 0.58)
+copper = (0.74, 0.27, 0.075)
+copper_bright = (0.82, 0.33, 0.095)
 oxidized_yellow = (0.78, 0.48, 0.08)
 rubber_black = (0.025, 0.030, 0.032)
 cyan = (0.04, 0.65, 0.95)
 amber = (1.00, 0.48, 0.06)
 
-# Rack outer columns and crossmembers.
+# -----------------------------------------------------------------------------
+# Rack outer columns and crossmembers. Sized compactly to seat cleanly inside
+# avionics_bay_bulkhead.sculta without z-fighting.
 rack_left = box(frame_t, 0.34, rack_h, at=(-rack_w / 2 + frame_t / 2, 0.08, rack_h / 2))
   | bevel(vertical, 0.012, segs=1)
   | mat("rack_frame_steel", color=dark_steel, metallic=0.78, roughness=0.34)
@@ -38,385 +55,518 @@ rack_bottom = box(rack_w, 0.34, frame_t, at=(0, 0.08, frame_t / 2))
   | mat("rack_frame_steel", color=dark_steel, metallic=0.78, roughness=0.34)
   | group("rack/frame")
 
-# Painted armor panels around the extraction bay. They remain separate flat modular plates.
+# Painted armor panels around the extraction bay (standalone rack mode; hidden when
+# docked inside avionics_bay_bulkhead.sculta).
 panel_side_w = (rack_w - bay_w) / 2 - frame_t
 panel_side_x = bay_w / 2 + panel_side_w / 2
-panel_left = box(panel_side_w, 0.055, bay_h + 0.24, at=(-panel_side_x, -0.105, bay_z))
+panel_left = box(panel_side_w, 0.055, bay_h + 0.24, at=(-panel_side_x, bay_front_y, bay_z))
   | mat("rack_ivory_paint", color=ivory, metallic=0.20, roughness=0.56)
   | group("rack/panels")
-panel_right = box(panel_side_w, 0.055, bay_h + 0.24, at=( panel_side_x, -0.105, bay_z))
+panel_right = box(panel_side_w, 0.055, bay_h + 0.24, at=( panel_side_x, bay_front_y, bay_z))
   | mat("rack_ivory_paint", color=ivory, metallic=0.20, roughness=0.56)
   | group("rack/panels")
-panel_top = box(bay_w, 0.055, 0.16, at=(0, -0.105, bay_z + bay_h / 2 + 0.08))
+panel_top = box(bay_w, 0.055, 0.16, at=(0, bay_front_y, bay_z + bay_h / 2 + 0.08))
   | mat("rack_ivory_paint", color=ivory, metallic=0.20, roughness=0.56)
   | group("rack/panels")
-panel_bottom = box(bay_w, 0.055, 0.16, at=(0, -0.105, bay_z - bay_h / 2 - 0.08))
+panel_bottom = box(bay_w, 0.055, 0.16, at=(0, bay_front_y, bay_z - bay_h / 2 - 0.08))
   | mat("rack_ivory_paint", color=ivory, metallic=0.20, roughness=0.56)
   | group("rack/panels")
 
-# Bay lip / compression frame.
-lip_x = bay_w / 2 + 0.025
-lip_z_top = bay_z + bay_h / 2 + 0.025
-lip_z_bottom = bay_z - bay_h / 2 - 0.025
+# Bay lip / compression frame with inner throat lining.
+lip_x = bay_w / 2 + 0.024
+lip_z_top = bay_z + bay_h / 2 + 0.024
+lip_z_bottom = bay_z - bay_h / 2 - 0.024
 bay_lip = union([
-  box(0.05, 0.075, bay_h + 0.10, at=(-lip_x, -0.125, bay_z)),
-  box(0.05, 0.075, bay_h + 0.10, at=( lip_x, -0.125, bay_z)),
-  box(bay_w + 0.10, 0.075, 0.05, at=(0, -0.125, lip_z_top)),
-  box(bay_w + 0.10, 0.075, 0.05, at=(0, -0.125, lip_z_bottom))
+  box(0.048, 0.095, bay_h + 0.096, at=(-lip_x, -0.132, bay_z)),
+  box(0.048, 0.095, bay_h + 0.096, at=( lip_x, -0.132, bay_z)),
+  box(bay_w + 0.096, 0.095, 0.048, at=(0, -0.132, lip_z_top)),
+  box(bay_w + 0.096, 0.095, 0.048, at=(0, -0.132, lip_z_bottom))
 ])
   | mat("bay_lip_steel", color=rail_steel, metallic=0.82, roughness=0.30)
   | group("rack/frame")
 
-# Extraction rails projecting out of the bay.
+# -----------------------------------------------------------------------------
+# Slotted heavy lower telescoping slide rails + compact inner-bay upper guides.
+# Moving the main projecting rails to the lower flanks keeps the smoked-blue top
+# cover completely unobstructed at close working distance.
+rail_x = core_w / 2 + 0.026
+rail_low_z = core_bot_z - 0.022
+rail_up_z = core_top_z + 0.022
+rail_slot_ys = [-0.735, -0.610, -0.485, -0.360, -0.235]
+
+slide_rail_lower_left = box(0.046, 1.015, 0.044, at=(-rail_x, -0.3275, rail_low_z))
+  | cut(box(0.024, 0.990, 0.026, at=(-rail_x - 0.015, -0.3275, rail_low_z)))
+  | cut(box(0.070, 0.078, 0.016), at=[(-rail_x, ry, rail_low_z) for ry in rail_slot_ys])
+slide_rail_lower_right = box(0.046, 1.015, 0.044, at=(rail_x, -0.3275, rail_low_z))
+  | cut(box(0.024, 0.990, 0.026, at=(rail_x + 0.015, -0.3275, rail_low_z)))
+  | cut(box(0.070, 0.078, 0.016), at=[(rail_x, ry, rail_low_z) for ry in rail_slot_ys])
+
 slide_rails_lower = union([
-  box(0.055, 0.78, 0.035, at=(-0.345, -0.25, bay_z - core_h / 2 - 0.025)),
-  box(0.055, 0.78, 0.035, at=( 0.345, -0.25, bay_z - core_h / 2 - 0.025)),
-  box(0.72, 0.045, 0.045, at=(0, 0.105, bay_z - core_h / 2 - 0.025))
-])
-  | mat("slide_rail_steel", color=rail_steel, metallic=0.86, roughness=0.27)
-  | group("rack/slides")
-slide_rails_upper = union([
-  box(0.055, 0.78, 0.025, at=(-0.345, -0.25, bay_z + core_h / 2 + 0.025)),
-  box(0.055, 0.78, 0.025, at=( 0.345, -0.25, bay_z + core_h / 2 + 0.025)),
-  box(0.72, 0.045, 0.040, at=(0, 0.105, bay_z + core_h / 2 + 0.025))
+  slide_rail_lower_left,
+  slide_rail_lower_right,
+  box(0.016, 0.955, 0.012, at=(-rail_x - 0.024, -0.345, rail_low_z + 0.024)),
+  box(0.016, 0.955, 0.012, at=(-rail_x - 0.024, -0.345, rail_low_z - 0.024)),
+  box(0.016, 0.955, 0.012, at=( rail_x + 0.024, -0.345, rail_low_z + 0.024)),
+  box(0.016, 0.955, 0.012, at=( rail_x + 0.024, -0.345, rail_low_z - 0.024)),
+  box(rail_x * 2 + 0.046, 0.040, 0.044, at=(0, 0.160, rail_low_z))
 ])
   | mat("slide_rail_steel", color=rail_steel, metallic=0.86, roughness=0.27)
   | group("rack/slides")
 
-# Telescoping-rail carriage blocks and front end stops tie the projecting rails visibly to
-# the cartridge instead of leaving them as unsupported floating bars.
-_rail_carriage = box(0.070,0.088,0.042)
-  | bevel(all,0.005,segs=1)
-  | mat("rail_carriage_dark", color=(0.11,0.13,0.13), metallic=0.82, roughness=0.30)
+# Compact inner-bay upper guide rails stay inside the throat (y = +0.16 .. -0.14).
+slide_rails_upper = union([
+  box(0.040, 0.30, 0.024, at=(-rail_x, 0.01, rail_up_z)),
+  box(0.040, 0.30, 0.024, at=( rail_x, 0.01, rail_up_z)),
+  box(rail_x * 2 + 0.040, 0.040, 0.036, at=(0, 0.145, rail_up_z))
+])
+  | mat("slide_rail_steel", color=rail_steel, metallic=0.86, roughness=0.27)
+  | group("rack/slides")
+
+# Telescoping-rail carriage blocks and front end stops.
+_rail_carriage = box(0.056, 0.088, 0.042)
+  | bevel(all, 0.005, segs=1)
+  | mat("rail_carriage_dark", color=(0.11, 0.13, 0.13), metallic=0.82, roughness=0.30)
 rail_carriage_blocks = inst(_rail_carriage, at=[
-  (-0.345,-0.455,bay_z-core_h/2-0.025),(0.345,-0.455,bay_z-core_h/2-0.025),
-  (-0.345,-0.175,bay_z-core_h/2-0.025),(0.345,-0.175,bay_z-core_h/2-0.025),
-  (-0.345,-0.455,bay_z+core_h/2+0.025),(0.345,-0.455,bay_z+core_h/2+0.025),
-  (-0.345,-0.175,bay_z+core_h/2+0.025),(0.345,-0.175,bay_z+core_h/2+0.025)
+  (-rail_x, -0.665, rail_low_z), (rail_x, -0.665, rail_low_z),
+  (-rail_x, -0.315, rail_low_z), (rail_x, -0.315, rail_low_z),
+  (-rail_x, -0.095, rail_up_z),  (rail_x, -0.095, rail_up_z),
+  (-rail_x,  0.070, rail_up_z),  (rail_x,  0.070, rail_up_z)
 ], name="rail_carriage_block", group="rack/slides")
-_rail_end_stop = box(0.068,0.032,0.046)
+
+_rail_end_stop = box(0.062, 0.030, 0.056)
+  | bevel(all, 0.004, segs=1)
   | mat("rail_end_stop_steel", color=dark_steel, metallic=0.84, roughness=0.28)
 rail_end_stops = inst(_rail_end_stop, at=[
-  (-0.345,-0.630,bay_z-core_h/2-0.025),(0.345,-0.630,bay_z-core_h/2-0.025),
-  (-0.345,-0.630,bay_z+core_h/2+0.025),(0.345,-0.630,bay_z+core_h/2+0.025)
+  (-rail_x, -0.845, rail_low_z), (rail_x, -0.845, rail_low_z),
+  (-rail_x, -0.145, rail_up_z),  (rail_x, -0.145, rail_up_z)
 ], name="rail_end_stop", group="rack/slides")
-_carriage_roller = cyl(0.007,0.082,segs=12,axis=x)
-  | mat("carriage_roller_bright", color=(0.43,0.45,0.44), metallic=0.92, roughness=0.20)
+
+_carriage_roller = cyl(0.0065, 0.068, segs=12, axis=x)
+  | mat("carriage_roller_bright", color=(0.45, 0.47, 0.46), metallic=0.92, roughness=0.20)
 carriage_rollers = inst(_carriage_roller, at=[
-  (-0.345,-0.483,bay_z-core_h/2-0.025),(-0.345,-0.455,bay_z-core_h/2-0.025),(-0.345,-0.427,bay_z-core_h/2-0.025),(0.345,-0.483,bay_z-core_h/2-0.025),
-  (0.345,-0.455,bay_z-core_h/2-0.025),(0.345,-0.427,bay_z-core_h/2-0.025),(-0.345,-0.203,bay_z-core_h/2-0.025),(-0.345,-0.175,bay_z-core_h/2-0.025),
-  (-0.345,-0.147,bay_z-core_h/2-0.025),(0.345,-0.203,bay_z-core_h/2-0.025),(0.345,-0.175,bay_z-core_h/2-0.025),(0.345,-0.147,bay_z-core_h/2-0.025),
-  (-0.345,-0.483,bay_z+core_h/2+0.025),(-0.345,-0.455,bay_z+core_h/2+0.025),(-0.345,-0.427,bay_z+core_h/2+0.025),(0.345,-0.483,bay_z+core_h/2+0.025),
-  (0.345,-0.455,bay_z+core_h/2+0.025),(0.345,-0.427,bay_z+core_h/2+0.025),(-0.345,-0.203,bay_z+core_h/2+0.025),(-0.345,-0.175,bay_z+core_h/2+0.025),
-  (-0.345,-0.147,bay_z+core_h/2+0.025),(0.345,-0.203,bay_z+core_h/2+0.025),(0.345,-0.175,bay_z+core_h/2+0.025),(0.345,-0.147,bay_z+core_h/2+0.025)
+  (-rail_x, -0.693, rail_low_z), (-rail_x, -0.665, rail_low_z), (-rail_x, -0.637, rail_low_z),
+  ( rail_x, -0.693, rail_low_z), ( rail_x, -0.665, rail_low_z), ( rail_x, -0.637, rail_low_z),
+  (-rail_x, -0.343, rail_low_z), (-rail_x, -0.315, rail_low_z), (-rail_x, -0.287, rail_low_z),
+  ( rail_x, -0.343, rail_low_z), ( rail_x, -0.315, rail_low_z), ( rail_x, -0.287, rail_low_z),
+  (-rail_x, -0.123, rail_up_z),  (-rail_x, -0.095, rail_up_z),  (-rail_x, -0.067, rail_up_z),
+  ( rail_x, -0.123, rail_up_z),  ( rail_x, -0.095, rail_up_z),  ( rail_x, -0.067, rail_up_z),
+  (-rail_x,  0.042, rail_up_z),  (-rail_x,  0.070, rail_up_z),  (-rail_x,  0.098, rail_up_z),
+  ( rail_x,  0.042, rail_up_z),  ( rail_x,  0.070, rail_up_z),  ( rail_x,  0.098, rail_up_z)
 ], name="carriage_roller", group="rack/slides/bearing_cages")
 
-# Thin rectangular bearing-cage retainers on the outward faces of the carriage blocks.
-# They frame the three needle rollers per block instead of leaving the rail carriages
-# as plain solid boxes with one oversized pin.
 _bearing_cage_retainer = union([
-  box(0.008,0.072,0.006,at=(0,0,0.023)),
-  box(0.008,0.072,0.006,at=(0,0,-0.023)),
-  box(0.008,0.006,0.052,at=(0,0.033,0)),
-  box(0.008,0.006,0.052,at=(0,-0.033,0))
+  box(0.008, 0.072, 0.006, at=(0, 0,  0.022)),
+  box(0.008, 0.072, 0.006, at=(0, 0, -0.022)),
+  box(0.008, 0.006, 0.050, at=(0,  0.033, 0)),
+  box(0.008, 0.006, 0.050, at=(0, -0.033, 0))
 ])
-  | mat("bearing_cage_steel", color=(0.55,0.57,0.54), metallic=0.92, roughness=0.20)
+  | mat("bearing_cage_steel", color=(0.55, 0.57, 0.54), metallic=0.92, roughness=0.20)
 bearing_cage_retainers = inst(_bearing_cage_retainer, at=[
-  (-0.384,-0.455,bay_z-core_h/2-0.025),(0.384,-0.455,bay_z-core_h/2-0.025),
-  (-0.384,-0.175,bay_z-core_h/2-0.025),(0.384,-0.175,bay_z-core_h/2-0.025),
-  (-0.384,-0.455,bay_z+core_h/2+0.025),(0.384,-0.455,bay_z+core_h/2+0.025),
-  (-0.384,-0.175,bay_z+core_h/2+0.025),(0.384,-0.175,bay_z+core_h/2+0.025)
+  (-rail_x - 0.033, -0.665, rail_low_z), (rail_x + 0.033, -0.665, rail_low_z),
+  (-rail_x - 0.033, -0.315, rail_low_z), (rail_x + 0.033, -0.315, rail_low_z),
+  (-rail_x - 0.033, -0.095, rail_up_z),  (rail_x + 0.033, -0.095, rail_up_z),
+  (-rail_x - 0.033,  0.070, rail_up_z),  (rail_x + 0.033,  0.070, rail_up_z)
 ], name="bearing_cage_retainer", group="rack/slides/bearing_cages")
 
-# Hex end bolts and washer discs clamp the front rail end stops. The fastener axes
-# follow the extraction direction so their end faces remain readable from the front.
-_rail_end_washer = cyl(0.014,0.004,segs=20,axis=y)
-  | mat("rail_end_washer_dark", color=(0.075,0.085,0.085), metallic=0.86, roughness=0.28)
+_rail_end_washer = cyl(0.013, 0.004, segs=20, axis=y)
+  | mat("rail_end_washer_dark", color=(0.075, 0.085, 0.085), metallic=0.86, roughness=0.28)
 rail_end_washers = inst(_rail_end_washer, at=[
-  (-0.345,-0.650,bay_z-core_h/2-0.025),(0.345,-0.650,bay_z-core_h/2-0.025),
-  (-0.345,-0.650,bay_z+core_h/2+0.025),(0.345,-0.650,bay_z+core_h/2+0.025)
+  (-rail_x, -0.862, rail_low_z), (rail_x, -0.862, rail_low_z),
+  (-rail_x, -0.162, rail_up_z),  (rail_x, -0.162, rail_up_z)
 ], name="rail_end_washer", group="rack/slides/end_fasteners")
-_rail_end_bolt = cyl(0.009,0.012,segs=6,axis=y)
-  | mat("rail_end_bolt_steel", color=(0.48,0.50,0.48), metallic=0.92, roughness=0.22)
+
+_rail_end_bolt = cyl(0.0085, 0.012, segs=6, axis=y)
+  | mat("rail_end_bolt_steel", color=(0.50, 0.52, 0.50), metallic=0.92, roughness=0.22)
 rail_end_bolts = inst(_rail_end_bolt, at=[
-  (-0.345,-0.657,bay_z-core_h/2-0.025),(0.345,-0.657,bay_z-core_h/2-0.025),
-  (-0.345,-0.657,bay_z+core_h/2+0.025),(0.345,-0.657,bay_z+core_h/2+0.025)
+  (-rail_x, -0.869, rail_low_z), (rail_x, -0.869, rail_low_z),
+  (-rail_x, -0.169, rail_up_z),  (rail_x, -0.169, rail_up_z)
 ], name="rail_end_bolt", group="rack/slides/end_fasteners")
 
-# Main cartridge chassis, deliberately separate so it can slide/animate in Unity.
+# -----------------------------------------------------------------------------
+# Main cartridge chassis, separate so it can slide/animate in Unity.
+# Front recess shoulder sits behind the copper heat-pipe loops and radiator.
 cartridge_body = box(core_w, core_d, core_h, at=(0, core_y, core_z))
-  | bevel(vertical, 0.018, segs=2)
-  | mat("cartridge_ivory", color=(0.58,0.58,0.54), metallic=0.30, roughness=0.48)
-  | pivot((0, core_y + core_d / 2, core_z))
+  | bevel(vertical, 0.014, segs=2)
+  | mat("cartridge_ivory", color=(0.60, 0.59, 0.54), metallic=0.28, roughness=0.48)
+  | pivot((0, core_rear_y, core_z))
   | group("core/cartridge")
 
-# Front impact/extraction plate and recessed dark control strip.
-front_plate = box(0.56, 0.035, 0.27, at=(0, core_y - core_d / 2 - 0.010, core_z))
-  | bevel(vertical, 0.015, segs=1)
-  | mat("front_plate_paint", color=(0.49,0.49,0.46), metallic=0.36, roughness=0.46)
-  | group("core/cartridge")
-front_control_strip = box(0.34, 0.012, 0.055, at=(0, core_y - core_d / 2 - 0.032, core_z + 0.065))
-  | mat("control_strip_dark", color=(0.035,0.045,0.045), metallic=0.45, roughness=0.36)
+# Dark machined structural sub-frame ribs wrapping the top/bottom side edges of the cassette.
+cartridge_side_frame = union([
+  box(0.018, 0.72, 0.022, at=( core_w / 2 + 0.006, core_y, core_top_z - 0.011)),
+  box(0.018, 0.72, 0.022, at=( core_w / 2 + 0.006, core_y, core_bot_z + 0.011)),
+  box(0.018, 0.72, 0.022, at=(-core_w / 2 - 0.006, core_y, core_top_z - 0.011)),
+  box(0.018, 0.72, 0.022, at=(-core_w / 2 - 0.006, core_y, core_bot_z + 0.011))
+])
+  | mat("cartridge_frame_dark", color=dark_steel, metallic=0.80, roughness=0.32)
   | group("core/cartridge")
 
-# Extraction pull handle: horizontal grip plus two overlapping standoff arms.
-pull_handle = cyl(0.018, 0.35, axis=x, at=(0, core_y - core_d / 2 - 0.105, core_z - 0.040))
-  | add(cyl(0.015, 0.10, axis=y, at=(-0.16, core_y - core_d / 2 - 0.060, core_z - 0.040)))
-  | add(cyl(0.015, 0.10, axis=y, at=( 0.16, core_y - core_d / 2 - 0.060, core_z - 0.040)))
-  | mat("handle_yellow", color=oxidized_yellow, metallic=0.35, roughness=0.42)
-  | pivot((0, core_y - core_d / 2 - 0.105, core_z - 0.040))
+# Chamfered bone-ivory front impact/extraction plate and recessed upper status pocket.
+front_plate = box(0.43, 0.042, 0.235, at=(0, core_front_y - 0.012, core_z))
+  | bevel(all, 0.012, segs=2)
+  | mat("front_plate_paint", color=(0.56, 0.55, 0.50), metallic=0.24, roughness=0.48)
+  | group("core/cartridge")
+
+front_control_strip = box(0.24, 0.014, 0.048, at=(0, core_front_y - 0.032, core_z + 0.068))
+  | bevel(all, 0.003, segs=1)
+  | mat("control_strip_dark", color=(0.032, 0.040, 0.040), metallic=0.48, roughness=0.36)
+  | group("core/cartridge")
+
+# Corner hex socket fasteners on the front impact plate.
+_front_screw = cyl(0.007, 0.009, segs=6, axis=y)
+  | mat("front_plate_screw_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+front_plate_screws = inst(_front_screw, at=[
+  (-0.182, core_front_y - 0.033, core_z + 0.090), (0.182, core_front_y - 0.033, core_z + 0.090),
+  (-0.182, core_front_y - 0.033, core_z - 0.090), (0.182, core_front_y - 0.033, core_z - 0.090),
+  (-0.182, core_front_y - 0.033, core_z),         (0.182, core_front_y - 0.033, core_z)
+], name="front_plate_screw", group="core/cartridge/hardware")
+
+# Side front collar plate bridging the front impact block to the radiator manifold.
+front_radiator_shoulder = box(0.040, 0.072, 0.222, at=(core_w / 2 + 0.010, core_front_y + 0.030, core_z))
+  | bevel(all, 0.005, segs=1)
+  | mat("front_plate_paint", color=(0.50, 0.49, 0.45), metallic=0.36, roughness=0.42)
   | group("core/cartridge/hardware")
 
-# Dense copper fin block on the cartridge right flank. Thin plates run in the X/Z plane and
-# repeat along the extraction axis, matching the long side radiator in the hero reference.
-fin_y0 = -0.475
-fin_spacing = 0.011
-fin_count = 30
-fins = [box(0.045, 0.0045, 0.205, at=(0.325, fin_y0 + i * fin_spacing, core_z)) for i in range(fin_count)]
-fin_block = union(fins + [
-  box(0.050, 0.36, 0.018, at=(0.325, core_y - 0.015, core_z + 0.105)),
-  box(0.050, 0.36, 0.018, at=(0.325, core_y - 0.015, core_z - 0.105))
+# Extraction pull handle: ochre-yellow cast yoke shoulders + trapezoidal latch guard
+# housing + heavy bent bare-steel cylindrical U-grip bar extending to y=-0.992.
+handle_yoke_left = box(0.036, 0.064, 0.125, at=(-0.135, core_front_y - 0.044, core_z - 0.022))
+  | bevel(all, 0.006, segs=1)
+  | mat("handle_yoke_yellow", color=oxidized_yellow, metallic=0.22, roughness=0.46)
+  | group("core/cartridge/hardware")
+handle_yoke_right = box(0.036, 0.064, 0.125, at=(0.085, core_front_y - 0.044, core_z - 0.022))
+  | bevel(all, 0.006, segs=1)
+  | mat("handle_yoke_yellow", color=oxidized_yellow, metallic=0.22, roughness=0.46)
+  | group("core/cartridge/hardware")
+handle_latch_guard = box(0.205, 0.042, 0.095, at=(-0.025, core_front_y - 0.062, core_z - 0.020))
+  | cut(box(0.115, 0.034, 0.046, at=(-0.025, core_front_y - 0.072, core_z - 0.020)))
+  | bevel(all, 0.007, segs=1)
+  | mat("handle_yoke_yellow", color=oxidized_yellow, metallic=0.22, roughness=0.46)
+  | group("core/cartridge/hardware")
+handle_latch_pocket = box(0.112, 0.022, 0.044, at=(-0.025, core_front_y - 0.056, core_z - 0.020))
+  | mat("control_strip_dark", color=(0.032, 0.040, 0.040), metallic=0.48, roughness=0.36)
+  | group("core/cartridge/hardware")
+
+pull_handle = tube([
+  (-0.135, core_front_y - 0.050, core_z - 0.022),
+  (-0.135, core_front_y - 0.126, core_z - 0.022),
+  (-0.110, core_front_y - 0.132, core_z - 0.022),
+  ( 0.060, core_front_y - 0.132, core_z - 0.022),
+  ( 0.085, core_front_y - 0.126, core_z - 0.022),
+  ( 0.085, core_front_y - 0.050, core_z - 0.022)
+], r=0.0145, segs=16)
+  | mat("pull_handle_bare_steel", color=bright_steel, metallic=0.92, roughness=0.24)
+  | pivot((-0.025, core_front_y - 0.132, core_z - 0.022))
+  | group("core/cartridge/hardware")
+
+# -----------------------------------------------------------------------------
+# Dense dual-bank copper cooling fin radiator on the camera-facing +X flank.
+# 52 thin vertical plates (30 front bank + 22 rear bank) at 9.5 mm pitch with
+# central machined-steel vertical clamp strap and upper/lower copper manifolds.
+fin_x = core_w / 2 + 0.022
+fin_pitch = 0.0095
+front_fin_ys = [-0.735 + i * fin_pitch for i in range(30)]
+rear_fin_ys = [-0.382 + i * fin_pitch for i in range(22)]
+
+_copper_fin = box(0.052, 0.0038, 0.175)
+  | mat("aged_copper_fins", color=copper, metallic=0.90, roughness=0.26)
+fin_block_blades = inst(_copper_fin,
+  at=[(fin_x, fy, core_z) for fy in front_fin_ys]
+   + [(fin_x, fy, core_z) for fy in rear_fin_ys],
+  name="copper_cooling_fin", group="core/cartridge/thermal")
+
+# Upper/lower copper manifold rails and machined end blocks framing both banks.
+fin_block = union([
+  box(0.056, 0.595, 0.016, at=(fin_x, -0.456, core_z + 0.094)),
+  box(0.056, 0.595, 0.016, at=(fin_x, -0.456, core_z - 0.094)),
+  box(0.056, 0.016, 0.204, at=(fin_x, -0.748, core_z)),
+  box(0.056, 0.016, 0.204, at=(fin_x, -0.166, core_z))
 ])
-  | mat("aged_copper_fins", color=copper, metallic=0.88, roughness=0.29)
+  | mat("aged_copper_fins", color=copper, metallic=0.90, roughness=0.26)
   | group("core/cartridge/thermal")
 
-# Copper heat pipes looping around the front/right side.
+# Heavy machined-steel vertical center clamping strap dividing the two fin banks.
+fin_center_clamp = box(0.064, 0.040, 0.218, at=(core_w / 2 + 0.020, -0.422, core_z))
+  | bevel(all, 0.004, segs=1)
+  | mat("fin_clamp_steel", color=rail_steel, metallic=0.86, roughness=0.28)
+  | group("core/cartridge/thermal")
+_clamp_bolt = cyl(0.0065, 0.008, segs=6, axis=x)
+  | mat("fin_clamp_bolt_steel", color=bright_steel, metallic=0.92, roughness=0.22)
+fin_clamp_bolts = inst(_clamp_bolt, at=[
+  (core_w / 2 + 0.055, -0.422, core_z + 0.092),
+  (core_w / 2 + 0.055, -0.422, core_z - 0.092)
+], name="fin_clamp_bolt", group="core/cartridge/thermal")
+
+# Twin stacked front copper heat-pipe U-loops with machined compression collars.
 heat_pipe_front = tube([
-  (0.235, core_y - 0.245, core_z - 0.11),
-  (0.285, core_y - 0.265, core_z - 0.11),
-  (0.285, core_y - 0.265, core_z + 0.11),
-  (0.235, core_y - 0.245, core_z + 0.11)
-], r=0.010)
-  | mat("heat_pipe_copper", color=(0.80,0.31,0.09), metallic=0.90, roughness=0.24)
-  | group("core/cartridge/thermal")
-heat_pipe_side = tube([
-  (0.27, core_y - 0.20, core_z - 0.10),
-  (0.32, core_y - 0.12, core_z - 0.10),
-  (0.32, core_y + 0.10, core_z - 0.10),
-  (0.32, core_y + 0.16, core_z + 0.06)
-], r=0.010)
-  | mat("heat_pipe_copper", color=(0.80,0.31,0.09), metallic=0.90, roughness=0.24)
+  (core_w / 2 - 0.030, -0.798, core_z + 0.072),
+  (core_w / 2 + 0.034, -0.798, core_z + 0.072),
+  (core_w / 2 + 0.038, -0.778, core_z + 0.056),
+  (core_w / 2 + 0.038, -0.752, core_z + 0.040),
+  (core_w / 2 + 0.028, -0.742, core_z + 0.034)
+], r=0.0095, segs=14)
+  | mat("heat_pipe_copper", color=copper_bright, metallic=0.92, roughness=0.22)
   | group("core/cartridge/thermal")
 
-# Rear blind-mate connector. The cartridge is partially extracted, so the gold pins are
-# visibly withdrawn from the deeper rack socket rather than still fully engaged.
-rear_connector_plug = box(0.34,0.050,0.100,at=(0,-0.045,core_z))
-  | bevel(all,0.006,segs=1)
-  | mat("rear_connector_plug_dark", color=(0.055,0.065,0.065), metallic=0.58, roughness=0.34)
+heat_pipe_side = tube([
+  (core_w / 2 - 0.030, -0.798, core_z - 0.068),
+  (core_w / 2 + 0.034, -0.798, core_z - 0.068),
+  (core_w / 2 + 0.038, -0.778, core_z - 0.052),
+  (core_w / 2 + 0.038, -0.752, core_z - 0.038),
+  (core_w / 2 + 0.028, -0.742, core_z - 0.032)
+], r=0.0095, segs=14)
+  | mat("heat_pipe_copper", color=copper_bright, metallic=0.92, roughness=0.22)
+  | group("core/cartridge/thermal")
+
+heat_pipe_lower = tube([
+  (core_w / 2 + 0.034, -0.796, core_z - 0.002),
+  (core_w / 2 + 0.044, -0.780, core_z - 0.002),
+  (core_w / 2 + 0.044, -0.742, core_z - 0.002)
+], r=0.0085, segs=14)
+  | mat("heat_pipe_copper", color=copper_bright, metallic=0.92, roughness=0.22)
+  | group("core/cartridge/thermal")
+
+_pipe_collar = cyl(0.014, 0.016, segs=16, axis=y)
+  | mat("pipe_collar_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+heat_pipe_collars = inst(_pipe_collar, at=[
+  (core_w / 2 + 0.036, -0.750, core_z + 0.040),
+  (core_w / 2 + 0.036, -0.750, core_z - 0.038),
+  (core_w / 2 + 0.042, -0.750, core_z - 0.002)
+], name="heat_pipe_collar", group="core/cartridge/thermal")
+
+# -----------------------------------------------------------------------------
+# Rear blind-mate connector. Cartridge rear face is y=-0.06, withdrawn from socket.
+rear_connector_plug = box(0.28, 0.050, 0.095, at=(0, -0.040, core_z))
+  | bevel(all, 0.006, segs=1)
+  | mat("rear_connector_plug_dark", color=(0.055, 0.065, 0.065), metallic=0.58, roughness=0.34)
   | group("core/cartridge/connector")
-_rear_pin = cyl(0.006,0.040,segs=12,axis=y)
-  | mat("connector_pin_gold", color=(0.86,0.54,0.12), metallic=0.90, roughness=0.20)
+_rear_pin = cyl(0.0055, 0.040, segs=12, axis=y)
+  | mat("connector_pin_gold", color=(0.86, 0.54, 0.12), metallic=0.90, roughness=0.20)
 rear_connector_pins = inst(_rear_pin,
-  at=[(-0.1125+0.045*(i%6),0.005,core_z-0.022+0.044*floor(i/6)) for i in range(12)],
+  at=[(-0.095 + 0.038 * (i % 6), 0.006, core_z - 0.020 + 0.040 * floor(i / 6)) for i in range(12)],
   name="rear_connector_pin", group="core/cartridge/connector")
 
-
-# Stepped/chamfered pin tips. The narrow end points toward the rack socket (+Y),
-# overlapping the cylindrical pin root enough to read as one machined contact.
-_rear_pin_tip = cone(0.0025,0.006,0.010,segs=12)
-  | rot(90,0,0)
-  | mat("connector_pin_gold", color=(0.86,0.54,0.12), metallic=0.90, roughness=0.20)
+_rear_pin_tip = cone(0.0022, 0.0055, 0.010, segs=12)
+  | rot(90, 0, 0)
+  | mat("connector_pin_gold", color=(0.86, 0.54, 0.12), metallic=0.90, roughness=0.20)
 rear_connector_pin_tips = inst(_rear_pin_tip,
-  at=[(-0.1125+0.045*(i%6),0.0265,core_z-0.022+0.044*floor(i/6)) for i in range(12)],
+  at=[(-0.095 + 0.038 * (i % 6), 0.0275, core_z - 0.020 + 0.040 * floor(i / 6)) for i in range(12)],
   name="rear_connector_pin_tip", group="core/cartridge/connector")
 
-# Asymmetric polarizing keys and one larger guide pin make the blind-mate connector
-# impossible to insert backwards. They protrude into the extraction gap but remain clear
-# of the rack socket in this partially withdrawn service pose.
-rear_key_upper = box(0.100,0.045,0.012,at=(-0.060,0.0025,core_z+0.046))
-  | bevel(all,0.002,segs=1)
-  | mat("connector_key_gold", color=(0.78,0.46,0.10), metallic=0.88, roughness=0.24)
+rear_key_upper = box(0.088, 0.045, 0.012, at=(-0.050, 0.0035, core_z + 0.044))
+  | bevel(all, 0.002, segs=1)
+  | mat("connector_key_gold", color=(0.78, 0.46, 0.10), metallic=0.88, roughness=0.24)
   | group("core/cartridge/connector")
-rear_key_lower = box(0.052,0.045,0.012,at=(0.105,0.0025,core_z-0.046))
-  | bevel(all,0.002,segs=1)
-  | mat("connector_key_gold", color=(0.78,0.46,0.10), metallic=0.88, roughness=0.24)
+rear_key_lower = box(0.048, 0.045, 0.012, at=(0.088, 0.0035, core_z - 0.044))
+  | bevel(all, 0.002, segs=1)
+  | mat("connector_key_gold", color=(0.78, 0.46, 0.10), metallic=0.88, roughness=0.24)
   | group("core/cartridge/connector")
-rear_guide_pin = cyl(0.009,0.046,segs=16,axis=y,at=(0.155,0.003,core_z+0.043))
-  | mat("connector_guide_pin_steel", color=(0.52,0.54,0.52), metallic=0.94, roughness=0.18)
+rear_guide_pin = cyl(0.0085, 0.046, segs=16, axis=y, at=(0.128, 0.004, core_z + 0.040))
+  | mat("connector_guide_pin_steel", color=(0.52, 0.54, 0.52), metallic=0.94, roughness=0.18)
   | group("core/cartridge/connector")
 
-# Rack-side socket nest/backplane. Real holes are cut through the socket body; the visible
-# gap between pin tips and socket face communicates the partially extracted state.
-rack_connector_backplane = box(0.56,0.035,0.32,at=(0,0.180,core_z))
-  | mat("rack_backplane_dark", color=(0.035,0.045,0.045), metallic=0.48, roughness=0.38)
+rack_connector_backplane = box(0.46, 0.035, 0.28, at=(0, 0.185, core_z))
+  | mat("rack_backplane_dark", color=(0.035, 0.045, 0.045), metallic=0.48, roughness=0.38)
   | group("rack/connector")
-_socket_positions = [(-0.1125+0.045*(i%6),0.105,core_z-0.022+0.044*floor(i/6)) for i in range(12)]
-rack_connector_socket = box(0.38,0.100,0.140,at=(0,0.105,core_z))
-  | bevel(all,0.006,segs=1)
-  | cut(cyl(0.010,0.130,segs=12,axis=y),at=_socket_positions)
-  | cut(box(0.110,0.130,0.018,at=(-0.060,0.105,core_z+0.046)))
-  | cut(box(0.124,0.020,0.030,at=(-0.060,0.048,core_z+0.046)))
-  | cut(box(0.062,0.130,0.018,at=(0.105,0.105,core_z-0.046)))
-  | cut(box(0.076,0.020,0.030,at=(0.105,0.048,core_z-0.046)))
-  | cut(cyl(0.012,0.130,segs=16,axis=y,at=(0.155,0.105,core_z+0.043)))
-  | cut(cyl(0.018,0.020,segs=20,axis=y,at=(0.155,0.048,core_z+0.043)))
-  | mat("rack_connector_socket_dark", color=(0.045,0.055,0.055), metallic=0.55, roughness=0.34)
+_socket_positions = [(-0.095 + 0.038 * (i % 6), 0.110, core_z - 0.020 + 0.040 * floor(i / 6)) for i in range(12)]
+rack_connector_socket = box(0.32, 0.100, 0.132, at=(0, 0.110, core_z))
+  | bevel(all, 0.006, segs=1)
+  | cut(cyl(0.009, 0.130, segs=12, axis=y), at=_socket_positions)
+  | cut(box(0.098, 0.130, 0.018, at=(-0.050, 0.110, core_z + 0.044)))
+  | cut(box(0.112, 0.020, 0.028, at=(-0.050, 0.053, core_z + 0.044)))
+  | cut(box(0.058, 0.130, 0.018, at=(0.088, 0.110, core_z - 0.044)))
+  | cut(box(0.072, 0.020, 0.028, at=(0.088, 0.053, core_z - 0.044)))
+  | cut(cyl(0.011, 0.130, segs=16, axis=y, at=(0.128, 0.110, core_z + 0.040)))
+  | cut(cyl(0.017, 0.020, segs=20, axis=y, at=(0.128, 0.053, core_z + 0.040)))
+  | mat("rack_connector_socket_dark", color=(0.045, 0.055, 0.055), metallic=0.55, roughness=0.34)
   | group("rack/connector")
-socket_cable_tail = tube([(0.15,0.155,core_z+0.03),(0.24,0.19,core_z+0.12),(0.24,0.17,core_z+0.27)],r=0.014)
+socket_cable_tail = tube([(0.12, 0.160, core_z + 0.03), (0.19, 0.19, core_z + 0.12), (0.19, 0.17, core_z + 0.25)], r=0.013)
   | mat("socket_cable_rubber", color=rubber_black, metallic=0.04, roughness=0.78)
   | group("rack/connector")
 
-
-# Gold socket contact springs sit just inside the front mouth of each drilled socket.
-# They are real helical geometry, visible before the withdrawn pin tips enter the bores.
-_socket_contact_spring = thread(0.006,0.008,0.003,4)
-  | rot(90,0,0)
-  | mat("socket_contact_spring_gold", color=(0.82,0.48,0.10), metallic=0.90, roughness=0.22)
+_socket_contact_spring = thread(0.0055, 0.0075, 0.003, 4)
+  | rot(90, 0, 0)
+  | mat("socket_contact_spring_gold", color=(0.82, 0.48, 0.10), metallic=0.90, roughness=0.22)
 socket_contact_springs = inst(_socket_contact_spring,
-  at=[(-0.1125+0.045*(i%6),0.067,core_z-0.022+0.044*floor(i/6)) for i in range(12)],
+  at=[(-0.095 + 0.038 * (i % 6), 0.072, core_z - 0.020 + 0.040 * floor(i / 6)) for i in range(12)],
   name="socket_contact_spring", group="rack/connector/contact_springs")
 
-# Engaged service-lock solenoid on the right bay wall. The mechanism is staged slightly
-# forward so the plunger, compressed return spring and holed cartridge lock plate remain
-# readable in front of the telescoping rails; the bracket extends back to the rack wall.
+# -----------------------------------------------------------------------------
+# Engaged service-lock solenoid on the right inner bay wall (preserved pivots).
+lock_z = core_z + 0.105
 solenoid_mount = union([
-  box(0.065,0.16,0.12,at=(0.525,-0.19,0.98)),
-  box(0.13,0.10,0.045,at=(0.460,-0.22,1.035))
+  box(0.060, 0.14, 0.11, at=(0.415, -0.02, lock_z)),
+  box(0.11, 0.09, 0.040, at=(0.360, -0.04, lock_z + 0.050))
 ])
   | mat("solenoid_mount_steel", color=dark_steel, metallic=0.82, roughness=0.30)
   | group("rack/lock")
-solenoid_coil_body = cyl(0.045,0.140,segs=20,axis=x,at=(0.480,-0.24,0.98))
-  | mat("solenoid_coil_copper", color=(0.55,0.18,0.045), metallic=0.78, roughness=0.30)
+solenoid_coil_body = cyl(0.040, 0.120, segs=20, axis=x, at=(0.375, -0.06, lock_z))
+  | mat("solenoid_coil_copper", color=(0.55, 0.18, 0.045), metallic=0.78, roughness=0.30)
   | group("rack/lock")
-_solenoid_end_cap = cyl(0.052,0.022,segs=20,axis=x)
+_solenoid_end_cap = cyl(0.046, 0.020, segs=20, axis=x)
   | mat("solenoid_cap_steel", color=dark_steel, metallic=0.84, roughness=0.28)
 solenoid_end_caps = inst(_solenoid_end_cap,
-  at=[(0.401,-0.24,0.98),(0.559,-0.24,0.98)],
+  at=[(0.306, -0.06, lock_z), (0.444, -0.06, lock_z)],
   name="solenoid_end_cap", group="rack/lock")
-solenoid_plunger = cyl(0.014,0.100,segs=16,axis=x,at=(0.365,-0.24,0.98))
-  | mat("solenoid_plunger_bright", color=(0.66,0.68,0.65), metallic=0.95, roughness=0.16)
-  | pivot((0.415,-0.24,0.98))
+solenoid_plunger = cyl(0.013, 0.092, segs=16, axis=x, at=(0.270, -0.06, lock_z))
+  | mat("solenoid_plunger_bright", color=(0.66, 0.68, 0.65), metallic=0.95, roughness=0.16)
+  | pivot((0.316, -0.06, lock_z))
   | group("rack/lock")
-cartridge_lock_plate = box(0.025,0.105,0.045,at=(0.315,-0.24,0.98))
-  | cut(cyl(0.016,0.045,segs=16,axis=x,at=(0.315,-0.24,0.98)))
+cartridge_lock_plate = box(0.022, 0.095, 0.040, at=(0.225, -0.06, lock_z))
+  | cut(cyl(0.015, 0.042, segs=16, axis=x, at=(0.225, -0.06, lock_z)))
   | mat("cartridge_lock_plate_steel", color=rail_steel, metallic=0.86, roughness=0.27)
   | group("core/cartridge/hardware")
-solenoid_return_spring = thread(0.016,0.022,0.007,7)
-  | rot(0,90,0)
-  | move(0.346,-0.24,0.98)
-  | mat("solenoid_spring_steel", color=(0.62,0.64,0.61), metallic=0.94, roughness=0.18)
+solenoid_return_spring = thread(0.015, 0.021, 0.0065, 7)
+  | rot(0, 90, 0)
+  | move(0.252, -0.06, lock_z)
+  | mat("solenoid_spring_steel", color=(0.62, 0.64, 0.61), metallic=0.94, roughness=0.18)
   | group("rack/lock")
-solenoid_spring_retainer = pipe(0.024,0.015,0.012,segs=20)
-  | rot(0,90,0)
-  | move(0.335,-0.24,0.98)
+solenoid_spring_retainer = pipe(0.022, 0.014, 0.011, segs=20)
+  | rot(0, 90, 0)
+  | move(0.242, -0.06, lock_z)
   | mat("solenoid_cap_steel", color=dark_steel, metallic=0.84, roughness=0.28)
   | group("rack/lock")
-solenoid_wire_tail = tube([(0.52,-0.21,1.01),(0.53,-0.10,1.12),(0.47,0.02,1.28)],r=0.009)
-  | mat("solenoid_wire_red", color=(0.36,0.018,0.010), metallic=0.06, roughness=0.72)
+solenoid_wire_tail = tube([(0.41, -0.03, lock_z + 0.03), (0.42, 0.06, lock_z + 0.12), (0.37, 0.14, lock_z + 0.24)], r=0.0085)
+  | mat("solenoid_wire_red", color=(0.36, 0.018, 0.010), metallic=0.06, roughness=0.72)
   | group("rack/lock")
 
-# Circuit substrate and emissive trace details visible through the cover.
-circuit_board = box(0.45, 0.32, 0.012, at=(-0.035, core_y - 0.005, core_z + core_h / 2 + 0.008))
-  | mat("circuit_substrate", color=(0.015,0.055,0.070), metallic=0.15, roughness=0.34)
+# -----------------------------------------------------------------------------
+# Recessed top electronics bay, glowing amber internal bus bars & smoked blue cover.
+circuit_board = box(0.36, 0.62, 0.010, at=(0, core_y - 0.012, core_top_z + 0.005))
+  | mat("circuit_substrate", color=(0.012, 0.052, 0.072), metallic=0.18, roughness=0.32)
   | group("core/cartridge/electronics")
-_trace = box(0.065, 0.008, 0.004)
-  | mat("cyan_trace", color=cyan, metallic=0.05, roughness=0.24, emissive=(0.02,0.40,0.85), emissive_strength=1.35)
+
+_trace = box(0.058, 0.007, 0.004)
+  | mat("cyan_trace", color=cyan, metallic=0.05, roughness=0.24, emissive=(0.02, 0.42, 0.90), emissive_strength=1.45)
 circuit_traces = inst(_trace, at=[
-  (-0.18,core_y-0.12,core_z+0.176), (-0.06,core_y-0.12,core_z+0.176), (0.07,core_y-0.12,core_z+0.176),
-  (-0.18,core_y+0.02,core_z+0.176), (-0.05,core_y+0.02,core_z+0.176), (0.08,core_y+0.02,core_z+0.176),
-  (-0.12,core_y+0.12,core_z+0.176), (0.02,core_y+0.12,core_z+0.176)
+  (-0.11, -0.68, core_top_z + 0.012), (0.00, -0.68, core_top_z + 0.012), (0.10, -0.68, core_top_z + 0.012),
+  (-0.11, -0.52, core_top_z + 0.012), (0.02, -0.52, core_top_z + 0.012), (0.11, -0.52, core_top_z + 0.012),
+  (-0.10, -0.36, core_top_z + 0.012), (0.04, -0.36, core_top_z + 0.012), (-0.02, -0.24, core_top_z + 0.012)
 ], name="circuit_trace", group="core/cartridge/electronics")
 
-# Orthogonal trace layer, plated vias, gold edge fingers and raised chip packages underneath
-# the transparent cover. Heights leave a small clearance below the smoked cover.
-_trace_vertical = box(0.008,0.065,0.004)
-  | mat("cyan_trace", color=cyan, metallic=0.05, roughness=0.24, emissive=(0.02,0.40,0.85), emissive_strength=1.35)
+_trace_vertical = box(0.007, 0.072, 0.004)
+  | mat("cyan_trace", color=cyan, metallic=0.05, roughness=0.24, emissive=(0.02, 0.42, 0.90), emissive_strength=1.45)
 circuit_traces_vertical = inst(_trace_vertical, at=[
-  (-0.205,core_y-0.055,core_z+0.176),(-0.115,core_y-0.055,core_z+0.176),(-0.015,core_y-0.055,core_z+0.176),(0.105,core_y-0.055,core_z+0.176),
-  (-0.155,core_y+0.075,core_z+0.176),(-0.045,core_y+0.075,core_z+0.176),(0.075,core_y+0.075,core_z+0.176)
+  (-0.135, -0.60, core_top_z + 0.012), (-0.045, -0.60, core_top_z + 0.012), (0.065, -0.60, core_top_z + 0.012),
+  (-0.125, -0.44, core_top_z + 0.012), ( 0.005, -0.44, core_top_z + 0.012), (0.115, -0.44, core_top_z + 0.012),
+  (-0.080, -0.28, core_top_z + 0.012), ( 0.070, -0.28, core_top_z + 0.012)
 ], name="circuit_trace_vertical", group="core/cartridge/electronics")
-_circuit_via = cyl(0.004,0.0035,segs=10,axis=z)
-  | mat("circuit_via_gold", color=(0.82,0.52,0.12), metallic=0.90, roughness=0.22)
+
+_circuit_via = cyl(0.0038, 0.0035, segs=10, axis=z)
+  | mat("circuit_via_gold", color=(0.82, 0.52, 0.12), metallic=0.90, roughness=0.22)
 circuit_vias = inst(_circuit_via, at=[
-  (-0.20,core_y-0.13,core_z+0.178),(-0.10,core_y-0.13,core_z+0.178),(0.00,core_y-0.13,core_z+0.178),(0.10,core_y-0.13,core_z+0.178),
-  (-0.20,core_y+0.13,core_z+0.178),(-0.10,core_y+0.13,core_z+0.178),(0.00,core_y+0.13,core_z+0.178),(0.10,core_y+0.13,core_z+0.178)
+  (-0.14, -0.71, core_top_z + 0.013), (-0.04, -0.71, core_top_z + 0.013), (0.06, -0.71, core_top_z + 0.013), (0.14, -0.71, core_top_z + 0.013),
+  (-0.14, -0.22, core_top_z + 0.013), (-0.04, -0.22, core_top_z + 0.013), (0.06, -0.22, core_top_z + 0.013), (0.14, -0.22, core_top_z + 0.013)
 ], name="circuit_via", group="core/cartridge/electronics")
-_edge_finger = box(0.018,0.045,0.0035)
-  | mat("edge_connector_gold", color=(0.86,0.54,0.12), metallic=0.90, roughness=0.20)
+
+_edge_finger = box(0.014, 0.036, 0.0035)
+  | mat("edge_connector_gold", color=(0.86, 0.54, 0.12), metallic=0.90, roughness=0.20)
 edge_connector_fingers = inst(_edge_finger,
-  at=[(-0.20+0.030*i,core_y-0.147,core_z+0.176) for i in range(12)],
+  at=[(-0.145 + 0.026 * i, -0.742, core_top_z + 0.012) for i in range(12)],
   name="edge_connector_finger", group="core/cartridge/electronics")
-_chip_large = box(0.075,0.045,0.006)
-  | bevel(all,0.002,segs=1)
-  | mat("chip_package_black", color=(0.012,0.016,0.018), metallic=0.20, roughness=0.30)
+
+# Front and rear warm-amber glowing internal LED bus bars visible through smoked cover.
+_internal_amber_cell = box(0.011, 0.016, 0.006)
+  | mat("internal_amber_bus_cell", color=amber, metallic=0.0, roughness=0.18, emissive=(1.0, 0.36, 0.03), emissive_strength=2.2)
+internal_amber_bus_rows = inst(_internal_amber_cell,
+  at=[(-0.115 + 0.021 * i, -0.705, core_top_z + 0.014) for i in range(12)]
+   + [(-0.115 + 0.021 * i, -0.225, core_top_z + 0.014) for i in range(12)]
+   + [(0.156, -0.640 + 0.032 * i, core_top_z + 0.014) for i in range(12)],
+  name="internal_amber_bus_cell", group="core/cartridge/electronics")
+
+_chip_large = box(0.068, 0.056, 0.006)
+  | bevel(all, 0.002, segs=1)
+  | mat("chip_package_black", color=(0.012, 0.016, 0.018), metallic=0.20, roughness=0.30)
 circuit_chips_large = inst(_chip_large,
-  at=[(-0.145,core_y-0.095,core_z+0.177),(0.045,core_y-0.055,core_z+0.177),(-0.075,core_y+0.090,core_z+0.177)],
+  at=[(-0.080, -0.585, core_top_z + 0.013), (0.042, -0.455, core_top_z + 0.013), (-0.055, -0.320, core_top_z + 0.013)],
   name="circuit_chip_large", group="core/cartridge/electronics")
-_chip_small = box(0.038,0.028,0.005)
-  | bevel(all,0.0015,segs=1)
-  | mat("chip_package_black", color=(0.012,0.016,0.018), metallic=0.20, roughness=0.30)
+
+_chip_small = box(0.036, 0.028, 0.005)
+  | bevel(all, 0.0015, segs=1)
+  | mat("chip_package_black", color=(0.012, 0.016, 0.018), metallic=0.20, roughness=0.30)
 circuit_chips_small = inst(_chip_small,
-  at=[(0.105,core_y-0.120,core_z+0.176),(-0.190,core_y+0.050,core_z+0.176),(0.085,core_y+0.115,core_z+0.176)],
+  at=[(0.088, -0.625, core_top_z + 0.012), (-0.115, -0.455, core_top_z + 0.012), (0.082, -0.310, core_top_z + 0.012)],
   name="circuit_chip_small", group="core/cartridge/electronics")
 
-# Fine solder-leg rows along the chip packages. They are tiny but real shared geometry,
-# important at the intended close interaction distance.
-def large_chip_legs(cx,cy,z) = [(cx+0.010*(j-3),cy-0.0285,z) for j in range(7)] + [(cx+0.010*(j-3),cy+0.0285,z) for j in range(7)]
-def small_chip_legs(cx,cy,z) = [(cx+0.009*(j-1.5),cy-0.020,z) for j in range(4)] + [(cx+0.009*(j-1.5),cy+0.020,z) for j in range(4)]
-_chip_leg = box(0.005,0.012,0.0018)
-  | mat("chip_leg_tin", color=(0.58,0.60,0.58), metallic=0.92, roughness=0.22)
+def large_chip_legs(cx, cy, z) = [(cx + 0.009 * (j - 3), cy - 0.033, z) for j in range(7)] + [(cx + 0.009 * (j - 3), cy + 0.033, z) for j in range(7)]
+def small_chip_legs(cx, cy, z) = [(cx + 0.008 * (j - 1.5), cy - 0.019, z) for j in range(4)] + [(cx + 0.008 * (j - 1.5), cy + 0.019, z) for j in range(4)]
+_chip_leg = box(0.0045, 0.011, 0.0018)
+  | mat("chip_leg_tin", color=(0.58, 0.60, 0.58), metallic=0.92, roughness=0.22)
 circuit_chip_legs_large = inst(_chip_leg,
-  at=large_chip_legs(-0.145,core_y-0.095,core_z+0.177)
-   + large_chip_legs(0.045,core_y-0.055,core_z+0.177)
-   + large_chip_legs(-0.075,core_y+0.090,core_z+0.177),
+  at=large_chip_legs(-0.080, -0.585, core_top_z + 0.013)
+   + large_chip_legs( 0.042, -0.455, core_top_z + 0.013)
+   + large_chip_legs(-0.055, -0.320, core_top_z + 0.013),
   name="circuit_chip_leg_large", group="core/cartridge/electronics")
 circuit_chip_legs_small = inst(_chip_leg,
-  at=small_chip_legs(0.105,core_y-0.120,core_z+0.176)
-   + small_chip_legs(-0.190,core_y+0.050,core_z+0.176)
-   + small_chip_legs(0.085,core_y+0.115,core_z+0.176),
+  at=small_chip_legs( 0.088, -0.625, core_top_z + 0.012)
+   + small_chip_legs(-0.115, -0.455, core_top_z + 0.012)
+   + small_chip_legs( 0.082, -0.310, core_top_z + 0.012),
   name="circuit_chip_leg_small", group="core/cartridge/electronics")
 
-# Smoked blue transparent top cover, kept separate for material and replacement.
-top_cover = box(0.49, 0.36, 0.025, at=(-0.035, core_y - 0.005, core_z + core_h / 2 + 0.035))
-  | bevel(all, 0.010, segs=1)
-  | mat("smoked_blue_cover", color=(0.08,0.34,0.62), metallic=0.0, roughness=0.10, alpha=0.42, transmission=0.58, ior=1.46)
+# Smoked cobalt-blue transparent top cover, beveled for glossy rim highlights.
+top_cover = box(0.385, 0.645, 0.022, at=(0, core_y - 0.012, core_top_z + 0.030))
+  | bevel(all, 0.009, segs=2)
+  | mat("smoked_blue_cover", color=(0.06, 0.30, 0.68), metallic=0.0, roughness=0.08, alpha=0.42, transmission=0.58, ior=1.49)
   | group("core/cartridge")
 
+# 6 machined steel edge hold-down clamps (3 per side) + front guard bridge.
 cover_retaining_frame = union([
-  box(0.51,0.018,0.012,at=(-0.035,core_y-0.174,core_z+core_h/2+0.050)),
-  box(0.51,0.018,0.012,at=(-0.035,core_y+0.164,core_z+core_h/2+0.050)),
-  box(0.018,0.36,0.012,at=(-0.281,core_y-0.005,core_z+core_h/2+0.050)),
-  box(0.018,0.36,0.012,at=( 0.211,core_y-0.005,core_z+core_h/2+0.050))
+  box(0.026, 0.038, 0.018, at=(-0.194, -0.68, core_top_z + 0.042)),
+  box(0.026, 0.038, 0.018, at=(-0.194, -0.46, core_top_z + 0.042)),
+  box(0.026, 0.038, 0.018, at=(-0.194, -0.24, core_top_z + 0.042)),
+  box(0.026, 0.038, 0.018, at=( 0.194, -0.68, core_top_z + 0.042)),
+  box(0.026, 0.038, 0.018, at=( 0.194, -0.46, core_top_z + 0.042)),
+  box(0.026, 0.038, 0.018, at=( 0.194, -0.24, core_top_z + 0.042)),
+  box(0.414, 0.028, 0.016, at=( 0.000, -0.785, core_top_z + 0.038))
 ])
-  | mat("cover_frame_steel", color=rail_steel, metallic=0.86, roughness=0.27)
+  | mat("cover_frame_steel", color=rail_steel, metallic=0.86, roughness=0.26)
   | group("core/cartridge/hardware")
-_cover_screw = cyl(0.007,0.010,segs=16,axis=z)
-  | mat("cover_screw_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.26)
+
+_cover_screw = cyl(0.006, 0.009, segs=12, axis=z)
+  | mat("cover_screw_steel", color=bright_steel, metallic=0.90, roughness=0.24)
 cover_screws = inst(_cover_screw, at=[
-  (-0.245,core_y-0.155,core_z+core_h/2+0.058),(0.175,core_y-0.155,core_z+core_h/2+0.058),
-  (-0.245,core_y+0.145,core_z+core_h/2+0.058),(0.175,core_y+0.145,core_z+core_h/2+0.058)
+  (-0.194, -0.68, core_top_z + 0.053), (-0.194, -0.46, core_top_z + 0.053), (-0.194, -0.24, core_top_z + 0.053),
+  ( 0.194, -0.68, core_top_z + 0.053), ( 0.194, -0.46, core_top_z + 0.053), ( 0.194, -0.24, core_top_z + 0.053),
+  (-0.140, -0.785, core_top_z + 0.048), (0.140, -0.785, core_top_z + 0.048)
 ], name="cover_screw", group="core/cartridge/hardware")
 
-# Small amber cartridge status lamp and yellow warning plate.
-core_status_lamp = box(0.055, 0.012, 0.025, at=(-0.21, core_y - core_d / 2 - 0.034, core_z + 0.065))
-  | mat("amber_status_lens_core", color=amber, metallic=0.0, roughness=0.20, emissive=(1.0,0.20,0.01), emissive_strength=2.0)
+# -----------------------------------------------------------------------------
+# Cartridge front amber status lamp and decal backing zone.
+core_status_lamp = box(0.068, 0.012, 0.024, at=(0.0, core_front_y - 0.036, core_z + 0.068))
+  | mat("amber_status_lens_core", color=amber, metallic=0.0, roughness=0.18, emissive=(1.0, 0.34, 0.02), emissive_strength=2.2)
   | group("core/cartridge/electronics")
-core_warning_plate = box(0.10, 0.010, 0.065, at=(0.12, core_y - core_d / 2 - 0.034, core_z - 0.120))
+core_warning_plate = box(0.072, 0.004, 0.088, at=(0.145, core_front_y - 0.034, core_z - 0.055))
   | mat("safety_yellow_paint", color=oxidized_yellow, metallic=0.08, roughness=0.58)
   | group("core/cartridge")
 
-# Rack identification plate and bay status strip.
-rack_id_plate = box(0.34, 0.012, 0.10, at=(0.34, -0.139, 1.34))
+# Rack identification plate and 16-cell bay-throat ceiling amber LED strip.
+rack_id_plate = box(0.30, 0.012, 0.09, at=(0.24, -0.135, 1.38))
   | mat("safety_yellow_paint", color=oxidized_yellow, metallic=0.08, roughness=0.58)
   | group("rack/trim")
-bay_status_strip = box(0.28, 0.012, 0.028, at=(0, -0.166, lip_z_top + 0.055))
-  | mat("amber_status_lens_rack", color=amber, metallic=0.0, roughness=0.20, emissive=(1.0,0.20,0.01), emissive_strength=1.8)
-  | group("rack/trim")
 
-# Zero-G loose bolts around the extraction area. Instances preserve individual nodes.
-_loose_bolt = cyl(0.010, 0.035, axis=z, segs=12)
-  | add(cyl(0.018, 0.010, axis=z, segs=6, at=(0,0,0.020)))
-  | mat("loose_bolt_steel", color=(0.36,0.38,0.38), metallic=0.90, roughness=0.24)
+bay_status_bezel = box(0.36, 0.044, 0.022, at=(0, -0.155, bay_z + bay_h / 2 - 0.016))
+  | mat("control_strip_dark", color=(0.032, 0.040, 0.040), metallic=0.55, roughness=0.34)
+  | group("rack/trim")
+_bay_led_cell = box(0.014, 0.018, 0.010)
+  | mat("amber_status_lens_rack", color=amber, metallic=0.0, roughness=0.18, emissive=(1.0, 0.38, 0.03), emissive_strength=2.2)
+bay_status_strip = inst(_bay_led_cell,
+  at=[(-0.150 + 0.020 * i, -0.156, bay_z + bay_h / 2 - 0.026) for i in range(16)],
+  name="bay_throat_led_cell", group="rack/trim")
+
+# Zero-G loose bolts around the extraction area (standalone preview; Scene 04 replaces
+# these with hero threaded bolts from scene04_floating_hardware.sculta).
+_loose_bolt = cyl(0.009, 0.032, axis=z, segs=12)
+  | add(cyl(0.016, 0.010, axis=z, segs=6, at=(0, 0, 0.018)))
+  | mat("loose_bolt_steel", color=(0.38, 0.40, 0.40), metallic=0.90, roughness=0.24)
 loose_bolts = inst(_loose_bolt,
-  at=[(-0.48,-0.56,0.53),(-0.39,-0.70,0.66),(0.43,-0.62,0.52),(0.51,-0.47,0.82),(-0.55,-0.38,0.92)],
-  rot=[(0,0,24),(72,0,12),(0,63,41),(31,0,78),(0,42,0)],
+  at=[(-0.36, -0.78, 0.62), (-0.31, -0.88, 0.72), (0.34, -0.80, 0.60), (0.38, -0.68, 0.86), (-0.42, -0.60, 0.98)],
+  rot=[(0, 0, 24), (72, 0, 12), (0, 63, 41), (31, 0, 78), (0, 42, 0)],
   name="loose_bolt", group="rack/loose_hardware")
 
-# Rack fasteners, instanced on the visible face.
-_rack_bolt = cyl(0.011, 0.014, axis=y, segs=16)
-  | mat("rack_bolt_steel", color=(0.10,0.11,0.11), metallic=0.88, roughness=0.27)
+# Rack face fasteners.
+_rack_bolt = cyl(0.010, 0.012, axis=y, segs=16)
+  | mat("rack_bolt_steel", color=(0.10, 0.11, 0.11), metallic=0.88, roughness=0.27)
 rack_bolts = inst(_rack_bolt, at=[
-  (-0.50,-0.145,0.18), (-0.50,-0.145,0.76), (-0.50,-0.145,1.34),
-  ( 0.50,-0.145,0.18), ( 0.50,-0.145,0.76), ( 0.50,-0.145,1.34),
-  (-0.30,-0.166,1.09), (0.30,-0.166,1.09), (-0.30,-0.166,0.59), (0.30,-0.166,0.59)
+  (-0.39, -0.140, 0.18), (-0.39, -0.140, 0.90), (-0.39, -0.140, 1.38),
+  ( 0.39, -0.140, 0.18), ( 0.39, -0.140, 0.90), ( 0.39, -0.140, 1.38),
+  (-0.24, -0.172, 1.09), ( 0.24, -0.172, 1.09), (-0.24, -0.172, 0.71), (0.24, -0.172, 0.71)
 ], name="rack_bolt", group="rack/fasteners")

@@ -1,0 +1,219 @@
+# Deep Orbit — Scene 04 machinery shaft spool & catwalk modular kit
+# Meters, Z-up. Five independent top-level groups so Unity can instantiate and
+# stack cable spools, catwalks, curved balconies, yellow lattice trusses, and
+# dark shaft wall ribs across 25+ m of vertical machinery shaft depth.
+
+units("m")
+
+dark_steel = (0.10, 0.12, 0.13)
+gunmetal = (0.19, 0.21, 0.22)
+worn_steel = (0.36, 0.38, 0.39)
+bright_steel = (0.56, 0.58, 0.58)
+oxidized_yellow = (0.76, 0.45, 0.065)
+cable_steel = (0.30, 0.33, 0.36)
+cyan_flood = (0.14, 0.62, 0.98)
+amber_lamp = (1.00, 0.50, 0.08)
+
+# -----------------------------------------------------------------------------
+# 1. Giant horizontal metallic cable spool (radius 1.15 m, length 1.60 m)
+#    centered at local origin (0, 0, 0), drum axis along X.
+spool_r = 1.15
+spool_drum_r = 0.88
+spool_l = 1.60
+
+spool_barrel = cyl(spool_drum_r, spool_l, segs=36, axis=x, at=(0, 0, 0))
+  | mat("shaft_spool_cable_steel", color=cable_steel, metallic=0.84, roughness=0.30)
+  | group("shaft/cable_spool")
+
+# 18 concentric raised cable-winding rings around the drum barrel for gleaming highlights.
+_wind_ring = torus(spool_drum_r + 0.015, 0.036, segs=36, rings=10)
+  | rot(0, 90, 0)
+  | mat("shaft_spool_cable_steel", color=(0.35, 0.38, 0.42), metallic=0.86, roughness=0.28)
+spool_wind_rings = inst(_wind_ring,
+  at=[(-0.68 + 0.080 * i, 0, 0) for i in range(18)],
+  name="spool_winding_ring", group="shaft/cable_spool")
+
+# Heavy flanged end cheeks with radial stiffening ribs and axle hub.
+_spool_flange = cyl(spool_r, 0.11, segs=36, axis=x)
+  | bevel(all, 0.018, segs=1)
+  | mat("shaft_spool_flange_steel", color=worn_steel, metallic=0.78, roughness=0.36)
+spool_flanges = inst(_spool_flange,
+  at=[(-spool_l / 2 - 0.055, 0, 0), (spool_l / 2 + 0.055, 0, 0)],
+  name="spool_end_flange", group="shaft/cable_spool")
+
+spool_axle = cyl(0.24, spool_l + 0.44, segs=24, axis=x, at=(0, 0, 0))
+  | mat("shaft_steel_dark", color=dark_steel, metallic=0.82, roughness=0.32)
+  | group("shaft/cable_spool")
+
+_flange_rib = box(0.06, 0.14, 0.90)
+  | mat("shaft_steel_dark", color=gunmetal, metallic=0.80, roughness=0.34)
+spool_radial_ribs = inst(_flange_rib,
+  at=[(-spool_l / 2 - 0.115, 0, 0), (-spool_l / 2 - 0.115, 0, 0), (-spool_l / 2 - 0.115, 0, 0),
+      ( spool_l / 2 + 0.115, 0, 0), ( spool_l / 2 + 0.115, 0, 0), ( spool_l / 2 + 0.115, 0, 0)],
+  rot=[(0, 0, 0), (60, 0, 0), (120, 0, 0), (0, 0, 0), (60, 0, 0), (120, 0, 0)],
+  name="spool_radial_rib", group="shaft/cable_spool")
+
+_flange_bolt = cyl(0.040, 0.055, segs=6, axis=x)
+  | mat("shaft_bolt_bright", color=bright_steel, metallic=0.90, roughness=0.24)
+spool_flange_bolts = inst(_flange_bolt,
+  at=[(-spool_l / 2 - 0.125, (spool_r - 0.14) * cos(2 * pi * i / 12), (spool_r - 0.14) * sin(2 * pi * i / 12)) for i in range(12)]
+   + [( spool_l / 2 + 0.125, (spool_r - 0.14) * cos(2 * pi * i / 12), (spool_r - 0.14) * sin(2 * pi * i / 12)) for i in range(12)],
+  name="spool_flange_bolt", group="shaft/cable_spool")
+
+# A-frame steel cradle pedestals.
+def make_cradle(sx) = union([
+  box(0.18, 1.35, 0.18, at=(sx, 0, -1.18)),
+  tube([(sx, -0.58, -1.12), (sx, 0.0, 0.0)], r=0.095, segs=10),
+  tube([(sx,  0.58, -1.12), (sx, 0.0, 0.0)], r=0.095, segs=10),
+  box(0.24, 0.42, 0.34, at=(sx, 0, 0.0))
+])
+spool_cradle = union([make_cradle(-spool_l / 2 - 0.22), make_cradle(spool_l / 2 + 0.22)])
+  | mat("shaft_steel_dark", color=dark_steel, metallic=0.80, roughness=0.36)
+  | group("shaft/cable_spool")
+
+# -----------------------------------------------------------------------------
+# 2. Catwalk bay (3.80 m wide x 1.15 m deep) offset at x=+5.5 for clean preview.
+cw_cx = 5.50
+cw_w = 3.80
+cw_d = 1.15
+cw_rail_y = -cw_d / 2 + 0.04
+
+catwalk_deck = union([
+  box(cw_w, 0.09, 0.18, at=(cw_cx, -cw_d / 2 + 0.045, 0)),
+  box(cw_w, 0.09, 0.18, at=(cw_cx,  cw_d / 2 - 0.045, 0)),
+  box(0.09, cw_d, 0.18, at=(cw_cx - cw_w / 2 + 0.045, 0, 0)),
+  box(0.09, cw_d, 0.18, at=(cw_cx + cw_w / 2 - 0.045, 0, 0))
+])
+  | mat("shaft_steel_dark", color=dark_steel, metallic=0.80, roughness=0.36)
+  | group("shaft/catwalk_bay")
+
+_cw_slat = box(cw_w - 0.16, 0.045, 0.040)
+  | mat("shaft_grate_steel", color=gunmetal, metallic=0.82, roughness=0.34)
+catwalk_grating = inst(_cw_slat,
+  at=[(cw_cx, -0.44 + 0.146 * i, 0.065) for i in range(7)],
+  name="catwalk_grate_slat", group="shaft/catwalk_bay")
+
+catwalk_kickplate = box(cw_w, 0.032, 0.15, at=(cw_cx, cw_rail_y, 0.16))
+  | mat("shaft_safety_yellow", color=oxidized_yellow, metallic=0.22, roughness=0.48)
+  | group("shaft/catwalk_bay")
+
+_cw_post = cyl(0.026, 1.05, segs=10, axis=z)
+  | mat("shaft_safety_yellow", color=oxidized_yellow, metallic=0.26, roughness=0.46)
+catwalk_posts = inst(_cw_post,
+  at=[(cw_cx - 1.82 + 0.91 * i, cw_rail_y, 0.61) for i in range(5)],
+  name="catwalk_stanchion", group="shaft/catwalk_bay")
+
+catwalk_rails = union([
+  cyl(0.026, cw_w, segs=10, axis=x, at=(cw_cx, cw_rail_y, 1.12)),
+  cyl(0.024, cw_w, segs=10, axis=x, at=(cw_cx, cw_rail_y, 0.62))
+])
+  | mat("shaft_safety_yellow", color=oxidized_yellow, metallic=0.26, roughness=0.46)
+  | group("shaft/catwalk_bay")
+
+_cw_lamp = box(0.16, 0.065, 0.055)
+  | mat("shaft_amber_lamp_lens", color=amber_lamp, metallic=0.0, roughness=0.18, emissive=(1.0, 0.44, 0.05), emissive_strength=2.4)
+catwalk_lamps = inst(_cw_lamp,
+  at=[(cw_cx - 1.10, cw_rail_y - 0.03, 0.10), (cw_cx + 1.10, cw_rail_y - 0.03, 0.10)],
+  name="catwalk_underrail_lamp", group="shaft/catwalk_bay")
+
+# -----------------------------------------------------------------------------
+# 3. Curved semi-circular yellow-railed balcony (radius 1.30 m) at x=-5.0.
+bal_cx = -5.0
+bal_r = 1.30
+
+balcony_floor = cyl(bal_r, 0.14, segs=28, axis=z, at=(bal_cx, 0, 0))
+  | cut(box(bal_r * 2.2, bal_r * 1.2, 0.24, at=(bal_cx, bal_r * 0.60, 0)))
+  | mat("shaft_steel_dark", color=dark_steel, metallic=0.80, roughness=0.38)
+  | group("shaft/curved_balcony")
+
+balcony_rail_top = tube([
+  (bal_cx + (bal_r - 0.04) * cos(pi + pi * i / 18), (bal_r - 0.04) * sin(pi + pi * i / 18), 1.04) for i in range(19)
+], r=0.028, segs=12)
+  | mat("shaft_safety_yellow", color=oxidized_yellow, metallic=0.26, roughness=0.46)
+  | group("shaft/curved_balcony")
+balcony_rail_mid = tube([
+  (bal_cx + (bal_r - 0.04) * cos(pi + pi * i / 18), (bal_r - 0.04) * sin(pi + pi * i / 18), 0.56) for i in range(19)
+], r=0.024, segs=12)
+  | mat("shaft_safety_yellow", color=oxidized_yellow, metallic=0.26, roughness=0.46)
+  | group("shaft/curved_balcony")
+balcony_kick_arc = tube([
+  (bal_cx + (bal_r - 0.04) * cos(pi + pi * i / 18), (bal_r - 0.04) * sin(pi + pi * i / 18), 0.12) for i in range(19)
+], r=0.040, segs=12)
+  | mat("shaft_safety_yellow", color=oxidized_yellow, metallic=0.22, roughness=0.48)
+  | group("shaft/curved_balcony")
+
+_bal_post = cyl(0.026, 1.04, segs=10, axis=z)
+  | mat("shaft_safety_yellow", color=oxidized_yellow, metallic=0.26, roughness=0.46)
+balcony_posts = inst(_bal_post,
+  at=[(bal_cx + (bal_r - 0.04) * cos(pi + pi * i / 6), (bal_r - 0.04) * sin(pi + pi * i / 6), 0.52) for i in range(7)],
+  name="balcony_stanchion", group="shaft/curved_balcony")
+
+_bal_bracket = box(0.08, 1.15, 0.24)
+  | mat("shaft_steel_dark", color=gunmetal, metallic=0.80, roughness=0.36)
+balcony_brackets = inst(_bal_bracket,
+  at=[(bal_cx - 0.72, -0.45, -0.22), (bal_cx, -0.58, -0.22), (bal_cx + 0.72, -0.45, -0.22)],
+  rot=[(0, 0, -28), (0, 0, 0), (0, 0, 28)],
+  name="balcony_radial_bracket", group="shaft/curved_balcony")
+
+# -----------------------------------------------------------------------------
+# 4. Stackable yellow lattice truss column (0.64 x 0.64 x 4.20 m) at x=0, y=-4.5.
+tr_x = 0.0
+tr_y = -4.50
+tr_half = 0.30
+tr_h = 4.20
+tr_bays = 4
+tr_bh = tr_h / tr_bays
+
+truss_chords = union([
+  box(0.068, 0.068, tr_h, at=(tr_x - tr_half, tr_y - tr_half, 0)),
+  box(0.068, 0.068, tr_h, at=(tr_x + tr_half, tr_y - tr_half, 0)),
+  box(0.068, 0.068, tr_h, at=(tr_x - tr_half, tr_y + tr_half, 0)),
+  box(0.068, 0.068, tr_h, at=(tr_x + tr_half, tr_y + tr_half, 0))
+])
+  | mat("shaft_safety_yellow", color=oxidized_yellow, metallic=0.26, roughness=0.46)
+  | group("shaft/truss_column")
+
+truss_ties = union(
+  [box(tr_half * 2, 0.044, 0.044, at=(tr_x, tr_y - tr_half, -tr_h / 2 + i * tr_bh)) for i in range(tr_bays + 1)] +
+  [box(tr_half * 2, 0.044, 0.044, at=(tr_x, tr_y + tr_half, -tr_h / 2 + i * tr_bh)) for i in range(tr_bays + 1)] +
+  [box(0.044, tr_half * 2, 0.044, at=(tr_x - tr_half, tr_y, -tr_h / 2 + i * tr_bh)) for i in range(tr_bays + 1)] +
+  [box(0.044, tr_half * 2, 0.044, at=(tr_x + tr_half, tr_y, -tr_h / 2 + i * tr_bh)) for i in range(tr_bays + 1)]
+)
+  | mat("shaft_safety_yellow", color=oxidized_yellow, metallic=0.26, roughness=0.46)
+  | group("shaft/truss_column")
+
+truss_diagonals = union(
+  [tube([(tr_x - tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x + tr_half, tr_y - tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)] +
+  [tube([(tr_x + tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x - tr_half, tr_y - tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)] +
+  [tube([(tr_x - tr_half, tr_y + tr_half, -tr_h / 2 + i * tr_bh), (tr_x + tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)] +
+  [tube([(tr_x + tr_half, tr_y + tr_half, -tr_h / 2 + i * tr_bh), (tr_x - tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)] +
+  [tube([(tr_x - tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x - tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)] +
+  [tube([(tr_x + tr_half, tr_y - tr_half, -tr_h / 2 + i * tr_bh), (tr_x + tr_half, tr_y + tr_half, -tr_h / 2 + (i + 1) * tr_bh)], r=0.022, segs=8) for i in range(tr_bays)]
+)
+  | mat("shaft_safety_yellow", color=oxidized_yellow, metallic=0.26, roughness=0.46)
+  | group("shaft/truss_column")
+
+# -----------------------------------------------------------------------------
+# 5. Dark structural shaft wall rib + paired vertical conduits + cyan floodlight.
+rb_x = 0.0
+rb_y = 4.20
+
+rib_pilaster = box(0.68, 0.85, 4.20, at=(rb_x, rb_y, 0))
+  | bevel(vertical, 0.03, segs=1)
+  | mat("shaft_steel_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("shaft/structural_rib")
+rib_cross_collar = box(2.20, 0.55, 0.42, at=(rb_x, rb_y - 0.10, 0.0))
+  | mat("shaft_steel_dark", color=gunmetal, metallic=0.78, roughness=0.36)
+  | group("shaft/structural_rib")
+rib_pipes = union([
+  cyl(0.085, 4.20, segs=16, axis=z, at=(rb_x - 0.52, rb_y - 0.28, 0)),
+  cyl(0.060, 4.20, segs=14, axis=z, at=(rb_x + 0.50, rb_y - 0.26, 0))
+])
+  | mat("shaft_spool_flange_steel", color=worn_steel, metallic=0.82, roughness=0.32)
+  | group("shaft/structural_rib")
+rib_floodlight_housing = box(0.46, 0.16, 0.22, at=(rb_x, rb_y - 0.44, 0.0))
+  | mat("shaft_steel_dark", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("shaft/structural_rib")
+rib_floodlight_lens = box(0.36, 0.04, 0.13, at=(rb_x, rb_y - 0.51, 0.0))
+  | mat("shaft_cyan_flood_lens", color=cyan_flood, metallic=0.0, roughness=0.14, emissive=(0.18, 0.72, 1.0), emissive_strength=2.8)
+  | group("shaft/structural_rib")

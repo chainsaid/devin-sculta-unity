@@ -17,11 +17,11 @@ fi
 EVA_REV=09c8e545bb031ec068369f78db53167bef3a6134
 git -C "$ROOT" show "${EVA_REV}:tools/unity-validation/stage_eva_hands.sh" | bash -s -- "$ROOT" "$EVA_REV"
 
-# Copy Scene 04 newly authored GLBs directly without editing create_project.sh
-# to avoid cross-branch merge conflicts.
-mkdir -p "$PROJECT/Assets/ValidationContent/GLB"
-for extra_glb in "$ROOT/build/sculta/"*.glb; do
-  cp -f "$extra_glb" "$PROJECT/Assets/ValidationContent/GLB/"
+# The common manifest already stages data_core_rack and recovery_drone.
+# Only add the scene-specific meshes. A wildcard would overwrite the pinned hands.
+for name in avionics_bay_bulkhead machinery_shaft_spool_deck machinery_shaft_abyss_ring \
+            machinery_shaft_service_wall scene04_floating_hardware; do
+  cp -f "$ROOT/build/sculta/$name.glb" "$PROJECT/Assets/ValidationContent/GLB/"
 done
 
 mkdir -p "$VALIDATION_ROOT/logs" "$VALIDATION_ROOT/screenshots"

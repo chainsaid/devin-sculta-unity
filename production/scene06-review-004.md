@@ -126,5 +126,3 @@ Reference06 Pass 15 renders completed under build/unity-validation/screenshots
 5. **脚印仍不够清晰**：脚印现在位于光池附近且有弱弯月面亮度，但 reference 中湿脚印是明确的叙事中心；后续应专门调整 footprint spacing、尺寸和局部反射，而不是继续全局增亮。
 6. **Pass 15 轻微偏亮**：mean `0.2300` 高于参考 `0.2106`，`p10=0.0866` 也高于 `0.0493`；如果继续调色，应只微调 gamma/lift，避免回到 Pass 14 的死黑。
 7. **程序化替代仍需标注**：雾气、脚印、霜晶、菱纹法线、织纹、湿地板与体积光都属于 Unity validation lookdev 替代，不是最终游戏资产或完整渲染管线。
-
-

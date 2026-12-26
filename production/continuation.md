@@ -107,6 +107,15 @@ Completed locally:
 97. Reference-04 fifth-phase shared production EVA left-hand staging, grip integration, legacy-hand removal and 42 mm pull-handle sleeve adaptation: `production/scene04-review-005.md`.
 98. Reference-06 cryogenic archive, tactical flashlight and shared right-hand placement. See `production/scene06-review-001.md` through `production/scene06-review-005.md`.
 
+## Scene integration on 2026-12-26
+
+Branch `modeling/ghost-ring` includes Crew Airlock (`b15d3b0`), Data Core Recovery (`6a0bb29`) and Cryogenic Archive (`0c3053e`) through merge `d5a192c`. Run the three `run_reference0{3,4,6}_same_angle.sh` scripts sequentially because they share a Unity project. Scene 04 now copies only its five extra meshes so that local GLBs cannot replace the pinned EVA hands.
+
+- All 62 masters passed strict Sculta evaluation. All reported topology checks showed `WT=ok NM=0`. The instance-only habitat insert emits no per-part topology lines.
+- Unity 6000.6.0f1 produced 5 airlock, 3 data-core and 4 cryo images. Compared with the three source branches, every image had mean absolute RGB difference below 0.021 on a 0–255 scale. All three shots used the shared EVA kit at `09c8e54`.
+- Comparing the main views to references 03, 04 and 06 still shows a bright, narrow glove silhouette in 03, simpler shaft lighting in 04 and lighter floor haze in 06. URP halved additional-light shadow resolution in 04 to fit its atlas.
+- The separate common validation run imported 33 assets, passed 42 scenes and rendered 178 images. No missing material slots, shaders or scripts, slot mismatches, winding failures or axis warnings. The common run clears the screenshot directory, so run it before the scene scripts when retaining both sets of images.
+
 Current Sculta masters (62):
 
 - `assets/sculta/airlock_corridor_connection_trim.sculta`
@@ -224,10 +233,6 @@ These can continue without blocking on further engine setup:
 11. GF-731 hull follow-up: either wrap/extend the flat service-wall language into a curved fuselage shell or build neighboring hull modules so the wall does not remain a shot-specific slice.
 12. Perform collision/traversability validation separately; Unity validation 007 was visual/import/hierarchy validation, not gameplay collision validation.
 13. Optional interactive/video grazing-angle pass for adapter interfaces, damaged corridors, hull tear presets, the collar damage sector or the ring segment if any become hero camera routes.
-14. Parallel scene branches launched in isolated worktrees (2026-12-26, awaiting completion):
-    - Scene 03 (Crew Airlock): target branch `origin/modeling/scene-03-crew-airlock` (`production/scene03-review-001.md`, `tools/unity-validation/run_reference03_same_angle.sh`).
-    - Scene 04 (Data Core Recovery): target branch `origin/modeling/scene-04-data-core` (`production/scene04-review-001.md`, `tools/unity-validation/run_reference04_same_angle.sh`).
-    - Scene 06 (Cryogenic Archive): target branch `origin/modeling/scene-06-cryo-archive` (`production/scene06-review-001.md`, `tools/unity-validation/run_reference06_same_angle.sh`).
 
 ## Validation habit
 

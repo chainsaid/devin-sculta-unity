@@ -43,7 +43,7 @@ vp_b_y = -0.28
 corr_center_z = 1.15
 corr_inner_w = 1.24
 corr_inner_h = 2.10
-corr_inner_r = 0.14
+corr_inner_r = 0.20
 
 # Preview/identification materials (final PBR lookdev is Unity-side)
 ivory = (0.64, 0.62, 0.56)
@@ -151,6 +151,60 @@ rib_flanges = inst(_rib_flange_proto,
   at=[(0, -1.66, 0), (0, -0.74, 0), (0, 0.16, 0)],
   name="vestibule_rib_flange", group="vestibule/frame")
 
+# Rows of replaceable hoop-frame fasteners catching worn edge highlights along both side ribs
+_rib_face_bolt = cyl(0.0075, 0.012, segs=8, axis=y)
+  | mat("vestibule_bolt_steel", color=worn_steel, metallic=0.86, roughness=0.28)
+structural_rib_bolts = inst(_rib_face_bolt, at=[
+  (-1.005, -1.718, 0.32),
+  (-1.005, -1.718, 0.64),
+  (-1.005, -1.718, 0.96),
+  (-1.005, -1.718, 1.22),
+  (-0.955, -1.718, 1.48),
+  (-0.865, -1.718, 1.76),
+  (-0.765, -1.718, 2.03),
+  (-0.705, -1.718, 2.22),
+  (1.005, -1.718, 0.32),
+  (1.005, -1.718, 0.64),
+  (1.005, -1.718, 0.96),
+  (1.005, -1.718, 1.22),
+  (0.955, -1.718, 1.48),
+  (0.865, -1.718, 1.76),
+  (0.765, -1.718, 2.03),
+  (0.705, -1.718, 2.22),
+  (-1.005, -0.798, 0.32),
+  (-1.005, -0.798, 0.64),
+  (-1.005, -0.798, 0.96),
+  (-1.005, -0.798, 1.22),
+  (-0.955, -0.798, 1.48),
+  (-0.865, -0.798, 1.76),
+  (-0.765, -0.798, 2.03),
+  (-0.705, -0.798, 2.22),
+  (1.005, -0.798, 0.32),
+  (1.005, -0.798, 0.64),
+  (1.005, -0.798, 0.96),
+  (1.005, -0.798, 1.22),
+  (0.955, -0.798, 1.48),
+  (0.865, -0.798, 1.76),
+  (0.765, -0.798, 2.03),
+  (0.705, -0.798, 2.22),
+  (-1.005, 0.102, 0.32),
+  (-1.005, 0.102, 0.64),
+  (-1.005, 0.102, 0.96),
+  (-1.005, 0.102, 1.22),
+  (-0.955, 0.102, 1.48),
+  (-0.865, 0.102, 1.76),
+  (-0.765, 0.102, 2.03),
+  (-0.705, 0.102, 2.22),
+  (1.005, 0.102, 0.32),
+  (1.005, 0.102, 0.64),
+  (1.005, 0.102, 0.96),
+  (1.005, 0.102, 1.22),
+  (0.955, 0.102, 1.48),
+  (0.865, 0.102, 1.76),
+  (0.765, 0.102, 2.03),
+  (0.705, 0.102, 2.22)
+], name="vestibule_structural_rib_bolt", group="vestibule/frame/fasteners")
+
 # -----------------------------------------------------------------------------
 # Floor deck plates, bolted seams, central recessed grating & underfloor pipes
 
@@ -226,6 +280,16 @@ _floor_hazard = box(0.048, 0.24, 0.006)
 floor_hazard_strips = inst(_floor_hazard,
   at=[(0.46, -1.16, 0.123), (0.46, -0.28, 0.123), (-0.46, 0.38, 0.123)],
   name="vestibule_floor_hazard", group="vestibule/floor")
+
+# Diagonal black caution inlays across the yellow floor-edge paint bands
+_hazard_black_slash = box(0.056, 0.024, 0.0035)
+  | rot(0, 0, 28)
+  | mat("vestibule_hazard_black", color=rubber_black, metallic=0.05, roughness=0.70)
+floor_hazard_black_inlays = inst(_hazard_black_slash, at=[
+  (0.46, -1.245, 0.127), (0.46, -1.16, 0.127), (0.46, -1.075, 0.127),
+  (0.46, -0.365, 0.127), (0.46, -0.28, 0.127), (0.46, -0.195, 0.127),
+  (-0.46, 0.295, 0.127), (-0.46, 0.38, 0.127), (-0.46, 0.465, 0.127)
+], name="vestibule_floor_hazard_black", group="vestibule/floor")
 
 # Foreground rear recessed open grating (Y = -2.48 .. -1.78, matches X = -0.42..+0.42, top Z = 0.116)
 grate_xs = [-0.34, -0.22, -0.11, 0.0, 0.11, 0.22, 0.34]
@@ -316,13 +380,13 @@ _orange_strap_lower = box(0.014, 0.78, 0.068)
   | bevel(all, 0.004, segs=1)
   | mat("vestibule_strap_orange", color=strap_orange, metallic=0.04, roughness=0.74)
 right_straps_lower = inst(_orange_strap_lower,
-  at=[(1.015, -2.08, 0.56), (1.015, -1.20, 0.56), (1.015, -0.29, 0.56)],
+  at=[(0.999, -2.08, 0.56), (0.999, -1.20, 0.56), (0.999, -0.29, 0.56)],
   name="vestibule_right_strap_lower", group="vestibule/straps")
 
 def cant_strap_at(s_pos, y_pos, y_len) = box(0.014, y_len, 0.068)
     | bevel(all, 0.004, segs=1)
     | rot(0, -cant_deg, 0)
-    | move(half_w - s_pos * sin_c - 0.048 * cos_c, y_pos, knee_z + s_pos * cos_c - 0.048 * sin_c)
+    | move(half_w - s_pos * sin_c - 0.072 * cos_c, y_pos, knee_z + s_pos * cos_c - 0.048 * sin_c)
     | mat("vestibule_strap_orange", color=strap_orange, metallic=0.04, roughness=0.74)
     | group("vestibule/straps")
 
@@ -335,17 +399,17 @@ _footman_bracket = box(0.022, 0.030, 0.088)
   | bevel(all, 0.003, segs=1)
   | mat("vestibule_hardware_steel", color=worn_steel, metallic=0.84, roughness=0.30)
 strap_brackets = inst(_footman_bracket,
-  at=[(1.012, -1.56, 0.56), (1.012, -0.84, 0.56), (1.012, -0.64, 0.56), (1.012, 0.06, 0.56)],
+  at=[(0.997, -1.56, 0.56), (0.997, -0.84, 0.56), (0.997, -0.64, 0.56), (0.997, 0.06, 0.56)],
   name="vestibule_strap_bracket", group="vestibule/straps")
 
-# Foreground right-wall utility D-ring anchor rail (holds carabiner/pouch in scene)
-utility_anchor_plate = box(0.022, 0.24, 0.14, at=(1.012, -1.32, 1.08))
-  | bevel(all, 0.005, segs=1)
+# Foreground right-wall utility D-ring anchor plate (compact mount behind pouch/carabiner)
+utility_anchor_plate = box(0.016, 0.088, 0.072, at=(1.016, -1.32, 1.09))
+  | bevel(all, 0.004, segs=1)
   | mat("vestibule_hardware_steel", color=worn_steel, metallic=0.84, roughness=0.30)
   | group("vestibule/utility_rail")
-utility_d_ring = torus(0.048, 0.009, segs=22, rings=8)
+utility_d_ring = torus(0.032, 0.0065, segs=22, rings=8)
   | rot(0, 90, 0)
-  | move(0.985, -1.32, 1.08)
+  | move(0.992, -1.32, 1.09)
   | mat("vestibule_d_ring_steel", color=bright_steel, metallic=0.90, roughness=0.24)
   | group("vestibule/utility_rail")
 
@@ -373,7 +437,7 @@ bulkhead_jamb = extrude2d(rrect(1.48, 2.34, 0.20, corr_center_z), -0.055, 0.055,
   | group("vestibule/front_bulkhead")
 
 # Black rubber perimeter compression gasket on the jamb face
-bulkhead_jamb_seal = extrude2d(rrect(1.33, 2.19, 0.16, corr_center_z), -0.022, 0.022, holes=[rrect(1.23, 2.09, 0.138, corr_center_z)])
+bulkhead_jamb_seal = extrude2d(rrect(1.33, 2.19, 0.21, corr_center_z), -0.022, 0.022, holes=[rrect(1.23, 2.09, 0.195, corr_center_z)])
   | rot(90, 0, 0)
   | move(0, 0.365, 0)
   | mat("vestibule_seal_rubber", color=rubber_black, metallic=0.0, roughness=0.84)
@@ -448,7 +512,7 @@ hero_door_hinges = inst(_fixed_hinge,
   name="hero_door_jamb_hinge", group="vestibule/hero_door/hinges")
 
 # Door leaf solid slab (no window cutout, matching reference 03 thick slab silhouette)
-_door_outer = rrect(1.22, 2.08, 0.15, corr_center_z)
+_door_outer = rrect(1.22, 2.08, 0.22, corr_center_z)
 hero_door_slab = extrude2d(_door_outer, -0.064, 0.064)
   | rot(90, 0, 0)
   | move(0, 0.31, 0)
@@ -457,7 +521,7 @@ hero_door_slab = extrude2d(_door_outer, -0.064, 0.064)
   | group("vestibule/hero_door/leaf")
 
 # Outer rounded steel edge armor framing the thick 13 cm door perimeter
-hero_door_edge_armor = extrude2d(rrect(1.24, 2.10, 0.155, corr_center_z), -0.046, 0.046, holes=[rrect(1.16, 2.02, 0.135, corr_center_z)])
+hero_door_edge_armor = extrude2d(rrect(1.24, 2.10, 0.225, corr_center_z), -0.046, 0.046, holes=[rrect(1.16, 2.02, 0.205, corr_center_z)])
   | rot(90, 0, 0)
   | move(0, 0.31, 0)
   | mat("hero_door_edge_steel", color=mid_steel, metallic=0.80, roughness=0.32)
@@ -465,7 +529,7 @@ hero_door_edge_armor = extrude2d(rrect(1.24, 2.10, 0.155, corr_center_z), -0.046
   | group("vestibule/hero_door/leaf")
 
 # Thick perimeter black rubber compression gasket on sealing edge
-hero_door_gasket = extrude2d(rrect(1.20, 2.06, 0.145, corr_center_z), -0.022, 0.022, holes=[rrect(1.13, 1.99, 0.125, corr_center_z)])
+hero_door_gasket = extrude2d(rrect(1.20, 2.06, 0.215, corr_center_z), -0.022, 0.022, holes=[rrect(1.13, 1.99, 0.195, corr_center_z)])
   | rot(90, 0, 0)
   | move(0, 0.376, 0)
   | mat("hero_door_gasket_rubber", color=rubber_black, metallic=0.0, roughness=0.86)
@@ -520,6 +584,14 @@ hero_door_grab_edge = cyl(0.016, 0.44, segs=16, axis=z, at=(0.56, 0.39, 1.15))
   | pivot((-0.66, 0.42, corr_center_z))
   | group("vestibule/hero_door/leaf")
 
+# Matching yellow tubular vertical grab handrail on the outer (+Y) face visible when folded open
+hero_door_grab_outer = cyl(0.020, 0.72, segs=18, axis=z, at=(0.41, 0.455, 1.12))
+  | add(cyl(0.014, 0.090, segs=12, axis=y, at=(0.41, 0.410, 0.81)))
+  | add(cyl(0.014, 0.090, segs=12, axis=y, at=(0.41, 0.410, 1.43)))
+  | mat("hero_door_grab_yellow", color=oxidized_yellow, metallic=0.32, roughness=0.40)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
 # Recessed yellow latch crank housing on inner door face
 hero_door_latch_plate = box(0.16, 0.032, 0.26, at=(0.24, 0.236, 1.05))
   | bevel(all, 0.008, segs=1)
@@ -541,6 +613,51 @@ hero_door_rivets = inst(_door_rivet, at=[
   (-0.42, 0.240, 1.40), (0.42, 0.240, 1.40),
   (-0.42, 0.240, 1.92), (0.0, 0.240, 1.92), (0.42, 0.240, 1.92)
 ], name="hero_door_rivet", group="vestibule/hero_door/leaf")
+
+# Mirrored outer (+Y) face structural detail — faces the hero camera when door swings open +95 deg
+_door_rib_outer = box(0.72, 0.028, 0.046)
+  | bevel(all, 0.007, segs=1)
+  | mat("hero_door_rib_steel", color=mid_steel, metallic=0.72, roughness=0.38)
+hero_door_ribs_outer = inst(_door_rib_outer,
+  at=[(0.0, 0.382, 0.56), (0.0, 0.382, 1.15), (0.0, 0.382, 1.74)],
+  name="hero_door_stiffener_rib_outer", group="vestibule/hero_door/leaf")
+
+hero_door_center_spine_outer = box(0.075, 0.018, 1.46, at=(-0.18, 0.380, 1.15))
+  | bevel(all, 0.005, segs=1)
+  | mat("hero_door_edge_steel", color=mid_steel, metallic=0.80, roughness=0.32)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
+# Two recessed dark vertical inspection/pull pockets visible on the outer worn ivory face
+hero_door_outer_pull_upper = box(0.070, 0.016, 0.235, at=(0.285, 0.386, 1.53))
+  | bevel(all, 0.006, segs=1)
+  | mat("hero_door_recess_dark", color=rubber_black, metallic=0.08, roughness=0.72)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+hero_door_outer_pull_lower = box(0.070, 0.016, 0.235, at=(0.285, 0.386, 0.88))
+  | bevel(all, 0.006, segs=1)
+  | mat("hero_door_recess_dark", color=rubber_black, metallic=0.08, roughness=0.72)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
+hero_door_latch_plate_outer = box(0.16, 0.028, 0.26, at=(0.24, 0.382, 1.05))
+  | bevel(all, 0.007, segs=1)
+  | mat("hero_door_latch_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
+hero_door_latch_handle_outer = box(0.038, 0.038, 0.16, at=(0.24, 0.408, 1.05))
+  | bevel(all, 0.006, segs=1)
+  | mat("hero_door_grab_yellow", color=oxidized_yellow, metallic=0.32, roughness=0.40)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
+hero_door_rivets_outer = inst(_door_rivet, at=[
+  (-0.42, 0.379, 0.38), (0.0, 0.379, 0.38), (0.42, 0.379, 0.38),
+  (-0.42, 0.379, 0.90), (0.42, 0.379, 0.90),
+  (-0.42, 0.379, 1.40), (0.42, 0.379, 1.40),
+  (-0.42, 0.379, 1.92), (0.0, 0.379, 1.92), (0.42, 0.379, 1.92)
+], name="hero_door_rivet_outer", group="vestibule/hero_door/leaf")
 
 # Deterministic clearance checks
 clearance(hero_door_slab, bulkhead_wall)

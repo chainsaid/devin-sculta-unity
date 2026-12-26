@@ -27,6 +27,8 @@ for name in "${SCENE03_GLBS[@]}"; do
 done
 
 "$ROOT/tools/unity-validation/create_project.sh"
+EVA_REV=09c8e545bb031ec068369f78db53167bef3a6134
+git -C "$ROOT" show "${EVA_REV}:tools/unity-validation/stage_eva_hands.sh" | bash -s -- "$ROOT" "$EVA_REV"
 mkdir -p "$VALIDATION_ROOT/logs" "$VALIDATION_ROOT/screenshots" "$PROJECT/Assets/ValidationContent/GLB"
 
 for name in "${SCENE03_GLBS[@]}"; do

@@ -1,6 +1,6 @@
 # Deep Orbit continuation notes
 
-Last updated: 2026-12-24
+Last updated: 2026-12-26
 
 ## Current production state
 
@@ -58,6 +58,10 @@ Completed locally:
 48. Eleventh rendered Unity lookdev-convergence validation pass: `production/unity-validation-011.md`.
 49. Reference-02 sixth-phase repetition/aging/hull/canopy/earth convergence: `production/asset-review-031.md`.
 50. Twelfth rendered Unity repetition/aging/hull/canopy/earth validation pass: `production/unity-validation-012.md`.
+51. Reference-04 first-phase data-core cartridge, avionics bulkhead, machinery-shaft and floating-hardware assets: `production/scene04-review-001.md`.
+52. Reference-04 second-phase cartridge/bulkhead geometric refinement and material readability pass: `production/scene04-review-002.md`.
+53. Reference-04 third-phase abyss-ring, spool-deck, bulkhead and dynamic-range environment pass: `production/scene04-review-003.md`.
+54. Reference-04 fourth-phase machinery service-wall, hanging-cable, shaft-haze and cyan/amber lighting convergence pass: `production/scene04-review-004.md`.
 
 Current Sculta masters:
 
@@ -68,6 +72,7 @@ Current Sculta masters:
 - `assets/sculta/airlock_door_corridor_adapter.sculta`
 - `assets/sculta/tunnel_corridor_transition_adapter.sculta`
 - `assets/sculta/airlock_pressure_door.sculta`
+- `assets/sculta/avionics_bay_bulkhead.sculta`
 - `assets/sculta/cargo_canister.sculta`
 - `assets/sculta/cockpit_console_canopy.sculta`
 - `assets/sculta/cockpit_canopy_service_kit.sculta`
@@ -90,8 +95,12 @@ Current Sculta masters:
 - `assets/sculta/hull_breach_fragment_kit.sculta`
 - `assets/sculta/hull_breach_noncircular_variant.sculta`
 - `assets/sculta/hull_breach_tear_presets.sculta`
+- `assets/sculta/machinery_shaft_abyss_ring.sculta`
+- `assets/sculta/machinery_shaft_service_wall.sculta`
+- `assets/sculta/machinery_shaft_spool_deck.sculta`
 - `assets/sculta/pilot_station_crew.sculta`
 - `assets/sculta/recovery_drone.sculta`
+- `assets/sculta/scene04_floating_hardware.sculta`
 - `assets/sculta/tiling_validation_assembly.sculta`
 - `assets/sculta/unity_calibration_assembly.sculta`
 
@@ -125,13 +134,15 @@ The eleventh rendered validation pass is documented in `production/unity-validat
 
 The twelfth rendered validation pass is documented in `production/unity-validation-012.md`. It integrates the sixth-phase repetition/aging correction. Key results: all 33 current GLBs copy/import successfully, 42 scenes and 178 final screenshots complete with zero scene errors, 57 measurements and 15 articulation records are written, and exact vertex-bound import checks leave zero axis warnings. The final same-angle render now uses domain-warped multidirectional preview grime rather than obvious horizontal banding, all 15 tunnel repeats carry staggered service-dressing visibility/light/value variation, sparse authoritative temporary air-line drops and loose cable loops interrupt the tunnel silhouette, the GF-731 seam backing is better recessed, the right hull reads larger while retaining `GF-731`, Earth clouds are softer, canopy glazing exists at very low alpha, and bloom is more tightly controlled. An artificial canopy reflection-streak experiment was tried and reverted; the image remains a validation preview rather than final cinematic lookdev.
 
+The reference-04 Scene 04 branch is documented separately in `production/scene04-review-001.md` through `production/scene04-review-004.md`. The fourth-phase checkpoint validates **38** Sculta masters and renders the repeatable data-core same-angle, cartridge-detail and overview images successfully. It adds the machinery-shaft service-wall/cable master, integrates bolted service walls behind the spool tiers, breaks up the abyss-ring neon-cage repetition, adds procedural validation haze, and rebalances cyan/amber shaft lighting. This is a coherent intermediate environment checkpoint, not final cinematic acceptance: the shaft still needs wider luminous industrial midtones, true volumetric scattering, stronger shadow/AO support for wall-panel readability, and a maintainable material/UV/mask pipeline.
+
 Windows player/gameplay acceptance remains a later optional phase and cannot be claimed from macOS editor work alone. Unity visual/import validation likewise does not replace later collision, articulation, lighting or interactive grazing-angle checks.
 
 ## Immediate next independent work
 
 These can continue without blocking on further engine setup:
 
-1. Reference-02 integration follow-up: production material wear/grime/decals, authored UV/roughness/normal/AO workflows, final lighting and atmosphere; more irregular tunnel dressing/damage variation beyond the current staggered validation masks; deeper downstream interior; exact canopy/camera refinement; higher-quality hand anatomy, finger-webbing/cloth compression or rigged gloves; real HUD/screen shaders and glass/reflection treatment; curved GF-731 fuselage context; denser exterior station/debris construction; and cloth/flexible-cable replacement or simulation. The main hard-surface mouth/hull/far-gate masses, first-pass cockpit crew, padded pressure-glove refinement, transfer-guide path, improved repetition/aging validation preview and low-alpha canopy experiment are now present, but the image is still not the reference's final cinematic industrial state.
+1. Reference integration follow-up: first establish a maintainable material/UV/roughness/normal/AO/mask validation pipeline instead of adding more one-off branches. For reference 02, continue production material wear/grime/decals, final lighting/atmosphere, irregular tunnel dressing, canopy/HUD/glass treatment, curved GF-731 fuselage context and higher-quality hand/cloth solutions. For reference 04, continue from `production/scene04-review-004.md`: true volumetric shaft scattering, shadow/AO-supported service-wall readability, broader luminous midtones, softer redistributed highlights and less modular repetition. The Scene 04 EVA hand/forearm remains frozen unless the user explicitly opens that subtask.
 2. Ring follow-up: extend the ghost-ring segment into adjacent segment interfaces or a larger partial arc, then add exterior tanks/antennae and denser interior deck/city layers only after the local construction language remains readable.
 3. EVA/cargo follow-up: optional hand-authored sagging tether variants, cargo interior/latch-open states, or drone-grab contact staging; dynamic cable/constraint behavior remains outside the static Sculta masters.
 4. Workbench follow-up: optional tool-wall/pegboard, viewport bulkhead, cloth rag or additional drone-open-shell staging around the existing bench kit; organic cloth/wire dynamics remain downstream.
@@ -153,7 +164,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-031.md`; the Unity close-up, interface, articulation, grazing-angle, adapter-closure, static-variant, hero-static-asset and reference-composition interpretations are in `production/unity-validation-001.md` through `production/unity-validation-012.md`.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-031.md` and the Scene 04 warnings in `production/scene04-review-001.md` through `production/scene04-review-004.md`; the Unity close-up, interface, articulation, grazing-angle, adapter-closure, static-variant, hero-static-asset and reference-composition interpretations are in `production/unity-validation-001.md` through `production/unity-validation-012.md`.
 
 ## Important interaction rule
 

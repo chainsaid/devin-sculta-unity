@@ -74,6 +74,7 @@ namespace DeepOrbitValidation
             public Texture2D CoverScratchNormal;
             public Texture2D CoverDustGloss;
             public Cubemap EnvCubemap;
+            public Texture2D HazeAlpha;
         }
 
         public static void RenderReferenceFourSameAngle()
@@ -111,7 +112,7 @@ namespace DeepOrbitValidation
             // Cold steel-blue atmospheric haze down the deep vertical machinery shaft.
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.052f, 0.125f, 0.245f, 1.0f);
+            RenderSettings.fogColor = new Color(0.110f, 0.230f, 0.370f, 1.0f);
             RenderSettings.fogDensity = 0.058f;
 
             // Load GLB prefabs.
@@ -119,6 +120,7 @@ namespace DeepOrbitValidation
             var bulkheadPrefab = LoadPrefab("avionics_bay_bulkhead");
             var shaftKitPrefab = LoadPrefab("machinery_shaft_spool_deck");
             var abyssRingPrefab = LoadPrefab("machinery_shaft_abyss_ring");
+            var serviceWallPrefab = LoadPrefab("machinery_shaft_service_wall");
             var hardwarePrefab = LoadPrefab("scene04_floating_hardware");
             var dronePrefab = LoadPrefab("recovery_drone");
 
@@ -151,7 +153,7 @@ namespace DeepOrbitValidation
             BuildBulkheadDecals(root.transform, lib);
 
             // 4. Deep Cold-Blue Vertical Machinery Shaft (spool stacks + curved abyss gallery rings + pipe banks).
-            BuildMachineryShaft(root.transform, shaftKitPrefab, abyssRingPrefab, lib, uvCache);
+            BuildMachineryShaft(root.transform, shaftKitPrefab, abyssRingPrefab, serviceWallPrefab, lib, uvCache);
 
             // 5. Hovering Recovery Drone clearly in open upper-left shaft abyss, clear of bulkhead corner & railings.
             var drone = BuildHoveringDrone(root.transform, dronePrefab, lib, uvCache,
@@ -270,6 +272,7 @@ namespace DeepOrbitValidation
             Transform parent,
             GameObject shaftKitPrefab,
             GameObject abyssRingPrefab,
+            GameObject serviceWallPrefab,
             MaterialLib lib,
             Dictionary<Mesh, Mesh> uvCache)
         {
@@ -305,37 +308,124 @@ namespace DeepOrbitValidation
                     Debug.LogWarning("[Scene04] missing shaft subgroup: cable_spool");
             }
 
+            // 1b. Bolted service-wall backings behind each spool tier. The reference reads as machinery
+            //     embedded into a vertical industrial wall, not free-floating spools in blue fog.
+            Quaternion serviceWallRot = Quaternion.Euler(0f, -134f, 0f);
+            Vector3[] serviceWallCenters =
+            {
+                new Vector3(4.35f, -1.35f, -3.20f),
+                new Vector3(6.45f, -1.45f, -5.60f),
+                new Vector3(8.70f, -1.85f, -8.20f),
+            };
+            for (int i = 0; i < serviceWallCenters.Length; i++)
+            {
+                // Offset away from the hero camera into the shaft depth so spools/cradles sit proud of the wall.
+                Vector3 backingOffset = new Vector3(0.72f, 0f, -0.70f).normalized * (0.92f + i * 0.12f);
+                float wallScale = 1.00f + i * 0.06f;
+                var backingWall = CloneShaftSubgroup(serviceWallPrefab, "service_wall_panel", "shaft_service_wall_" + i,
+                    shaftRoot, serviceWallCenters[i] + backingOffset, serviceWallRot, wallScale, lib, uvCache);
+                if (backingWall != null)
+                {
+                    backingWall.transform.localScale = new Vector3(wallScale, wallScale, wallScale * 1.58f);
+                    ApplyServiceArmorVariation(backingWall);
+                }
+            }
+
+            // 1c. Additional staggered service-wall cladding fills the distant canyon with real bolted
+            //     machinery detail instead of exposing the flat enclosing backstop. Small deterministic
+            //     yaw/scale offsets keep the repeated modular kit from reading as a copy-pasted grid.
+            Vector3[] claddingCenters =
+            {
+                new Vector3( 6.20f,  1.00f, -5.70f),
+                new Vector3( 8.80f,  2.30f, -8.40f),
+                new Vector3(11.80f, -0.50f, -11.20f),
+                new Vector3(10.20f, -5.40f, -10.00f),
+            };
+            for (int i = 0; i < claddingCenters.Length; i++)
+            {
+                float yaw = -137f + (StableHash01("cladyaw" + i) - 0.5f) * 7f;
+                float scale = 0.58f + i * 0.045f + StableHash01("clads" + i) * 0.05f;
+                var cladding = CloneShaftSubgroup(serviceWallPrefab, "service_wall_panel", "shaft_service_cladding_" + i,
+                    shaftRoot, claddingCenters[i], Quaternion.Euler(0f, yaw, 0f), scale, lib, uvCache);
+                if (cladding != null)
+                {
+                    cladding.transform.localScale = new Vector3(scale, scale, scale * 1.38f);
+                    ApplyServiceArmorVariation(cladding);
+                }
+            }
+
             // 2. Narrow yellow-railed catwalks tucked along spool lower ledges (NO rail cutting across drone silhouette!).
             Vector3[] catwalkPositions =
             {
                 new Vector3(4.35f, -1.45f, -2.60f),
-                new Vector3(4.35f, -4.45f, -2.60f),
+                new Vector3(4.50f, -4.45f, -2.82f),
                 new Vector3(6.45f, -1.35f, -5.00f),
-                new Vector3(6.45f, -4.55f, -5.00f),
-                new Vector3(6.45f,  2.05f, -5.00f),
+                new Vector3(6.60f, -4.55f, -5.22f),
                 new Vector3(8.70f, -2.35f, -7.60f),
-                new Vector3(8.70f, -5.75f, -7.60f),
+                new Vector3(8.90f, -5.75f, -7.90f),
             };
             for (int i = 0; i < catwalkPositions.Length; i++)
             {
+                float yaw = -38f + (StableHash01("catyaw" + i) - 0.5f) * 10f;
+                float scale = 0.97f + StableHash01("cats" + i) * 0.13f;
                 CloneShaftSubgroup(shaftKitPrefab, "catwalk_bay", "shaft_catwalk_" + i,
-                    shaftRoot, catwalkPositions[i], Quaternion.Euler(0f, -38f, 0f), 1.04f, lib, uvCache);
+                    shaftRoot, catwalkPositions[i], Quaternion.Euler(0f, yaw, 0f), scale, lib, uvCache);
             }
 
             // 3. Curved abyss gallery rings aligned directly along the open sightline behind the hovering drone,
             //    creating tiered glowing cyan-white horizontal bands fading down into the cold blue canyon.
-            for (int r = 0; r < 7; r++)
-            {
-                float ry = 4.6f - r * 2.4f;
-                CloneShaftSubgroup(abyssRingPrefab, "abyss_gallery_ring", "shaft_abyss_ring_" + r,
-                    shaftRoot, new Vector3(10.20f, ry, -4.80f), Quaternion.Euler(0f, -56f, 0f), 1.24f, lib, uvCache);
-            }
             for (int r = 0; r < 5; r++)
             {
-                float ry = 3.8f - r * 2.8f;
-                CloneShaftSubgroup(abyssRingPrefab, "abyss_gallery_ring", "shaft_abyss_ring_deep_" + r,
-                    shaftRoot, new Vector3(13.20f, ry, -7.20f), Quaternion.Euler(0f, -52f, 0f), 1.38f, lib, uvCache);
+                float ry = 4.8f - r * 3.0f + (StableHash01("ringy" + r) - 0.5f) * 0.42f;
+                float rx = 11.05f + (StableHash01("ringx" + r) - 0.5f) * 0.52f;
+                float rz = -5.35f + (StableHash01("ringz" + r) - 0.5f) * 0.56f;
+                float yaw = -56f + (StableHash01("ringyaw" + r) - 0.5f) * 10f;
+                var ring = CloneShaftSubgroup(abyssRingPrefab, "abyss_gallery_ring", "shaft_abyss_ring_" + r,
+                    shaftRoot, new Vector3(rx, ry, rz), Quaternion.Euler(0f, yaw, 0f), 0.94f + StableHash01("rings" + r) * 0.12f, lib, uvCache);
+                if (ring != null) ApplyAbyssRingVariation(ring, r, deep: false);
             }
+            for (int r = 0; r < 4; r++)
+            {
+                float ry = 3.9f - r * 3.4f + (StableHash01("dringy" + r) - 0.5f) * 0.42f;
+                float rx = 14.05f + (StableHash01("dringx" + r) - 0.5f) * 0.62f;
+                float rz = -8.05f + (StableHash01("dringz" + r) - 0.5f) * 0.70f;
+                float yaw = -52f + (StableHash01("dringyaw" + r) - 0.5f) * 12f;
+                var ring = CloneShaftSubgroup(abyssRingPrefab, "abyss_gallery_ring", "shaft_abyss_ring_deep_" + r,
+                    shaftRoot, new Vector3(rx, ry, rz), Quaternion.Euler(0f, yaw, 0f), 1.08f + StableHash01("drings" + r) * 0.14f, lib, uvCache);
+                if (ring != null) ApplyAbyssRingVariation(ring, r, deep: true);
+            }
+
+            // 3b. Sagging service-cable drops layered along the side walls, carefully kept out of the
+            //     drone's clean central silhouette while breaking the repetitive horizontal ring rhythm.
+            Vector3[] cableDropPositions =
+            {
+                new Vector3(4.90f,  3.30f, -1.90f),
+                new Vector3(5.90f, -2.70f, -3.10f),
+                new Vector3(7.70f,  3.00f, -5.30f),
+                new Vector3(9.80f, -3.30f, -7.80f),
+            };
+            for (int i = 0; i < cableDropPositions.Length; i++)
+            {
+                float yaw = 64f + (StableHash01("cableyaw" + i) - 0.5f) * 14f;
+                CloneShaftSubgroup(serviceWallPrefab, "hanging_cable_bundle", "shaft_hanging_cables_" + i,
+                    shaftRoot, cableDropPositions[i], Quaternion.Euler(0f, yaw, 0f), 0.72f + StableHash01("cables" + i) * 0.18f, lib, uvCache);
+            }
+
+            // 3c. Layered soft atmospheric depth cards inside the open shaft. These are procedural
+            //     validation atmosphere (not reference projection): they soften distant structure,
+            //     bloom the strip lights visually, and create the humid blue canyon depth cue.
+            CreateAtmosphericHazeCard(shaftRoot.transform, "shaft_haze_near",
+                new Vector3(4.9f, 0.5f, -2.0f), new Vector2(9.5f, 8.5f),
+                new Color(0.18f, 0.32f, 0.48f, 0.25f), lib.HazeAlpha);
+            CreateAtmosphericHazeCard(shaftRoot.transform, "shaft_haze_mid",
+                new Vector3(7.3f, -0.1f, -4.2f), new Vector2(11.5f, 10.0f),
+                new Color(0.17f, 0.31f, 0.47f, 0.34f), lib.HazeAlpha);
+            CreateAtmosphericHazeCard(shaftRoot.transform, "shaft_haze_far",
+                new Vector3(10.0f, -0.8f, -6.5f), new Vector2(13.5f, 11.5f),
+                new Color(0.16f, 0.30f, 0.46f, 0.44f), lib.HazeAlpha);
+            CreateAtmosphericHazeCard(shaftRoot.transform, "shaft_haze_abyss",
+                new Vector3(12.8f, -1.5f, -8.9f), new Vector2(15.0f, 13.0f),
+                new Color(0.15f, 0.28f, 0.44f, 0.52f), lib.HazeAlpha);
 
             // 4. Dense vertical industrial pipe banks tucked tightly against the bulkhead return & outer left truss
             //    (kept completely clear of the drone's background sightline into the abyss canyon!).
@@ -414,8 +504,8 @@ namespace DeepOrbitValidation
             }
 
             // 9. Pushed-back enclosing steel-blue shaft walls purely as far backstop preventing void leaks.
-            var wallMat = MakeLitMaterial("shaft_enclosure_blue", new Color(0.05f, 0.13f, 0.24f), 0.30f, 0.20f);
-            wallMat.SetColor("_EmissionColor", new Color(0.03f, 0.08f, 0.16f));
+            var wallMat = MakeLitMaterial("shaft_enclosure_blue", new Color(0.08f, 0.17f, 0.28f), 0.24f, 0.24f);
+            wallMat.SetColor("_EmissionColor", new Color(0.06f, 0.14f, 0.24f));
             wallMat.EnableKeyword("_EMISSION");
 
             var backWall = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -442,6 +532,49 @@ namespace DeepOrbitValidation
             floorWall.GetComponent<MeshRenderer>().sharedMaterial = wallMat;
         }
 
+        private static void ApplyServiceArmorVariation(GameObject wallWrapper)
+        {
+            // URP property-block variation keeps the shared armor material cheap while making the
+            // 4x8 bolted tile grid legible even in the validation rig's mostly shadowless floodlighting.
+            foreach (var r in wallWrapper.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!r.name.StartsWith("service_wall_armor_tile", StringComparison.Ordinal))
+                    continue;
+                float v = 0.84f + StableHash01("armorplate" + r.name) * 0.28f;
+                var block = new MaterialPropertyBlock();
+                r.GetPropertyBlock(block);
+                block.SetColor("_BaseColor", new Color(0.42f * v, 0.46f * v, 0.50f * v));
+                r.SetPropertyBlock(block);
+            }
+        }
+
+        private static void ApplyAbyssRingVariation(GameObject ringWrapper, int ringIndex, bool deep)
+        {
+            // Break the synthetic perfectly continuous neon cage into partially maintained industrial tiers:
+            // retain structure everywhere, but omit alternating strip-lens segments and some low kick rails.
+            foreach (var r in ringWrapper.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                string n = r.name;
+                if ((n == "ring_kick_rail" && (deep || (ringIndex % 2) == 1)) ||
+                    (n == "ring_rail_mid" && ((!deep && ringIndex % 3 == 1) || (deep && ringIndex % 2 == 0))) ||
+                    (n == "ring_rail_top" && deep && ringIndex % 2 == 1))
+                {
+                    r.enabled = false;
+                    continue;
+                }
+                if (!n.StartsWith("abyss_cyan_strip_top_", StringComparison.Ordinal) &&
+                    !n.StartsWith("abyss_cyan_strip_low_", StringComparison.Ordinal))
+                    continue;
+
+                int underscore = n.LastIndexOf('_');
+                if (underscore < 0 || !int.TryParse(n.Substring(underscore + 1), out int stripIndex))
+                    continue;
+                int pattern = (stripIndex * 7 + ringIndex * 3 + (deep ? 5 : 0)) % 10;
+                if (pattern < 5)
+                    r.enabled = false;
+            }
+        }
+
         private static GameObject CloneShaftSubgroup(
             GameObject prefab,
             string subgroupName,
@@ -464,7 +597,6 @@ namespace DeepOrbitValidation
             targetSub.SetParent(null, true);
             UnityEngine.Object.DestroyImmediate(fullClone);
             targetSub.name = instanceName;
-
             Bounds b = ComputeHierarchyBounds(targetSub);
             var wrapper = new GameObject(instanceName + "_pivot");
             wrapper.transform.SetParent(parent, false);
@@ -522,7 +654,7 @@ namespace DeepOrbitValidation
                     r.sharedMaterial = coolLensMat;
                     // Add subtle soft volumetric light cone projecting from each headlamp.
                     CreateVolumetricCone(r.transform, "headlamp_cone_" + r.name, 2.2f, 0.27f,
-                        new Color(0.70f, 0.88f, 1.0f, 0.068f));
+                        new Color(0.70f, 0.88f, 1.0f, 0.032f));
                 }
             }
 
@@ -901,7 +1033,7 @@ namespace DeepOrbitValidation
         {
             // Warm amber practical glow from the tall vertical bulkhead light bar (no wall hotspot).
             AddPoint(parent, "light_bulkhead_amber_bar", new Vector3(-0.26f, 1.66f, 0.42f),
-                2.5f, 0.30f, new Color(1.0f, 0.62f, 0.22f), shadows: true);
+                2.0f, 0.22f, new Color(1.0f, 0.62f, 0.22f), shadows: true);
 
             // Warm amber bay-throat ceiling LEDs recessed deeper inside throat to eliminate pale hotspot above bay.
             AddPoint(parent, "light_bay_throat_amber", new Vector3(-0.04f, 1.04f, 0.14f),
@@ -913,7 +1045,7 @@ namespace DeepOrbitValidation
 
             // Tightened upper-left corner bulkhead amber lamp (no washed-out yellow wall hotspot).
             AddPoint(parent, "light_corner_amber", new Vector3(0.80f, 1.72f, 0.28f),
-                1.8f, 0.36f, new Color(1.0f, 0.56f, 0.18f), shadows: false);
+                1.25f, 0.22f, new Color(1.0f, 0.56f, 0.18f), shadows: false);
 
             // Cartridge front amber status lamp local bounce onto yellow handle & fingers.
             AddPoint(parent, "light_cartridge_status_amber", new Vector3(0.0f, 0.968f, 0.96f),
@@ -944,20 +1076,21 @@ namespace DeepOrbitValidation
             var rim = rimGo.AddComponent<Light>();
             rim.type = LightType.Directional;
             rim.color = new Color(0.46f, 0.72f, 1.0f);
-            rim.intensity = 1.05f;
+            rim.intensity = 0.95f;
             rim.shadows = LightShadows.None;
             rimGo.transform.rotation = Quaternion.Euler(22f, 128f, 0f);
 
             // Deep vertical machinery shaft cold-blue floodlights illuminating spools, abyss rings & canyon haze.
-            AddPoint(parent, "shaft_cold_flood_near", new Vector3(4.2f, 1.6f, -1.8f), 14f, 13f, new Color(0.46f, 0.74f, 1.0f), false);
-            AddPoint(parent, "shaft_cold_flood_mid", new Vector3(6.8f, 0.8f, -4.2f), 20f, 22f, new Color(0.38f, 0.68f, 1.0f), false);
-            AddPoint(parent, "shaft_cold_flood_canyon_hi", new Vector3(9.8f, 3.6f, -4.8f), 24f, 26f, new Color(0.44f, 0.78f, 1.0f), false);
-            AddPoint(parent, "shaft_cold_flood_canyon_mid", new Vector3(9.8f, -1.2f, -4.8f), 26f, 34f, new Color(0.32f, 0.68f, 1.0f), false);
-            AddPoint(parent, "shaft_cold_flood_canyon_low", new Vector3(9.8f, -6.0f, -4.8f), 28f, 38f, new Color(0.26f, 0.60f, 1.0f), false);
-            AddPoint(parent, "shaft_cold_flood_abyss", new Vector3(12.6f, -4.2f, -7.2f), 32f, 42f, new Color(0.28f, 0.64f, 1.0f), false);
-            AddPoint(parent, "shaft_spool_sheen_top", new Vector3(3.8f, 3.6f, -2.5f), 12f, 14f, new Color(0.76f, 0.88f, 1.0f), false);
+            AddPoint(parent, "shaft_cold_flood_near", new Vector3(4.2f, 1.6f, -1.8f), 14f, 11.0f, new Color(0.58f, 0.78f, 1.0f), false);
+            AddPoint(parent, "shaft_cold_flood_mid", new Vector3(6.8f, 0.8f, -4.2f), 20f, 19.0f, new Color(0.50f, 0.75f, 1.0f), false);
+            AddPoint(parent, "shaft_cold_flood_canyon_hi", new Vector3(9.8f, 3.6f, -4.8f), 24f, 23.0f, new Color(0.55f, 0.80f, 1.0f), false);
+            AddPoint(parent, "shaft_cold_flood_canyon_mid", new Vector3(9.8f, -1.2f, -4.8f), 26f, 30.0f, new Color(0.45f, 0.75f, 1.0f), false);
+            AddPoint(parent, "shaft_cold_flood_canyon_low", new Vector3(9.8f, -6.0f, -4.8f), 28f, 32.0f, new Color(0.40f, 0.70f, 1.0f), false);
+            AddPoint(parent, "shaft_cold_flood_abyss", new Vector3(12.6f, -4.2f, -7.2f), 32f, 36.0f, new Color(0.45f, 0.75f, 1.0f), false);
+            AddPoint(parent, "shaft_spool_sheen_top", new Vector3(3.8f, 3.6f, -2.5f), 12f, 12.0f, new Color(0.76f, 0.88f, 1.0f), false);
             AddPoint(parent, "shaft_amber_catwalk_1", new Vector3(4.4f, -1.2f, -2.4f), 5.5f, 3.2f, new Color(1.0f, 0.54f, 0.16f), false);
-            AddPoint(parent, "shaft_amber_catwalk_2", new Vector3(6.4f, -1.1f, -4.8f), 6.0f, 3.2f, new Color(1.0f, 0.52f, 0.14f), false);
+            AddPoint(parent, "shaft_amber_catwalk_2", new Vector3(6.4f, -1.1f, -4.8f), 6.0f, 4.2f, new Color(1.0f, 0.52f, 0.14f), false);
+            AddPoint(parent, "shaft_amber_catwalk_3", new Vector3(8.6f, -1.3f, -7.5f), 7.0f, 4.0f, new Color(1.0f, 0.54f, 0.16f), false);
         }
 
         private static Light AddPoint(Transform parent, string name, Vector3 pos, float range, float intensity, Color color, bool shadows)
@@ -991,8 +1124,8 @@ namespace DeepOrbitValidation
             tm.mode.value = TonemappingMode.ACES;
 
             var ca = profile.Add<ColorAdjustments>(true);
-            ca.postExposure.value = -0.38f;
-            ca.contrast.value = 10f;
+            ca.postExposure.value = -0.50f;
+            ca.contrast.value = 6f;
             ca.saturation.value = 4f;
 
             var lgg = profile.Add<LiftGammaGain>(true);
@@ -1003,9 +1136,9 @@ namespace DeepOrbitValidation
             lgg.gain.value = new Vector4(0.95f, 0.95f, 0.96f, -0.01f);
 
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.value = 1.25f;
-            bloom.intensity.value = 0.24f;
-            bloom.scatter.value = 0.45f;
+            bloom.threshold.value = 0.88f;
+            bloom.intensity.value = 0.48f;
+            bloom.scatter.value = 0.62f;
             bloom.highQualityFiltering.value = true;
 
             var vig = profile.Add<Vignette>(true);
@@ -1038,7 +1171,7 @@ namespace DeepOrbitValidation
                 {
                     if (!uvCache.TryGetValue(filter.sharedMesh, out Mesh uvMesh))
                     {
-                        float scale = isCartridge ? 1.85f : 0.90f;
+                        float scale = isCartridge ? 2.30f : 1.65f;
                         uvMesh = CreateBoxProjectedUvMesh(filter.sharedMesh, scale);
                         uvCache[filter.sharedMesh] = uvMesh;
                     }
@@ -1114,14 +1247,18 @@ namespace DeepOrbitValidation
                 case MaterialClass.SafetyOchrePaint:
                     m.SetTexture("_BaseMap", lib.OchreAlbedo);
                     bool isOrange = name.Contains("orange");
-                    // Muted weathered industrial mustard-ochre so markings blend seamlessly with armored plates.
+                    bool isShaftSafety = name.Contains("shaft_safety_yellow");
+                    // Muted weathered industrial mustard-ochre; deep-shaft safety paint is further oxidized
+                    // so distant rails/trusses read as aged machinery instead of neon-green game geometry.
                     m.SetColor("_BaseColor", isOrange
                         ? new Color(0.94f, 0.46f, 0.17f)
-                        : new Color(0.80f, 0.72f, 0.50f));
+                        : isShaftSafety
+                            ? new Color(0.88f, 0.64f, 0.16f)
+                            : new Color(0.80f, 0.72f, 0.50f));
                     m.SetTexture("_BumpMap", lib.OchreNormal);
                     m.SetFloat("_BumpScale", 0.45f);
-                    m.SetFloat("_Metallic", 0.14f);
-                    m.SetFloat("_Smoothness", 0.38f);
+                    m.SetFloat("_Metallic", isShaftSafety ? 0.10f : 0.14f);
+                    m.SetFloat("_Smoothness", isShaftSafety ? 0.31f : 0.38f);
                     m.EnableKeyword("_NORMALMAP");
                     break;
 
@@ -1142,10 +1279,11 @@ namespace DeepOrbitValidation
                 case MaterialClass.MachinedBareMetal:
                     m.SetTexture("_BaseMap", lib.SteelAlbedo);
                     bool isGrate = name.Contains("work_deck_grate");
+                    bool isSpool = name.Contains("spool_");
                     Color steelTint = isGrate
                         ? new Color(0.36f, 0.39f, 0.42f)
                         : name.Contains("spool_cable")
-                            ? new Color(0.56f, 0.62f, 0.70f)
+                            ? new Color(0.58f, 0.60f, 0.62f)
                             : name.Contains("bright") || name.Contains("bare_steel")
                                 ? new Color(0.76f, 0.78f, 0.80f)
                                 : name.Contains("pipe_steel")
@@ -1154,21 +1292,27 @@ namespace DeepOrbitValidation
                     m.SetColor("_BaseColor", steelTint);
                     m.SetTexture("_BumpMap", lib.SteelNormal);
                     m.SetFloat("_BumpScale", 0.35f);
-                    m.SetFloat("_Metallic", isGrate ? 0.84f : 0.90f);
-                    m.SetFloat("_Smoothness", isGrate ? 0.56f : (name.Contains("spool_cable") ? 0.66f : 0.68f));
+                    m.SetFloat("_Metallic", isGrate ? 0.84f : (name.Contains("spool_cable") ? 0.62f : (isSpool ? 0.72f : 0.90f)));
+                    m.SetFloat("_Smoothness", isGrate ? 0.56f : (name.Contains("spool_cable") ? 0.32f : (isSpool ? 0.44f : 0.62f)));
                     m.EnableKeyword("_NORMALMAP");
                     break;
 
                 case MaterialClass.DarkGunmetalFrame:
-                    m.SetTexture("_BaseMap", lib.GunmetalAlbedo);
                     bool isVentBlack = name.Contains("cavity_black") || name.Contains("liner_dark");
+                    bool isServiceArmor = name.Contains("shaft_service_armor");
+                    bool isShaftSteelDark = name.Contains("shaft_steel_dark");
+                    m.SetTexture("_BaseMap", isServiceArmor ? lib.SteelAlbedo : lib.GunmetalAlbedo);
                     m.SetColor("_BaseColor", isVentBlack
                         ? new Color(0.055f, 0.062f, 0.068f)
-                        : new Color(0.22f, 0.24f, 0.26f));
+                        : isServiceArmor
+                            ? new Color(0.42f, 0.46f, 0.50f)
+                            : isShaftSteelDark
+                                ? new Color(0.30f, 0.33f, 0.36f)
+                                : new Color(0.22f, 0.24f, 0.26f));
                     m.SetTexture("_BumpMap", lib.GunmetalNormal);
                     m.SetFloat("_BumpScale", 0.45f);
-                    m.SetFloat("_Metallic", isVentBlack ? 0.35f : 0.72f);
-                    m.SetFloat("_Smoothness", isVentBlack ? 0.22f : 0.44f);
+                    m.SetFloat("_Metallic", isVentBlack ? 0.35f : (isServiceArmor ? 0.46f : 0.72f));
+                    m.SetFloat("_Smoothness", isVentBlack ? 0.22f : (isServiceArmor ? 0.50f : 0.44f));
                     m.EnableKeyword("_NORMALMAP");
                     break;
 
@@ -1186,10 +1330,10 @@ namespace DeepOrbitValidation
                     bool isCyanStrip = name.Contains("cyan_strip");
                     bool isCyan = isCyanStrip || name.Contains("cyan") || name.Contains("trace") || name.Contains("flood");
                     Color emColor = isCyanStrip
-                        ? new Color(0.32f, 0.78f, 1.0f) * 3.8f
+                        ? new Color(0.32f, 0.78f, 1.0f) * 2.35f
                         : isCyan
-                            ? new Color(0.18f, 0.72f, 1.0f) * (name.Contains("flood") ? 3.5f : 2.6f)
-                            : new Color(1.0f, 0.50f, 0.12f) * 3.8f;
+                            ? new Color(0.18f, 0.72f, 1.0f) * (name.Contains("flood") ? 2.6f : 2.0f)
+                            : new Color(1.0f, 0.50f, 0.12f) * 3.15f;
                     m.SetColor("_BaseColor", isCyan ? new Color(0.30f, 0.76f, 0.98f) : new Color(1.0f, 0.52f, 0.14f));
                     m.SetColor("_EmissionColor", emColor);
                     m.SetFloat("_Smoothness", 0.85f);
@@ -1271,11 +1415,11 @@ namespace DeepOrbitValidation
         private static MaterialLib BuildMaterialLibrary()
         {
             var lib = new MaterialLib();
-            lib.IvoryAlbedo = CreateWeatheredPaintAlbedo(1024, new Color(0.74f, 0.73f, 0.70f), new Color(0.21f, 0.20f, 0.19f), 1013, 0.64f);
+            lib.IvoryAlbedo = CreateWeatheredPaintAlbedo(1024, new Color(0.74f, 0.73f, 0.70f), new Color(0.32f, 0.30f, 0.28f), 1013, 0.52f);
             lib.IvoryNormal = CreateWeatheredNormal(1024, 1013, 1.8f);
             lib.IvoryMetalGloss = CreateRoughnessMap(1024, 1013, 0.20f, 0.52f);
 
-            lib.OchreAlbedo = CreateWeatheredPaintAlbedo(1024, new Color(0.80f, 0.66f, 0.30f), new Color(0.25f, 0.20f, 0.10f), 2027, 0.54f);
+            lib.OchreAlbedo = CreateWeatheredPaintAlbedo(1024, new Color(0.78f, 0.61f, 0.24f), new Color(0.28f, 0.22f, 0.11f), 2027, 0.46f);
             lib.OchreNormal = CreateWeatheredNormal(512, 2027, 1.5f);
 
             lib.CopperAlbedo = CreateBrushedMetalAlbedo(512, new Color(0.95f, 0.78f, 0.60f), new Color(0.34f, 0.22f, 0.13f), 3037);
@@ -1301,6 +1445,7 @@ namespace DeepOrbitValidation
 
             CreateHeroPcbTextures(1024, 1792, out lib.PcbAlbedo, out lib.PcbEmission);
             lib.EnvCubemap = CreateBayReflectionCubemap(128);
+            lib.HazeAlpha = CreateHazeAlphaTexture(256, 9173);
             return lib;
         }
 
@@ -1375,20 +1520,29 @@ namespace DeepOrbitValidation
                 for (int x = 0; x < size; x++)
                 {
                     float u = x / (float)size;
-                    float wu = u + (Fbm01(u, v, seed + 13) - 0.5f) * 0.10f;
-                    float wv = v + (Fbm01(u, v, seed + 29) - 0.5f) * 0.10f;
+                    float wu = u + (Fbm01(u, v, seed + 13) - 0.5f) * 0.045f;
+                    float wv = v + (Fbm01(u, v, seed + 29) - 0.5f) * 0.045f;
                     float blotch = Fbm01(wu, wv, seed);
                     float fine = TileNoise(u * 64f, v * 64f, 64, 64, seed + 7);
                     // Vertical gravity oil streaking + corner edge dirt accumulation.
-                    float drip = TileNoise(wu * 26f, wv * 4f, 26, 4, seed + 41);
-                    float dripMask = GlslSmoothStep(0.58f, 0.86f, drip) * (0.45f + 0.55f * (1f - v));
+                    float drip = TileNoise(wu * 34f, wv * 5f, 34, 5, seed + 41);
+                    float dripMask = GlslSmoothStep(0.68f, 0.90f, drip) * (0.25f + 0.45f * (1f - v));
                     float edgeDist = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
-                    float edgeDirt = (1f - GlslSmoothStep(0.0f, 0.12f, edgeDist)) * 0.35f;
-                    float grime = (GlslSmoothStep(0.40f, 0.78f, blotch) * 0.65f + dripMask * 0.55f + edgeDirt) * grimeStrength;
+                    float edgeDirt = (1f - GlslSmoothStep(0.0f, 0.10f, edgeDist)) * 0.18f;
+                    float grime = (GlslSmoothStep(0.48f, 0.84f, blotch) * 0.32f + dripMask * 0.32f + edgeDirt) * grimeStrength;
                     // Realistic fine chipped paint flecks revealing dark bare steel underneath.
                     float chipNoise = TileNoise(u * 96f, v * 96f, 96, 96, seed + 83);
-                    float chip = (chipNoise > 0.962f && edgeDist < 0.22f) || fine > 0.980f ? 0.72f : 0f;
-                    Color c = Color.Lerp(baseCol, grimeCol, Mathf.Clamp01(grime + (fine - 0.5f) * 0.12f));
+                    float chip = (chipNoise > 0.982f && edgeDist < 0.16f) || fine > 0.992f ? 0.52f : 0f;
+                    // Sparse hairline scratches elongated along both panel axes. Contouring a stretched
+                    // value-noise field gives thin broken lines instead of broad cloudy stains.
+                    float hsNoise = TileNoise(u * 5f, v * 170f, 5, 170, seed + 101);
+                    float vsNoise = TileNoise(u * 170f, v * 5f, 170, 5, seed + 103);
+                    float hsLine = 1f - GlslSmoothStep(0.012f, 0.040f, Mathf.Abs(hsNoise - 0.58f));
+                    float vsLine = 1f - GlslSmoothStep(0.012f, 0.040f, Mathf.Abs(vsNoise - 0.58f));
+                    float scratchMask = GlslSmoothStep(0.58f, 0.86f, Fbm01(u, v, seed + 109));
+                    float scratch = (hsLine * 0.20f + vsLine * 0.14f) * scratchMask;
+                    Color c = Color.Lerp(baseCol, grimeCol, Mathf.Clamp01(grime + (fine - 0.5f) * 0.065f));
+                    c = Color.Lerp(c, new Color(0.17f, 0.16f, 0.145f), scratch);
                     c = Color.Lerp(c, new Color(0.14f, 0.15f, 0.17f), chip);
                     px[y * size + x] = c;
                 }
@@ -1406,7 +1560,7 @@ namespace DeepOrbitValidation
             for (int x = 0; x < size; x++)
             {
                 float u = x / (float)size, v = y / (float)size;
-                h[y * size + x] = Fbm01(u, v, seed) * 0.65f + TileNoise(u * 48f, v * 48f, 48, 48, seed + 7) * 0.35f;
+                h[y * size + x] = Fbm01(u, v, seed) * 0.45f + TileNoise(u * 48f, v * 48f, 48, 48, seed + 7) * 0.55f;
             }
             BakeNormalMap(tex, h, size, strength);
             return tex;
@@ -1793,6 +1947,70 @@ namespace DeepOrbitValidation
             mesh.RecalculateTangents();
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        private static Texture2D CreateHazeAlphaTexture(int size, int seed)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true, true)
+            {
+                name = "s04_haze_alpha",
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float u = (x + 0.5f) / size;
+                float v = (y + 0.5f) / size;
+                float dx = (u - 0.5f) * 1.18f;
+                float dy = (v - 0.5f) * 0.86f;
+                float radius = Mathf.Sqrt(dx * dx + dy * dy) * 2f;
+                float radial = 1f - GlslSmoothStep(0.18f, 0.98f, radius);
+                float noise = 0.66f + 0.34f * Fbm01(u * 3.0f, v * 3.0f, seed);
+                float alpha = Mathf.Pow(Mathf.Clamp01(radial * noise), 1.28f);
+                px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+            }
+            tex.SetPixels32(px);
+            tex.Apply(true, false);
+            return tex;
+        }
+
+        private static void CreateAtmosphericHazeCard(
+            Transform parent,
+            string name,
+            Vector3 pos,
+            Vector2 size,
+            Color color,
+            Texture2D alphaTex)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.name = name;
+            q.transform.SetParent(parent, false);
+            q.transform.position = pos;
+            // Perpendicular to the hero camera shaft sightline; double-sided below.
+            Vector3 heroCamPos = new Vector3(-0.84f, 1.24f, 1.56f);
+            Vector3 toCam = heroCamPos - pos;
+            q.transform.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
+            q.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var collider = q.GetComponent<Collider>();
+            if (collider != null) UnityEngine.Object.DestroyImmediate(collider);
+
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name + "_mat" };
+            mat.SetTexture("_BaseMap", alphaTex);
+            mat.SetColor("_BaseColor", color);
+            mat.SetFloat("_Surface", 1f);
+            mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_Cull", 0f);
+            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)BlendMode.One);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)RenderQueue.Transparent + 5;
+            var r = q.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
         }
 
         private static void CreateVolumetricCone(Transform parent, string name, float length, float radius, Color color)

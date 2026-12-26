@@ -11,7 +11,8 @@ EVA_REV=09c8e545bb031ec068369f78db53167bef3a6134
 
 scene="${1:-}"
 case "$scene" in
-  02) word=Two ;;
+  02) word=Two
+      meshes=(gf731_hull_shoulder_module) ;;
   03) word=Three
       meshes=(crew_airlock_vestibule_bay crew_locker_bank crew_viewport_bay_frame crew_zero_g_props_kit) ;;
   04) word=Four
@@ -26,28 +27,38 @@ if [[ ! -x "$UNITY" ]]; then
   exit 1
 fi
 
-# Preserve the data-core runner's automatic rebuild.
-if [[ "$scene" == 04 ]]; then
+# Preserve the data-core runner's automatic rebuild; Scene 02 builds its composite tunnel GLB.
+if [[ "$scene" == 02 ]]; then
+  python3 "$ROOT/tools/build_reference02_tunnel.py" --no-previews
+elif [[ "$scene" == 04 ]]; then
   "$ROOT/tools/validate_sculta_assets.sh"
 fi
 "$TOOLS/create_project.sh"
-if [[ "$scene" != 02 ]]; then
-  if [[ "$scene" == 06 ]]; then
-    rm -f "$GLB/eva_flashlight_arm_proxy.glb"
-  fi
-  for name in "${meshes[@]}"; do
-    src="$ROOT/build/sculta/$name.glb"
-    if [[ ! -f "$src" ]]; then
-      echo "Missing $src. Run tools/validate_sculta_assets.sh first." >&2
-      exit 1
-    fi
-    if ! cmp -s "$src" "$GLB/$name.glb"; then
-      cp -p "$src" "$GLB/$name.glb"
-    fi
-  done
-  # Stage last so a scene cannot replace the released hand meshes or editor files.
-  git -C "$ROOT" show "${EVA_REV}:tools/unity-validation/stage_eva_hands.sh" | bash -s -- "$ROOT" "$EVA_REV"
+if [[ "$scene" == 06 ]]; then
+  rm -f "$GLB/eva_flashlight_arm_proxy.glb"
 fi
+if [[ "$scene" == 02 ]]; then
+  tunnel_src="$ROOT/build/reference02_tunnel/reference02_tunnel.glb"
+  if [[ ! -f "$tunnel_src" ]]; then
+    echo "Missing $tunnel_src after build_reference02_tunnel.py." >&2
+    exit 1
+  fi
+  if ! cmp -s "$tunnel_src" "$GLB/reference02_tunnel.glb"; then
+    cp -p "$tunnel_src" "$GLB/reference02_tunnel.glb"
+  fi
+fi
+for name in "${meshes[@]}"; do
+  src="$ROOT/build/sculta/$name.glb"
+  if [[ ! -f "$src" ]]; then
+    echo "Missing $src. Run tools/validate_sculta_assets.sh first." >&2
+    exit 1
+  fi
+  if ! cmp -s "$src" "$GLB/$name.glb"; then
+    cp -p "$src" "$GLB/$name.glb"
+  fi
+done
+# Stage last so a scene cannot replace the released hand meshes or editor files.
+git -C "$ROOT" show "${EVA_REV}:tools/unity-validation/stage_eva_hands.sh" | bash -s -- "$ROOT" "$EVA_REV"
 
 log="$VALIDATION_ROOT/logs/unity-reference${scene}-same-angle.log"
 result=0
@@ -57,7 +68,11 @@ result=0
 echo "Unity exit status: $result"
 echo "Unity log: $log"
 echo "Same-angle screenshot: $VALIDATION_ROOT/screenshots/reference${scene}_same_angle.png"
-if [[ "$scene" == 04 ]]; then
+if [[ "$scene" == 02 ]]; then
+  echo "Hands/controls diagnostic: $VALIDATION_ROOT/screenshots/reference02_diag_hands_controls.png"
+  echo "Mouth/tunnel diagnostic: $VALIDATION_ROOT/screenshots/reference02_diag_mouth_tunnel.png"
+  echo "Exterior wide diagnostic: $VALIDATION_ROOT/screenshots/reference02_diag_exterior_wide.png"
+elif [[ "$scene" == 04 ]]; then
   echo "Cartridge detail: $VALIDATION_ROOT/screenshots/reference04_detail_cartridge.png"
   echo "Overview screenshot: $VALIDATION_ROOT/screenshots/reference04_overview.png"
 fi

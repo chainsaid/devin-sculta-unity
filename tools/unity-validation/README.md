@@ -42,8 +42,10 @@ done
 ```
 
 The original per-scene commands remain available. Each calls the same runner.
-Its case list contains only GLBs outside the common manifest. Scene 04 retains
-its automatic strict rebuild. Scene 02 uses the existing seated pilot kit.
+Its case list contains only GLBs outside the common manifest. Scene 02 builds
+`build/reference02_tunnel/reference02_tunnel.glb` and copies
+`gf731_hull_shoulder_module.glb`; Scene 04 retains its automatic strict rebuild.
+All four scenes stage the pinned shared EVA hand kit last.
 
 ### Where to put changes
 
@@ -53,6 +55,7 @@ its automatic strict rebuild. Scene 02 uses the existing seated pilot kit.
 | `ValidationUtility` | Synchronous GLB loading, hierarchy selection, renderer bounds, lights, base materials and PNG capture. |
 | `ReferenceLookdev` | ACES, bloom, film grain, vignette and HDR cubemap generation. Scenes supply grading values and a function that samples the environment by direction. |
 | `BoxProjection` | Reuse one local projection cache per scene, keyed by source mesh and UV scale. Use `ApplyWorld` for continuous surfaces across modules. It creates a separate mesh per renderer. |
+| `OrbitalBackdrop` | Shared procedural starfield dome and curved Earth sphere with dual-layer Rayleigh Fresnel atmosphere shells (`Hidden/DeepOrbit/*`). Used by Ghost Ring and Scene 02. |
 | `ValidationSurface` | Material setup, base color lookup, deterministic variation and height-to-normal baking. Airlock maps need `xInAlpha: true`. |
 | `ValidationMapMath` | Existing tileable noise, lattice hash and smooth transitions. This file also ships in the pinned hand kit. |
 
@@ -70,7 +73,7 @@ loader. Ask the owner for another pose or surface change.
 
 ### Consumer setup
 
-Scenes 03, 04 and 06 share one `EVA_REV` in `run_reference_same_angle.sh`.
+Scenes 02, 03, 04 and 06 share one `EVA_REV` in `run_reference_same_angle.sh`.
 The runner stages the kit last, after copying scene-specific meshes. Fetch the
 release with `git fetch origin modeling/ghost-ring` if the commit is missing.
 When extending the shared map helpers, account for the staged copy of

@@ -35,7 +35,7 @@ vp_inner_z = knee_z + vp_s * cos_c
 vp_mid_x = vp_inner_x + (wall_t / 2) * cos_c
 vp_mid_z = vp_inner_z + (wall_t / 2) * sin_c
 vp_cut_w = 0.68
-vp_cut_h = 0.24
+vp_cut_h = 0.27
 vp_a_y = -1.16
 vp_b_y = -0.28
 
@@ -162,8 +162,17 @@ floor_deck_left = box(0.64, bay_len, 0.095, at=(-0.76, bay_mid_y, 0.068))
 
 floor_deck_right = box(0.64, bay_len, 0.095, at=(0.76, bay_mid_y, 0.068))
   | bevel(all, 0.004, segs=1)
+  | cut(box(0.42, 0.78, 0.065, at=(0.71, -1.21, 0.096)))
   | mat("vestibule_floor_steel", color=(0.15, 0.165, 0.165), metallic=0.72, roughness=0.38)
   | group("vestibule/floor")
+
+# Right-side inset anti-slip grate panel inside the cut floor pocket
+right_inset_grate = union(
+  [box(0.022, 0.76, 0.024, at=(x, -1.21, 0.096)) for x in [0.55, 0.65, 0.76, 0.87]]
+  + [box(0.40, 0.022, 0.024, at=(0.71, y, 0.104)) for y in [-1.52, -1.36, -1.21, -1.06, -0.90]]
+)
+  | mat("vestibule_grate_worn", color=(0.20, 0.215, 0.21), metallic=0.84, roughness=0.35)
+  | group("vestibule/floor/grate")
 
 # Longitudinal steel seam strips and curb rails along grating edges
 _floor_curb = box(0.055, bay_len, 0.032)
@@ -190,6 +199,27 @@ deck_bolts = inst(_deck_bolt, at=[
   ( 0.96, -2.05, 0.117), ( 0.96, -1.25, 0.117), ( 0.96, -0.35, 0.117), ( 0.96, 0.34, 0.117)
 ], name="vestibule_deck_bolt", group="vestibule/floor/fasteners")
 
+# Center solid brushed-steel floor plates under primary viewport sunlight zone (top Z = 0.115)
+floor_center_plate_a = box(0.86, 0.92, 0.048, at=(0, -1.26, 0.091))
+  | bevel(all, 0.004, segs=1)
+  | mat("vestibule_floor_steel", color=(0.15, 0.165, 0.165), metallic=0.72, roughness=0.38)
+  | group("vestibule/floor")
+floor_center_plate_b = box(0.86, 1.20, 0.048, at=(0, -0.14, 0.091))
+  | bevel(all, 0.004, segs=1)
+  | mat("vestibule_floor_steel", color=(0.15, 0.165, 0.165), metallic=0.72, roughness=0.38)
+  | group("vestibule/floor")
+
+# Transverse seam strips and rivets across central solid floor plates
+center_floor_seams = inst(_floor_seam,
+  at=[(0, -1.75, 0.114), (0, -0.77, 0.114), (0, 0.49, 0.114)],
+  name="vestibule_center_floor_seam", group="vestibule/floor")
+center_deck_bolts = inst(_deck_bolt, at=[
+  (-0.36, -1.64, 0.116), (0.0, -1.64, 0.116), (0.36, -1.64, 0.116),
+  (-0.36, -0.88, 0.116), (0.0, -0.88, 0.116), (0.36, -0.88, 0.116),
+  (-0.36, -0.66, 0.116), (0.0, -0.66, 0.116), (0.36, -0.66, 0.116),
+  (-0.36,  0.38, 0.116), (0.0,  0.38, 0.116), (0.36,  0.38, 0.116)
+], name="vestibule_center_deck_bolt", group="vestibule/floor/fasteners")
+
 # Small yellow hazard edge accents on right curb corners
 _floor_hazard = box(0.048, 0.24, 0.006)
   | mat("vestibule_hazard_yellow", color=oxidized_yellow, metallic=0.14, roughness=0.52)
@@ -197,20 +227,20 @@ floor_hazard_strips = inst(_floor_hazard,
   at=[(0.46, -1.16, 0.123), (0.46, -0.28, 0.123), (-0.46, 0.38, 0.123)],
   name="vestibule_floor_hazard", group="vestibule/floor")
 
-# Recessed central walking grating (matches airlock_corridor_module X = -0.42..+0.42, top Z = 0.116)
+# Foreground rear recessed open grating (Y = -2.48 .. -1.78, matches X = -0.42..+0.42, top Z = 0.116)
 grate_xs = [-0.34, -0.22, -0.11, 0.0, 0.11, 0.22, 0.34]
-grate_ys = [-2.40 + 0.15*i for i in range(20)]
+grate_ys = [-2.42 + 0.12*i for i in range(6)]
 floor_grate_frame = union([
-  box(0.050, bay_len, 0.068, at=(-0.42, bay_mid_y, 0.066)),
-  box(0.050, bay_len, 0.068, at=( 0.42, bay_mid_y, 0.066)),
-  box(0.84, 0.055, 0.068, at=(0, -2.54, 0.066)),
-  box(0.84, 0.055, 0.068, at=(0,  0.54, 0.066))
+  box(0.050, 0.72, 0.068, at=(-0.42, -2.14, 0.066)),
+  box(0.050, 0.72, 0.068, at=( 0.42, -2.14, 0.066)),
+  box(0.84, 0.055, 0.068, at=(0, -2.48, 0.066)),
+  box(0.84, 0.055, 0.068, at=(0, -1.79, 0.066))
 ])
   | mat("vestibule_grate_frame", color=dark_steel, metallic=0.80, roughness=0.38)
   | group("vestibule/floor/grate")
 
 floor_grate_grid = union(
-  [box(0.026, bay_len - 0.10, 0.024, at=(x, bay_mid_y, 0.098)) for x in grate_xs]
+  [box(0.026, 0.66, 0.024, at=(x, -2.14, 0.098)) for x in grate_xs]
   + [box(0.79, 0.024, 0.024, at=(0, y, 0.104)) for y in grate_ys]
 )
   | mat("vestibule_grate_worn", color=(0.20, 0.215, 0.21), metallic=0.84, roughness=0.35)
@@ -272,13 +302,13 @@ def cant_pad_at(s_pos, h_pad, y_pos, y_len) = box(0.048, y_len, h_pad)
     | mat("vestibule_wall_pad_ivory", color=pad_ivory, metallic=0.02, roughness=0.80)
     | group("vestibule/padding")
 
-cant_pad_a_below = cant_pad_at(0.14, 0.22, -1.20, 0.78)
-cant_pad_b_below = cant_pad_at(0.14, 0.22, -0.29, 0.78)
-cant_pad_a_above = cant_pad_at(0.75, 0.22, -1.20, 0.78)
-cant_pad_b_above = cant_pad_at(0.75, 0.22, -0.29, 0.78)
-cant_pad_aft_below = cant_pad_at(0.14, 0.22, -2.08, 0.74)
+cant_pad_a_below = cant_pad_at(0.13, 0.19, -1.20, 0.78)
+cant_pad_b_below = cant_pad_at(0.13, 0.19, -0.29, 0.78)
+cant_pad_a_above = cant_pad_at(0.77, 0.18, -1.20, 0.78)
+cant_pad_b_above = cant_pad_at(0.77, 0.18, -0.29, 0.78)
+cant_pad_aft_below = cant_pad_at(0.13, 0.19, -2.08, 0.74)
 cant_pad_aft_mid = cant_pad_at(0.45, 0.34, -2.08, 0.74)
-cant_pad_aft_above = cant_pad_at(0.75, 0.22, -2.08, 0.74)
+cant_pad_aft_above = cant_pad_at(0.77, 0.18, -2.08, 0.74)
 cant_pad_fwd_mid = cant_pad_at(0.45, 0.34, 0.34, 0.24)
 
 # Rust-orange horizontal webbing straps running along right padding
@@ -296,9 +326,9 @@ def cant_strap_at(s_pos, y_pos, y_len) = box(0.014, y_len, 0.068)
     | mat("vestibule_strap_orange", color=strap_orange, metallic=0.04, roughness=0.74)
     | group("vestibule/straps")
 
-cant_strap_a_upper = cant_strap_at(0.68, -1.20, 0.78)
-cant_strap_b_upper = cant_strap_at(0.68, -0.29, 0.78)
-cant_strap_aft_upper = cant_strap_at(0.68, -2.08, 0.74)
+cant_strap_a_upper = cant_strap_at(0.72, -1.20, 0.78)
+cant_strap_b_upper = cant_strap_at(0.72, -0.29, 0.78)
+cant_strap_aft_upper = cant_strap_at(0.72, -2.08, 0.74)
 
 # Footman loop anchor brackets clamping the right-wall restraint straps
 _footman_bracket = box(0.022, 0.030, 0.088)

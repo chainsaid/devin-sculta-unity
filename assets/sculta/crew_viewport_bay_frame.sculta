@@ -6,13 +6,13 @@
 units("m")
 
 outer_w = 0.84
-outer_h = 0.38
+outer_h = 0.40
 outer_r = 0.095
 mid_w = 0.72
-mid_h = 0.265
+mid_h = 0.29
 mid_r = 0.068
 inner_w = 0.66
-inner_h = 0.215
+inner_h = 0.245
 inner_r = 0.052
 frame_d = 0.18
 
@@ -34,14 +34,14 @@ outer_flange = extrude2d(rrect(outer_w, outer_h, outer_r), -0.022, 0.022, holes=
   | group("viewport/frame")
 
 # Deep stepped sun-entry inner steel coaming (catches bright grazing orbital sunlight)
-coaming_step_1 = extrude2d(rrect(0.75, 0.295, 0.075), -0.048, 0.048, holes=[rrect(0.685, 0.238, 0.058)])
+coaming_step_1 = extrude2d(rrect(0.75, 0.325, 0.075), -0.048, 0.048, holes=[rrect(0.685, 0.268, 0.058)])
   | rot(90, 0, 0)
   | rot(0, 0, 90)
   | move(-0.026, 0, 0)
   | mat("viewport_coaming_worn", color=worn_steel, metallic=0.84, roughness=0.28)
   | group("viewport/frame")
 
-coaming_step_2 = extrude2d(rrect(0.73, 0.275, 0.070), -0.046, 0.046, holes=[rrect(inner_w, inner_h, inner_r)])
+coaming_step_2 = extrude2d(rrect(0.73, 0.305, 0.070), -0.046, 0.046, holes=[rrect(inner_w, inner_h, inner_r)])
   | rot(90, 0, 0)
   | rot(0, 0, 90)
   | move(0.052, 0, 0)
@@ -49,7 +49,7 @@ coaming_step_2 = extrude2d(rrect(0.73, 0.275, 0.070), -0.046, 0.046, holes=[rrec
   | group("viewport/frame")
 
 # Thick black rubber pressure gasket seating the glass pane
-pressure_gasket = extrude2d(rrect(0.70, 0.248, 0.062), -0.020, 0.020, holes=[rrect(0.648, 0.205, 0.048)])
+pressure_gasket = extrude2d(rrect(0.70, 0.278, 0.062), -0.020, 0.020, holes=[rrect(0.648, 0.235, 0.048)])
   | rot(90, 0, 0)
   | rot(0, 0, 90)
   | move(0.032, 0, 0)
@@ -60,10 +60,10 @@ pressure_gasket = extrude2d(rrect(0.70, 0.248, 0.062), -0.020, 0.020, holes=[rre
 _bolt = cyl(0.0085, 0.016, segs=6, axis=x)
   | mat("viewport_bolt_steel", color=bright_steel, metallic=0.90, roughness=0.24)
 flange_bolts = inst(_bolt, at=[
-  (-0.112, -0.30,  0.155), (-0.112, -0.15,  0.158), (-0.112,  0.00,  0.158), (-0.112,  0.15,  0.158), (-0.112,  0.30,  0.155),
-  (-0.112, -0.30, -0.155), (-0.112, -0.15, -0.158), (-0.112,  0.00, -0.158), (-0.112,  0.15, -0.158), (-0.112,  0.30, -0.155),
-  (-0.112, -0.382,  0.055), (-0.112, -0.382, -0.055),
-  (-0.112,  0.382,  0.055), (-0.112,  0.382, -0.055)
+  (-0.112, -0.30,  0.168), (-0.112, -0.15,  0.172), (-0.112,  0.00,  0.172), (-0.112,  0.15,  0.172), (-0.112,  0.30,  0.168),
+  (-0.112, -0.30, -0.168), (-0.112, -0.15, -0.172), (-0.112,  0.00, -0.172), (-0.112,  0.15, -0.172), (-0.112,  0.30, -0.168),
+  (-0.112, -0.382,  0.058), (-0.112, -0.382, -0.058),
+  (-0.112,  0.382,  0.058), (-0.112,  0.382, -0.058)
 ], name="viewport_flange_bolt", group="viewport/fasteners")
 
 # Subtle interior corner retaining clips (keep wide center pane open for sun shafts)
@@ -71,12 +71,19 @@ _retainer = box(0.020, 0.028, 0.056)
   | bevel(all, 0.004, segs=1)
   | mat("viewport_flange_steel", color=dark_steel, metallic=0.82, roughness=0.30)
 mullion_clips = inst(_retainer,
-  at=[(-0.072, -0.22, 0.118), (-0.072, 0.22, 0.118),
-      (-0.072, -0.22, -0.118), (-0.072, 0.22, -0.118)],
+  at=[(-0.072, -0.22, 0.132), (-0.072, 0.22, 0.132),
+      (-0.072, -0.22, -0.132), (-0.072, 0.22, -0.132)],
   name="viewport_retainer_clip", group="viewport/frame")
 
+# Twin vertical steel mullion bars dividing the sunbeam into segmented floor patches
+_mullion_bar = box(0.022, 0.016, 0.250)
+  | mat("viewport_flange_steel", color=dark_steel, metallic=0.82, roughness=0.30)
+viewport_mullion_bars = inst(_mullion_bar,
+  at=[(-0.042, -0.14, 0.0), (-0.042, 0.14, 0.0)],
+  name="viewport_mullion_bar", group="viewport/mullions")
+
 # Recessed exterior eyebrow shroud rim
-exterior_lip = extrude2d(rrect(0.79, 0.33, 0.082), -0.018, 0.018, holes=[rrect(inner_w, inner_h, inner_r)])
+exterior_lip = extrude2d(rrect(0.79, 0.36, 0.082), -0.018, 0.018, holes=[rrect(inner_w, inner_h, inner_r)])
   | rot(90, 0, 0)
   | rot(0, 0, 90)
   | move(0.098, 0, 0)
@@ -84,7 +91,7 @@ exterior_lip = extrude2d(rrect(0.79, 0.33, 0.082), -0.018, 0.018, holes=[rrect(i
   | group("viewport/exterior")
 
 # Separate glass pane node so Unity disables shadow casting and assigns frosted HDR emission
-viewport_glass = extrude2d(rrect(0.662, 0.218, 0.052), -0.008, 0.008)
+viewport_glass = extrude2d(rrect(0.662, 0.248, 0.052), -0.008, 0.008)
   | rot(90, 0, 0)
   | rot(0, 0, 90)
   | move(0.044, 0, 0)

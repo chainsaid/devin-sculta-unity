@@ -23,6 +23,7 @@ fi
 # assembly is intentionally copied here rather than added to the shared validation manifest:
 # this runner is a reference-01 lookdev diagnostic, not part of the repository-wide asset sweep.
 "$ROOT/tools/unity-validation/create_project.sh"
+"$ROOT/tools/unity-validation/stage_eva_hands.sh" "$ROOT"
 mkdir -p "$VALIDATION_ROOT/logs" "$VALIDATION_ROOT/screenshots" "$(dirname "$PROJECT_GLB")"
 cp -f "$ASSEMBLY_GLB" "$PROJECT_GLB"
 
@@ -42,4 +43,5 @@ echo "Ghost-ring screenshots:"
 echo "  $VALIDATION_ROOT/screenshots/ghost_ring_unity_iso.png"
 echo "  $VALIDATION_ROOT/screenshots/ghost_ring_unity_hero.png"
 echo "  $VALIDATION_ROOT/screenshots/ghost_ring_unity_openarc_close.png"
+echo "  $VALIDATION_ROOT/screenshots/ghost_ring_unity_ref01_eva.png"
 exit "$status"

@@ -1,0 +1,732 @@
+# Deep Orbit — Shared Hero EVA Pressure-Suit Gloved Hand (Right, Tactical Tool-Grip)
+# Meters, Z-up. Canonical shared coordinate frame:
+#   Origin (0, 0, 0) : center of the blue anodized mechanical wrist disconnect ring
+#   Forward          : -Y (wrist -> fingertips; Unity +Z)
+#   Forearm          : +Y (wrist -> elbow; Unity -Z, y = +0.026..+0.242 m)
+#   Dorsal           : +Z (back of hand & knuckle domes; Unity +Y)
+#   Palmar           : -Z (inner rubber palm & grip wrap; Unity -Y)
+#   Chirality        : RIGHT hand (side = +1); thumb/radial at +X (Unity -X), pinky/ulnar at -X (Unity +X)
+# Canonical horizontal tool/flashlight cylinder target (axis=X):
+#   center = (0.000, -0.142, -0.026), radius = 0.019 m (OD = 38 mm)
+#   Matches 06-Cryogenic-Archive tactical flashlight / 05-Habitat-Ring tablet / 08-Drone-Upgrade tool pose.
+# Preview/identification materials only; final weave/pebble/anodized PBR comes from
+# ValidationProceduralAgingUtility shared lookdev material classes in Unity.
+
+units("m")
+
+side = 1
+
+# Standardized preview material palette (13 unique materials in GLB)
+col_fabric       = (0.76, 0.74, 0.69)
+col_fabric_shad  = (0.56, 0.54, 0.50)
+col_fold         = (0.69, 0.66, 0.61)
+col_orange       = (0.68, 0.25, 0.08)
+col_gasket       = (0.12, 0.13, 0.14)
+col_wrist_blue   = (0.07, 0.23, 0.48)
+col_wrist_dark   = (0.08, 0.10, 0.12)
+col_steel        = (0.64, 0.67, 0.70)
+col_knuckle      = (0.11, 0.12, 0.14)
+col_palm_rubber  = (0.13, 0.14, 0.16)
+col_tip_rubber   = (0.12, 0.13, 0.15)
+
+# -----------------------------------------------------------------------------
+# Parametric strictly-CCW profile helpers (safe for both side=-1 and side=+1)
+
+# Bias folds around the arm, fading compression toward the rigid wrist seal.
+def sleeve_r(th, t, r_off=0.0) = (0.0480 + 0.0138 * t + 0.0028 * sin(pi * t)) * (1.0 + 0.040 * cos(2 * th)) + 0.0032 * sin(2 * pi * (t * 3.8 + 0.18 * sin(th + side * t * 4))) + 0.0017 * sin(2 * pi * (t * 8.0 - 0.19 * cos(th + side * 0.6))) + 0.0013 * cos(2 * th - t * 3.6 * side) - min(1, t * 6) * (0.0025 + 0.0014 * cos(3 * th + 11 * t)) * pow(max(0, cos(2 * pi * (5.6 * t + 0.28 * sin(th * 2 + side * t * 5)))), 4) + r_off
+
+# Inline the radius in this loop to stay under the 2048 macro call limit. Keep in sync with sleeve_r.
+def sleeve_ring(t, r_off=0.0, n=28) = [(((0.0480 + 0.0138 * t + 0.0028 * sin(pi * t)) * (1.0 + 0.040 * cos(2 * (2*pi*k/n))) + 0.0032 * sin(2 * pi * (t * 3.8 + 0.18 * sin((2*pi*k/n) + side * t * 4))) + 0.0017 * sin(2 * pi * (t * 8.0 - 0.19 * cos((2*pi*k/n) + side * 0.6))) + 0.0013 * cos(2 * (2*pi*k/n) - t * 3.6 * side) - min(1, t * 6) * (0.0025 + 0.0014 * cos(3 * (2*pi*k/n) + 11 * t)) * pow(max(0, cos(2 * pi * (5.6 * t + 0.28 * sin((2*pi*k/n) * 2 + side * t * 5)))), 4) + r_off) * cos(2*pi*k/n), ((0.0480 + 0.0138 * t + 0.0028 * sin(pi * t)) * (1.0 + 0.040 * cos(2 * (2*pi*k/n))) + 0.0032 * sin(2 * pi * (t * 3.8 + 0.18 * sin((2*pi*k/n) + side * t * 4))) + 0.0017 * sin(2 * pi * (t * 8.0 - 0.19 * cos((2*pi*k/n) + side * 0.6))) + 0.0013 * cos(2 * (2*pi*k/n) - t * 3.6 * side) - min(1, t * 6) * (0.0025 + 0.0014 * cos(3 * (2*pi*k/n) + 11 * t)) * pow(max(0, cos(2 * pi * (5.6 * t + 0.28 * sin((2*pi*k/n) * 2 + side * t * 5)))), 4) + r_off) * 0.90 * sin(2*pi*k/n)) for k in range(n)]
+
+def cuff_ring(rx, ry, t, r_off=0.0, n=28, oy=0.0) = [((rx + r_off + 0.0012 * sin(2 * pi * t * 2.5 + cos(2 * pi * k / n) * 1.2)) * cos(2 * pi * k / n), oy + (ry + r_off + 0.0009 * sin(2 * pi * t * 2.5 + sin(2 * pi * k / n))) * sin(2 * pi * k / n)) for k in range(n)]
+
+def palm_cross(s, ox=0.0, oz=0.0, r_off=0.0, n=28) = [(ox + (0.0435 + 0.0072 * s + 0.0024 * sin(pi * s) + r_off) * cos(2 * pi * k / n) + side * 0.0054 * (1.0 - 0.65 * s) * (0.5 + 0.5 * side * cos(2 * pi * k / n)) * (0.4 + 0.6 * (0.5 - 0.5 * sin(2 * pi * k / n))) + 0.0010 * cos(2 * pi * k / n) * sin(2 * pi * s * 2.4), oz + (0.0195 + 0.0022 * sin(pi * s) + r_off) * sin(2 * pi * k / n) + 0.0050 * (0.5 + 0.5 * s) * (0.5 + 0.5 * sin(2 * pi * k / n)) * (1.0 - 0.48 * cos(2 * pi * k / n) * cos(2 * pi * k / n)) - 0.0025 * (1.0 - s * 0.6) * (0.5 - 0.5 * sin(2 * pi * k / n)) * (0.5 + 0.5 * side * cos(2 * pi * k / n)) + 0.0009 * sin(2 * pi * k / n) * cos(2 * pi * s * 2.8)) for k in range(n)]
+
+def phal_ring(w, d, ox=0.0, oz=0.0, n=18) = [(ox + w * cos(2 * pi * k / n) * (1.0 + 0.07 * sin(2 * pi * k / n) * sin(2 * pi * k / n)), oz + d * sin(2 * pi * k / n) * (1.0 + 0.09 * cos(2 * pi * k / n) * cos(2 * pi * k / n))) for k in range(n)]
+
+def orient_seg(expr, jx, jy, jz, pitch_deg, yaw_deg) = expr | rot(90.0 + pitch_deg, 0, yaw_deg) | move(jx, jy, jz)
+
+def make_phalanx_canvas(L, w0, d0, w1, d1, root_scale=0.86) = loft([(-0.004, phal_ring(w0 * root_scale, d0 * root_scale, 0, 0, 14)), (L * 0.14, phal_ring(w0, d0, 0, 0.0005, 14)), (L * 0.32, phal_ring(w0 * 0.97, d0 * 0.96, 0, 0.0002, 14)), (L * 0.49, phal_ring((w0 + w1) * 0.52, (d0 + d1) * 0.52, 0, 0.0009, 14)), (L * 0.68, phal_ring(w1 * 0.99, d1 * 0.98, 0, 0.0004, 14)), (L * 0.86, phal_ring(w1 * 0.98, d1 * 0.96, 0, 0.0002, 14)), (L + 0.004, phal_ring(w1 * 0.85, d1 * 0.84, 0, 0, 14))])
+
+def finger_liner(L, w0, d0, w1, d1) = make_phalanx_canvas(L, w0, d0, w1, d1) | scale(0.96, 0.94, 1) | move(0, -0.00045, 0)
+
+def make_phalanx_pad(L, w0, d0, w1, d1) = loft([(L * 0.06, phal_ring(w0 * 0.88, d0 * 0.44, 0, -d0 * 0.62, 16)), (L * 0.50, phal_ring((w0 + w1) * 0.46, (d0 + d1) * 0.24, 0, -(d0 + d1) * 0.31, 16)), (L * 0.94, phal_ring(w1 * 0.86, d1 * 0.44, 0, -d1 * 0.60, 16))])
+
+# Continuous fabric over a flexed joint. Bias the two crests toward the
+# outside of the bend, with the trough tucked into the finger on the grip side.
+def make_joint_bellows(w, d, span, bend=1, lining=0.0010) = loft([
+  (-span * 0.69, phal_ring(w * 0.80, d * 0.68 - lining, 0, bend * 0.0001 - lining, 12)),
+  (-span * 0.45, phal_ring(w * 0.99, d * 0.91 - lining, 0, bend * 0.0006 - lining, 12)),
+  (-span * 0.29, phal_ring(w * 1.045, d * 1.01 - lining, side * 0.0003, bend * 0.0010 - lining, 12)),
+  (-span * 0.15, phal_ring(w * 1.05, d * 1.00 - lining, side * 0.0002, bend * 0.0009 - lining, 12)),
+  (span * 0.01, phal_ring(w * 0.99, d * 0.96 - lining, 0, bend * 0.0006 - lining, 12)),
+  (span * 0.17, phal_ring(w * 1.04, d * 1.03 - lining, -side * 0.0002, bend * 0.0009 - lining, 12)),
+  (span * 0.31, phal_ring(w * 1.035, d * 1.02 - lining, -side * 0.0003, bend * 0.0009 - lining, 12)),
+  (span * 0.46, phal_ring(w * 0.99, d * 0.91 - lining, 0, bend * 0.0005 - lining, 12)),
+  (span * 0.69, phal_ring(w * 0.80, d * 0.68 - lining, 0, bend * 0.0001 - lining, 12))
+])
+
+def make_distal_collar(L, w0, d0) = loft([(-0.004, phal_ring(w0 * 0.86, d0 * 0.85, 0, 0, 18)), (L * 0.22, phal_ring(w0 * 1.02, d0 * 1.01, 0, 0.0005, 18)), (L * 0.44, phal_ring(w0 * 0.87, d0 * 0.84, 0, 0.0001, 18))])
+
+# Broad, blunt cushion-dome fingertip cap matching pressurized spacesuit glove tips
+def make_distal_cap(L, w0, d0, w1, d1) = loft([(L * 0.22, phal_ring(w0 * 0.88, d0 * 0.76, 0, -d0 * 0.32, 18)), (L * 0.36, phal_ring(w0 * 1.02, d0 * 1.00, 0, -d0 * 0.02, 18)), (L * 0.62, phal_ring(w1 * 1.03, d1 * 1.00, 0, -d1 * 0.03, 18)), (L * 0.80, phal_ring(w1 * 0.98, d1 * 0.94, 0, -d1 * 0.02, 18)), (L * 0.92, phal_ring(w1 * 0.86, d1 * 0.80, 0, -d1 * 0.01, 18)), (L * 0.985, phal_ring(w1 * 0.62, d1 * 0.56, 0, 0, 18)), (L + 0.0020, phal_ring(w1 * 0.34, d1 * 0.30, 0, 0, 18))])
+
+# Static outer restraint panel in the finger plane. Rows follow each
+# phalanx tangent and fan over the dorsal arc, leaving the grip pads exposed.
+def cloth_row(y, z, pitch, travel, w, h) = [(w*u, -y - travel*cos(pitch) - h*v*sin(pitch), z - travel*sin(pitch) + h*v*cos(pitch)) for (u,v) in [(-0.88,0.19),(-1.02,0.46),(-0.77,0.84),(-0.43,0.98),(0,1.04),(0.44,0.98),(0.77,0.84),(1.02,0.46),(0.88,0.19)]]
+
+def finger_shell(l1, l2, l3, a, b, c, w, m, t) = sheet([
+  cloth_row(0, 0, a, -0.005, w*0.82, w*0.83),
+  cloth_row(0, 0, a, l1*0.14, w, w*1.18),
+  cloth_row(0, 0, a, l1*0.36, w, w*1.11),
+  cloth_row(0, 0, a, l1*0.64, w*0.98, w*1.11),
+  cloth_row(0, 0, a, l1*0.77, m, m*1.04),
+  cloth_row(0, 0, a, l1*0.85, m*1.05, m*1.21),
+  cloth_row(0, 0, a, l1*0.93, m*1.02, m*1.09),
+  cloth_row(l1*cos(a), -l1*sin(a), a, 0, m*1.04, m*1.18),
+  cloth_row(l1*cos(a), -l1*sin(a), (a+b)*0.5, 0, m*1.045, m*1.21),
+  cloth_row(l1*cos(a), -l1*sin(a), b, 0, m*1.02, m*1.17),
+  cloth_row(l1*cos(a), -l1*sin(a), b, l2*0.15, m, m*1.06),
+  cloth_row(l1*cos(a), -l1*sin(a), b, l2*0.27, m, m*1.17),
+  cloth_row(l1*cos(a), -l1*sin(a), b, l2*0.50, m*0.98, m*1.11),
+  cloth_row(l1*cos(a), -l1*sin(a), b, l2*0.73, t*1.02, t*1.18),
+  cloth_row(l1*cos(a), -l1*sin(a), b, l2*0.87, t*1.01, t*1.08),
+  cloth_row(l1*cos(a), -l1*sin(a), b, l2, t*1.04, t*1.20),
+  cloth_row(l1*cos(a)+l2*cos(b), -l1*sin(a)-l2*sin(b), (b+c)*0.5, 0, t*1.05, t*1.24),
+  cloth_row(l1*cos(a)+l2*cos(b), -l1*sin(a)-l2*sin(b), c, 0, t*1.04, t*1.20),
+  cloth_row(l1*cos(a)+l2*cos(b), -l1*sin(a)-l2*sin(b), c, l3*0.18, t*1.02, t*1.12),
+  cloth_row(l1*cos(a)+l2*cos(b), -l1*sin(a)-l2*sin(b), c, l3*0.36, t, t*1.09),
+  cloth_row(l1*cos(a)+l2*cos(b), -l1*sin(a)-l2*sin(b), c, l3*0.42, t*0.88, t*0.80)
+], t=0.0015) | subsurf(levels=1)
+
+def make_knuckle_dome(rx, ry, rz, kx, ky, kz, roll_deg) = sphere(1.0, segs=24, rings=14) | scale(rx * 0.84, ry * 0.92, rz * 0.66) | rot(-8, side * roll_deg, 0) | move(kx, ky, kz - 0.0018)
+
+def make_knuckle_collar(rx, ry, rz, kx, ky, kz, roll_deg) = sphere(1.0, segs=24, rings=14) | scale(rx * 0.94, ry * 1.06, rz * 0.65) | rot(-8, side * roll_deg, 0) | move(kx, ky, kz - 0.0078)
+
+# -----------------------------------------------------------------------------
+# 1. FOREARM PRESSURIZED CANVAS SLEEVE, ORANGE IDENTITY BAND & WRIST GASKET
+#    Sleeve starts cleanly at y = +0.026 m inside the smooth corrugated rear gasket.
+
+forearm_sleeve_fabric = loft([(0.026 + 0.216 * (i / 60.0), sleeve_ring(i / 60.0, -0.0058 * (1.0 - min(1.0, (i / 60.0) * 7.0)), 28)) for i in range(61)])
+  | rot(-90, 0, 0)
+  | smooth(angle=54)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/forearm/sleeve")
+
+forearm_orange_band = loft([(0.026 + 0.216 * (0.16 + 0.175 * (i / 12.0)), sleeve_ring(0.16 + 0.175 * (i / 12.0), 0.0020, 28)) for i in range(13)])
+  | rot(-90, 0, 0)
+  | smooth(angle=54)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_orange_band", color=col_orange, metallic=0.0, roughness=0.84)
+  | group("eva_hand/forearm/orange_band")
+
+forearm_orange_welt_front = loft([
+  (0.026 + 0.216 * 0.154, sleeve_ring(0.154, 0.0014, 28)),
+  (0.026 + 0.216 * 0.162, sleeve_ring(0.162, 0.0030, 28)),
+  (0.026 + 0.216 * 0.170, sleeve_ring(0.170, 0.0020, 28))
+])
+  | rot(-90, 0, 0)
+  | smooth(angle=52)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/forearm/orange_band")
+
+forearm_orange_welt_rear = loft([
+  (0.026 + 0.216 * 0.326, sleeve_ring(0.326, 0.0020, 28)),
+  (0.026 + 0.216 * 0.334, sleeve_ring(0.334, 0.0030, 28)),
+  (0.026 + 0.216 * 0.342, sleeve_ring(0.342, 0.0014, 28))
+])
+  | rot(-90, 0, 0)
+  | smooth(angle=52)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/forearm/orange_band")
+
+forearm_seam_dorsal = tube([
+  (sleeve_r(pi * 0.28, 0.35 + 0.62 * (i / 50.0), 0.0005) * cos(pi * 0.28),
+   sleeve_r(pi * 0.28, 0.35 + 0.62 * (i / 50.0), 0.0005) * 0.90 * sin(pi * 0.28),
+   0.026 + 0.216 * (0.35 + 0.62 * (i / 50.0)))
+  for i in range(51)
+], r=0.0014)
+  | rot(-90, 0, 0)
+  | smooth(angle=52)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/forearm/sleeve")
+
+forearm_seam_palmar = tube([
+  (sleeve_r(-pi * 0.72, 0.35 + 0.62 * (i / 50.0), 0.0005) * cos(-pi * 0.72),
+   sleeve_r(-pi * 0.72, 0.35 + 0.62 * (i / 50.0), 0.0005) * 0.90 * sin(-pi * 0.72),
+   0.026 + 0.216 * (0.35 + 0.62 * (i / 50.0)))
+  for i in range(51)
+], r=0.0013)
+  | rot(-90, 0, 0)
+  | smooth(angle=52)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/forearm/sleeve")
+
+# Smooth rounded corrugated dark rubber rear wrist gasket (cosine wave, zero sharp fins)
+forearm_wrist_gasket = loft([
+  (0.010 + 0.019 * (i / 12.0),
+   cuff_ring(0.0480 + 0.0016 * sin(2 * pi * 2.5 * (i / 12.0)) + 0.0015 * (i / 12.0),
+             0.0442 + 0.0015 * sin(2 * pi * 2.5 * (i / 12.0)) + 0.0012 * (i / 12.0),
+             i / 12.0, 0.0, 28))
+  for i in range(13)
+])
+  | rot(-90, 0, 0)
+  | smooth(angle=56)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_wrist_gasket_rubber", color=col_gasket, metallic=0.02, roughness=0.76)
+  | group("eva_hand/forearm/gasket")
+
+# Smooth rounded front gasket collar tucked between blue ring and glove cuff
+glove_wrist_gasket = loft([
+  (0.010 + 0.018 * (i / 10.0),
+   cuff_ring(0.0472 + 0.0015 * sin(2 * pi * 2.0 * (i / 10.0)),
+             0.0428 - 0.0032 * (i / 10.0) + 0.0014 * sin(2 * pi * 2.0 * (i / 10.0)),
+             i / 10.0, 0.0, 28))
+  for i in range(11)
+])
+  | rot(90, 0, 0)
+  | smooth(angle=56)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_wrist_gasket_rubber", color=col_gasket, metallic=0.02, roughness=0.76)
+  | group("eva_hand/wrist_ring/gasket")
+
+# -----------------------------------------------------------------------------
+# 2. BLUE ANODIZED MECHANICAL WRIST DISCONNECT LOCKING RING (centered at 0,0,0)
+#    All repeating lugs/flanges/bolts use inst() or separate named parts -> ZERO FLOATING_SHELL!
+
+wrist_ring_body = pipe(0.0522, 0.0425, 0.025, segs=40)
+  | rot(90, 0, 0)
+  | bevel(all, 0.0014, segs=1)
+  | smooth(angle=34)
+  | unwrap(angle=45, margin=0.01)
+  | mat("eva_wrist_ring_blue", color=col_wrist_blue, metallic=0.76, roughness=0.36)
+  | group("eva_hand/wrist_ring/core")
+
+wrist_ring_slot_liner = pipe(0.0542, 0.0450, 0.0165, segs=40)
+  | rot(90, 0, 0)
+  | smooth(angle=34)
+  | unwrap(angle=45, margin=0.01)
+  | mat("eva_wrist_ring_dark", color=col_wrist_dark, metallic=0.70, roughness=0.42)
+  | group("eva_hand/wrist_ring/core")
+
+wrist_ring_flange_front = pipe(0.0556, 0.0442, 0.0042, segs=40)
+  | rot(90, 0, 0)
+  | move(0, -0.0108, 0)
+  | bevel(all, 0.0009, segs=1)
+  | smooth(angle=34)
+  | unwrap(angle=45, margin=0.01)
+  | mat("eva_wrist_ring_blue", color=col_wrist_blue, metallic=0.76, roughness=0.36)
+  | group("eva_hand/wrist_ring/core")
+
+wrist_ring_flange_rear = pipe(0.0556, 0.0442, 0.0042, segs=40)
+  | rot(90, 0, 0)
+  | move(0, 0.0108, 0)
+  | bevel(all, 0.0009, segs=1)
+  | smooth(angle=34)
+  | unwrap(angle=45, margin=0.01)
+  | mat("eva_wrist_ring_blue", color=col_wrist_blue, metallic=0.76, roughness=0.36)
+  | group("eva_hand/wrist_ring/core")
+
+_lug_angles = [i * 22.5 for i in [0,1,2,3,5,6,7,8,9,10,11,12,13,14,15]]
+_lug_proto = box(0.0145, 0.0170, 0.0096)
+  | bevel(all, 0.0012, segs=1)
+  | smooth(angle=32)
+  | unwrap(angle=45, margin=0.01)
+  | mat("eva_wrist_ring_blue", color=col_wrist_blue, metallic=0.76, roughness=0.36)
+wrist_ring_lugs = inst(_lug_proto,
+  at=[(0.0532 * sin((a - 90.0) * pi / 180.0), 0, 0.0532 * cos((a - 90.0) * pi / 180.0)) for a in _lug_angles],
+  rot=[(0, a - 90.0, 0) for a in _lug_angles],
+  name="wrist_ring_lug",
+  group="eva_hand/wrist_ring/lugs")
+
+# Dorsal bayonet lock-release housing + radial secondary index boss
+wrist_ring_latch_housing = union([
+  box(0.032, 0.024, 0.011, at=(0, 0, 0.0545)) | bevel(all, 0.0014, segs=1),
+  box(0.020, 0.015, 0.0085, at=(0, 0.001, 0.0595)) | bevel(all, 0.0012, segs=1)
+])
+  | smooth(angle=30)
+  | unwrap(angle=45, margin=0.01)
+  | mat("eva_wrist_ring_dark", color=col_wrist_dark, metallic=0.70, roughness=0.42)
+  | group("eva_hand/wrist_ring/latch")
+
+wrist_ring_side_boss = box(0.012, 0.019, 0.010, at=(side * 0.054, 0, 0.004))
+  | bevel(all, 0.0012, segs=1)
+  | smooth(angle=30)
+  | unwrap(angle=45, margin=0.01)
+  | mat("eva_wrist_ring_dark", color=col_wrist_dark, metallic=0.70, roughness=0.42)
+  | group("eva_hand/wrist_ring/latch")
+
+# Stainless steel latch pins, clips & flange rivets as instanced parts (zero floating-shell lint)
+_latch_pin_proto = cyl(0.0022, 0.026, segs=12, axis=y) | smooth(angle=32) | unwrap(angle=45, margin=0.01) | mat("eva_wrist_latch_steel", color=col_steel, metallic=0.92, roughness=0.26)
+wrist_ring_latch_pins = inst(_latch_pin_proto,
+  at=[(-0.0115, 0, 0.0588), (0.0115, 0, 0.0588)],
+  name="wrist_latch_pin",
+  group="eva_hand/wrist_ring/latch")
+
+_latch_clip_proto = box(0.018, 0.0045, 0.0032) | smooth(angle=32) | unwrap(angle=45, margin=0.01) | mat("eva_wrist_latch_steel", color=col_steel, metallic=0.92, roughness=0.26)
+wrist_ring_latch_clips = inst(_latch_clip_proto,
+  at=[(0, -0.0085, 0.0628), (0, 0.0085, 0.0628)],
+  name="wrist_latch_clip",
+  group="eva_hand/wrist_ring/latch")
+
+wrist_ring_side_pin = cyl(0.0024, 0.016, segs=12, axis=y, at=(side * 0.0592, 0, 0.004))
+  | smooth(angle=32) | unwrap(angle=45, margin=0.01)
+  | mat("eva_wrist_latch_steel", color=col_steel, metallic=0.92, roughness=0.26)
+  | group("eva_hand/wrist_ring/latch")
+
+_bolt_proto = cyl(0.0019, 0.0034, segs=8, axis=y) | smooth(angle=32) | unwrap(angle=45, margin=0.01) | mat("eva_wrist_latch_steel", color=col_steel, metallic=0.92, roughness=0.26)
+wrist_ring_bolts = inst(_bolt_proto,
+  at=[(0.0552 * cos(2 * pi * k / 8.0 + 0.2), -0.0108, 0.0552 * sin(2 * pi * k / 8.0 + 0.2)) for k in range(8)]
+    + [(0.0552 * cos(2 * pi * k / 8.0 + 0.2),  0.0108, 0.0552 * sin(2 * pi * k / 8.0 + 0.2)) for k in range(8)],
+  name="wrist_ring_bolt",
+  group="eva_hand/wrist_ring/bolts")
+
+# -----------------------------------------------------------------------------
+# 3. GLOVE CUFF, DORSAL STRAP, ANATOMICAL PALM, 4 KNUCKLE DOMES & RUBBER WRAP
+
+glove_cuff_fabric = loft([
+  (0.018, cuff_ring(0.0448, 0.0365, 0.00, 0.0, 28, 0.000)),
+  (0.028, cuff_ring(0.0462, 0.0320, 0.35, 0.0, 28, 0.001)),
+  (0.039, cuff_ring(0.0458, 0.0265, 0.70, 0.0, 28, 0.001)),
+  (0.052, cuff_ring(0.0455, 0.0235, 1.00, 0.0, 28, 0.000))
+])
+  | rot(90, 0, 0)
+  | smooth(angle=54)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/palm/cuff")
+
+glove_wrist_strap = loft([
+  (0.031, cuff_ring(0.0478, 0.0315, 0.25, 0.0012, 28, 0.0022)),
+  (0.042, cuff_ring(0.0480, 0.0272, 0.60, 0.0018, 28, 0.0026)),
+  (0.053, cuff_ring(0.0476, 0.0250, 0.90, 0.0012, 28, 0.0018))
+])
+  | rot(90, 0, 0)
+  | smooth(angle=52)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/palm/cuff")
+
+glove_palm_dorsal_fabric = loft([
+  (0.042, palm_cross(0.00, 0.000,  0.000, 0.0, 28)),
+  (0.056, palm_cross(0.20, 0.000,  0.001, 0.0, 28)),
+  (0.070, palm_cross(0.42, 0.000,  0.002, 0.0, 28)),
+  (0.084, palm_cross(0.64, 0.000,  0.002, 0.0, 28)),
+  (0.098, palm_cross(0.84, 0.000,  0.001, 0.0, 28)),
+  (0.111, palm_cross(1.00, 0.000,  0.000, -0.003, 28)),
+  (0.116, palm_cross(1.00, 0.000, -0.002, -0.009, 28))
+])
+  | rot(90, 0, 0)
+  | smooth(angle=54)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/palm/core")
+
+# Crown and rolled sides of the common knuckle yoke. Keep its lower half
+# embedded in the hand and the bases of the four restraint panels.
+def yoke(w, top, drop) = [(w*u, top - drop*v) for (u,v) in [(1,0.68),(0.98,0.51),(0.91,0.35),(0.80,0.22),(0.67,0.13),(0.46,0.065),(0.25,0.018),(0,0),(-0.25,0.018),(-0.46,0.065),(-0.67,0.13),(-0.80,0.22),(-0.91,0.35),(-0.98,0.51),(-1,0.68),(-0.93,0.95),(-0.7,1.16),(0,1.25),(0.7,1.16),(0.93,0.95)]]
+glove_dorsal_quilt_pad = loft([
+  (0.047, yoke(0.036, 0.0230, 0.021)),
+  (0.054, yoke(0.044, 0.0280, 0.024)),
+  (0.064, yoke(0.046, 0.0300, 0.025)),
+  (0.074, yoke(0.048, 0.0289, 0.025)),
+  (0.080, yoke(0.049, 0.0284, 0.025)),
+  (0.087, yoke(0.050, 0.0289, 0.026)),
+  (0.099, yoke(0.050, 0.0260, 0.028)),
+  (0.109, yoke(0.048, 0.0254, 0.024)),
+  (0.116, yoke(0.046, 0.0243, 0.024)),
+  (0.122, yoke(0.042, 0.0190, 0.018)),
+  (0.126, yoke(0.030, 0.0100, 0.009))
+])
+  | subsurf(levels=1) | rot(90, 0, 0)
+  | smooth(angle=60) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_quilt", color=(0.75,0.73,0.68), metallic=0.0, roughness=0.87)
+  | group("eva_hand/palm/dorsal_pad")
+
+# Individual welt parts (zero disconnected shells)
+glove_welt_cuff_front = tube([(0.0478 * cos(2 * pi * k / 24), -0.0525, 0.002 + 0.0245 * sin(2 * pi * k / 24)) for k in range(25)], r=0.0016)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/palm/dorsal_pad")
+
+glove_welt_cuff_rear = tube([(0.0478 * cos(2 * pi * k / 24), -0.0315, 0.002 + 0.0308 * sin(2 * pi * k / 24)) for k in range(25)], r=0.0016)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/palm/dorsal_pad")
+
+glove_welt_dorsal_radial = tube([(side * 0.024, -0.052, 0.0218), (side * 0.031, -0.070, 0.0241), (side * 0.034, -0.089, 0.0211)], r=0.0011)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/palm/dorsal_pad")
+
+glove_welt_dorsal_ulnar = tube([(-side * 0.024, -0.052, 0.0218), (-side * 0.031, -0.070, 0.0241), (-side * 0.034, -0.087, 0.0215)], r=0.0011)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/palm/dorsal_pad")
+
+glove_welt_dorsal_mid = tube([(0.000, -0.052, 0.0253), (0.000, -0.074, 0.0273), (0.000, -0.095, 0.0248)], r=0.0010)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/palm/dorsal_pad")
+
+# Dark charcoal pebble-rubber inner palm wrap
+glove_palm_rubber_wrap = loft([
+  (0.044, [(0.043 * cos(2*pi*k/24) - side * 0.002, -0.014 + 0.0122 * sin(2*pi*k/24)) for k in range(24)]),
+  (0.064, [(0.047 * cos(2*pi*k/24) - side * 0.002, -0.016 + 0.0138 * sin(2*pi*k/24)) for k in range(24)]),
+  (0.088, [(0.051 * cos(2*pi*k/24) - side * 0.001, -0.015 + 0.0132 * sin(2*pi*k/24)) for k in range(24)]),
+  (0.110, [(0.049 * cos(2*pi*k/24),                 -0.012 + 0.0112 * sin(2*pi*k/24)) for k in range(24)]),
+  (0.117, [(0.044 * cos(2*pi*k/24),                 -0.010 + 0.0086 * sin(2*pi*k/24)) for k in range(24)])
+])
+  | rot(90, 0, 0)
+  | smooth(angle=52)
+  | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/palm/rubber_wrap")
+
+# Separate sculpted thumb-index C-webbing saddle and tucked ulnar heel edge wrap
+glove_cweb_saddle = sphere(0.022, segs=22, rings=14)
+  | scale(0.88, 1.30, 0.74)
+  | rot(18, side * 14, side * -28)
+  | move(side * 0.042, -0.095, -0.006)
+  | smooth(angle=54) | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/palm/rubber_wrap")
+
+glove_ulnar_rubber_wrap = sphere(0.0185, segs=20, rings=12)
+  | scale(0.56, 1.85, 0.78)
+  | rot(0, 0, side * 6)
+  | move(-side * 0.0445, -0.079, -0.011)
+  | smooth(angle=54) | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/palm/rubber_wrap")
+
+# 4 graduated dark charcoal molded polymer/rubber knuckle domes + individual bezel collars
+knuckle_dome_index = make_knuckle_dome(0.0124, 0.0148, 0.0108, side * 0.032, -0.104, 0.0210, 8)
+  | smooth(angle=56) | unwrap(angle=52, margin=0.01)
+  | mat("eva_knuckle_dome_rubber", color=col_knuckle, metallic=0.05, roughness=0.62)
+  | group("eva_hand/knuckles/index")
+knuckle_dome_middle = make_knuckle_dome(0.0136, 0.0164, 0.0122, side * 0.009, -0.106, 0.0235, 2)
+  | smooth(angle=56) | unwrap(angle=52, margin=0.01)
+  | mat("eva_knuckle_dome_rubber", color=col_knuckle, metallic=0.05, roughness=0.62)
+  | group("eva_hand/knuckles/middle")
+knuckle_dome_ring = make_knuckle_dome(0.0118, 0.0142, 0.0106, -side * 0.014, -0.103, 0.0228, -6)
+  | smooth(angle=56) | unwrap(angle=52, margin=0.01)
+  | mat("eva_knuckle_dome_rubber", color=col_knuckle, metallic=0.05, roughness=0.62)
+  | group("eva_hand/knuckles/ring")
+knuckle_dome_pinky = make_knuckle_dome(0.0098, 0.0122, 0.0090, -side * 0.035, -0.097, 0.0209, -14)
+  | smooth(angle=56) | unwrap(angle=52, margin=0.01)
+  | mat("eva_knuckle_dome_rubber", color=col_knuckle, metallic=0.05, roughness=0.62)
+  | group("eva_hand/knuckles/pinky")
+
+knuckle_collar_index = make_knuckle_collar(0.0124, 0.0148, 0.0104, side * 0.032, -0.104, 0.0210, 8)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/knuckles/index")
+knuckle_collar_middle = make_knuckle_collar(0.0136, 0.0164, 0.0118, side * 0.009, -0.106, 0.0235, 2)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/knuckles/middle")
+knuckle_collar_ring = make_knuckle_collar(0.0118, 0.0142, 0.0102, -side * 0.014, -0.103, 0.0228, -6)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/knuckles/ring")
+knuckle_collar_pinky = make_knuckle_collar(0.0098, 0.0122, 0.0086, -side * 0.035, -0.097, 0.0209, -14)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+  | group("eva_hand/knuckles/pinky")
+
+# -----------------------------------------------------------------------------
+# 4. ARTICULATED 5-FINGER TOOL-GRIP KINEMATICS (cylinder (-0.142, -0.026), r=0.019 m)
+
+# --- INDEX ---
+idx_x0 = side * 0.032
+idx_y0 = -0.107
+idx_z0 =  0.005
+idx_L1 = 0.044
+idx_L2 = 0.032
+idx_L3 = 0.026
+idx_p1 = -10.5
+idx_p2 = 16.0
+idx_p3 = 52.0
+idx_yw = side * 5.0
+
+idx_x1 = idx_x0 + idx_L1 * sin(idx_yw * pi / 180.0) * cos(idx_p1 * pi / 180.0)
+idx_y1 = idx_y0 - idx_L1 * cos(idx_yw * pi / 180.0) * cos(idx_p1 * pi / 180.0)
+idx_z1 = idx_z0 - idx_L1 * sin(idx_p1 * pi / 180.0)
+idx_x2 = idx_x1 + idx_L2 * sin(idx_yw * pi / 180.0) * cos(idx_p2 * pi / 180.0)
+idx_y2 = idx_y1 - idx_L2 * cos(idx_yw * pi / 180.0) * cos(idx_p2 * pi / 180.0)
+idx_z2 = idx_z1 - idx_L2 * sin(idx_p2 * pi / 180.0)
+
+index_restraint_panel = finger_shell(idx_L1, idx_L2, idx_L3, idx_p1*pi/180, idx_p2*pi/180, idx_p3*pi/180, 0.0112, 0.0105, 0.0096)
+  | rot(0, 0, idx_yw) | move(idx_x0, idx_y0, idx_z0)
+  | smooth(angle=62) | unwrap(angle=56, margin=0.01)
+  | mat("eva_suit_finger", color=(0.71,0.69,0.64), metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/index/proximal") | pivot((idx_x0, idx_y0, idx_z0))
+
+index_proximal_fabric = orient_seg(finger_liner(idx_L1, 0.0112, 0.0112, 0.0104, 0.0102), idx_x0, idx_y0, idx_z0, idx_p1, idx_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/index/proximal") | pivot((idx_x0, idx_y0, idx_z0))
+index_proximal_pad = orient_seg(make_phalanx_pad(idx_L1, 0.0112, 0.0110, 0.0104, 0.0100), idx_x0, idx_y0, idx_z0, idx_p1, idx_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/fingers/index/proximal") | pivot((idx_x0, idx_y0, idx_z0))
+index_pip_bellows = orient_seg(make_joint_bellows(0.0105, 0.0104, 0.012), idx_x1, idx_y1, idx_z1, (idx_p1 + idx_p2) * 0.5, idx_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
+  | group("eva_hand/fingers/index/intermediate") | pivot((idx_x1, idx_y1, idx_z1))
+index_intermediate_fabric = orient_seg(finger_liner(idx_L2, 0.0102, 0.0100, 0.0095, 0.0093), idx_x1, idx_y1, idx_z1, idx_p2, idx_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/index/intermediate") | pivot((idx_x1, idx_y1, idx_z1))
+index_intermediate_pad = orient_seg(make_phalanx_pad(idx_L2, 0.0102, 0.0100, 0.0095, 0.0093), idx_x1, idx_y1, idx_z1, idx_p2, idx_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/fingers/index/intermediate") | pivot((idx_x1, idx_y1, idx_z1))
+index_dip_bellows = orient_seg(make_joint_bellows(0.0096, 0.0095, 0.010), idx_x2, idx_y2, idx_z2, (idx_p2 + idx_p3) * 0.5, idx_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
+  | group("eva_hand/fingers/index/distal") | pivot((idx_x2, idx_y2, idx_z2))
+index_distal_collar = orient_seg(make_distal_collar(idx_L3, 0.0094, 0.0092), idx_x2, idx_y2, idx_z2, idx_p3, idx_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/index/distal") | pivot((idx_x2, idx_y2, idx_z2))
+index_distal_cap = orient_seg(make_distal_cap(idx_L3, 0.0096, 0.0094, 0.0090, 0.0086), idx_x2, idx_y2, idx_z2, idx_p3, idx_yw)
+  | smooth(angle=54) | unwrap(angle=52, margin=0.01)
+  | mat("eva_fingertip_grip_rubber", color=col_tip_rubber, metallic=0.02, roughness=0.72)
+  | group("eva_hand/fingers/index/distal") | pivot((idx_x2, idx_y2, idx_z2))
+
+# --- MIDDLE ---
+mid_x0 = side * 0.009
+mid_y0 = -0.111
+mid_z0 =  0.007
+mid_L1 = 0.047
+mid_L2 = 0.034
+mid_L3 = 0.027
+mid_p1 = 4.9
+mid_p2 = 56.5
+mid_p3 = 126.0
+mid_yw = side * 0.5
+
+mid_x1 = mid_x0 + mid_L1 * sin(mid_yw * pi / 180.0) * cos(mid_p1 * pi / 180.0)
+mid_y1 = mid_y0 - mid_L1 * cos(mid_yw * pi / 180.0) * cos(mid_p1 * pi / 180.0)
+mid_z1 = mid_z0 - mid_L1 * sin(mid_p1 * pi / 180.0)
+mid_x2 = mid_x1 + mid_L2 * sin(mid_yw * pi / 180.0) * cos(mid_p2 * pi / 180.0)
+mid_y2 = mid_y1 - mid_L2 * cos(mid_yw * pi / 180.0) * cos(mid_p2 * pi / 180.0)
+mid_z2 = mid_z1 - mid_L2 * sin(mid_p2 * pi / 180.0)
+
+middle_restraint_panel = finger_shell(mid_L1, mid_L2, mid_L3, mid_p1*pi/180, mid_p2*pi/180, mid_p3*pi/180, 0.0115, 0.0107, 0.0098)
+  | rot(0, 0, mid_yw) | move(mid_x0, mid_y0, mid_z0)
+  | smooth(angle=62) | unwrap(angle=56, margin=0.01)
+  | mat("eva_suit_finger", color=(0.71,0.69,0.64), metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/middle/proximal") | pivot((mid_x0, mid_y0, mid_z0))
+
+middle_proximal_fabric = orient_seg(finger_liner(mid_L1, 0.0115, 0.0114, 0.0106, 0.0104), mid_x0, mid_y0, mid_z0, mid_p1, mid_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/middle/proximal") | pivot((mid_x0, mid_y0, mid_z0))
+middle_proximal_pad = orient_seg(make_phalanx_pad(mid_L1, 0.0115, 0.0112, 0.0106, 0.0102), mid_x0, mid_y0, mid_z0, mid_p1, mid_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/fingers/middle/proximal") | pivot((mid_x0, mid_y0, mid_z0))
+middle_pip_bellows = orient_seg(make_joint_bellows(0.0107, 0.0106, 0.0125), mid_x1, mid_y1, mid_z1, (mid_p1 + mid_p2) * 0.5, mid_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
+  | group("eva_hand/fingers/middle/intermediate") | pivot((mid_x1, mid_y1, mid_z1))
+middle_intermediate_fabric = orient_seg(finger_liner(mid_L2, 0.0104, 0.0102, 0.0097, 0.0095), mid_x1, mid_y1, mid_z1, mid_p2, mid_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/middle/intermediate") | pivot((mid_x1, mid_y1, mid_z1))
+middle_intermediate_pad = orient_seg(make_phalanx_pad(mid_L2, 0.0104, 0.0102, 0.0097, 0.0095), mid_x1, mid_y1, mid_z1, mid_p2, mid_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/fingers/middle/intermediate") | pivot((mid_x1, mid_y1, mid_z1))
+middle_dip_bellows = orient_seg(make_joint_bellows(0.0098, 0.0097, 0.0105), mid_x2, mid_y2, mid_z2, (mid_p2 + mid_p3) * 0.5, mid_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
+  | group("eva_hand/fingers/middle/distal") | pivot((mid_x2, mid_y2, mid_z2))
+middle_distal_collar = orient_seg(make_distal_collar(mid_L3, 0.0096, 0.0094), mid_x2, mid_y2, mid_z2, mid_p3, mid_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/middle/distal") | pivot((mid_x2, mid_y2, mid_z2))
+middle_distal_cap = orient_seg(make_distal_cap(mid_L3, 0.0098, 0.0096, 0.0092, 0.0088), mid_x2, mid_y2, mid_z2, mid_p3, mid_yw)
+  | smooth(angle=54) | unwrap(angle=52, margin=0.01)
+  | mat("eva_fingertip_grip_rubber", color=col_tip_rubber, metallic=0.02, roughness=0.72)
+  | group("eva_hand/fingers/middle/distal") | pivot((mid_x2, mid_y2, mid_z2))
+
+# --- RING ---
+rng_x0 = -side * 0.014
+rng_y0 = -0.106
+rng_z0 =  0.004
+rng_L1 = 0.044
+rng_L2 = 0.032
+rng_L3 = 0.025
+rng_p1 = 0.6
+rng_p2 = 36.0
+rng_p3 = 114.5
+rng_yw = -side * 2.0
+
+rng_x1 = rng_x0 + rng_L1 * sin(rng_yw * pi / 180.0) * cos(rng_p1 * pi / 180.0)
+rng_y1 = rng_y0 - rng_L1 * cos(rng_yw * pi / 180.0) * cos(rng_p1 * pi / 180.0)
+rng_z1 = rng_z0 - rng_L1 * sin(rng_p1 * pi / 180.0)
+rng_x2 = rng_x1 + rng_L2 * sin(rng_yw * pi / 180.0) * cos(rng_p2 * pi / 180.0)
+rng_y2 = rng_y1 - rng_L2 * cos(rng_yw * pi / 180.0) * cos(rng_p2 * pi / 180.0)
+rng_z2 = rng_z1 - rng_L2 * sin(rng_p2 * pi / 180.0)
+
+ring_restraint_panel = finger_shell(rng_L1, rng_L2, rng_L3, rng_p1*pi/180, rng_p2*pi/180, rng_p3*pi/180, 0.0108, 0.0101, 0.0093)
+  | rot(0, 0, rng_yw) | move(rng_x0, rng_y0, rng_z0)
+  | smooth(angle=62) | unwrap(angle=56, margin=0.01)
+  | mat("eva_suit_finger", color=(0.71,0.69,0.64), metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/ring/proximal") | pivot((rng_x0, rng_y0, rng_z0))
+
+ring_proximal_fabric = orient_seg(finger_liner(rng_L1, 0.0108, 0.0108, 0.0100, 0.0098), rng_x0, rng_y0, rng_z0, rng_p1, rng_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/ring/proximal") | pivot((rng_x0, rng_y0, rng_z0))
+ring_proximal_pad = orient_seg(make_phalanx_pad(rng_L1, 0.0108, 0.0106, 0.0100, 0.0096), rng_x0, rng_y0, rng_z0, rng_p1, rng_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/fingers/ring/proximal") | pivot((rng_x0, rng_y0, rng_z0))
+ring_pip_bellows = orient_seg(make_joint_bellows(0.0101, 0.0100, 0.0115), rng_x1, rng_y1, rng_z1, (rng_p1 + rng_p2) * 0.5, rng_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
+  | group("eva_hand/fingers/ring/intermediate") | pivot((rng_x1, rng_y1, rng_z1))
+ring_intermediate_fabric = orient_seg(finger_liner(rng_L2, 0.0098, 0.0096, 0.0092, 0.0089), rng_x1, rng_y1, rng_z1, rng_p2, rng_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/ring/intermediate") | pivot((rng_x1, rng_y1, rng_z1))
+ring_intermediate_pad = orient_seg(make_phalanx_pad(rng_L2, 0.0098, 0.0096, 0.0092, 0.0089), rng_x1, rng_y1, rng_z1, rng_p2, rng_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/fingers/ring/intermediate") | pivot((rng_x1, rng_y1, rng_z1))
+ring_dip_bellows = orient_seg(make_joint_bellows(0.0093, 0.0091, 0.010), rng_x2, rng_y2, rng_z2, (rng_p2 + rng_p3) * 0.5, rng_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
+  | group("eva_hand/fingers/ring/distal") | pivot((rng_x2, rng_y2, rng_z2))
+ring_distal_collar = orient_seg(make_distal_collar(rng_L3, 0.0090, 0.0088), rng_x2, rng_y2, rng_z2, rng_p3, rng_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/ring/distal") | pivot((rng_x2, rng_y2, rng_z2))
+ring_distal_cap = orient_seg(make_distal_cap(rng_L3, 0.0092, 0.0090, 0.0086, 0.0083), rng_x2, rng_y2, rng_z2, rng_p3, rng_yw)
+  | smooth(angle=54) | unwrap(angle=52, margin=0.01)
+  | mat("eva_fingertip_grip_rubber", color=col_tip_rubber, metallic=0.02, roughness=0.72)
+  | group("eva_hand/fingers/ring/distal") | pivot((rng_x2, rng_y2, rng_z2))
+
+# --- PINKY (matched wrap alongside ring finger) ---
+pnk_x0 = -side * 0.0356
+pnk_y0 = -0.106
+pnk_z0 =  0.002
+pnk_L1 = 0.041
+pnk_L2 = 0.029
+pnk_L3 = 0.024
+pnk_p1 = -0.5
+pnk_p2 = 26.5
+pnk_p3 = 104.5
+pnk_yw = -side * 4.5
+
+pnk_x1 = pnk_x0 + pnk_L1 * sin(pnk_yw * pi / 180.0) * cos(pnk_p1 * pi / 180.0)
+pnk_y1 = pnk_y0 - pnk_L1 * cos(pnk_yw * pi / 180.0) * cos(pnk_p1 * pi / 180.0)
+pnk_z1 = pnk_z0 - pnk_L1 * sin(pnk_p1 * pi / 180.0)
+pnk_x2 = pnk_x1 + pnk_L2 * sin(pnk_yw * pi / 180.0) * cos(pnk_p2 * pi / 180.0)
+pnk_y2 = pnk_y1 - pnk_L2 * cos(pnk_yw * pi / 180.0) * cos(pnk_p2 * pi / 180.0)
+pnk_z2 = pnk_z1 - pnk_L2 * sin(pnk_p2 * pi / 180.0)
+
+pinky_restraint_panel = finger_shell(pnk_L1, pnk_L2, pnk_L3, pnk_p1*pi/180, pnk_p2*pi/180, pnk_p3*pi/180, 0.0098, 0.0093, 0.0085)
+  | rot(0, 0, pnk_yw) | move(pnk_x0, pnk_y0, pnk_z0)
+  | smooth(angle=62) | unwrap(angle=56, margin=0.01)
+  | mat("eva_suit_finger", color=(0.71,0.69,0.64), metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/pinky/proximal") | pivot((pnk_x0, pnk_y0, pnk_z0))
+
+pinky_proximal_fabric = orient_seg(finger_liner(pnk_L1, 0.0098, 0.0098, 0.0092, 0.0090), pnk_x0, pnk_y0, pnk_z0, pnk_p1, pnk_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/pinky/proximal") | pivot((pnk_x0, pnk_y0, pnk_z0))
+pinky_proximal_pad = orient_seg(make_phalanx_pad(pnk_L1, 0.0098, 0.0096, 0.0092, 0.0089), pnk_x0, pnk_y0, pnk_z0, pnk_p1, pnk_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/fingers/pinky/proximal") | pivot((pnk_x0, pnk_y0, pnk_z0))
+pinky_pip_bellows = orient_seg(make_joint_bellows(0.0093, 0.0092, 0.0105), pnk_x1, pnk_y1, pnk_z1, (pnk_p1 + pnk_p2) * 0.5, pnk_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
+  | group("eva_hand/fingers/pinky/intermediate") | pivot((pnk_x1, pnk_y1, pnk_z1))
+pinky_intermediate_fabric = orient_seg(finger_liner(pnk_L2, 0.0090, 0.0088, 0.0084, 0.0082), pnk_x1, pnk_y1, pnk_z1, pnk_p2, pnk_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/pinky/intermediate") | pivot((pnk_x1, pnk_y1, pnk_z1))
+pinky_intermediate_pad = orient_seg(make_phalanx_pad(pnk_L2, 0.0090, 0.0088, 0.0084, 0.0082), pnk_x1, pnk_y1, pnk_z1, pnk_p2, pnk_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/fingers/pinky/intermediate") | pivot((pnk_x1, pnk_y1, pnk_z1))
+pinky_dip_bellows = orient_seg(make_joint_bellows(0.0085, 0.0084, 0.009), pnk_x2, pnk_y2, pnk_z2, (pnk_p2 + pnk_p3) * 0.5, pnk_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
+  | group("eva_hand/fingers/pinky/distal") | pivot((pnk_x2, pnk_y2, pnk_z2))
+pinky_distal_collar = orient_seg(make_distal_collar(pnk_L3, 0.0082, 0.0080), pnk_x2, pnk_y2, pnk_z2, pnk_p3, pnk_yw)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/pinky/distal") | pivot((pnk_x2, pnk_y2, pnk_z2))
+pinky_distal_cap = orient_seg(make_distal_cap(pnk_L3, 0.0084, 0.0082, 0.0080, 0.0076), pnk_x2, pnk_y2, pnk_z2, pnk_p3, pnk_yw)
+  | smooth(angle=54) | unwrap(angle=52, margin=0.01)
+  | mat("eva_fingertip_grip_rubber", color=col_tip_rubber, metallic=0.02, roughness=0.72)
+  | group("eva_hand/fingers/pinky/distal") | pivot((pnk_x2, pnk_y2, pnk_z2))
+
+# --- THUMB ---
+thm_bx = side * 0.025
+thm_by = -0.047
+thm_bz = -0.008
+
+thm_mx = side * 0.061
+thm_my = -0.088
+thm_mz = -0.004
+thumb_base_fabric = sweep(phal_ring(0.0155, 0.0145, 0, 0, 20), bezier([
+  (thm_bx, thm_by, thm_bz),
+  (side * 0.051, -0.064, -0.006),
+  (thm_mx, thm_my - 0.004, thm_mz - 0.004)
+], segs=16), scale_end=0.97)
+  | smooth(angle=54) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/thumb/base") | pivot((thm_bx, thm_by, thm_bz))
+
+thm_ix = side * 0.061
+thm_iy = -0.126
+thm_iz = 0.008
+thm_L1 = sqrt((thm_ix - thm_mx)*(thm_ix - thm_mx) + (thm_iy - thm_my)*(thm_iy - thm_my) + (thm_iz - thm_mz)*(thm_iz - thm_mz))
+thm_p1 = atan2(-(thm_iz - thm_mz), sqrt((thm_ix - thm_mx)*(thm_ix - thm_mx) + (thm_iy - thm_my)*(thm_iy - thm_my))) * 180.0 / pi
+thm_yw1 = atan2(thm_ix - thm_mx, -(thm_iy - thm_my)) * 180.0 / pi
+
+thm_tx = side * 0.062
+thm_ty = -0.156
+thm_tz = 0.0026
+thm_L2 = sqrt((thm_tx - thm_ix)*(thm_tx - thm_ix) + (thm_ty - thm_iy)*(thm_ty - thm_iy) + (thm_tz - thm_iz)*(thm_tz - thm_iz))
+thm_p2 = atan2(-(thm_tz - thm_iz), sqrt((thm_tx - thm_ix)*(thm_tx - thm_ix) + (thm_ty - thm_iy)*(thm_ty - thm_iy))) * 180.0 / pi
+thm_yw2 = atan2(thm_tx - thm_ix, -(thm_ty - thm_iy)) * 180.0 / pi
+
+thumb_proximal_fabric = orient_seg(make_phalanx_canvas(thm_L1, 0.0148, 0.0140, 0.0138, 0.0130, 0.76), thm_mx, thm_my, thm_mz, thm_p1, thm_yw1)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/thumb/proximal") | pivot((thm_mx, thm_my, thm_mz))
+
+thumb_proximal_pad = orient_seg(make_phalanx_pad(thm_L1, 0.0146, 0.0136, 0.0136, 0.0128), thm_mx, thm_my, thm_mz, thm_p1, thm_yw1)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
+  | group("eva_hand/fingers/thumb/proximal") | pivot((thm_mx, thm_my, thm_mz))
+
+thumb_ip_bellows = orient_seg(make_joint_bellows(0.0138, 0.0132, 0.016, 1, 0), thm_ix, thm_iy, thm_iz, (thm_p1 + thm_p2) * 0.5, (thm_yw1 + thm_yw2) * 0.5)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
+  | group("eva_hand/fingers/thumb/distal") | pivot((thm_ix, thm_iy, thm_iz))
+
+thumb_distal_collar = orient_seg(make_distal_collar(thm_L2, 0.0132, 0.0125), thm_ix, thm_iy, thm_iz, thm_p2, thm_yw2)
+  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
+  | group("eva_hand/fingers/thumb/distal") | pivot((thm_ix, thm_iy, thm_iz))
+
+thumb_distal_cap = orient_seg(make_distal_cap(thm_L2, 0.0134, 0.0126, 0.0122, 0.0115), thm_ix, thm_iy, thm_iz, thm_p2, thm_yw2)
+  | smooth(angle=54) | unwrap(angle=52, margin=0.01)
+  | mat("eva_fingertip_grip_rubber", color=col_tip_rubber, metallic=0.02, roughness=0.72)
+  | group("eva_hand/fingers/thumb/distal") | pivot((thm_ix, thm_iy, thm_iz))

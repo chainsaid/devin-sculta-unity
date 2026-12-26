@@ -27,3 +27,87 @@ tools/unity-validation/run_validation.sh
 ```
 
 Use `tools/unity-validation/create_project.sh --clean` only when the disposable generated project must be rebuilt from scratch. Nothing under `build/unity-validation/` is authoritative or committed.
+
+## Shared reference rendering
+
+Run the same-angle views sequentially. They use one generated Unity project.
+Run the common validation first if you want to keep all images in one directory.
+
+```bash
+tools/validate_sculta_assets.sh
+tools/unity-validation/run_validation.sh
+for scene in 02 03 04 06; do
+  tools/unity-validation/run_reference_same_angle.sh "$scene" || exit 1
+done
+```
+
+The original per-scene commands remain available. Each calls the same runner.
+Its case list contains only GLBs outside the common manifest. Scene 04 retains
+its automatic strict rebuild. Scene 02 uses the existing seated pilot kit.
+
+### Where to put changes
+
+| Component | Responsibility |
+| --- | --- |
+| `ReferenceShot` | Batch entry, camera setup and diagnostic views. `Run` saves the scene. `RunLookdev` renders standalone previews. Diagnostics restore the previous camera pose and field of view. |
+| `ValidationUtility` | Synchronous GLB loading, hierarchy selection, renderer bounds, lights, base materials and PNG capture. |
+| `ReferenceLookdev` | ACES, bloom, film grain, vignette and HDR cubemap generation. Scenes supply grading values and a function that samples the environment by direction. |
+| `BoxProjection` | Reuse one local projection cache per scene, keyed by source mesh and UV scale. Use `ApplyWorld` for continuous surfaces across modules. It creates a separate mesh per renderer. |
+| `ValidationSurface` | Material setup, base color lookup, deterministic variation and height-to-normal baking. Airlock maps need `xInAlpha: true`. |
+| `ValidationMapMath` | Existing tileable noise, lattice hash and smooth transitions. This file also ships in the pinned hand kit. |
+
+Keep composition, prop placement, material classification, lighting positions and
+scene-specific shading in the scene files. To check a refactor, back up the PNGs
+outside `screenshots/`, rerun the same views and compare decoded RGB pixels at
+the original dimensions. Small per-run rendering differences can change PNG bytes.
+
+## Shared EVA hands
+
+The hand kit is maintained on `modeling/ghost-ring`. Scene branches consume one
+pinned release. Keep scene-specific transforms, lights, props and camera setup
+in the scene. Do not fork the hand meshes, joints, UVs, material definitions or
+loader. Ask the owner for another pose or surface change.
+
+### Consumer setup
+
+Scenes 03, 04 and 06 share one `EVA_REV` in `run_reference_same_angle.sh`.
+The runner stages the kit last, after copying scene-specific meshes. Fetch the
+release with `git fetch origin modeling/ghost-ring` if the commit is missing.
+When extending the shared map helpers, account for the staged copy of
+`ValidationMapMath.cs` that Unity compiles in these three scenes.
+
+The script uses the local Git object store. It extracts only the pair of Sculta
+masters, the two geometry checks and the four editor dependencies to a temporary
+directory under `build/`. Both exports must pass strict validation and the grip
+check before the script stages the GLBs and editor files. No branch switch,
+source checkout, shared working directory or Ghost Ring camera is required.
+Use the full reviewed commit ID for the script and its inputs. Do not pipe
+a moving remote branch into the shell.
+
+### Scene placement
+
+After the project refresh, use one `DeepOrbitValidation.SharedEvaHands` instance
+per scene. Pass an unscaled parent, world-space metres and a world rotation.
+
+```csharp
+var hands = new SharedEvaHands();
+var left = hands.AtGrip(EvaHand.Left, platform, barCenter, barRotation);
+var right = hands.AtWrist(EvaHand.Right, rig, wristPosition, wristRotation);
+```
+
+Each call returns a new hand instance. Local +X follows the cylinder, +Y is the
+back of the glove and +Z points from wrist toward fingers. The wrist origin is
+the centre of the blue coupling. `AtGrip` compensates for the rotated wrist to
+grip offset. `AtWrist` uses the wrist directly. The left power grip is fitted to
+a 42 mm bar. The right tool grip is fitted to a 38 mm barrel with the index
+extended. Align the tool and the hand as rigid objects. Keep scene-wide
+material replacement passes off the returned hierarchy.
+
+### Owner validation
+
+Run `tools/validate_sculta_assets.sh` after any master edit. Run
+`tools/unity-validation/run_eva_hand_lookdev.sh` for the eight isolated views
+and `tools/unity-validation/run_ghost_ring_lookdev.sh` for a world-space
+placement on the actual platform. These owner runners stage local sources.
+The new composition is `ghost_ring_unity_ref01_eva.png`. The original
+`ghost_ring_unity_ref01_framing.png` remains the background control.

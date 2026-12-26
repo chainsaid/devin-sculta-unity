@@ -92,8 +92,33 @@ Completed locally:
 82. Ghost-ring recessed terminal rooms, positive-terminal variants and asymmetric secondary utility/balcony attachments: `production/ghost-ring-review-052.md`.
 83. Ghost-ring terminal and front-axial multi-story inhabited clusters with integrated planter trays, vegetation clumps and cantilevered maintenance catwalks: `production/ghost-ring-review-053.md`.
 84. Ghost-ring validation-only continuous outer armor and spine weathering pipeline (metric polar UVs, brick-staggered seams, soot/rust streaks, tangent-space normals, AO, PBR metallic/roughness, `IsEmissiveSource` fix and `SmoothRange` fix): `production/ghost-ring-review-054.md`.
+85. Ghost-ring validation-only large-plate armor weathering refinement, `inner_rim`/`inner_tile`/`ring_rear` classification fix, 160×80 smooth Earth mesh with 2048×1024 cloud/ocean texture, and dual-layer URP Rayleigh Fresnel atmosphere shells: `production/ghost-ring-review-055.md`.
+86. Ghost-ring spine amber strip-light housings (bay + core), thick-spine hazard-ochre ID band, expanded spine cladding classification, olive/moss vegetation rebalance, restrained practical lights + Bloom threshold `1.18`, cyclone-eye fix, `4096×2048` pinpoint starfield sky dome, and 9th `ref01_framing` camera: `production/ghost-ring-review-056.md`.
+87. Ghost-ring stenciled `⚠ GF-731` lateral spine flank panels (upright left-to-right on both flanks), diagonal amber bay strip lights, 9 sparse open-arc scaffold catwalk bridges/riser ladders, ridged broken-cumulus Earth with isotropic `ST=(2.8,2.8)`, distant 2-station ghost-fleet silhouettes, and calibrated `ref01_framing` composition: `production/ghost-ring-review-057.md`.
+88. Shared hero EVA gloved hand suite (`eva_gloved_hand_left.sculta` power-grip + native CCW `eva_gloved_hand_right.sculta` tactical tool-grip, `WT=ok NM=0`, zero floating/thin/grazing warnings, `TEXCOORD_0`/`TANGENT` 77/77, 10 merged GLB materials, 85 articulated nodes/hand), reusable PBR material classes in `ValidationProceduralAgingUtility.cs` (woven suit canvas, orange identity band, pebble grip rubber, brushed anodized metal + glTFast binder), and repeatable 6-shot Unity macro lookdev harness (`tools/unity-validation/run_eva_hand_lookdev.sh` + `EvaHandLookdevShot.cs`): `production/shared-eva-hand-review-001.md`.
+89. Shared EVA glove fit and stitched cuffs (see `production/shared-eva-hand-review-002.md`). Both hands retain their original grip targets.
+90. Shared glove grip and flexion folds, two additional contact views and a repeatable clearance check (see `production/shared-eva-hand-review-003.md`).
+91. Continuous finger panels and stitched knuckle yokes on both shared EVA gloves (see `production/shared-eva-hand-review-004.md`). Panels are fitted to the static grip poses.
+92. Shared EVA kit 09c8e54, pinned staging and wrist/grip placement. Reference 01 has an additional platform foreground diagnostic. See `production/shared-eva-hand-review-005.md` and the consumer instructions in `tools/unity-validation/README.md`.
+93. Reference-03 crew airlock, vestibule, floating props and shared right-hand placement. See `production/scene03-review-001.md` through `production/scene03-review-003.md`.
+94. Reference-04 first-phase data-core cartridge, avionics bulkhead, machinery-shaft and floating-hardware assets: `production/scene04-review-001.md`.
+95. Reference-04 second-phase cartridge/bulkhead geometric refinement and material readability pass: `production/scene04-review-002.md`.
+96. Reference-04 third-phase abyss-ring, spool-deck, bulkhead and dynamic-range environment pass: `production/scene04-review-003.md`.
+97. Reference-04 fourth-phase machinery service-wall, hanging-cable, shaft-haze and cyan/amber lighting convergence pass: `production/scene04-review-004.md`.
+98. Reference-04 fifth-phase shared production EVA left-hand staging, grip integration, legacy-hand removal and 42 mm pull-handle sleeve adaptation: `production/scene04-review-005.md`.
+99. Reference-06 cryogenic archive, tactical flashlight and shared right-hand placement. See `production/scene06-review-001.md` through `production/scene06-review-005.md`.
+100. Unity validation/lookdev shared component refactor (`ReferenceShot.cs`, `ReferenceLookdev.cs`, `BoxProjection.cs`, `ValidationSurface.cs`, `run_reference_same_angle.sh`, and `ValidationUtility.cs` extensions; net `-1,325` lines across `tools/unity-validation/`, dead legacy glove/wrist map cleanup in Scenes `03`/`04`/`06`, `(Mesh, scale)`-keyed local UV cache fix, pixel-verified across all 7 runners and `218` screenshots with max mean RGB diff `0.00659/255` and zero compiler errors/warnings): `production/unity-refactor-001.md`.
 
-Current Sculta masters:
+## Scene integration on 2026-12-26
+
+Branch `modeling/ghost-ring` includes Crew Airlock (`b15d3b0`), Data Core Recovery (`6a0bb29`) and Cryogenic Archive (`0c3053e`) through merge `d5a192c`. Run the three `run_reference0{3,4,6}_same_angle.sh` scripts sequentially because they share a Unity project. Scene 04 now copies only its five extra meshes so that local GLBs cannot replace the pinned EVA hands.
+
+- All 62 masters passed strict Sculta evaluation. All reported topology checks showed `WT=ok NM=0`. The instance-only habitat insert emits no per-part topology lines.
+- Unity 6000.6.0f1 produced 5 airlock, 3 data-core and 4 cryo images. Compared with the three source branches, every image had mean absolute RGB difference below 0.021 on a 0–255 scale. All three shots used the shared EVA kit at `09c8e54`.
+- Comparing the main views to references 03, 04 and 06 still shows a bright, narrow glove silhouette in 03, simpler shaft lighting in 04 and lighter floor haze in 06. URP halved additional-light shadow resolution in 04 to fit its atlas.
+- The separate common validation run imported 33 assets, passed 42 scenes and rendered 178 images. No missing material slots, shaders or scripts, slot mismatches, winding failures or axis warnings. The common run clears the screenshot directory, so run it before the scene scripts when retaining both sets of images.
+
+Current Sculta masters (67):
 
 - `assets/sculta/airlock_corridor_connection_trim.sculta`
 - `assets/sculta/airlock_corridor_damaged_variant.sculta`
@@ -101,10 +126,19 @@ Current Sculta masters:
 - `assets/sculta/airlock_corridor_plain_variant.sculta`
 - `assets/sculta/airlock_door_corridor_adapter.sculta`
 - `assets/sculta/airlock_pressure_door.sculta`
+- `assets/sculta/avionics_bay_bulkhead.sculta`
 - `assets/sculta/cargo_canister.sculta`
 - `assets/sculta/cockpit_canopy_service_kit.sculta`
 - `assets/sculta/cockpit_console_canopy.sculta`
+- `assets/sculta/crew_airlock_vestibule_bay.sculta`
+- `assets/sculta/crew_locker_bank.sculta`
+- `assets/sculta/crew_viewport_bay_frame.sculta`
+- `assets/sculta/crew_zero_g_props_kit.sculta`
+- `assets/sculta/cryo_archive_bay.sculta`
+- `assets/sculta/cryo_archive_endwall.sculta`
+- `assets/sculta/cryo_archive_pod.sculta`
 - `assets/sculta/cryo_pod.sculta`
+- `assets/sculta/cryo_umbilical_plugs.sculta`
 - `assets/sculta/data_core_lock_variants.sculta`
 - `assets/sculta/data_core_rack.sculta`
 - `assets/sculta/docking_gate_deep_service_chamber.sculta`
@@ -118,6 +152,9 @@ Current Sculta masters:
 - `assets/sculta/docking_tunnel_service_dressing.sculta`
 - `assets/sculta/docking_tunnel_side_bay.sculta`
 - `assets/sculta/drone_workbench_kit.sculta`
+- `assets/sculta/eva_flashlight_arm_proxy.sculta`
+- `assets/sculta/eva_gloved_hand_left.sculta`
+- `assets/sculta/eva_gloved_hand_right.sculta`
 - `assets/sculta/eva_service_platform.sculta`
 - `assets/sculta/eva_tether_winch.sculta`
 - `assets/sculta/gf731_curved_wayfinding_variant.sculta`
@@ -140,8 +177,13 @@ Current Sculta masters:
 - `assets/sculta/hull_breach_fragment_kit.sculta`
 - `assets/sculta/hull_breach_noncircular_variant.sculta`
 - `assets/sculta/hull_breach_tear_presets.sculta`
+- `assets/sculta/machinery_shaft_abyss_ring.sculta`
+- `assets/sculta/machinery_shaft_service_wall.sculta`
+- `assets/sculta/machinery_shaft_spool_deck.sculta`
 - `assets/sculta/pilot_station_crew.sculta`
 - `assets/sculta/recovery_drone.sculta`
+- `assets/sculta/scene04_floating_hardware.sculta`
+- `assets/sculta/tactical_flashlight.sculta`
 - `assets/sculta/tiling_validation_assembly.sculta`
 - `assets/sculta/tunnel_corridor_transition_adapter.sculta`
 - `assets/sculta/unity_calibration_assembly.sculta`
@@ -175,6 +217,8 @@ The tenth rendered validation pass is documented in `production/unity-validation
 The eleventh rendered validation pass is documented in `production/unity-validation-011.md`. It integrates the fifth-phase validation-only visual-convergence pass and one small authoritative mouth-damage correction. Key results: all 33 current GLBs copy/import successfully, 42 scenes and 178 final screenshots complete with zero scene errors, 57 measurements and 15 articulation records are written, and exact vertex-bound import checks leave zero axis warnings. The final same-angle render then used restrained ACES/bloom/vignette/grain post-processing, stronger separated hull/mouth sunlight, deterministic planar-UV procedural grime, selective tunnel/mouth reflectivity, generated Earth surface variation and visible inward-drooping mouth damage cables. These are preview lookdev treatments, not production texture/decal work.
 
 The twelfth rendered validation pass is documented in `production/unity-validation-012.md`. It integrates the sixth-phase repetition/aging correction. Key results: all 33 current GLBs copy/import successfully, 42 scenes and 178 final screenshots complete with zero scene errors, 57 measurements and 15 articulation records are written, and exact vertex-bound import checks leave zero axis warnings. The final same-angle render now uses domain-warped multidirectional preview grime rather than obvious horizontal banding, all 15 tunnel repeats carry staggered service-dressing visibility/light/value variation, sparse authoritative temporary air-line drops and loose cable loops interrupt the tunnel silhouette, the GF-731 seam backing is better recessed, the right hull reads larger while retaining `GF-731`, Earth clouds are softer, canopy glazing exists at very low alpha, and bloom is more tightly controlled. An artificial canopy reflection-streak experiment was tried and reverted; the image remains a validation preview rather than final cinematic lookdev.
+
+The reference-04 Scene 04 branch is documented separately in `production/scene04-review-001.md` through `production/scene04-review-005.md`. The fourth-phase checkpoint validates **38** Sculta masters and renders the repeatable data-core same-angle, cartridge-detail and overview images successfully. It adds the machinery-shaft service-wall/cable master, integrates bolted service walls behind the spool tiers, breaks up the abyss-ring neon-cage repetition, adds procedural validation haze, and rebalances cyan/amber shaft lighting. This is a coherent intermediate environment checkpoint, not final cinematic acceptance: the shaft still needs wider luminous industrial midtones, true volumetric scattering, stronger shadow/AO support for wall-panel readability, and a maintainable material/UV/mask pipeline. The fifth-phase checkpoint then replaces the Scene 04 legacy procedural EVA glove with the shared production left hand staged from fixed commit `09c8e545bb031ec068369f78db53167bef3a6134`, removes the old hand implementation, aligns the whole hand to the pull-handle pivot and adapts the cartridge handle with a physically matching 42 mm grip sleeve. Shared hand masters, finger pose, mesh and materials remain untouched.
 
 Windows player/gameplay acceptance remains a later optional phase and cannot be claimed from macOS editor work alone. Unity visual/import validation likewise does not replace later collision, articulation, lighting or interactive grazing-angle checks.
 
@@ -270,19 +314,20 @@ The material audit established that all current 1,805 GLB primitives lack UV0 an
 
 These can continue without blocking on further engine setup:
 
-1. Reference-02 integration follow-up: production material wear/grime/decals, authored UV/roughness/normal/AO workflows, final lighting and atmosphere; more irregular tunnel dressing/damage variation beyond the current staggered validation masks; deeper downstream interior; exact canopy/camera refinement; higher-quality hand anatomy, finger-webbing/cloth compression or rigged gloves; real HUD/screen shaders and glass/reflection treatment; curved GF-731 fuselage context; denser exterior station/debris construction; and cloth/flexible-cable replacement or simulation. The main hard-surface mouth/hull/far-gate masses, first-pass cockpit crew, padded pressure-glove refinement, transfer-guide path, improved repetition/aging validation preview and low-alpha canopy experiment are now present, but the image is still not the reference's final cinematic industrial state.
-2. Ring follow-up: continue from `production/ghost-ring-review-054.md`; soften the wide-distance seam/grime cobblestone read on `ArmorPrimary`/`SpineHull` (lighter seam halos, broader clean macro zones, verify smooth outer-rim strip classification in `hero.png`), then optionally expand scaffold bridges/riser ladders between open-arc terrace clusters and upgrade the validation Earth/atmosphere backdrop. The assembly now has partial armor shards, five-per-ring slimmer spoke trusses, thinner/selectively staggered cage structure, irregularly jogged/branching red/copper service runs with ferrules, edge-hoop standoffs, equipment junctions and uneven parallel bundles, multi-size front armor tiles with real covered missing-plate cutouts/recessed ribs, sparse cross-row repair plates, selective broken front radial seams and small lifted cavity fragments, broad layered garden substrates, visible clustered front axial planter strips, ellipsoid plus secondary vegetation canopy clumps, visible axial warm/cool habitat window grids on terrace rows and high-rise infill, tower roof/facade relief, corrected practical placement, dense spine greebles, ring-intersection manifold/bypass clusters, squat individual spine pressure vessels with cradle/manifold hardware and broad low-frequency oxidized-brass validation treatment, ring-tank end valves/access hardware/hoop straps/X-braced cradles and auxiliary micro-bottle clusters, taper-mounted equipment packs, softened/staggered armor-panel seams, balanced planar validation aging, irregular high-rise/terrace radial/axial/tangential service relief, deep axial inhabited bays plus inward-stepping radial pod witnesses, segmented/selectively omitted hoop armor seams, irregular missing-armor cavity edges plus internal pipe/cable stubs, validation-only neutralized fill lighting/lower-metallic dark-structure response plus warmer controlled tank oxidation, sparse oversized overlapped front armor replacement plates with tonal separation, sparse embedded front hoop-seam cover straps, segmented/radially stepped terrace backing and lattice planes, sparse architectural positive/negative-face fin/sunshade bays, large staggered base armor filler rows covering selected continuous shell expanses, sparse probe-validated terminal end-wall inhabited bays, sparse projecting/recessed positive-and-negative terminal room/balcony volumes with asymmetric secondary utility attachments, sparse non-overlapping stepped terminal (`±Z`) and front-axial (`-Y`) inhabited clusters with planter trays/vegetation/catwalks, validation-only polar-UV riveted/streaked hull armor and spine weathering PBR sets with fixed glTFast `_TEXTURE_TRANSFORM`/`_OCCLUSION`/`normalTexture` and `IsEmissiveSource` classification, and a curved procedural Earth backdrop, but remains far below Reference-01 quality.
-3. EVA/cargo follow-up: optional hand-authored sagging tether variants, cargo interior/latch-open states, or drone-grab contact staging; dynamic cable/constraint behavior remains outside the static Sculta masters.
-4. Workbench follow-up: optional tool-wall/pegboard, viewport bulkhead, cloth rag or additional drone-open-shell staging around the existing bench kit; organic cloth/wire dynamics remain downstream.
-5. Articulation follow-up: encode production telescoping constraints for drone leg hydraulics and docking clamp barrel/rod/hose behavior; then prepare cryo lift-strut/latch constraints and data-core spring/connector motion.
-6. Data-core follow-up: optional true sloped keyway lead-ins and connector latch shell if the rear connector becomes a hero close-up; collision validation remains separate.
-7. Hull-breach follow-up: optional integration of the small/medium/large tear presets into specific hull/corridor wall layouts, or additional sector-specific tear shapes; interactive/video grazing-angle inspection only if doubler or honeycomb seams become hero shots.
-8. Wayfinding follow-up: optional continuous-stroke block-letter library or radius variants if hero placement requires them; current segmented text is validated as readable and correctly oriented.
-9. Cryo follow-up: single-pod export/layout if needed plus production canopy lift-strut/latch kinematics; static gauge/valve/connector/latch detail is already present.
-10. Docking/airlock follow-up: optional damage states for other modules or additional selective damage/collision treatment; plain/no-window and damaged/light-out corridor variants are already closed.
-11. GF-731 hull follow-up: either wrap/extend the flat service-wall language into a curved fuselage shell or build neighboring hull modules so the wall does not remain a shot-specific slice.
-12. Perform collision/traversability validation separately; Unity validation 007 was visual/import/hierarchy validation, not gameplay collision validation.
-13. Optional interactive/video grazing-angle pass for adapter interfaces, damaged corridors, hull tear presets, the collar damage sector or the ring segment if any become hero camera routes.
+1. **Shared cross-scene assets**. Scenes consume the read-only EVA kit published from `modeling/ghost-ring` at `09c8e54`. Keep hand changes on the owner branch. Use `SharedEvaHands.AtGrip` or `AtWrist` and follow `tools/unity-validation/README.md`. Scene 01 exercises the real platform in `ghost_ring_unity_ref01_eva.png`. Scenes 03 and 06 use the right hand. Scene 04 uses the left hand with a 42 mm pull-handle sleeve. The legacy arm proxy remains in the source inventory but is no longer staged by scene 06. Next verify seated pilot fit in 02 and consider an open reach pose, thumb gussets, a shared flashlight, tether hardware and a datapad.
+2. Reference-02 integration follow-up: production material wear/grime/decals, authored UV/roughness/normal/AO workflows, final lighting and atmosphere; more irregular tunnel dressing/damage variation beyond the current staggered validation masks; deeper downstream interior; exact canopy/camera refinement; higher-quality hand anatomy, finger-webbing/cloth compression or rigged gloves (shared hand masters are now ready for Unity lookdev staging); real HUD/screen shaders and glass/reflection treatment; curved GF-731 fuselage context; denser exterior station/debris construction; and cloth/flexible-cable replacement or simulation. The main hard-surface mouth/hull/far-gate masses, first-pass cockpit crew, padded pressure-glove refinement, transfer-guide path, improved repetition/aging validation preview and low-alpha canopy experiment are now present, but the image is still not the reference's final cinematic industrial state.
+3. Ring follow-up: continue from `production/ghost-ring-review-057.md`; review-057 reoriented bay amber strip lights to diagonal seam azimuths (`[35,145,215,325]`), converted the thick-spine ochre marking into twin lateral flank panels carrying weathered upright `⚠ GF-731` PBR stencils on both sides (`CreateSpineFlankStencilUvMesh` + `CreateSpineIdBandWeatheringSet`), added 9 sparse open-arc inter-terrace scaffold catwalk bridges with riser ladders and ochre handrails (`insts=10860`, zero new warnings), upgraded Earth clouds with ridged broken-cumulus octaves and isotropic `ST=(2.8,2.8,0.18,0.22)` at `Euler(90,0,0)`, added 2 lightweight distant ghost-fleet sister stations, and calibrated `ref01_framing` (`(-96,18,-142) -> (0,-4,14)`, `fov=48`). Next highest-value ring items: clear the minor `+X` service-module overlap on the far-side `GF-731` panel and top-right `iso.png` sister-station corner graze, add finer multi-scale Earth archipelago/cloud detail, and add a tether to the existing Reference-01 hand and rail view or upgrade distant sister-station detail. The assembly now has partial armor shards, five-per-ring slimmer spoke trusses, thinner/selectively staggered cage structure, irregularly jogged/branching red/copper service runs with ferrules, edge-hoop standoffs, equipment junctions and uneven parallel bundles, multi-size front armor tiles with real covered missing-plate cutouts/recessed ribs, sparse cross-row repair plates, selective broken front radial seams and small lifted cavity fragments, broad layered garden substrates, visible clustered front axial planter strips, ellipsoid plus secondary vegetation canopy clumps, visible axial warm/cool habitat window grids on terrace rows and high-rise infill, tower roof/facade relief, corrected practical placement, dense spine greebles, ring-intersection manifold/bypass clusters, squat individual spine pressure vessels with cradle/manifold hardware and broad low-frequency oxidized-brass validation treatment, ring-tank end valves/access hardware/hoop straps/X-braced cradles and auxiliary micro-bottle clusters, taper-mounted equipment packs, softened/staggered armor-panel seams, balanced planar validation aging, irregular high-rise/terrace radial/axial/tangential service relief, deep axial inhabited bays plus inward-stepping radial pod witnesses, segmented/selectively omitted hoop armor seams, irregular missing-armor cavity edges plus internal pipe/cable stubs, validation-only neutralized fill lighting/lower-metallic dark-structure response plus warmer controlled tank oxidation, sparse oversized overlapped front armor replacement plates with tonal separation, sparse embedded front hoop-seam cover straps, segmented/radially stepped terrace backing and lattice planes, sparse architectural positive/negative-face fin/sunshade bays, large staggered base armor filler rows covering selected continuous shell expanses, sparse probe-validated terminal end-wall inhabited bays, sparse projecting/recessed positive-and-negative terminal room/balcony volumes with asymmetric secondary utility attachments, sparse non-overlapping stepped terminal (`±Z`) and front-axial (`-Y`) inhabited clusters with planter trays/vegetation/catwalks, 9 sparse open-arc scaffold catwalk bridges/riser ladders, diagonal spine amber strip-light housings and weathered `⚠ GF-731` lateral spine flank panels, validation-only large-plate polar-UV riveted/streaked hull armor, inner-rim/rear bulkhead and spine weathering PBR sets with fixed glTFast `_TEXTURE_TRANSFORM`/`_OCCLUSION`/`normalTexture` and `IsEmissiveSource` classification, a `4096×2048` procedural starfield dome, 2 distant ghost-fleet sister-station silhouettes, and a smooth 160×80 broken-cumulus procedural Earth backdrop with dual-layer Rayleigh Fresnel limb scatter, but remains below Reference-01 final cinematic quality.
+4. EVA/cargo follow-up: optional hand-authored sagging tether variants, cargo interior/latch-open states, or drone-grab contact staging; dynamic cable/constraint behavior remains outside the static Sculta masters.
+5. Workbench follow-up: optional tool-wall/pegboard, viewport bulkhead, cloth rag or additional drone-open-shell staging around the existing bench kit; organic cloth/wire dynamics remain downstream.
+6. Articulation follow-up: encode production telescoping constraints for drone leg hydraulics and docking clamp barrel/rod/hose behavior; then prepare cryo lift-strut/latch constraints and data-core spring/connector motion.
+7. Data-core follow-up: improve shaft scattering, panel shadows, service-wall readability and modular repetition. See `production/scene04-review-005.md`. Consider true sloped keyway lead-ins and connector latch shell if the rear connector becomes a hero close-up; collision validation remains separate.
+8. Hull-breach follow-up: optional integration of the small/medium/large tear presets into specific hull/corridor wall layouts, or additional sector-specific tear shapes; interactive/video grazing-angle inspection only if doubler or honeycomb seams become hero shots.
+9. Wayfinding follow-up: optional continuous-stroke block-letter library or radius variants if hero placement requires them; current segmented text is validated as readable and correctly oriented.
+10. Cryo follow-up: single-pod export/layout if needed plus production canopy lift-strut/latch kinematics; static gauge/valve/connector/latch detail is already present.
+11. Docking/airlock follow-up: optional damage states for other modules or additional selective damage/collision treatment; plain/no-window and damaged/light-out corridor variants are already closed.
+12. GF-731 hull follow-up: either wrap/extend the flat service-wall language into a curved fuselage shell or build neighboring hull modules so the wall does not remain a shot-specific slice.
+13. Perform collision/traversability validation separately; Unity validation 007 was visual/import/hierarchy validation, not gameplay collision validation.
+14. Optional interactive/video grazing-angle pass for adapter interfaces, damaged corridors, hull tear presets, the collar damage sector or the ring segment if any become hero camera routes.
 
 ## Validation habit
 
@@ -292,7 +337,7 @@ After changing any Sculta source, run:
 tools/validate_sculta_assets.sh
 ```
 
-Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-031.md`; the Unity close-up, interface, articulation, grazing-angle, adapter-closure, static-variant, hero-static-asset and reference-composition interpretations are in `production/unity-validation-001.md` through `production/unity-validation-012.md`.
+Do not deliver assets that fail strict mode or show `WT` other than `ok` / `NM` above zero. Generated lint warnings about part intersections are currently documented in `production/asset-review-001.md` through `production/asset-review-031.md` and the Scene 04 warnings in `production/scene04-review-001.md` through `production/scene04-review-005.md`; the Unity close-up, interface, articulation, grazing-angle, adapter-closure, static-variant, hero-static-asset and reference-composition interpretations are in `production/unity-validation-001.md` through `production/unity-validation-012.md`.
 
 ## Important interaction rule
 
@@ -317,3 +362,5 @@ shared masters or tunnel-only inspections.
 Reference-02 cinematic V5 repositions the optional outer context and moves
 the seated camera/cockpit pair closer to improve aperture dominance and
 station silhouette continuity. Fixed inspection camera and masters retained.
+
+Combined main integration and fresh native validation: `production/integration-review-2026-12-26.md`.

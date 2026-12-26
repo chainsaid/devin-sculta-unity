@@ -9739,3 +9739,115 @@ assembly_short_antenna_masts = inst(_short_antenna_proto,
   at=[(0,-43.2,0),(0,-43.2,0),(0,0,0),(0,0,0),(0,43.2,0),(0,43.2,0)],
   rot=[(0,75,0),(0,255,0),(0,15,0),(0,195,0),(0,135,0),(0,315,0)],
   name="assembly_short_antenna_mast",group="ghost_ring_assembly/exterior_facilities/antennae")
+
+# Review-056: Spine amber strip-light housings, bay-core strips and thick-spine hazard ID band.
+_spine_strip_frame_bay_proto = box(0.32,8.80,0.44,at=(5.22,0,0))
+  | mat("assembly_spine_strip_frame_dark",color=dark_steel,metallic=0.78,roughness=0.38)
+_spine_strip_lens_bay_proto = union([
+  box(0.10,1.75,0.24,at=(5.36,-3.15,0)),
+  box(0.10,1.75,0.24,at=(5.36,-1.05,0)),
+  box(0.10,1.75,0.24,at=(5.36,1.05,0)),
+  box(0.10,1.75,0.24,at=(5.36,3.15,0))
+])
+  | mat("assembly_spine_strip_light_warm",color=(1.0,0.62,0.20),metallic=0.08,roughness=0.25,emissive=(1.0,0.42,0.06),emissive_strength=1.8)
+_spine_strip_light_bay_proto = union([_spine_strip_frame_bay_proto,_spine_strip_lens_bay_proto])
+_spine_strip_bay_ats = [
+  (0,-64.8,0),(0,-64.8,0),(0,-64.8,0),(0,-64.8,0),
+  (0,-21.6,0),(0,-21.6,0),(0,-21.6,0),(0,-21.6,0),
+  (0,21.6,0),(0,21.6,0),(0,21.6,0),(0,21.6,0),
+  (0,64.8,0),(0,64.8,0),(0,64.8,0),(0,64.8,0)
+]
+_spine_strip_bay_rots = [
+  (0,35,0),(0,145,0),(0,215,0),(0,325,0),
+  (0,35,0),(0,145,0),(0,215,0),(0,325,0),
+  (0,35,0),(0,145,0),(0,215,0),(0,325,0),
+  (0,35,0),(0,145,0),(0,215,0),(0,325,0)
+]
+assembly_spine_strip_lights_bay = inst(_spine_strip_light_bay_proto,
+  at=_spine_strip_bay_ats,
+  rot=_spine_strip_bay_rots,
+  name="assembly_spine_strip_light_bay",group="ghost_ring_assembly/spine/lighting")
+
+_spine_core_strip_frame_proto = box(0.28,5.40,0.36,at=(4.24,0,0))
+  | mat("assembly_spine_strip_frame_dark",color=dark_steel,metallic=0.78,roughness=0.38)
+_spine_core_strip_lens_proto = union([
+  box(0.10,1.35,0.20,at=(4.36,-1.80,0)),
+  box(0.10,1.35,0.20,at=(4.36,0.00,0)),
+  box(0.10,1.35,0.20,at=(4.36,1.80,0))
+])
+  | mat("assembly_spine_strip_light_warm",color=(1.0,0.62,0.20),metallic=0.08,roughness=0.25,emissive=(1.0,0.42,0.06),emissive_strength=1.8)
+_spine_core_strip_light_proto = union([_spine_core_strip_frame_proto,_spine_core_strip_lens_proto])
+_spine_core_strip_ats = [
+  (0,-32.6,0),(0,-32.6,0),(0,-32.6,0),(0,-32.6,0),
+  (0,-10.6,0),(0,-10.6,0),(0,-10.6,0),(0,-10.6,0),
+  (0,10.6,0),(0,10.6,0),(0,10.6,0),(0,10.6,0),
+  (0,32.6,0),(0,32.6,0),(0,32.6,0),(0,32.6,0),
+  (0,53.8,0),(0,53.8,0),(0,53.8,0),(0,53.8,0),
+  (0,75.8,0),(0,75.8,0),(0,75.8,0),(0,75.8,0)
+]
+_spine_core_strip_rots = [
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0),
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0),
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0),
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0),
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0),
+  (0,45,0),(0,135,0),(0,225,0),(0,315,0)
+]
+assembly_spine_core_strip_lights = inst(_spine_core_strip_light_proto,
+  at=_spine_core_strip_ats,
+  rot=_spine_core_strip_rots,
+  name="assembly_spine_core_strip_light",group="ghost_ring_assembly/spine/lighting")
+
+_spine_id_band_proto = rim_panel(5.29,-16.5,16.5,-4.65,4.65,0.09)
+  | unwrap()
+  | mat("assembly_spine_id_band_ochre",color=(0.78,0.56,0.16),metallic=0.22,roughness=0.58)
+  | mat("assembly_spine_id_band_edge",color=(0.24,0.22,0.18),metallic=0.56,roughness=0.46,faces=rim)
+assembly_spine_id_bands = inst(_spine_id_band_proto,
+  at=[(0,64.8,0),(0,64.8,0)],
+  rot=[(0,0,0),(0,180,0)],
+  name="assembly_spine_id_band",group="ghost_ring_assembly/spine/hull_casing/markings")
+
+# Review-057: Sparse open-arc inter-terrace scaffold catwalk bridges + riser ladders.
+_open_scaffold_steel_proto = union([
+  box(5.55,0.10,0.72,at=(53.10,-2.35,0)),
+  box(5.55,0.24,0.08,at=(53.10,-2.42,-0.34)),
+  box(5.55,0.24,0.08,at=(53.10,-2.42,0.34)),
+  box(0.07,0.94,0.07,at=(50.85,-1.98,-0.34)),
+  box(0.07,0.94,0.07,at=(50.85,-1.98,0.34)),
+  box(0.07,0.94,0.07,at=(53.10,-1.98,-0.34)),
+  box(0.07,0.94,0.07,at=(53.10,-1.98,0.34)),
+  box(0.07,0.94,0.07,at=(55.35,-1.98,-0.34)),
+  box(0.07,0.94,0.07,at=(55.35,-1.98,0.34)),
+  box(0.06,3.30,0.06,at=(52.63,-0.75,0.42)),
+  box(0.06,3.30,0.06,at=(53.07,-0.75,0.42)),
+  box(0.56,0.09,0.16,at=(52.85,-2.35,0.38)),
+  box(0.56,0.09,0.16,at=(52.85,-1.55,0.38)),
+  box(0.46,0.05,0.05,at=(52.85,-2.10,0.42)),
+  box(0.46,0.05,0.05,at=(52.85,-1.65,0.42)),
+  box(0.46,0.05,0.05,at=(52.85,-1.20,0.42)),
+  box(0.46,0.05,0.05,at=(52.85,-0.75,0.42)),
+  box(0.46,0.05,0.05,at=(52.85,-0.30,0.42)),
+  box(0.46,0.05,0.05,at=(52.85,0.15,0.42)),
+  box(0.46,0.05,0.05,at=(52.85,0.60,0.42))
+])
+  | mat("assembly_open_scaffold_steel",color=worn_steel,metallic=0.78,roughness=0.42)
+_open_scaffold_rails_proto = union([
+  box(5.55,0.07,0.06,at=(53.10,-1.55,-0.34)),
+  box(5.55,0.07,0.06,at=(53.10,-1.55,0.34))
+])
+  | mat("assembly_open_scaffold_rail_ochre",color=tank_ochre,metallic=0.35,roughness=0.52)
+_open_terrace_scaffold_bridge_proto = union([_open_scaffold_steel_proto,_open_scaffold_rails_proto])
+_open_scaffold_ats = [
+  (0,ring_y0,0),(0,ring_y0,0),(0,ring_y0,0),
+  (0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),(0,ring_y0+ring_spacing,0),
+  (0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0),(0,ring_y0+2*ring_spacing,0)
+]
+_open_scaffold_rots = [
+  (0,-34,0),(0,-86,0),(0,-244,0),
+  (0,-76,0),(0,-144,0),(0,-204,0),
+  (0,-156,0),(0,-224,0),(0,-276,0)
+]
+assembly_open_terrace_scaffold_bridges = inst(_open_terrace_scaffold_bridge_proto,
+  at=_open_scaffold_ats,
+  rot=_open_scaffold_rots,
+  name="assembly_open_terrace_scaffold_bridge",group="ghost_ring_assembly/rings/open_habitat/scaffolds")

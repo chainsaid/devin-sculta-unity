@@ -1,0 +1,244 @@
+# Deep Orbit — Scene 06 Cryogenic Archive hall structural bay
+# Meters, Z-up. Corridor axis is Y (tiles cleanly at 2.44 m pitch: Y = -1.22..+1.22).
+# Interior width: 5.60 m (X = -2.80..+2.80); vault height: 4.20 m.
+# Includes wet dark center walkway slab, recessed offset floor drain grates,
+# bilateral recessed open-grating cable trenches with yellow/black hazard curb edges,
+# raised pod mounting deck pads, ribbed side walls, chamfered structural arch ribs,
+# enclosed dark ceiling vault, overhead ribbed pipe/conduit bundles with clamps,
+# and recessed louvered cool-white/cyan ceiling light fixtures.
+
+units("m")
+
+bay_l = 2.44
+half_l = bay_l / 2
+half_w = 2.80
+ceil_z = 4.20
+
+# Preview/identification materials only.
+floor_dark = (0.095, 0.105, 0.115)
+grate_steel = (0.16, 0.175, 0.185)
+wall_dark = (0.115, 0.125, 0.130)
+rib_steel = (0.175, 0.190, 0.198)
+pipe_steel = (0.20, 0.215, 0.220)
+pipe_dark = (0.075, 0.085, 0.090)
+pipe_copper = (0.48, 0.24, 0.11)
+curb_yellow = (0.68, 0.44, 0.07)
+curb_black = (0.04, 0.045, 0.048)
+lamp_cool = (0.58, 0.84, 0.96)
+pad_dark = (0.13, 0.14, 0.148)
+
+# -----------------------------------------------------------------------------
+# 1. FLOOR: WALKWAY SLAB, DRAIN GRATES, CABLE TRENCHES, HAZARD CURBS, POD PADS
+# -----------------------------------------------------------------------------
+# Center walkway (X = -0.94..+0.94, top datum Z = 0.00).
+# Two longitudinal slab panels with subtle center expansion joint recess.
+walkway_slab = box(1.88, bay_l, 0.10, at=(0, 0, -0.05))
+  | mat("archive_floor_walkway", color=floor_dark, metallic=0.28, roughness=0.26)
+  | group("bay/floor")
+
+# Subtle transverse recessed seam strips (raise 1 mm dark joints or side lip).
+_seam_strip = box(1.88, 0.018, 0.008)
+  | mat("archive_floor_seam_dark", color=curb_black, metallic=0.18, roughness=0.62)
+walkway_seams = inst(_seam_strip,
+  at=[(0, -1.21, -0.002), (0, 0.0, -0.002), (0, 1.21, -0.002)],
+  name="walkway_seam", group="bay/floor")
+
+# Recessed square maintenance drain grate plates in walkway (matching foreground detail).
+_drain_frame = box(0.28, 0.28, 0.016)
+  | mat("archive_grate_frame", color=grate_steel, metallic=0.78, roughness=0.38)
+_drain_bars = union([box(0.22, 0.018, 0.012, at=(0, -0.075 + i*0.0375, 0.004)) for i in range(5)])
+  | mat("archive_grate_bar", color=(0.12, 0.13, 0.14), metallic=0.80, roughness=0.40)
+drain_frames = inst(_drain_frame,
+  at=[(0.56, -0.62, -0.005), (-0.58, 0.58, -0.005)],
+  name="drain_frame", group="bay/floor")
+drain_bars = inst(_drain_bars,
+  at=[(0.56, -0.62, -0.004), (-0.58, 0.58, -0.004)],
+  name="drain_bars", group="bay/floor")
+
+# Bilateral yellow/black hazard curb strips flanking the walkway (X = +/-0.98).
+_curb_base = box(0.11, bay_l, 0.018)
+  | mat("archive_curb_black", color=curb_black, metallic=0.22, roughness=0.58)
+curb_bases = inst(_curb_base,
+  at=[(-0.995, 0, -0.004), (0.995, 0, -0.004)],
+  name="hazard_curb_base", group="bay/floor")
+
+_chevron_bar = box(0.095, 0.115, 0.008)
+  | rot(0, 0, 28)
+  | mat("archive_curb_yellow", color=curb_yellow, metallic=0.10, roughness=0.52)
+curb_stripes_l = inst(_chevron_bar,
+  at=[(-0.995, -1.04 + i*0.26, 0.003) for i in range(9)],
+  name="hazard_stripe_l", group="bay/floor")
+curb_stripes_r = inst(_chevron_bar,
+  at=[(0.995, -1.04 + i*0.26, 0.003) for i in range(9)],
+  name="hazard_stripe_r", group="bay/floor")
+
+# Bilateral recessed cable trenches (X = +/-1.05..+/-1.45) with under-pan & pipes.
+_trench_pan = box(0.42, bay_l, 0.06)
+  | mat("archive_trench_pan", color=(0.055, 0.062, 0.068), metallic=0.60, roughness=0.48)
+trench_pans = inst(_trench_pan,
+  at=[(-1.26, 0, -0.11), (1.26, 0, -0.11)],
+  name="cable_trench_pan", group="bay/floor")
+
+_trench_pipe = cyl(0.026, bay_l, segs=12, axis=y)
+  | mat("archive_pipe_dark", color=pipe_dark, metallic=0.40, roughness=0.60)
+trench_pipes = inst(_trench_pipe,
+  at=[(-1.18, 0, -0.052), (-1.30, 0, -0.052), (1.18, 0, -0.052), (1.30, 0, -0.052)],
+  name="trench_cable_pipe", group="bay/floor")
+
+# Open grating bars spanning across each cable trench (top surface Z = 0.00).
+_trench_grate = union(
+    [box(0.40, 0.022, 0.022, at=(0, -1.14 + i*0.12, -0.011)) for i in range(20)]
+    + [box(0.024, bay_l, 0.026, at=(-0.18, 0, -0.013)),
+       box(0.024, bay_l, 0.026, at=( 0.00, 0, -0.013)),
+       box(0.024, bay_l, 0.026, at=( 0.18, 0, -0.013))]
+  )
+  | mat("archive_grate_bar", color=grate_steel, metallic=0.80, roughness=0.38)
+trench_grates = inst(_trench_grate,
+  at=[(-1.26, 0, 0.0), (1.26, 0, 0.0)],
+  name="trench_grate", group="bay/floor")
+
+# Raised pod mounting deck pads (X = +/-1.47..+/-2.80, top datum Z = 0.035).
+_pod_deck = box(1.36, bay_l, 0.115)
+  | mat("archive_pod_deck", color=pad_dark, metallic=0.48, roughness=0.46)
+pod_decks = inst(_pod_deck,
+  at=[(-2.14, 0, -0.022), (2.14, 0, -0.022)],
+  name="pod_mounting_deck", group="bay/floor")
+
+# Longitudinal anchor rail tracks on pod deck.
+_anchor_rail = box(0.06, bay_l, 0.024)
+  | mat("archive_rib_steel", color=rib_steel, metallic=0.78, roughness=0.36)
+pod_deck_rails = inst(_anchor_rail,
+  at=[(-1.62, 0, 0.042), (-2.38, 0, 0.042), (1.62, 0, 0.042), (2.38, 0, 0.042)],
+  name="pod_deck_rail", group="bay/floor")
+
+# -----------------------------------------------------------------------------
+# 2. SIDE WALLS, ENCLOSED CEILING VAULT & STRUCTURAL ARCH RIBS
+# -----------------------------------------------------------------------------
+_side_wall = box(0.18, bay_l, ceil_z)
+  | mat("archive_wall_dark", color=wall_dark, metallic=0.42, roughness=0.58)
+side_walls = inst(_side_wall,
+  at=[(-2.89, 0, ceil_z/2), (2.89, 0, ceil_z/2)],
+  name="archive_side_wall", group="bay/structure")
+
+# Dark corrugated ceiling slab completely encloses the hall top.
+ceiling_slab = box(5.96, bay_l, 0.20, at=(0, 0, ceil_z + 0.05))
+  | mat("archive_ceiling_dark", color=(0.065, 0.072, 0.078), metallic=0.52, roughness=0.56)
+  | group("bay/structure")
+
+# Structural arch rib profile in X/Z plane extruded along Y.
+arch_outer = [
+  (-2.82, 0.00), (-2.82, 3.30), (-2.15, 4.12), (2.15, 4.12), (2.82, 3.30), (2.82, 0.00)
+]
+arch_inner = [
+  (-2.54, 0.00), (-2.54, 2.55), (-2.00, 3.68), (2.00, 3.68), (2.54, 2.55), (2.54, 0.00)
+]
+# Closed CCW polygon for the arch rib frame.
+arch_poly = [
+  (-2.82, 0.00), (-2.54, 0.00), (-2.54, 2.55), (-2.00, 3.68),
+  (2.00, 3.68), (2.54, 2.55), (2.54, 0.00), (2.82, 0.00),
+  (2.82, 3.35), (2.16, 4.14), (-2.16, 4.14), (-2.82, 3.35)
+]
+_arch_rib_proto = extrude2d(arch_poly, -0.11, 0.11)
+  | rot(90, 0, 0)
+  | bevel(all, 0.012, segs=1)
+  | mat("archive_rib_steel", color=rib_steel, metallic=0.72, roughness=0.40)
+arch_ribs = inst(_arch_rib_proto,
+  at=[(0, -1.11, 0), (0, 0.0, 0), (0, 1.11, 0)],
+  name="structural_arch_rib", group="bay/structure")
+
+# Longitudinal haunch girder beams joining the arch ribs.
+_haunch_beam = box(0.18, bay_l, 0.22)
+  | bevel(all, 0.010, segs=1)
+  | mat("archive_rib_steel", color=rib_steel, metallic=0.74, roughness=0.38)
+haunch_beams = inst(_haunch_beam,
+  at=[(-2.12, 0, 3.45), (2.12, 0, 3.45), (-2.56, 0, 2.38), (2.56, 0, 2.38)],
+  name="haunch_beam", group="bay/structure")
+
+# -----------------------------------------------------------------------------
+# 3. OVERHEAD RIBBED PIPE/CONDUIT BUNDLES, CLAMPS & VERTICAL FEEDER DROPS
+# -----------------------------------------------------------------------------
+# Heavy overhead steel pipes flanking left & right upper haunches.
+_big_pipe = cyl(0.088, bay_l, segs=18, axis=y)
+  | mat("archive_pipe_steel", color=pipe_steel, metallic=0.78, roughness=0.34)
+overhead_big_pipes = inst(_big_pipe,
+  at=[(-1.82, 0, 3.16), (-1.56, 0, 3.36), (1.82, 0, 3.16), (1.56, 0, 3.36)],
+  name="overhead_big_pipe", group="bay/overhead_pipes")
+
+_med_pipe = cyl(0.052, bay_l, segs=16, axis=y)
+  | mat("archive_pipe_dark", color=pipe_dark, metallic=0.48, roughness=0.52)
+overhead_med_pipes = inst(_med_pipe,
+  at=[(-1.92, 0, 2.94), (-1.34, 0, 3.52), (-0.78, 0, 3.76),
+      ( 1.92, 0, 2.94), ( 1.34, 0, 3.52), ( 0.78, 0, 3.76)],
+  name="overhead_med_pipe", group="bay/overhead_pipes")
+
+_thin_copper_pipe = cyl(0.028, bay_l, segs=12, axis=y)
+  | mat("archive_pipe_copper", color=pipe_copper, metallic=0.78, roughness=0.38)
+overhead_copper_pipes = inst(_thin_copper_pipe,
+  at=[(-1.66, 0, 2.98), (1.66, 0, 2.98), (-0.52, 0, 3.78), (0.52, 0, 3.78)],
+  name="overhead_copper_pipe", group="bay/overhead_pipes")
+
+# Pipe collar flange rings creating ribbed industrial rhythm down the ceiling.
+_flange_proto = cyl(0.112, 0.048, segs=18, axis=y)
+  | mat("archive_rib_steel", color=rib_steel, metallic=0.80, roughness=0.34)
+pipe_flanges = inst(_flange_proto,
+  at=[(-1.82, -0.62, 3.16), (-1.82, 0.62, 3.16),
+      ( 1.82, -0.62, 3.16), ( 1.82, 0.62, 3.16),
+      (-1.56, 0.0, 3.36), (1.56, 0.0, 3.36)],
+  name="overhead_pipe_flange", group="bay/overhead_pipes")
+
+# Crossbar pipe hanger brackets suspended from ceiling ribs.
+_hanger_bar = box(1.22, 0.065, 0.055)
+  | mat("archive_rib_steel", color=rib_steel, metallic=0.78, roughness=0.38)
+pipe_hangers = inst(_hanger_bar,
+  at=[(-1.64, -0.62, 3.44), (-1.64, 0.62, 3.44),
+      ( 1.64, -0.62, 3.44), ( 1.64, 0.62, 3.44)],
+  rot=[(0, -18, 0), (0, -18, 0), (0, 18, 0), (0, 18, 0)],
+  name="pipe_hanger_bar", group="bay/overhead_pipes")
+
+# Vertical feeder pipes running down side walls behind pods.
+_wall_feeder = cyl(0.042, 2.40, segs=14, axis=z)
+  | mat("archive_pipe_steel", color=pipe_steel, metallic=0.74, roughness=0.38)
+wall_feeders = inst(_wall_feeder,
+  at=[(-2.52, -0.58, 1.32), (-2.52, 0.58, 1.32),
+      ( 2.52, -0.58, 1.32), ( 2.52, 0.58, 1.32)],
+  name="wall_feeder_pipe", group="bay/overhead_pipes")
+
+# Overhead diagonal cross-brace feeder pipes & collars to enrich dark vault silhouette.
+_cross_branch = cyl(0.036, 1.56, segs=12, axis=x)
+  | mat("archive_pipe_dark", color=pipe_dark, metallic=0.58, roughness=0.46)
+overhead_cross_pipes = inst(_cross_branch,
+  at=[(-1.05, -0.45, 3.68), (1.05, 0.45, 3.68)],
+  rot=[(0, 12, 24), (0, -12, -24)],
+  name="overhead_cross_branch", group="bay/overhead_pipes")
+
+_med_clamp = pipe(0.064, 0.048, 0.042, segs=16)
+  | rot(90, 0, 0)
+  | mat("archive_rib_steel", color=rib_steel, metallic=0.80, roughness=0.36)
+overhead_med_clamps = inst(_med_clamp,
+  at=[(-1.34, -0.55, 3.52), (-1.34, 0.55, 3.52),
+      ( 1.34, -0.55, 3.52), ( 1.34, 0.55, 3.52)],
+  name="overhead_med_clamp", group="bay/overhead_pipes")
+
+# -----------------------------------------------------------------------------
+# 4. RECESSED LOUVERED COOL CEILING LIGHT FIXTURES
+# -----------------------------------------------------------------------------
+_lamp_box = box(0.32, 0.72, 0.075)
+  | bevel(all, 0.008, segs=1)
+  | mat("archive_lamp_housing", color=pipe_dark, metallic=0.72, roughness=0.38)
+ceiling_lamp_housings = inst(_lamp_box,
+  at=[(-0.98, 0.0, 3.66), (0.98, 0.0, 3.66)],
+  name="ceiling_lamp_housing", group="bay/lighting")
+
+_lamp_lens = box(0.22, 0.58, 0.020)
+  | mat("archive_ceiling_lamp_emissive", color=lamp_cool, metallic=0.0, roughness=0.20,
+        emissive=(0.45, 0.78, 0.96), emissive_strength=1.85)
+ceiling_lamp_lenses = inst(_lamp_lens,
+  at=[(-0.98, 0.0, 3.618), (0.98, 0.0, 3.618)],
+  name="ceiling_lamp_lens", group="bay/lighting")
+
+_lamp_louver = box(0.25, 0.020, 0.018)
+  | mat("archive_lamp_housing", color=pipe_dark, metallic=0.78, roughness=0.36)
+ceiling_lamp_louvers = inst(_lamp_louver,
+  at=[(-0.98, -0.18, 3.612), (-0.98, 0.0, 3.612), (-0.98, 0.18, 3.612),
+      ( 0.98, -0.18, 3.612), ( 0.98, 0.0, 3.612), ( 0.98, 0.18, 3.612)],
+  name="ceiling_lamp_louver", group="bay/lighting")

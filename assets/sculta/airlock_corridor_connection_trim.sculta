@@ -19,7 +19,7 @@ def rrect(w,h,r,zc) = [( w/2-r + r*cos((0+22.5*i)*pi/180), zc + h/2-r + r*sin((0
 
 # Main bolted splice collar: same outer envelope and clear opening as the production module,
 # but thicker axially so it can visibly straddle a joint instead of looking like another module end.
-connection_trim_frame = extrude2d(rrect(1.68,2.46,0.22,center_z),-0.060,0.060,holes=[rrect(1.24,2.10,0.14,center_z)])
+connection_trim_frame = extrude2d(rrect(1.68,2.46,0.22,center_z),-0.060,0.060,holes=[rrect(1.24,2.10,0.20,center_z)])
   | rot(90,0,0)
   | mat("connection_trim_frame_steel", color=dark_steel, metallic=0.82, roughness=0.30)
   | group("corridor_trim/frame")
@@ -31,7 +31,7 @@ connection_outer_bead = extrude2d(rrect(1.73,2.51,0.24,center_z),-0.026,0.026,ho
   | move(0,-0.002,0)
   | mat("connection_trim_bead_worn", color=(0.38,0.40,0.38), metallic=0.72, roughness=0.36)
   | group("corridor_trim/frame")
-connection_inner_gasket = extrude2d(rrect(1.35,2.21,0.16,center_z),-0.070,0.070,holes=[rrect(1.24,2.10,0.14,center_z)])
+connection_inner_gasket = extrude2d(rrect(1.35,2.21,0.21,center_z),-0.070,0.070,holes=[rrect(1.24,2.10,0.20,center_z)])
   | rot(90,0,0)
   | mat("connection_trim_gasket_rubber", color=rubber_black, metallic=0.0, roughness=0.82)
   | group("corridor_trim/frame/seals")

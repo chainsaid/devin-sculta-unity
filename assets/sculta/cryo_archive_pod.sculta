@@ -1,0 +1,500 @@
+# Deep Orbit — Scene 06 Cryogenic Archive semi-reclined pod master
+# Meters, Z-up. Front (occupant side) faces -Y; floor datum is Z=0.
+# Single modular pod (~0.98 m wide x 1.54 m deep x 2.18 m tall closed).
+# Symmetrical flank hardware on BOTH +/-X allows left-wall (+90 deg Unity Y)
+# and right-wall (-90 deg Unity Y) rows to display ochre ID plates, recessed
+# diagnostic screens, and lower coolant hose flange ports toward the camera.
+# All canopy parts are instanced in hinge-local coordinates at (0, hinge_y, hinge_z)
+# with rot=(0,0,0) closed so Unity can articulate them synchronously open (~-72 deg
+# in Sculta X / equivalent Unity local X hinge rotation).
+#
+# Unity-native substitutions deferred downstream:
+# - diamond-quilted cushion fabric relief, condensation, frost crust & hanging icicles
+# - weathered CA-734 / CA-735 / ... stencil decals on blank ochre flank plates
+# - telemetry screen graphics on recessed diagnostic displays
+# - dangling flexible sensor cables (with cryo_umbilical_plugs.glb) & corrugated floor hoses
+
+units("m")
+
+# Primary parametric dimensions.
+pod_w = 0.94
+recline_deg = 56.0
+rad = recline_deg * pi / 180.0
+# Unit axis along reclined cradle from foot (+0, -cos, sin) -> actually toward +Y and +Z:
+uy = cos(rad)
+uz = sin(rad)
+# Outward front normal of reclined cradle (faces -Y and +Z):
+ny = -sin(rad)
+nz = cos(rad)
+
+# Cradle anchor near the foot center.
+cradle_y0 = -0.56
+cradle_z0 = 0.30
+cradle_len = 1.68
+
+# Hinge sits at the upper front rim of the cradle.
+hinge_y = cradle_y0 + 1.56 * uy + 0.14 * ny
+hinge_z = cradle_z0 + 1.56 * uz + 0.14 * nz
+
+# Preview/identification materials (final PBR/weathering/decals live in Unity).
+ivory = (0.64, 0.63, 0.56)
+ivory_dark = (0.46, 0.47, 0.43)
+dark_steel = (0.11, 0.13, 0.135)
+worn_steel = (0.28, 0.30, 0.30)
+bright_steel = (0.50, 0.53, 0.52)
+rubber_black = (0.025, 0.030, 0.032)
+oxidized_yellow = (0.76, 0.49, 0.08)
+cold_glass = (0.34, 0.56, 0.68)
+frost_glass = (0.70, 0.84, 0.88)
+cyan_led = (0.08, 0.72, 0.98)
+mint_led = (0.16, 0.90, 0.68)
+amber_led = (1.0, 0.52, 0.08)
+copper = (0.62, 0.28, 0.10)
+cushion_ivory = (0.60, 0.64, 0.66)
+
+# Helper: chamfered octagon in XY plane.
+def oct_loop(w, h, c, cy=0.0) = [
+  (-w/2+c, -h/2+cy), (w/2-c, -h/2+cy),
+  (w/2, -h/2+c+cy), (w/2, h/2-c+cy),
+  (w/2-c, h/2+cy), (-w/2+c, h/2+cy),
+  (-w/2, h/2-c+cy), (-w/2, -h/2+c+cy)
+]
+
+# Helper: rounded-top arch profile in X/Z plane for the sculpted canopy & cradle.
+def pod_side_profile() = [
+  (-0.68, 0.00), (0.68, 0.00),
+  (0.76, 0.10), (0.76, 0.30),
+  (0.66, 0.36), (0.58, 0.98),
+  (0.56, 1.72), (0.48, 2.02),
+  (0.28, 2.16), (-0.02, 2.14),
+  (-0.18, 1.98), (-0.64, 0.68),
+  (-0.74, 0.36), (-0.76, 0.12)
+]
+
+# Helper: tilted coordinates on the cradle local frame (s along spine, d outward normal).
+def cy(s, d) = cradle_y0 + s * uy + d * ny
+def cz(s, d) = cradle_z0 + s * uz + d * nz
+
+# Tilt angle for objects whose local +Y points along cradle spine and +Z points outward normal.
+# rot(+recline_deg, 0, 0) sends +Y=(0,1,0) to (0, cos(56), sin(56)) = (0, uy, uz)
+# and sends +Z=(0,0,1) to (0, -sin(56), cos(56)) = (0, ny, nz).
+tilt_rx = recline_deg
+
+# -----------------------------------------------------------------------------
+# 1. HEAVY BASE PLINTH, TOE BUMPER, FOOT STATUS LEDs & MOUNTING FLANGE
+# -----------------------------------------------------------------------------
+base_plinth = extrude2d(oct_loop(0.96, 1.44, 0.11, 0.00), 0.00, 0.11)
+  | bevel(top_rim, 0.015, segs=1)
+  | mat("archive_pod_base_steel", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("cryo_archive_pod/base")
+
+base_skirt = extrude2d(oct_loop(0.90, 1.38, 0.12, -0.02), 0.10, 0.34)
+  | bevel(vertical, 0.022, segs=2)
+  | mat("archive_pod_ivory_shell", color=ivory, metallic=0.18, roughness=0.54)
+  | group("cryo_archive_pod/base")
+
+# Front curved toe bumper facing -Y.
+toe_bumper = extrude2d(oct_loop(0.84, 0.24, 0.08, 0.0), 0.04, 0.27)
+  | move(0, -0.64, 0)
+  | bevel(top_rim, 0.018, segs=2)
+  | mat("archive_pod_bumper_ivory", color=ivory_dark, metallic=0.22, roughness=0.56)
+  | group("cryo_archive_pod/base")
+
+# Recessed dark indicator plate + 3 cyan-green foot status LEDs + side amber pips.
+foot_strip_bezel = box(0.32, 0.030, 0.064, at=(0, -0.752, 0.165))
+  | bevel(all, 0.006, segs=1)
+  | mat("archive_pod_panel_dark", color=(0.035, 0.042, 0.045), metallic=0.55, roughness=0.36)
+  | group("cryo_archive_pod/base")
+
+_foot_led_proto = box(0.026, 0.014, 0.011)
+  | mat("archive_pod_foot_led_mint", color=mint_led, metallic=0.0, roughness=0.18,
+        emissive=(0.18, 0.88, 0.72), emissive_strength=1.9)
+foot_status_leds = inst(_foot_led_proto,
+  at=[(-0.056, -0.768, 0.165), (0.0, -0.768, 0.165), (0.056, -0.768, 0.165)],
+  name="foot_status_led", group="cryo_archive_pod/base/lights")
+
+_amber_pip_proto = cyl(0.011, 0.022, segs=12, axis=y)
+  | mat("archive_pod_foot_amber_led", color=amber_led, metallic=0.0, roughness=0.20,
+        emissive=(1.0, 0.45, 0.06), emissive_strength=2.4)
+foot_amber_pips = inst(_amber_pip_proto,
+  at=[(-0.24, -0.750, 0.125), (0.24, -0.750, 0.125)],
+  name="foot_amber_pip", group="cryo_archive_pod/base")
+
+# Front vent slats below the LED bar.
+_vent_proto = box(0.24, 0.016, 0.010)
+  | mat("archive_pod_panel_dark", color=(0.035, 0.042, 0.045), metallic=0.55, roughness=0.36)
+foot_vents = inst(_vent_proto,
+  at=[(0, -0.758, 0.105), (0, -0.758, 0.082), (0, -0.758, 0.060)],
+  name="foot_vent_slat", group="cryo_archive_pod/base")
+
+# Rubber anchor pads on plinth corners.
+_pad_proto = box(0.11, 0.14, 0.045)
+  | bevel(all, 0.006, segs=1)
+  | mat("archive_pod_rubber", color=rubber_black, metallic=0.02, roughness=0.84)
+anchor_pads = inst(_pad_proto,
+  at=[(-0.42, -0.58, 0.022), (0.42, -0.58, 0.022), (-0.42, 0.58, 0.022), (0.42, 0.58, 0.022)],
+  name="pod_anchor_pad", group="cryo_archive_pod/base")
+
+# -----------------------------------------------------------------------------
+# 2. SCULPTED RECLINED CRADLE SHELL WITH REAL DEEP OCCUPANT CAVITY
+# -----------------------------------------------------------------------------
+# Built in cradle-local frame (centered around s in [0, cradle_len], depth d in [-0.26, +0.16])
+# then rotated by tilt_rx and placed at (0, cradle_y0, cradle_z0).
+_cradle_outer = extrude2d(oct_loop(0.92, cradle_len, 0.16, cradle_len/2), -0.26, 0.15)
+  | bevel(all, 0.028, segs=2)
+_cradle_cavity_cutter = extrude2d(oct_loop(0.68, 1.44, 0.13, cradle_len/2 + 0.02), -0.10, 0.24)
+  | bevel(bottom_rim, 0.022, segs=2)
+cradle_shell = _cradle_outer
+  | cut(_cradle_cavity_cutter)
+  | rot(tilt_rx, 0, 0)
+  | move(0, cradle_y0, cradle_z0)
+  | mat("archive_pod_ivory_shell", color=ivory, metallic=0.18, roughness=0.52)
+  | group("cryo_archive_pod/shell")
+
+# Raised outer armored lip flange encircling the occupant tray opening.
+_rim_frame = extrude2d(
+    oct_loop(0.88, 1.62, 0.15, cradle_len/2),
+    0.11, 0.185,
+    holes=[oct_loop(0.68, 1.42, 0.125, cradle_len/2)]
+  )
+  | bevel(top_rim, 0.012, segs=1)
+cradle_rim_flange = _rim_frame
+  | rot(tilt_rx, 0, 0)
+  | move(0, cradle_y0, cradle_z0)
+  | mat("archive_pod_rim_steel", color=worn_steel, metallic=0.68, roughness=0.38)
+  | group("cryo_archive_pod/shell")
+
+# Continuous dark rubber compression gasket seated on the tilted cradle rim.
+gasket_pts_2d = [
+  (-0.265, 0.105), (0.265, 0.105),
+  (0.372, 0.212), (0.372, 1.468),
+  (0.265, 1.575), (-0.265, 1.575),
+  (-0.372, 1.468), (-0.372, 0.212),
+  (-0.265, 0.105)
+]
+tray_gasket = tube([(x, y, 0.190) for (x, y) in gasket_pts_2d], r=0.019)
+  | rot(tilt_rx, 0, 0)
+  | move(0, cradle_y0, cradle_z0)
+  | mat("archive_pod_rubber", color=rubber_black, metallic=0.02, roughness=0.84)
+  | group("cryo_archive_pod/shell")
+
+# Rim fasteners around the steel lip flange (subtle industrial cadence).
+_rim_bolt = cyl(0.010, 0.020, segs=12, axis=z)
+  | rot(tilt_rx, 0, 0)
+  | mat("archive_pod_bolt_dark", color=(0.08, 0.09, 0.095), metallic=0.86, roughness=0.30)
+rim_bolt_local = [
+  (-0.415, 0.36, 0.190), (0.415, 0.36, 0.190),
+  (-0.415, 0.66, 0.190), (0.415, 0.66, 0.190),
+  (-0.415, 0.96, 0.190), (0.415, 0.96, 0.190),
+  (-0.415, 1.26, 0.190), (0.415, 1.26, 0.190),
+  (-0.20, 0.068, 0.190), (0.20, 0.068, 0.190),
+  (-0.20, 1.610, 0.190), (0.20, 1.610, 0.190)
+]
+rim_bolts = inst(_rim_bolt,
+  at=[(x, cy(s, d), cz(s, d)) for (x, s, d) in rim_bolt_local],
+  name="pod_rim_bolt", group="cryo_archive_pod/shell")
+
+# Rear machinery bulkhead housing anchoring the tilted cradle to the floor plinth.
+rear_bulkhead = extrude2d(oct_loop(0.84, 0.62, 0.10, 0.42), 0.10, 1.98)
+  | bevel(vertical, 0.025, segs=2)
+  | mat("archive_pod_rear_ivory", color=ivory_dark, metallic=0.22, roughness=0.56)
+  | group("cryo_archive_pod/shell")
+
+# Side armored gusset cheek plates bridging the floor base up into the reclined shell.
+def cheek_plate_pts() = [
+  (-0.56, 0.10), (0.58, 0.10), (0.58, 1.66), (0.30, 1.96), (0.04, 1.56), (-0.42, 0.56), (-0.56, 0.30)
+]
+_cheek_proto = extrude2d(cheek_plate_pts(), -0.042, 0.042)
+  | rot(90, 0, 90)
+  | bevel(all, 0.012, segs=1)
+  | mat("archive_pod_ivory_shell", color=ivory, metallic=0.18, roughness=0.54)
+cheek_plates = inst(_cheek_proto,
+  at=[(-0.44, 0.0, 0.0), (0.44, 0.0, 0.0)],
+  name="pod_side_cheek", group="cryo_archive_pod/shell")
+
+# Raised horizontal panel seam ribs on both flanks for mechanical breakup.
+_flank_seam_proto = box(0.020, 0.72, 0.020)
+  | mat("archive_pod_panel_dark", color=dark_steel, metallic=0.72, roughness=0.38)
+flank_seams = inst(_flank_seam_proto,
+  at=[(-0.486, 0.24, 0.62), (0.486, 0.24, 0.62),
+      (-0.486, 0.24, 1.18), (0.486, 0.24, 1.18)],
+  name="pod_flank_seam", group="cryo_archive_pod/shell")
+
+# -----------------------------------------------------------------------------
+# 3. TOP CROWN BEACON HOOD WITH PROMINENT CYAN-BLUE STATUS LIGHT BAR
+# -----------------------------------------------------------------------------
+crown_hood = extrude2d(oct_loop(0.76, 0.58, 0.12, 0.42), 1.92, 2.13)
+  | bevel(top_rim, 0.032, segs=2)
+  | mat("archive_pod_crown_ivory", color=ivory, metallic=0.22, roughness=0.48)
+  | group("cryo_archive_pod/crown")
+
+crown_bezel = extrude2d(oct_loop(0.60, 0.30, 0.06, 0.20), 1.99, 2.095)
+  | bevel(all, 0.010, segs=1)
+  | mat("archive_pod_panel_dark", color=dark_steel, metallic=0.76, roughness=0.34)
+  | group("cryo_archive_pod/crown")
+
+crown_cap_plate = extrude2d(oct_loop(0.62, 0.40, 0.08, 0.40), 2.10, 2.17)
+  | bevel(top_rim, 0.015, segs=2)
+  | mat("archive_pod_rim_steel", color=worn_steel, metallic=0.72, roughness=0.36)
+  | group("cryo_archive_pod/crown")
+
+# Elevated rear mechanical cowling & cooling louvers rising behind the canopy hinge.
+crown_rear_cowling = extrude2d(oct_loop(0.68, 0.34, 0.08, 0.56), 2.02, 2.30)
+  | bevel(top_rim, 0.022, segs=2)
+  | mat("archive_pod_rear_ivory", color=ivory_dark, metallic=0.24, roughness=0.54)
+  | group("cryo_archive_pod/crown")
+
+_crown_louver_proto = box(0.46, 0.016, 0.018)
+  | mat("archive_pod_panel_dark", color=dark_steel, metallic=0.72, roughness=0.38)
+crown_rear_louvers = inst(_crown_louver_proto,
+  at=[(0, 0.385, 2.16), (0, 0.385, 2.20), (0, 0.385, 2.24)],
+  name="crown_rear_louver", group="cryo_archive_pod/crown")
+
+# Slim recessed icy-white-blue crown beacon light bar (restrained cinema silhouette).
+crown_beacon_lens = box(0.32, 0.026, 0.026, at=(0, 0.052, 2.045))
+  | bevel(all, 0.005, segs=1)
+  | mat("archive_pod_crown_led_cyan", color=(0.58, 0.86, 1.0), metallic=0.0, roughness=0.16,
+        emissive=(0.45, 0.78, 1.0), emissive_strength=1.9)
+  | group("cryo_archive_pod/crown")
+
+_crown_side_pip = box(0.018, 0.10, 0.022)
+  | mat("archive_pod_crown_led_cyan", color=(0.58, 0.86, 1.0), metallic=0.0, roughness=0.16,
+        emissive=(0.45, 0.78, 1.0), emissive_strength=1.8)
+crown_side_leds = inst(_crown_side_pip,
+  at=[(-0.302, 0.17, 2.045), (0.302, 0.17, 2.045)],
+  name="crown_side_led", group="cryo_archive_pod/crown")
+
+# -----------------------------------------------------------------------------
+# 4. SYMMETRICAL FLANK HARDWARE (+/-X): ID BAND PLATES, DISPLAYS, HOSE FLANGES
+# -----------------------------------------------------------------------------
+# Flush beveled ochre-yellow armored ID band panels matching the upper cheek slope.
+# Unity stamps unique weathered CA-734 / CA-735 / ... stencil textures onto these.
+def id_band_poly() = [
+  (0.04, 1.24), (0.56, 1.24), (0.56, 1.54), (0.16, 1.54)
+]
+_id_plate_proto = extrude2d(id_band_poly(), -0.006, 0.006)
+  | rot(90, 0, 90)
+  | bevel(all, 0.002, segs=1)
+  | mat("archive_pod_id_plate_yellow", color=oxidized_yellow, metallic=0.08, roughness=0.58)
+flank_id_plates = inst(_id_plate_proto,
+  at=[(-0.483, 0.0, 0.0), (0.483, 0.0, 0.0)],
+  name="pod_id_plate", group="cryo_archive_pod/flanks")
+
+# Recessed dark diagnostic display bezel + cyan-green telemetry screen panel on both flanks.
+_disp_bezel_proto = box(0.038, 0.26, 0.34)
+  | bevel(all, 0.008, segs=1)
+  | mat("archive_pod_panel_dark", color=dark_steel, metallic=0.62, roughness=0.36)
+flank_display_bezels = inst(_disp_bezel_proto,
+  at=[(-0.486, 0.16, 0.90), (0.486, 0.16, 0.90)],
+  name="pod_display_bezel", group="cryo_archive_pod/flanks")
+
+_disp_screen_proto = box(0.016, 0.18, 0.24)
+  | mat("archive_pod_display_screen", color=(0.04, 0.32, 0.28), metallic=0.05, roughness=0.16,
+        emissive=(0.08, 0.55, 0.42), emissive_strength=1.55)
+flank_display_screens = inst(_disp_screen_proto,
+  at=[(-0.502, 0.16, 0.90), (0.502, 0.16, 0.90)],
+  name="pod_display_screen", group="cryo_archive_pod/flanks")
+
+_disp_bolt = cyl(0.007, 0.014, segs=10, axis=x)
+  | mat("archive_pod_bolt_dark", color=(0.08, 0.09, 0.095), metallic=0.86, roughness=0.30)
+display_bolts = inst(_disp_bolt,
+  at=[(-0.505, 0.05, 0.755), (-0.505, 0.27, 0.755), (-0.505, 0.05, 1.045), (-0.505, 0.27, 1.045),
+      ( 0.505, 0.05, 0.755), ( 0.505, 0.27, 0.755), ( 0.505, 0.05, 1.045), ( 0.505, 0.27, 1.045)],
+  name="pod_display_bolt", group="cryo_archive_pod/flanks")
+
+# Lower flank cryo-coolant intake manifold box + 3 bolted circular steel flange ports per side.
+_manifold_box = box(0.095, 0.54, 0.26)
+  | bevel(all, 0.010, segs=1)
+  | mat("archive_pod_rim_steel", color=worn_steel, metallic=0.76, roughness=0.38)
+flank_manifolds = inst(_manifold_box,
+  at=[(-0.475, 0.02, 0.26), (0.475, 0.02, 0.26)],
+  name="pod_coolant_manifold", group="cryo_archive_pod/flanks")
+
+_flange_ring = cyl(0.068, 0.036, segs=18, axis=x)
+  | add(cyl(0.050, 0.090, segs=18, axis=x))
+  | mat("archive_pod_bright_steel", color=bright_steel, metallic=0.86, roughness=0.28)
+flank_hose_flanges = inst(_flange_ring,
+  at=[(-0.545, -0.14, 0.22), (-0.545, 0.08, 0.28), (-0.545, 0.22, 0.19),
+      ( 0.545, -0.14, 0.22), ( 0.545, 0.08, 0.28), ( 0.545, 0.22, 0.19)],
+  name="pod_hose_flange", group="cryo_archive_pod/flanks")
+
+_flange_bore = cyl(0.032, 0.022, segs=16, axis=x)
+  | mat("archive_pod_panel_dark", color=(0.018, 0.022, 0.024), metallic=0.30, roughness=0.55)
+flank_hose_bores = inst(_flange_bore,
+  at=[(-0.588, -0.14, 0.22), (-0.588, 0.08, 0.28), (-0.588, 0.22, 0.19),
+      ( 0.588, -0.14, 0.22), ( 0.588, 0.08, 0.28), ( 0.588, 0.22, 0.19)],
+  name="pod_hose_bore", group="cryo_archive_pod/flanks")
+
+# Copper bleed pipe rising along each rear flank into the manifold.
+_bleed_pipe_l = tube([(-0.47, 0.36, 0.28), (-0.505, 0.36, 0.56), (-0.49, 0.30, 0.72)], r=0.016)
+  | mat("archive_pod_copper", color=copper, metallic=0.80, roughness=0.34)
+_bleed_pipe_r = tube([(0.47, 0.36, 0.28), (0.505, 0.36, 0.56), (0.49, 0.30, 0.72)], r=0.016)
+  | mat("archive_pod_copper", color=copper, metallic=0.80, roughness=0.34)
+bleed_pipe_left = _bleed_pipe_l | group("cryo_archive_pod/flanks")
+bleed_pipe_right = _bleed_pipe_r | group("cryo_archive_pod/flanks")
+
+# -----------------------------------------------------------------------------
+# 5. INTERIOR OCCUPANT CRADLE (QUILTED SUBSTRATE, BOLSTERS, PILLOW, ANCHORS)
+# -----------------------------------------------------------------------------
+pad_xs = [-0.30, -0.24, -0.18, -0.12, -0.06, 0.0, 0.06, 0.12, 0.18, 0.24, 0.30]
+pad_ys = [0.16, 0.28, 0.40, 0.52, 0.64, 0.76, 0.88, 1.00, 1.12, 1.24, 1.36, 1.50]
+def cushion_surface_z(px, ps) = -0.065 + 0.055 * (px/0.30)*(px/0.30) + 0.018 * sin(pi * (ps-0.16)/1.34) + 0.014 * cos(2*pi*(px/0.16 + ps/0.34)) * cos(2*pi*(px/0.16 - ps/0.34))
+cushion_back = sheet([
+    [(x, s, cushion_surface_z(x, s)) for x in pad_xs]
+    for s in pad_ys
+  ], t=0.048)
+  | rot(tilt_rx, 0, 0)
+  | move(0, cradle_y0, cradle_z0)
+  | mat("cryo_quilt_cushion", color=cushion_ivory, metallic=0.02, roughness=0.78)
+  | group("cryo_archive_pod/interior")
+
+# Softly rounded padded side bolsters blended smoothly into the occupant cavity.
+_bolster_proto = box(0.108, 1.24, 0.150)
+  | bevel(all, 0.042, segs=3)
+  | smooth(42)
+  | rot(tilt_rx, 0, 0)
+  | mat("cryo_quilt_cushion", color=cushion_ivory, metallic=0.02, roughness=0.78)
+interior_bolsters = inst(_bolster_proto,
+  at=[(-0.285, cy(0.80, 0.022), cz(0.80, 0.022)),
+      ( 0.285, cy(0.80, 0.022), cz(0.80, 0.022))],
+  name="pod_interior_bolster", group="cryo_archive_pod/interior")
+
+# Slimmer cylindrical headrest pillow tucked closely against the upper backrest.
+headrest_pillow = cyl(0.076, 0.26, segs=24, axis=x, at=(0, 1.32, 0.068))
+  | bevel(all, 0.010, segs=1)
+  | rot(tilt_rx, 0, 0)
+  | move(0, cradle_y0, cradle_z0)
+  | mat("cryo_pillow_cushion", color=(0.64, 0.67, 0.69), metallic=0.02, roughness=0.80)
+  | group("cryo_archive_pod/interior")
+
+# Internal sensor cable port housings (where Unity draped umbilical hoses emerge).
+_sensor_port = cyl(0.028, 0.048, segs=14, axis=z)
+  | rot(tilt_rx, 0, 0)
+  | mat("archive_pod_bright_steel", color=bright_steel, metallic=0.86, roughness=0.28)
+interior_sensor_ports = inst(_sensor_port,
+  at=[(-0.22, cy(1.18, -0.025), cz(1.18, -0.025)),
+      ( 0.22, cy(1.18, -0.025), cz(1.18, -0.025))],
+  name="pod_sensor_port", group="cryo_archive_pod/interior")
+
+# Recessed restraint anchor strips down left & right sides of the cushion.
+_anchor_strip = box(0.038, 0.56, 0.020)
+  | bevel(all, 0.005, segs=1)
+  | rot(tilt_rx, 0, 0)
+  | mat("archive_pod_rim_steel", color=worn_steel, metallic=0.78, roughness=0.36)
+interior_restraint_tracks = inst(_anchor_strip,
+  at=[(-0.145, cy(0.86, -0.028), cz(0.86, -0.028)),
+      ( 0.145, cy(0.86, -0.028), cz(0.86, -0.028))],
+  name="pod_restraint_track", group="cryo_archive_pod/interior")
+
+# -----------------------------------------------------------------------------
+# 6. ARTICULATED HINGE-LOCAL CANOPY ASSEMBLY (WIDE UNOBSTRUCTED DOME, NO SPINE!)
+# -----------------------------------------------------------------------------
+# Hinge-local frame: (0,0,0) is the hinge axis at top front rim of cradle.
+# When rot=(0,0,0) (CLOSED), canopy sweeps down-forward along cradle face (-s_local)
+# matching the exact tilt_rx of the cradle rim.
+# Rotating canopy nodes synchronously around hinge X by approx -72 deg in Sculta
+# (positive/negative checked directly in Unity!) swings the dome up & forward overhead.
+can_len = 1.54
+can_half_w = 0.38
+can_arch = 0.27
+c_xs = [-1.0, -0.78, -0.52, -0.26, 0.0, 0.26, 0.52, 0.78, 1.0]
+c_ts = [0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0]
+
+# Width tapers subtly at head/foot ends for an authentic rounded coffin-dome silhouette.
+def dom_w(t) = can_half_w * (0.78 + 0.22 * sin(pi * t))
+def dom_s(t) = -t * can_len
+# Convert hinge-local (s_down, d_out) along cradle tilt_rx to world-relative-to-hinge (y, z).
+def hy(s_d, d_o) = s_d * uy + d_o * ny
+def hz(s_d, d_o) = s_d * uz + d_o * nz
+def dome_d(u, t) = can_arch * (1.0 - 0.88 * u * u) * (0.62 + 0.38 * sin(pi * t)) + 0.028
+
+_canopy_sheet_proto = sheet([
+    [
+      (u * dom_w(t),
+       hy(dom_s(t), dome_d(u, t)),
+       hz(dom_s(t), dome_d(u, t)))
+      for u in c_xs
+    ]
+    for t in c_ts
+  ], t=0.016)
+  | smooth(42)
+  | mat("canopy_glass_dome", color=cold_glass, metallic=0.0, roughness=0.18,
+        alpha=0.28, transmission=0.64, ior=1.46)
+  | mat("canopy_frost_rim", color=frost_glass, metallic=0.0, roughness=0.44,
+        alpha=0.58, transmission=0.25, ior=1.46, faces=rim)
+canopy_dome_glass = inst(_canopy_sheet_proto,
+  at=[(0, hinge_y, hinge_z)], rot=[(0, 0, 0)],
+  name="canopy_dome_glass", group="cryo_archive_pod/canopy")
+
+# Perimeter frame rails (continuous curved side rails + head hoop + foot hoop, NO center spine).
+_can_rail_l = tube([
+    (-dom_w(t), hy(dom_s(t), 0.032), hz(dom_s(t), 0.032)) for t in c_ts
+  ], r=0.026)
+  | mat("archive_pod_canopy_frame", color=worn_steel, metallic=0.76, roughness=0.34)
+canopy_rail_left = inst(_can_rail_l,
+  at=[(0, hinge_y, hinge_z)], rot=[(0, 0, 0)],
+  name="canopy_rail_left", group="cryo_archive_pod/canopy")
+
+_can_rail_r = tube([
+    (dom_w(t), hy(dom_s(t), 0.032), hz(dom_s(t), 0.032)) for t in c_ts
+  ], r=0.026)
+  | mat("archive_pod_canopy_frame", color=worn_steel, metallic=0.76, roughness=0.34)
+canopy_rail_right = inst(_can_rail_r,
+  at=[(0, hinge_y, hinge_z)], rot=[(0, 0, 0)],
+  name="canopy_rail_right", group="cryo_archive_pod/canopy")
+
+_can_head_hoop = tube([
+    (u * dom_w(0.0), hy(dom_s(0.0), dome_d(u, 0.0) + 0.008), hz(dom_s(0.0), dome_d(u, 0.0) + 0.008)) for u in c_xs
+  ], r=0.024)
+  | mat("archive_pod_canopy_frame", color=worn_steel, metallic=0.76, roughness=0.34)
+canopy_head_hoop = inst(_can_head_hoop,
+  at=[(0, hinge_y, hinge_z)], rot=[(0, 0, 0)],
+  name="canopy_head_hoop", group="cryo_archive_pod/canopy")
+
+_can_foot_hoop = tube([
+    (u * dom_w(1.0), hy(dom_s(1.0), dome_d(u, 1.0) + 0.008), hz(dom_s(1.0), dome_d(u, 1.0) + 0.008)) for u in c_xs
+  ], r=0.026)
+  | mat("archive_pod_canopy_frame", color=worn_steel, metallic=0.76, roughness=0.34)
+canopy_foot_hoop = inst(_can_foot_hoop,
+  at=[(0, hinge_y, hinge_z)], rot=[(0, 0, 0)],
+  name="canopy_foot_hoop", group="cryo_archive_pod/canopy")
+
+# Hinge shaft + holed mounting blocks anchored to upper cradle rim.
+hinge_shaft = cyl(0.026, 0.72, segs=22, axis=x, at=(0, hinge_y, hinge_z))
+  | mat("archive_pod_bright_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+  | group("cryo_archive_pod/shell")
+
+_hinge_bracket = box(0.072, 0.11, 0.11)
+  | bevel(all, 0.010, segs=1)
+  | cut(cyl(0.030, 0.12, segs=18, axis=x))
+  | mat("archive_pod_panel_dark", color=dark_steel, metallic=0.80, roughness=0.32)
+hinge_brackets = inst(_hinge_bracket,
+  at=[(-0.31, hinge_y, hinge_z), (0.31, hinge_y, hinge_z)],
+  name="canopy_hinge_bracket", group="cryo_archive_pod/shell")
+
+# Dual side telescopic support strut nodes tucked along cradle rim when closed;
+# Unity rotates/places them to prop up the raised CA-734 hero canopy.
+_strut_bar_proto = cyl(0.016, 0.48, segs=14, axis=y)
+  | add(cyl(0.025, 0.042, segs=14, axis=x, at=(0, -0.24, 0)))
+  | add(cyl(0.022, 0.040, segs=14, axis=x, at=(0, 0.24, 0)))
+  | mat("archive_pod_bright_steel", color=bright_steel, metallic=0.88, roughness=0.28)
+strut_left_mount = inst(_strut_bar_proto,
+  at=[(-0.435, cy(1.12, 0.14), cz(1.12, 0.14))], rot=[(tilt_rx, 0, 0)],
+  name="canopy_strut_left", group="cryo_archive_pod/canopy_struts")
+strut_right_mount = inst(_strut_bar_proto,
+  at=[(0.435, cy(1.12, 0.14), cz(1.12, 0.14))], rot=[(tilt_rx, 0, 0)],
+  name="canopy_strut_right", group="cryo_archive_pod/canopy_struts")
+
+# Small metallic front locking latches modeled hinge-local so they ride WITH the canopy!
+_latch_pair_proto = box(0.068, 0.055, 0.036, at=(-0.18, hy(dom_s(0.98), 0.045), hz(dom_s(0.98), 0.045)))
+  | bevel(all, 0.005, segs=1)
+  | mat("archive_pod_bright_steel", color=bright_steel, metallic=0.86, roughness=0.28)
+_latch_pair_proto_r = box(0.068, 0.055, 0.036, at=(0.18, hy(dom_s(0.98), 0.045), hz(dom_s(0.98), 0.045)))
+  | bevel(all, 0.005, segs=1)
+  | mat("archive_pod_bright_steel", color=bright_steel, metallic=0.86, roughness=0.28)
+canopy_latch_left = inst(_latch_pair_proto,
+  at=[(0, hinge_y, hinge_z)], rot=[(0, 0, 0)],
+  name="canopy_latch_left", group="cryo_archive_pod/canopy")
+canopy_latch_right = inst(_latch_pair_proto_r,
+  at=[(0, hinge_y, hinge_z)], rot=[(0, 0, 0)],
+  name="canopy_latch_right", group="cryo_archive_pod/canopy")

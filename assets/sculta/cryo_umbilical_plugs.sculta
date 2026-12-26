@@ -1,0 +1,85 @@
+# Deep Orbit — Scene 06 aerospace umbilical connector plugs & cryo floor hose couplers
+# Meters, Z-up. Separate named groups so Unity can instantiate plug_primary,
+# plug_secondary (inside CA-734 on the quilted mattress) and hose_coupler (floor ports).
+
+units("m")
+
+bright_steel = (0.52, 0.55, 0.54)
+worn_steel = (0.28, 0.30, 0.30)
+dark_steel = (0.09, 0.10, 0.11)
+rubber_black = (0.025, 0.028, 0.030)
+brass_pin = (0.82, 0.62, 0.22)
+
+# Primary plug at X = -0.14.
+plug1_barrel = cyl(0.024, 0.056, segs=22, axis=y, at=(-0.14, 0.0, 0.0285))
+  | bevel(all, 0.0025, segs=1)
+  | mat("umbilical_plug_steel", color=worn_steel, metallic=0.86, roughness=0.30)
+  | group("umbilical/plug_primary")
+plug1_collar = pipe(0.0285, 0.021, 0.024, segs=18)
+  | rot(90, 0, 0)
+  | move(-0.14, -0.020, 0.0285)
+  | mat("umbilical_collar_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+  | group("umbilical/plug_primary")
+plug1_hex = cyl(0.023, 0.018, segs=6, axis=y, at=(-0.14, 0.034, 0.0285))
+  | mat("umbilical_collar_steel", color=bright_steel, metallic=0.88, roughness=0.28)
+  | group("umbilical/plug_primary")
+plug1_boot = cone(0.018, 0.011, 0.038, segs=16)
+  | rot(-90, 0, 0)
+  | move(-0.14, 0.060, 0.0285)
+  | mat("umbilical_rubber_boot", color=rubber_black, metallic=0.04, roughness=0.82)
+  | group("umbilical/plug_primary")
+plug1_face = cyl(0.021, 0.006, segs=20, axis=y, at=(-0.14, -0.030, 0.0285))
+  | mat("umbilical_insulator_dark", color=dark_steel, metallic=0.12, roughness=0.68)
+  | group("umbilical/plug_primary")
+
+# Secondary plug at X = +0.14.
+plug2_barrel = cyl(0.024, 0.056, segs=22, axis=y, at=(0.14, 0.0, 0.0285))
+  | bevel(all, 0.0025, segs=1)
+  | mat("umbilical_plug_steel", color=worn_steel, metallic=0.86, roughness=0.30)
+  | group("umbilical/plug_secondary")
+plug2_collar = pipe(0.0285, 0.021, 0.024, segs=18)
+  | rot(90, 0, 0)
+  | move(0.14, -0.020, 0.0285)
+  | mat("umbilical_collar_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+  | group("umbilical/plug_secondary")
+plug2_hex = cyl(0.023, 0.018, segs=6, axis=y, at=(0.14, 0.034, 0.0285))
+  | mat("umbilical_collar_steel", color=bright_steel, metallic=0.88, roughness=0.28)
+  | group("umbilical/plug_secondary")
+plug2_boot = cone(0.018, 0.011, 0.038, segs=16)
+  | rot(-90, 0, 0)
+  | move(0.14, 0.060, 0.0285)
+  | mat("umbilical_rubber_boot", color=rubber_black, metallic=0.04, roughness=0.82)
+  | group("umbilical/plug_secondary")
+plug2_face = cyl(0.021, 0.006, segs=20, axis=y, at=(0.14, -0.030, 0.0285))
+  | mat("umbilical_insulator_dark", color=dark_steel, metallic=0.12, roughness=0.68)
+  | group("umbilical/plug_secondary")
+
+# 19 distinct brass contact pins per plug (1 center + 6 inner ring + 12 outer ring).
+_pin_proto = cyl(0.0017, 0.011, segs=8, axis=y)
+  | mat("umbilical_brass_pin", color=brass_pin, metallic=0.92, roughness=0.24)
+pin_offsets = [(0.0, 0.0)] + [(0.0075 * cos(k * pi / 3.0), 0.0075 * sin(k * pi / 3.0)) for k in range(6)] + [(0.0145 * cos(k * pi / 6.0), 0.0145 * sin(k * pi / 6.0)) for k in range(12)]
+plug1_pins = inst(_pin_proto,
+  at=[(-0.14 + ox, -0.036, 0.0285 + oz) for (ox, oz) in pin_offsets],
+  name="plug1_pin", group="umbilical/plug_primary")
+plug2_pins = inst(_pin_proto,
+  at=[(0.14 + ox, -0.036, 0.0285 + oz) for (ox, oz) in pin_offsets],
+  name="plug2_pin", group="umbilical/plug_secondary")
+
+# Flanged heavy cryo-hose coupler placed at X = 0.0, Y = 0.22 for floor coolant lines.
+_coupler_body = cyl(0.052, 0.095, segs=20, axis=y, at=(0.0, 0.22, 0.068))
+  | mat("umbilical_plug_steel", color=worn_steel, metallic=0.82, roughness=0.34)
+  | group("umbilical/hose_coupler")
+_coupler_flange_a = cyl(0.072, 0.020, segs=20, axis=y, at=(0.0, 0.185, 0.068))
+  | mat("umbilical_collar_steel", color=bright_steel, metallic=0.88, roughness=0.28)
+  | group("umbilical/hose_coupler")
+_coupler_flange_b = cyl(0.072, 0.020, segs=20, axis=y, at=(0.0, 0.255, 0.068))
+  | mat("umbilical_collar_steel", color=bright_steel, metallic=0.88, roughness=0.28)
+  | group("umbilical/hose_coupler")
+coupler_bolts = inst(
+    cyl(0.006, 0.028, segs=6, axis=y) | mat("umbilical_insulator_dark", color=dark_steel, metallic=0.84, roughness=0.32),
+    at=[(0.061 * cos(k * pi / 3.0), 0.185, 0.068 + 0.061 * sin(k * pi / 3.0)) for k in range(6)],
+    name="coupler_bolt", group="umbilical/hose_coupler"
+  )
+coupler_body = _coupler_body
+coupler_flange_a = _coupler_flange_a
+coupler_flange_b = _coupler_flange_b

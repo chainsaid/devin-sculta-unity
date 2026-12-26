@@ -1,0 +1,94 @@
+# Deep Orbit — Scene 06 tactical handheld flashlight body
+# Meters, Z-up. Centered on grip axis Y=0, Z=0. Lens faces -Y (Unity +Z forward).
+# Shares local origin with eva_flashlight_arm_proxy.sculta so both parent cleanly
+# to one FlashlightRig transform in Unity.
+
+units("m")
+
+body_dark = (0.075, 0.082, 0.085)
+anodized_gunmetal = (0.14, 0.155, 0.165)
+bright_steel = (0.56, 0.58, 0.58)
+rubber_black = (0.025, 0.028, 0.030)
+hazard_yellow = (0.78, 0.52, 0.08)
+lens_white = (1.0, 0.96, 0.88)
+
+# Main knurled barrel (Y = -0.06..+0.095).
+main_barrel = cyl(0.0225, 0.160, segs=24, axis=y, at=(0, 0.015, 0))
+  | mat("flashlight_body_anodized", color=anodized_gunmetal, metallic=0.80, roughness=0.38)
+  | group("flashlight/body")
+
+# Tactical grip knurl ribs along the barrel.
+_grip_rib = pipe(0.0248, 0.0205, 0.008, segs=24)
+  | rot(90, 0, 0)
+  | mat("flashlight_rubber_grip", color=rubber_black, metallic=0.04, roughness=0.82)
+grip_ribs = inst(_grip_rib,
+  at=[(0, -0.045 + i*0.015, 0) for i in range(9)],
+  name="flashlight_grip_rib", group="flashlight/body")
+
+# Side thumb-switch boss & yellow tactile button + caution plate.
+switch_housing = box(0.014, 0.034, 0.016, at=(0.019, -0.025, 0.016))
+  | rot(0, -35, 0)
+  | bevel(all, 0.0025, segs=1)
+  | mat("flashlight_body_anodized", color=body_dark, metallic=0.72, roughness=0.40)
+  | group("flashlight/body")
+
+switch_button = box(0.008, 0.016, 0.009, at=(0.025, -0.025, 0.021))
+  | rot(0, -35, 0)
+  | bevel(all, 0.0015, segs=1)
+  | mat("flashlight_rubber_grip", color=rubber_black, metallic=0.02, roughness=0.78)
+  | group("flashlight/body")
+
+# Subtle flat yellow caution label plate on outer upper flank (clearly readable from camera!).
+caution_plate = box(0.006, 0.032, 0.024, at=(0.022, -0.022, 0.012))
+  | rot(0, -24, 0)
+  | mat("flashlight_caution_yellow", color=hazard_yellow, metallic=0.08, roughness=0.52)
+  | group("flashlight/body")
+
+# Flared cooling head collar & stepped finned bezel (Y = -0.118..-0.056).
+head_neck = cone(0.024, 0.036, 0.024, segs=28)
+  | rot(-90, 0, 0)
+  | move(0, -0.068, 0)
+  | mat("flashlight_body_anodized", color=anodized_gunmetal, metallic=0.84, roughness=0.32)
+  | group("flashlight/head")
+
+_cooling_fin = pipe(0.039, 0.030, 0.0055, segs=28)
+  | rot(90, 0, 0)
+  | mat("flashlight_body_anodized", color=body_dark, metallic=0.84, roughness=0.34)
+cooling_fins = inst(_cooling_fin,
+  at=[(0, -0.080, 0), (0, -0.090, 0), (0, -0.100, 0)],
+  name="flashlight_cooling_fin", group="flashlight/head")
+
+head_bezel = pipe(0.038, 0.031, 0.024, segs=28)
+  | rot(90, 0, 0)
+  | move(0, -0.110, 0)
+  | bevel(all, 0.002, segs=1)
+  | mat("flashlight_bezel_steel", color=body_dark, metallic=0.88, roughness=0.28)
+  | group("flashlight/head")
+
+# Deep metallic reflector cone inside the head.
+reflector_cup = cyl(0.031, 0.016, segs=28, axis=y, at=(0, -0.100, 0))
+  | mat("flashlight_reflector_chrome", color=bright_steel, metallic=0.95, roughness=0.14)
+  | group("flashlight/head")
+
+# Bright glowing emitter lens disk shifted forward near bezel lip for crisp flare.
+emitter_lens = cyl(0.0315, 0.006, segs=28, axis=y, at=(0, -0.114, 0))
+  | mat("flashlight_lens_emissive", color=lens_white, metallic=0.0, roughness=0.08,
+        emissive=(1.0, 0.96, 0.88), emissive_strength=7.0)
+  | group("flashlight/head")
+
+# Knurled tailcap & metal lanyard D-ring hanging underneath (-Z).
+tailcap = cyl(0.024, 0.028, segs=20, axis=y, at=(0, 0.102, 0))
+  | bevel(all, 0.003, segs=1)
+  | mat("flashlight_body_anodized", color=body_dark, metallic=0.82, roughness=0.36)
+  | group("flashlight/tail")
+
+lanyard_lug = box(0.012, 0.018, 0.016, at=(0, 0.102, -0.024))
+  | bevel(all, 0.002, segs=1)
+  | mat("flashlight_bezel_steel", color=body_dark, metallic=0.86, roughness=0.30)
+  | group("flashlight/tail")
+
+lanyard_ring = torus(0.014, 0.0026, segs=20, rings=8)
+  | rot(0, 90, 0)
+  | move(0, 0.102, -0.038)
+  | mat("flashlight_bezel_steel", color=bright_steel, metallic=0.90, roughness=0.26)
+  | group("flashlight/tail")

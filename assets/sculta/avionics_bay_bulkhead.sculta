@@ -160,32 +160,32 @@ def vent_surround(cx, cz, w, h) = union([
 ])
   | mat("vent_surround_dark", color=dark_steel, metallic=0.82, roughness=0.32)
 
-# Left recessed dark vent grille (x=-0.58, z=1.15, 0.24 x 0.28).
+# Left recessed dark vent grille (x=-0.58, z=1.15, 0.24 x 0.28) — denser louver + mesh.
 vent_left_frame = vent_surround(-0.58, 1.15, 0.24, 0.28) | group("bulkhead/vents")
 vent_left_back = box(0.24, 0.020, 0.28, at=(-0.58, front_y - 0.024, 1.15))
-  | mat("vent_cavity_black", color=(0.015, 0.018, 0.020), metallic=0.32, roughness=0.58)
+  | mat("vent_cavity_black", color=(0.010, 0.012, 0.014), metallic=0.28, roughness=0.62)
   | group("bulkhead/vents")
-_vent_left_slat = box(0.23, 0.024, 0.012)
-  | mat("vent_slat_steel", color=(0.18, 0.20, 0.20), metallic=0.82, roughness=0.34)
+_vent_left_slat = box(0.23, 0.024, 0.009)
+  | mat("vent_slat_steel", color=(0.16, 0.18, 0.19), metallic=0.84, roughness=0.32)
 vent_left_slats = inst(_vent_left_slat,
-  at=[(-0.58, front_y - 0.045, 1.035 + 0.032 * i) for i in range(8)],
-  rot=[(28, 0, 0) for i in range(8)],
+  at=[(-0.58, front_y - 0.045, 1.028 + 0.022 * i) for i in range(12)],
+  rot=[(32, 0, 0) for i in range(12)],
   name="vent_left_louver", group="bulkhead/vents")
-_vent_left_vert = box(0.008, 0.016, 0.27)
-  | mat("vent_slat_steel", color=(0.18, 0.20, 0.20), metallic=0.82, roughness=0.34)
+_vent_left_vert = box(0.006, 0.016, 0.27)
+  | mat("vent_slat_steel", color=(0.16, 0.18, 0.19), metallic=0.84, roughness=0.32)
 vent_left_mesh = inst(_vent_left_vert,
-  at=[(-0.665 + 0.034 * i, front_y - 0.048, 1.15) for i in range(6)],
+  at=[(-0.678 + 0.0245 * i, front_y - 0.048, 1.15) for i in range(9)],
   name="vent_left_crossbar", group="bulkhead/vents")
 
-# Upper-center recessed service vent/breaker box (x=-0.06, z=1.62, 0.30 x 0.24).
+# Upper-center recessed service vent/breaker box (x=-0.06, z=1.62, 0.30 x 0.24) — denser bars.
 vent_upper_frame = vent_surround(-0.06, 1.62, 0.30, 0.24) | group("bulkhead/vents")
 vent_upper_back = box(0.30, 0.020, 0.24, at=(-0.06, front_y - 0.024, 1.62))
-  | mat("vent_cavity_black", color=(0.015, 0.018, 0.020), metallic=0.32, roughness=0.58)
+  | mat("vent_cavity_black", color=(0.010, 0.012, 0.014), metallic=0.28, roughness=0.62)
   | group("bulkhead/vents")
-_vent_upper_bar = box(0.014, 0.022, 0.23)
-  | mat("vent_slat_steel", color=(0.24, 0.26, 0.25), metallic=0.84, roughness=0.32)
+_vent_upper_bar = box(0.010, 0.022, 0.23)
+  | mat("vent_slat_steel", color=(0.22, 0.24, 0.24), metallic=0.86, roughness=0.30)
 vent_upper_bars = inst(_vent_upper_bar,
-  at=[(-0.18 + 0.048 * i, front_y - 0.046, 1.62) for i in range(6)],
+  at=[(-0.186 + 0.0315 * i, front_y - 0.046, 1.62) for i in range(9)],
   name="vent_upper_guardbar", group="bulkhead/vents")
 vent_upper_switch_block = box(0.070, 0.032, 0.14, at=(-0.10, front_y - 0.038, 1.61))
   | mat("bulkhead_corner_dark_steel", color=dark_steel, metallic=0.78, roughness=0.36)
@@ -194,13 +194,13 @@ vent_upper_switch_block = box(0.070, 0.032, 0.14, at=(-0.10, front_y - 0.038, 1.
 # Lower-right recessed dark vent grille below DATA CORE BAY 02 (x=0.62, z=0.44).
 vent_right_frame = vent_surround(0.62, 0.44, 0.24, 0.20) | group("bulkhead/vents")
 vent_right_back = box(0.24, 0.020, 0.20, at=(0.62, front_y - 0.024, 0.44))
-  | mat("vent_cavity_black", color=(0.015, 0.018, 0.020), metallic=0.32, roughness=0.58)
+  | mat("vent_cavity_black", color=(0.010, 0.012, 0.014), metallic=0.28, roughness=0.62)
   | group("bulkhead/vents")
-_vent_right_slat = box(0.23, 0.022, 0.012)
-  | mat("vent_slat_steel", color=(0.18, 0.20, 0.20), metallic=0.82, roughness=0.34)
+_vent_right_slat = box(0.23, 0.022, 0.009)
+  | mat("vent_slat_steel", color=(0.16, 0.18, 0.19), metallic=0.84, roughness=0.32)
 vent_right_slats = inst(_vent_right_slat,
-  at=[(0.62, front_y - 0.044, 0.362 + 0.030 * i) for i in range(6)],
-  rot=[(28, 0, 0) for i in range(6)],
+  at=[(0.62, front_y - 0.044, 0.356 + 0.021 * i) for i in range(9)],
+  rot=[(32, 0, 0) for i in range(9)],
   name="vent_right_louver", group="bulkhead/vents")
 
 # -----------------------------------------------------------------------------
@@ -228,8 +228,8 @@ small_indicator_lens = box(0.034, 0.016, 0.034, at=(-0.26, -0.148, 1.44))
   | group("bulkhead/lighting")
 
 # -----------------------------------------------------------------------------
-# Ochre-yellow GF-731 identity band plate & clean backing zone for stencils.
-identity_band_plate = box(1.12, 0.042, 0.38, at=(0.94, front_y - 0.022, 1.65))
+# Ochre-yellow GF-731 identity band plate seated solidly on bulkhead_core (zero GRAZING_GAP).
+identity_band_plate = box(1.12, 0.046, 0.38, at=(0.94, front_y - 0.018, 1.65))
   | bevel(all, 0.008, segs=1)
   | mat("bulkhead_identity_yellow", color=oxidized_yellow, metallic=0.12, roughness=0.58)
   | group("bulkhead/identity_zone")
@@ -240,8 +240,37 @@ identity_band_bot_trim = box(1.14, 0.032, 0.028, at=(0.94, front_y - 0.032, 1.44
   | mat("identity_trim_dark_yellow", color=oxidized_yellow_dark, metallic=0.28, roughness=0.50)
   | group("bulkhead/identity_zone")
 
+# Secondary bolted inspection hatch plate seated cleanly inside the far-right armor panel
+# (x in [1.00..1.52], z in [1.12..1.46]) so it never crosses panel seams.
+aux_plate_frame = union([
+  box(0.24, 0.022, 0.016, at=(1.18, front_y - 0.042, 1.385)),
+  box(0.24, 0.022, 0.016, at=(1.18, front_y - 0.042, 1.195)),
+  box(0.016, 0.022, 0.206, at=(1.068, front_y - 0.042, 1.29)),
+  box(0.016, 0.022, 0.206, at=(1.292, front_y - 0.042, 1.29))
+])
+  | mat("vent_surround_dark", color=dark_steel, metallic=0.80, roughness=0.34)
+  | group("bulkhead/armor_panels")
+aux_hatch_plate = box(0.208, 0.020, 0.174, at=(1.18, front_y - 0.038, 1.29))
+  | bevel(all, 0.004, segs=1)
+  | mat("bulkhead_armor_ivory_dark", color=ivory_dark, metallic=0.34, roughness=0.50)
+  | group("bulkhead/armor_panels")
+upper_junction_box = box(0.18, 0.056, 0.14, at=(0.48, front_y - 0.046, 2.04))
+  | bevel(all, 0.008, segs=1)
+  | mat("bulkhead_corner_dark_steel", color=dark_steel, metallic=0.80, roughness=0.34)
+  | group("bulkhead/armor_panels")
+_aux_bolt = cyl(0.007, 0.010, segs=6, axis=y)
+  | mat("bulkhead_bolt_steel", color=dark_steel, metallic=0.88, roughness=0.26)
+aux_panel_bolts = inst(_aux_bolt, at=[
+  (1.095, front_y - 0.050, 1.355), (1.265, front_y - 0.050, 1.355),
+  (1.095, front_y - 0.050, 1.225), (1.265, front_y - 0.050, 1.225),
+  (0.41, front_y - 0.072, 2.09), (0.55, front_y - 0.072, 2.09),
+  (0.41, front_y - 0.072, 1.99), (0.55, front_y - 0.072, 1.99),
+  (0.38, front_y - 0.042, 0.42), (0.92, front_y - 0.042, 0.42),
+  (0.38, front_y - 0.042, 1.65), (1.46, front_y - 0.042, 1.65)
+], name="aux_panel_bolt", group="bulkhead/armor_panels/fasteners")
+
 # -----------------------------------------------------------------------------
-# Vertical armored conduits flanking bay + 3 heavy hanging black cable loops.
+# Vertical armored conduits flanking bay + 5 smooth multi-point catenary cable loops.
 conduit_left = cyl(0.020, 1.95, segs=14, axis=z, at=(-0.385, front_y - 0.052, 1.15))
   | mat("bulkhead_conduit_steel", color=worn_steel, metallic=0.80, roughness=0.34)
   | group("bulkhead/cables_conduits")
@@ -255,21 +284,34 @@ conduit_clamps = inst(_conduit_clamp, at=[
   ( 0.355, front_y - 0.054, 0.32), ( 0.355, front_y - 0.054, 0.78), ( 0.355, front_y - 0.054, 1.24)
 ], name="bulkhead_conduit_clamp", group="bulkhead/cables_conduits")
 
-cable_loop_1 = tube([
-  (-0.64, -0.15, 2.28), (-0.61, -0.22, 1.86), (-0.54, -0.24, 1.62), (-0.45, -0.21, 1.80), (-0.41, -0.15, 2.28)
-], r=0.018, segs=12)
+# 5 smooth hanging catenary cable loops replacing the earlier sharp 5-point polylines.
+def catenary_pts(x0, x1, y_end, y_sag, z_top, sag_d) = [
+  (x0 + (x1 - x0) * (i / 10.0),
+   y_end - y_sag * sin(pi * (i / 10.0)),
+   z_top - sag_d * pow(sin(pi * (i / 10.0)), 1.35))
+  for i in range(11)
+]
+cable_loop_1 = tube(catenary_pts(-0.67, -0.40, -0.145, 0.095, 2.28, 0.64), r=0.019, segs=14)
   | mat("bulkhead_cable_rubber", color=rubber_black, metallic=0.04, roughness=0.80)
   | group("bulkhead/cables_conduits")
-cable_loop_2 = tube([
-  (-0.56, -0.14, 2.28), (-0.52, -0.20, 1.94), (-0.45, -0.22, 1.72), (-0.38, -0.19, 1.96), (-0.35, -0.14, 2.28)
-], r=0.014, segs=12)
+cable_loop_2 = tube(catenary_pts(-0.59, -0.34, -0.140, 0.075, 2.28, 0.54), r=0.014, segs=14)
   | mat("bulkhead_cable_rubber", color=rubber_black, metallic=0.04, roughness=0.80)
   | group("bulkhead/cables_conduits")
-cable_loop_3 = tube([
-  (-0.68, -0.14, 2.28), (-0.66, -0.24, 1.98), (-0.59, -0.27, 1.56), (-0.49, -0.24, 1.66), (-0.44, -0.18, 2.28)
-], r=0.012, segs=12)
+cable_loop_3 = tube(catenary_pts(-0.71, -0.44, -0.148, 0.120, 2.28, 0.72), r=0.012, segs=14)
   | mat("bulkhead_cable_rubber", color=rubber_black, metallic=0.04, roughness=0.80)
   | group("bulkhead/cables_conduits")
+cable_loop_4 = tube(catenary_pts(-0.63, -0.37, -0.142, 0.105, 2.28, 0.46), r=0.010, segs=14)
+  | mat("bulkhead_cable_rubber", color=rubber_black, metallic=0.04, roughness=0.80)
+  | group("bulkhead/cables_conduits")
+cable_loop_5 = tube(catenary_pts(-0.55, -0.41, -0.138, 0.068, 2.28, 0.36), r=0.009, segs=14)
+  | mat("bulkhead_cable_rubber", color=rubber_black, metallic=0.04, roughness=0.80)
+  | group("bulkhead/cables_conduits")
+
+_cable_collar = cyl(0.026, 0.022, segs=14, axis=z)
+  | mat("vent_surround_dark", color=dark_steel, metallic=0.82, roughness=0.32)
+cable_top_collars = inst(_cable_collar, at=[
+  (-0.67, -0.155, 2.18), (-0.59, -0.150, 2.18), (-0.42, -0.150, 2.18), (-0.34, -0.148, 2.18)
+], name="cable_header_collar", group="bulkhead/cables_conduits")
 
 # -----------------------------------------------------------------------------
 # Cantilevered foreground steel grating work deck (z=0.14, x in [-0.96..1.40],

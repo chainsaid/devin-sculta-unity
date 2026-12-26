@@ -94,16 +94,16 @@ rail_low_z = core_bot_z - 0.022
 rail_up_z = core_top_z + 0.022
 rail_slot_ys = [-0.735, -0.610, -0.485, -0.360, -0.235]
 
-slide_rail_lower_left = box(0.046, 1.015, 0.044, at=(-rail_x, -0.3275, rail_low_z))
+_slide_rail_lower_left = box(0.046, 1.015, 0.044, at=(-rail_x, -0.3275, rail_low_z))
   | cut(box(0.024, 0.990, 0.026, at=(-rail_x - 0.015, -0.3275, rail_low_z)))
   | cut(box(0.070, 0.078, 0.016), at=[(-rail_x, ry, rail_low_z) for ry in rail_slot_ys])
-slide_rail_lower_right = box(0.046, 1.015, 0.044, at=(rail_x, -0.3275, rail_low_z))
+_slide_rail_lower_right = box(0.046, 1.015, 0.044, at=(rail_x, -0.3275, rail_low_z))
   | cut(box(0.024, 0.990, 0.026, at=(rail_x + 0.015, -0.3275, rail_low_z)))
   | cut(box(0.070, 0.078, 0.016), at=[(rail_x, ry, rail_low_z) for ry in rail_slot_ys])
 
 slide_rails_lower = union([
-  slide_rail_lower_left,
-  slide_rail_lower_right,
+  _slide_rail_lower_left,
+  _slide_rail_lower_right,
   box(0.016, 0.955, 0.012, at=(-rail_x - 0.024, -0.345, rail_low_z + 0.024)),
   box(0.016, 0.955, 0.012, at=(-rail_x - 0.024, -0.345, rail_low_z - 0.024)),
   box(0.016, 0.955, 0.012, at=( rail_x + 0.024, -0.345, rail_low_z + 0.024)),
@@ -296,32 +296,39 @@ fin_clamp_bolts = inst(_clamp_bolt, at=[
   (core_w / 2 + 0.055, -0.422, core_z - 0.092)
 ], name="fin_clamp_bolt", group="core/cartridge/thermal")
 
-# Twin stacked front copper heat-pipe U-loops with machined compression collars.
+# Twin stacked front copper heat-pipe U-loops with smooth bends and machined collars
+# at BOTH the radiator manifold and the front-plate shoulder ports.
 heat_pipe_front = tube([
-  (core_w / 2 - 0.030, -0.798, core_z + 0.072),
-  (core_w / 2 + 0.034, -0.798, core_z + 0.072),
-  (core_w / 2 + 0.038, -0.778, core_z + 0.056),
-  (core_w / 2 + 0.038, -0.752, core_z + 0.040),
+  (core_w / 2 - 0.024, -0.806, core_z + 0.072),
+  (core_w / 2 + 0.018, -0.806, core_z + 0.072),
+  (core_w / 2 + 0.032, -0.801, core_z + 0.068),
+  (core_w / 2 + 0.038, -0.788, core_z + 0.059),
+  (core_w / 2 + 0.039, -0.770, core_z + 0.048),
+  (core_w / 2 + 0.037, -0.752, core_z + 0.040),
   (core_w / 2 + 0.028, -0.742, core_z + 0.034)
-], r=0.0095, segs=14)
+], r=0.0095, segs=16)
   | mat("heat_pipe_copper", color=copper_bright, metallic=0.92, roughness=0.22)
   | group("core/cartridge/thermal")
 
 heat_pipe_side = tube([
-  (core_w / 2 - 0.030, -0.798, core_z - 0.068),
-  (core_w / 2 + 0.034, -0.798, core_z - 0.068),
-  (core_w / 2 + 0.038, -0.778, core_z - 0.052),
-  (core_w / 2 + 0.038, -0.752, core_z - 0.038),
+  (core_w / 2 - 0.024, -0.806, core_z - 0.068),
+  (core_w / 2 + 0.018, -0.806, core_z - 0.068),
+  (core_w / 2 + 0.032, -0.801, core_z - 0.064),
+  (core_w / 2 + 0.038, -0.788, core_z - 0.055),
+  (core_w / 2 + 0.039, -0.770, core_z - 0.045),
+  (core_w / 2 + 0.037, -0.752, core_z - 0.038),
   (core_w / 2 + 0.028, -0.742, core_z - 0.032)
-], r=0.0095, segs=14)
+], r=0.0095, segs=16)
   | mat("heat_pipe_copper", color=copper_bright, metallic=0.92, roughness=0.22)
   | group("core/cartridge/thermal")
 
 heat_pipe_lower = tube([
-  (core_w / 2 + 0.034, -0.796, core_z - 0.002),
-  (core_w / 2 + 0.044, -0.780, core_z - 0.002),
-  (core_w / 2 + 0.044, -0.742, core_z - 0.002)
-], r=0.0085, segs=14)
+  (core_w / 2 - 0.010, -0.804, core_z - 0.002),
+  (core_w / 2 + 0.026, -0.802, core_z - 0.002),
+  (core_w / 2 + 0.041, -0.790, core_z - 0.002),
+  (core_w / 2 + 0.044, -0.772, core_z - 0.002),
+  (core_w / 2 + 0.043, -0.742, core_z - 0.002)
+], r=0.0085, segs=16)
   | mat("heat_pipe_copper", color=copper_bright, metallic=0.92, roughness=0.22)
   | group("core/cartridge/thermal")
 
@@ -332,6 +339,15 @@ heat_pipe_collars = inst(_pipe_collar, at=[
   (core_w / 2 + 0.036, -0.750, core_z - 0.038),
   (core_w / 2 + 0.042, -0.750, core_z - 0.002)
 ], name="heat_pipe_collar", group="core/cartridge/thermal")
+
+# Machined flange collars seating heat pipes cleanly into the front-right shoulder block.
+_pipe_flange_x = cyl(0.0155, 0.014, segs=16, axis=x)
+  | mat("pipe_collar_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+heat_pipe_shoulder_collars = inst(_pipe_flange_x, at=[
+  (core_w / 2 + 0.028, -0.806, core_z + 0.072),
+  (core_w / 2 + 0.028, -0.806, core_z - 0.068),
+  (core_w / 2 + 0.028, -0.803, core_z - 0.002)
+], name="heat_pipe_shoulder_collar", group="core/cartridge/thermal")
 
 # -----------------------------------------------------------------------------
 # Rear blind-mate connector. Cartridge rear face is y=-0.06, withdrawn from socket.
@@ -502,31 +518,45 @@ circuit_chip_legs_small = inst(_chip_leg,
    + small_chip_legs( 0.082, -0.310, core_top_z + 0.012),
   name="circuit_chip_leg_small", group="core/cartridge/electronics")
 
-# Smoked cobalt-blue transparent top cover, beveled for glossy rim highlights.
-top_cover = box(0.385, 0.645, 0.022, at=(0, core_y - 0.012, core_top_z + 0.030))
-  | bevel(all, 0.009, segs=2)
-  | mat("smoked_blue_cover", color=(0.06, 0.30, 0.68), metallic=0.0, roughness=0.08, alpha=0.42, transmission=0.58, ior=1.49)
+# Dark machined inner PCB cavity curb framing the electronics tray beneath the blue cover.
+pcb_cavity_curb = union([
+  box(0.016, 0.650, 0.027, at=(-0.188, core_y - 0.012, core_top_z + 0.0135)),
+  box(0.016, 0.650, 0.027, at=( 0.188, core_y - 0.012, core_top_z + 0.0135)),
+  box(0.392, 0.018, 0.027, at=( 0.000, core_y - 0.332, core_top_z + 0.0135)),
+  box(0.392, 0.018, 0.027, at=( 0.000, core_y + 0.308, core_top_z + 0.0135))
+])
+  | mat("cartridge_frame_dark", color=dark_steel, metallic=0.82, roughness=0.30)
+  | group("core/cartridge/electronics")
+
+# Smoked cobalt-blue transparent top cover, seated cleanly onto the PCB cavity curb
+# with ~3.5 mm clear optical standoff above chips/solder legs (zero GRAZING_GAP).
+top_cover = box(0.388, 0.648, 0.018, at=(0, core_y - 0.012, core_top_z + 0.0275))
+  | bevel(all, 0.007, segs=2)
+  | mat("smoked_blue_cover", color=(0.06, 0.30, 0.68), metallic=0.0, roughness=0.06, alpha=0.50, transmission=0.52, ior=1.49)
   | group("core/cartridge")
 
-# 6 machined steel edge hold-down clamps (3 per side) + front guard bridge.
+# 6 machined steel edge hold-down clamps (3 per side) + low-profile front/rear edge rails
+# seated directly onto the cover bevel so nothing reads as floating.
 cover_retaining_frame = union([
-  box(0.026, 0.038, 0.018, at=(-0.194, -0.68, core_top_z + 0.042)),
-  box(0.026, 0.038, 0.018, at=(-0.194, -0.46, core_top_z + 0.042)),
-  box(0.026, 0.038, 0.018, at=(-0.194, -0.24, core_top_z + 0.042)),
-  box(0.026, 0.038, 0.018, at=( 0.194, -0.68, core_top_z + 0.042)),
-  box(0.026, 0.038, 0.018, at=( 0.194, -0.46, core_top_z + 0.042)),
-  box(0.026, 0.038, 0.018, at=( 0.194, -0.24, core_top_z + 0.042)),
-  box(0.414, 0.028, 0.016, at=( 0.000, -0.785, core_top_z + 0.038))
+  box(0.028, 0.042, 0.022, at=(-0.194, -0.68, core_top_z + 0.0285)),
+  box(0.028, 0.042, 0.022, at=(-0.194, -0.46, core_top_z + 0.0285)),
+  box(0.028, 0.042, 0.022, at=(-0.194, -0.24, core_top_z + 0.0285)),
+  box(0.028, 0.042, 0.022, at=( 0.194, -0.68, core_top_z + 0.0285)),
+  box(0.028, 0.042, 0.022, at=( 0.194, -0.46, core_top_z + 0.0285)),
+  box(0.028, 0.042, 0.022, at=( 0.194, -0.24, core_top_z + 0.0285)),
+  box(0.410, 0.022, 0.018, at=( 0.000, -0.790, core_top_z + 0.0285)),
+  box(0.410, 0.022, 0.018, at=( 0.000, -0.154, core_top_z + 0.0285))
 ])
   | mat("cover_frame_steel", color=rail_steel, metallic=0.86, roughness=0.26)
   | group("core/cartridge/hardware")
 
-_cover_screw = cyl(0.006, 0.009, segs=12, axis=z)
+_cover_screw = cyl(0.006, 0.008, segs=12, axis=z)
   | mat("cover_screw_steel", color=bright_steel, metallic=0.90, roughness=0.24)
 cover_screws = inst(_cover_screw, at=[
-  (-0.194, -0.68, core_top_z + 0.053), (-0.194, -0.46, core_top_z + 0.053), (-0.194, -0.24, core_top_z + 0.053),
-  ( 0.194, -0.68, core_top_z + 0.053), ( 0.194, -0.46, core_top_z + 0.053), ( 0.194, -0.24, core_top_z + 0.053),
-  (-0.140, -0.785, core_top_z + 0.048), (0.140, -0.785, core_top_z + 0.048)
+  (-0.194, -0.68, core_top_z + 0.0415), (-0.194, -0.46, core_top_z + 0.0415), (-0.194, -0.24, core_top_z + 0.0415),
+  ( 0.194, -0.68, core_top_z + 0.0415), ( 0.194, -0.46, core_top_z + 0.0415), ( 0.194, -0.24, core_top_z + 0.0415),
+  (-0.140, -0.790, core_top_z + 0.0395), (0.140, -0.790, core_top_z + 0.0395),
+  (-0.140, -0.154, core_top_z + 0.0395), (0.140, -0.154, core_top_z + 0.0395)
 ], name="cover_screw", group="core/cartridge/hardware")
 
 # -----------------------------------------------------------------------------

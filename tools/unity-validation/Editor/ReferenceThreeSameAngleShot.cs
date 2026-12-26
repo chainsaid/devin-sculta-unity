@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using static DeepOrbitValidation.ValidationMapMath;
+using static DeepOrbitValidation.ValidationSurface;
 
 namespace DeepOrbitValidation
 {
@@ -19,8 +20,6 @@ namespace DeepOrbitValidation
     /// </summary>
     public static class ReferenceThreeSameAngleShot
     {
-        private const int HeroWidth = 1600;
-        private const int HeroHeight = 900;
         private const int DiagWidth = 1280;
         private const int DiagHeight = 720;
 
@@ -47,29 +46,10 @@ namespace DeepOrbitValidation
             go.transform.localScale = new Vector3(ls.x * ArchWidthScale, ls.y, ls.z);
         }
 
-        private static readonly List<UnityEngine.Object> TempResources = new List<UnityEngine.Object>();
+        public static void RenderReferenceThreeSameAngle() => ReferenceShot.Run("03", Execute);
 
-        public static void RenderReferenceThreeSameAngle()
+        private static void Execute(GameObject root, string screenshotDir)
         {
-            int exitCode = 0;
-            try
-            {
-                Execute();
-            }
-            catch (Exception ex)
-            {
-                exitCode = 1;
-                Debug.LogException(ex);
-            }
-            EditorApplication.Exit(exitCode);
-        }
-
-        private static void Execute()
-        {
-            TempResources.Clear();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var root = new GameObject("Reference03SameAngleRoot");
-
             ConfigureRenderPipeline();
             var matPipe = new SceneMaterialPipeline();
 
@@ -102,33 +82,22 @@ namespace DeepOrbitValidation
             CreatePostProcessingVolume(root);
 
             // 7. Create hero camera & render hero + diagnostics
-            var camera = CreateHeroCamera(root);
+            var camera = ReferenceShot.CreateCamera(root, "reference03_camera", 0.015f, 45f,
+                new Color(0.01f, 0.012f, 0.018f, 1f));
+            ReferenceShot.SetPose(camera, HeroCamPos, HeroCamTarget, HeroCamFov, HeroCamRollDeg);
+            ValidationUtility.RenderPng(camera, Path.Combine(screenshotDir, "reference03_same_angle.png"));
 
-            string projectRoot = Directory.GetParent(Application.dataPath).FullName;
-            string validationRoot = Directory.GetParent(projectRoot).FullName;
-            string screenshotDir = Path.Combine(validationRoot, "screenshots");
-            Directory.CreateDirectory(screenshotDir);
-
-            SetCameraPose(camera, HeroCamPos, HeroCamTarget, HeroCamFov, HeroCamRollDeg);
-            RenderToPng(camera, Path.Combine(screenshotDir, "reference03_same_angle.png"), HeroWidth, HeroHeight);
-            Debug.Log("Reference03 hero rendered: " + Path.Combine(screenshotDir, "reference03_same_angle.png"));
-
-            SetCameraPose(camera, new Vector3(0.42f, 1.18f, -1.90f), new Vector3(-0.62f, 1.24f, 0.35f), 54f, 0f);
-            RenderToPng(camera, Path.Combine(screenshotDir, "reference03_diag_door_lockers.png"), DiagWidth, DiagHeight);
-
-            SetCameraPose(camera, new Vector3(-0.62f, 1.20f, -1.95f), new Vector3(0.95f, 1.48f, -0.55f), 56f, 0f);
-            RenderToPng(camera, Path.Combine(screenshotDir, "reference03_diag_viewports_props.png"), DiagWidth, DiagHeight);
+            ReferenceShot.Diagnostic(camera, screenshotDir, "reference03_diag_door_lockers",
+                new Vector3(0.42f, 1.18f, -1.90f), new Vector3(-0.62f, 1.24f, 0.35f), 54f, DiagWidth, DiagHeight);
+            ReferenceShot.Diagnostic(camera, screenshotDir, "reference03_diag_viewports_props",
+                new Vector3(-0.62f, 1.20f, -1.95f), new Vector3(0.95f, 1.48f, -0.55f), 56f, DiagWidth, DiagHeight);
 
             Vector3 gloveWorld = gloveRoot.transform.position;
-            SetCameraPose(camera, gloveWorld + new Vector3(-0.22f, 0.08f, -0.34f), Vector3.Lerp(gloveWorld, photoCenter, 0.32f), 46f, 0f);
-            RenderToPng(camera, Path.Combine(screenshotDir, "reference03_diag_glove_closeup.png"), DiagWidth, DiagHeight);
-
-            SetCameraPose(camera, new Vector3(0.0f, 1.25f, 3.10f), new Vector3(-0.18f, 1.15f, -1.20f), 58f, 0f);
-            RenderToPng(camera, Path.Combine(screenshotDir, "reference03_diag_corridor_reverse.png"), DiagWidth, DiagHeight);
-
-            Directory.CreateDirectory("Assets/ValidationScenes");
-            EditorSceneManager.SaveScene(scene, "Assets/ValidationScenes/Reference03SameAngle.unity");
-            AssetDatabase.SaveAssets();
+            ReferenceShot.Diagnostic(camera, screenshotDir, "reference03_diag_glove_closeup",
+                gloveWorld + new Vector3(-0.22f, 0.08f, -0.34f), Vector3.Lerp(gloveWorld, photoCenter, 0.32f),
+                46f, DiagWidth, DiagHeight);
+            ReferenceShot.Diagnostic(camera, screenshotDir, "reference03_diag_corridor_reverse",
+                new Vector3(0.0f, 1.25f, 3.10f), new Vector3(-0.18f, 1.15f, -1.20f), 58f, DiagWidth, DiagHeight);
             Debug.Log("Reference03 Phase 2 complete. Hero door pivot=" + (heroDoorPivot != null ? heroDoorPivot.name : "missing"));
         }
 
@@ -172,84 +141,34 @@ namespace DeepOrbitValidation
 
         private static Cubemap BuildInteriorReflectionCubemap(int size)
         {
-            var cube = new Cubemap(size, TextureFormat.RGBAHalf, true) { name = "scene03_interior_env_cubemap" };
-            TempResources.Add(cube);
-
-            for (int f = 0; f < 6; f++)
+            return ReferenceLookdev.ReflectionMap("scene03_interior_env_cubemap", size, d =>
             {
-                var cols = new Color[size * size];
-                for (int y = 0; y < size; y++)
+                Color c = new Color(0.135f, 0.130f, 0.124f, 1f);
+                if (d.y < -0.25f)
+                    c = Color.Lerp(c, new Color(0.055f, 0.055f, 0.058f, 1f), SmoothRange(-0.25f, -0.8f, d.y));
+                if (d.y > 0.35f)
+                    c = Color.Lerp(c, new Color(0.15f, 0.145f, 0.135f, 1f), SmoothRange(0.35f, 0.9f, d.y));
+
+                // Two bright sunlit viewport bands on +X upper side
+                if (d.x > 0.5f && d.y > 0.12f && d.y < 0.68f)
                 {
-                    float v = (y + 0.5f) / size * 2f - 1f;
-                    for (int x = 0; x < size; x++)
-                    {
-                        float u = (x + 0.5f) / size * 2f - 1f;
-                        Vector3 d = CubemapDir(f, u, v).normalized;
-
-                        Color c = new Color(0.135f, 0.130f, 0.124f, 1f);
-                        if (d.y < -0.25f)
-                            c = Color.Lerp(c, new Color(0.055f, 0.055f, 0.058f, 1f), Smoothstep01(-0.25f, -0.8f, d.y));
-                        if (d.y > 0.35f)
-                            c = Color.Lerp(c, new Color(0.15f, 0.145f, 0.135f, 1f), Smoothstep01(0.35f, 0.9f, d.y));
-
-                        // Two bright sunlit viewport bands on +X upper side
-                        if (d.x > 0.5f && d.y > 0.12f && d.y < 0.68f)
-                        {
-                            float w1 = Mathf.Exp(-Mathf.Pow((d.z - 0.12f) / 0.24f, 2f));
-                            float w2 = Mathf.Exp(-Mathf.Pow((d.z + 0.42f) / 0.22f, 2f));
-                            float wy = Smoothstep01(0.10f, 0.28f, d.y) * (1f - Smoothstep01(0.52f, 0.70f, d.y));
-                            c += new Color(3.2f, 3.05f, 2.8f, 0f) * Mathf.Clamp01(w1 + w2) * wy;
-                        }
-
-                        // Localized crimson beacon hotspot
-                        Vector3 beaconDir = new Vector3(-0.55f, 0.45f, 0.70f).normalized;
-                        float bd = Mathf.Max(0f, Vector3.Dot(d, beaconDir));
-                        c += new Color(1.35f, 0.07f, 0.025f, 0f) * Mathf.Pow(bd, 20f);
-
-                        // Warm amber glow down corridor (+Z)
-                        Vector3 farDir = new Vector3(0f, 0.05f, 1f).normalized;
-                        float fd = Mathf.Max(0f, Vector3.Dot(d, farDir));
-                        c += new Color(0.60f, 0.44f, 0.25f, 0f) * Mathf.Pow(fd, 14f);
-
-                        cols[y * size + x] = c;
-                    }
+                    float w1 = Mathf.Exp(-Mathf.Pow((d.z - 0.12f) / 0.24f, 2f));
+                    float w2 = Mathf.Exp(-Mathf.Pow((d.z + 0.42f) / 0.22f, 2f));
+                    float wy = SmoothRange(0.10f, 0.28f, d.y) * (1f - SmoothRange(0.52f, 0.70f, d.y));
+                    c += new Color(3.2f, 3.05f, 2.8f, 0f) * Mathf.Clamp01(w1 + w2) * wy;
                 }
-                cube.SetPixels(cols, (CubemapFace)f);
-            }
-            cube.Apply(true, false);
-            return cube;
-        }
 
-        private static Vector3 CubemapDir(int face, float u, float v)
-        {
-            switch (face)
-            {
-                case 0: return new Vector3(1f, -v, -u);
-                case 1: return new Vector3(-1f, -v, u);
-                case 2: return new Vector3(u, 1f, v);
-                case 3: return new Vector3(u, -1f, -v);
-                case 4: return new Vector3(u, -v, 1f);
-                default: return new Vector3(-u, -v, -1f);
-            }
-        }
+                // Localized crimson beacon hotspot
+                Vector3 beaconDir = new Vector3(-0.55f, 0.45f, 0.70f).normalized;
+                float bd = Mathf.Max(0f, Vector3.Dot(d, beaconDir));
+                c += new Color(1.35f, 0.07f, 0.025f, 0f) * Mathf.Pow(bd, 20f);
 
-        /// <summary>
-        /// True GLSL smoothstep [edge0..edge1] -> [0..1]. Never use Mathf.SmoothStep(edge0, edge1, x).
-        /// </summary>
-        private static float Smoothstep01(float edge0, float edge1, float x)
-        {
-            float t = Mathf.Clamp01((x - edge0) / (edge1 - edge0));
-            return t * t * (3f - 2f * t);
-        }
-
-        private static GameObject LoadPrefab(string name)
-        {
-            string path = "Assets/ValidationContent/GLB/" + name + ".glb";
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if (prefab == null)
-                throw new InvalidDataException("Could not load imported GLB prefab: " + path);
-            return prefab;
+                // Warm amber glow down corridor (+Z)
+                Vector3 farDir = new Vector3(0f, 0.05f, 1f).normalized;
+                float fd = Mathf.Max(0f, Vector3.Dot(d, farDir));
+                c += new Color(0.60f, 0.44f, 0.25f, 0f) * Mathf.Pow(fd, 14f);
+                return c;
+            });
         }
 
         private static GameObject InstantiateSculta(GameObject prefab, Transform parent, string name, Vector3 pos)
@@ -258,17 +177,6 @@ namespace DeepOrbitValidation
             var go = UnityEngine.Object.Instantiate(prefab, pos, Quaternion.Euler(0f, 180f, 0f), parent);
             go.name = name;
             return go;
-        }
-
-        private static Transform FindChildByName(Transform root, string exactName)
-        {
-            if (root.name == exactName) return root;
-            for (int i = 0; i < root.childCount; i++)
-            {
-                var found = FindChildByName(root.GetChild(i), exactName);
-                if (found != null) return found;
-            }
-            return null;
         }
 
         // =========================================================================
@@ -283,23 +191,23 @@ namespace DeepOrbitValidation
         {
             shaftApertures = new List<Bounds>();
 
-            var vestibulePrefab = LoadPrefab("crew_airlock_vestibule_bay");
-            var lockerPrefab = LoadPrefab("crew_locker_bank");
-            var viewportPrefab = LoadPrefab("crew_viewport_bay_frame");
-            var corridorPrefab = LoadPrefab("airlock_corridor_module");
-            var plainPrefab = LoadPrefab("airlock_corridor_plain_variant");
-            var damagedPrefab = LoadPrefab("airlock_corridor_damaged_variant");
-            var trimPrefab = LoadPrefab("airlock_corridor_connection_trim");
-            var adapterPrefab = LoadPrefab("airlock_door_corridor_adapter");
-            var doorPrefab = LoadPrefab("airlock_pressure_door");
-            var wayfindingPrefab = LoadPrefab("gf731_wayfinding_kit");
+            var vestibulePrefab = ValidationUtility.LoadPrefab("crew_airlock_vestibule_bay");
+            var lockerPrefab = ValidationUtility.LoadPrefab("crew_locker_bank");
+            var viewportPrefab = ValidationUtility.LoadPrefab("crew_viewport_bay_frame");
+            var corridorPrefab = ValidationUtility.LoadPrefab("airlock_corridor_module");
+            var plainPrefab = ValidationUtility.LoadPrefab("airlock_corridor_plain_variant");
+            var damagedPrefab = ValidationUtility.LoadPrefab("airlock_corridor_damaged_variant");
+            var trimPrefab = ValidationUtility.LoadPrefab("airlock_corridor_connection_trim");
+            var adapterPrefab = ValidationUtility.LoadPrefab("airlock_door_corridor_adapter");
+            var doorPrefab = ValidationUtility.LoadPrefab("airlock_pressure_door");
+            var wayfindingPrefab = ValidationUtility.LoadPrefab("gf731_wayfinding_kit");
 
             // --- Foreground Crew Airlock Vestibule Bay (Z = -2.60 .. +0.60 m) ---
             var vestibule = InstantiateSculta(vestibulePrefab, root.transform, "crew_airlock_vestibule_bay", Vector3.zero);
             ApplyArchitecturalWidthScale(vestibule);
 
             // Mount the caged red emergency beacon visibly on the forward-left steel rib (Z = -0.74)
-            Transform beaconGroup = FindChildByName(vestibule.transform, "emergency_beacon");
+            Transform beaconGroup = ValidationUtility.FindExactTransform(vestibule.transform, "emergency_beacon");
             if (beaconGroup != null)
             {
                 beaconGroup.SetParent(root.transform, true);
@@ -309,7 +217,7 @@ namespace DeepOrbitValidation
             }
 
             // Swing the hero thick rounded-corner pressure door leaf open (+95 deg: leaf folds back along the left vestibule wall while keeping a readable angled thickness)
-            Transform leaf = FindChildByName(vestibule.transform, "leaf");
+            Transform leaf = ValidationUtility.FindExactTransform(vestibule.transform, "leaf");
             heroDoorPivot = null;
             if (leaf != null)
             {
@@ -345,15 +253,15 @@ namespace DeepOrbitValidation
 
             // --- Wayfinding: triangular warning plate flush on the visible upper-left front bulkhead above door arch ---
             var warnSign = InstantiateSculta(wayfindingPrefab, root.transform, "wayfinding_warning_triangle_only", Vector3.zero);
-            KeepOnlySubgroup(warnSign.transform, "warning_plate");
+            ValidationUtility.KeepOnlyBranch(warnSign.transform, "warning_plate", enableSelected: true);
             warnSign.transform.localScale = Vector3.one * 0.64f;
-            Bounds wb = ComputeVisibleBounds(warnSign);
+            Bounds wb = ValidationUtility.HierarchyBounds(warnSign.transform, enabledOnly: true);
             warnSign.transform.position += new Vector3(AX(-0.40f) - wb.center.x, 2.00f - wb.center.y, 0.426f - wb.max.z);
             // Boost warning plate legibility inside shadowed upper bulkhead with rich crimson-painted face
-            var warnFaceMat = MakeLitColor("wayfinding_warning_red_face", new Color(0.78f, 0.16f, 0.11f), 0.05f, 0.30f);
+            var warnFaceMat = ValidationUtility.MakeMaterial("wayfinding_warning_red_face", new Color(0.78f, 0.16f, 0.11f), 0.05f, 0.30f);
             warnFaceMat.EnableKeyword("_EMISSION");
             warnFaceMat.SetColor("_EmissionColor", new Color(1.05f, 0.13f, 0.07f));
-            var warnGlyphMat = MakeLitColor("wayfinding_warning_glyph", new Color(0.92f, 0.84f, 0.72f), 0.05f, 0.28f);
+            var warnGlyphMat = ValidationUtility.MakeMaterial("wayfinding_warning_glyph", new Color(0.92f, 0.84f, 0.72f), 0.05f, 0.28f);
             warnGlyphMat.EnableKeyword("_EMISSION");
             warnGlyphMat.SetColor("_EmissionColor", new Color(0.32f, 0.22f, 0.16f));
             foreach (var r in warnSign.GetComponentsInChildren<MeshRenderer>(true))
@@ -365,9 +273,9 @@ namespace DeepOrbitValidation
             }
 
             var a07Sign = InstantiateSculta(wayfindingPrefab, root.transform, "wayfinding_a07_only", Vector3.zero);
-            KeepOnlySubgroup(a07Sign.transform, "compartment_a07");
+            ValidationUtility.KeepOnlyBranch(a07Sign.transform, "compartment_a07", enableSelected: true);
             a07Sign.transform.localScale = Vector3.one * 0.34f;
-            Bounds ab = ComputeVisibleBounds(a07Sign);
+            Bounds ab = ValidationUtility.HierarchyBounds(a07Sign.transform, enabledOnly: true);
             a07Sign.transform.position += new Vector3(AX(0.76f) - ab.center.x, 2.02f - ab.center.y, 0.418f - ab.max.z);
 
             // --- Shadow-only corridor roof blocker so orbital sunlight ONLY enters via right-side mullioned windows ---
@@ -430,7 +338,7 @@ namespace DeepOrbitValidation
             farCap.transform.SetParent(root.transform, false);
             farCap.transform.position = new Vector3(0f, 1.25f, 10.52f);
             farCap.transform.localScale = new Vector3(AX(2.4f), 2.8f, 0.16f);
-            farCap.GetComponent<MeshRenderer>().sharedMaterial = MakeLitColor("far_cap_dark", new Color(0.045f, 0.046f, 0.048f), 0.25f, 0.25f);
+            farCap.GetComponent<MeshRenderer>().sharedMaterial = ValidationUtility.MakeMaterial("far_cap_dark", new Color(0.045f, 0.046f, 0.048f), 0.25f, 0.25f);
 
             var farGlow = GameObject.CreatePrimitive(PrimitiveType.Quad);
             farGlow.name = "corridor_far_lit_passage";
@@ -489,7 +397,6 @@ namespace DeepOrbitValidation
                 name = "hero_door_wear_decal_tex",
                 wrapMode = TextureWrapMode.Clamp
             };
-            TempResources.Add(tex);
             var px = new Color[w * h];
             for (int y = 0; y < h; y++)
             {
@@ -499,15 +406,15 @@ namespace DeepOrbitValidation
                     float u = x / (float)w;
                     // Vertical oily rub streaks, fine horizontal scuffs and irregular paint chips
                     float column = Fbm2(u * 34f, 0.37f, 611);
-                    float streak = Smoothstep01(0.58f, 0.88f, column)
+                    float streak = SmoothRange(0.58f, 0.88f, column)
                         * (0.35f + 0.65f * Fbm2(u * 11f, v * 3.2f, 613))
-                        * Smoothstep01(0.02f, 0.20f, v) * (1f - Smoothstep01(0.86f, 0.99f, v));
-                    float scuff = Smoothstep01(0.70f, 0.94f, Fbm2(u * 7f, v * 48f, 617)) * 0.42f;
-                    float chip = Smoothstep01(0.78f, 0.93f, Fbm2(u * 42f, v * 42f, 619)) * 0.50f;
-                    float edgeRub = (1f - Smoothstep01(0.0f, 0.11f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)))) * 0.34f;
+                        * SmoothRange(0.02f, 0.20f, v) * (1f - SmoothRange(0.86f, 0.99f, v));
+                    float scuff = SmoothRange(0.70f, 0.94f, Fbm2(u * 7f, v * 48f, 617)) * 0.42f;
+                    float chip = SmoothRange(0.78f, 0.93f, Fbm2(u * 42f, v * 42f, 619)) * 0.50f;
+                    float edgeRub = (1f - SmoothRange(0.0f, 0.11f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)))) * 0.34f;
                     float alpha = Mathf.Clamp01(streak * 0.30f + scuff * 0.20f + chip * 0.34f + edgeRub);
                     // Feathery zero-alpha outer border keeps the decal invisible at its rectangular bounds
-                    alpha *= Smoothstep01(0.0f, 0.035f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)));
+                    alpha *= SmoothRange(0.0f, 0.035f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)));
                     float tonal = 0.72f + 0.42f * Fbm2(u * 17f, v * 17f, 623);
                     Color col = new Color(0.15f * tonal, 0.105f * tonal, 0.072f * tonal, alpha);
                     px[y * w + x] = col;
@@ -544,10 +451,8 @@ namespace DeepOrbitValidation
             mesh.uv = uvs;
             mesh.triangles = tris.ToArray();
             mesh.RecalculateNormals();
-            TempResources.Add(mesh);
 
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "hero_door_wear_decal_mat" };
-            TempResources.Add(mat);
             mat.SetTexture("_BaseMap", tex);
             mat.SetColor("_BaseColor", Color.white);
             mat.SetFloat("_Surface", 1f);
@@ -570,36 +475,6 @@ namespace DeepOrbitValidation
             mr.receiveShadows = true;
         }
 
-        private static void KeepOnlySubgroup(Transform root, string subgroupName)
-        {
-            Transform target = FindChildByName(root, subgroupName);
-            if (target == null) return;
-            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
-            {
-                bool inside = false;
-                Transform cur = r.transform;
-                while (cur != null)
-                {
-                    if (cur == target) { inside = true; break; }
-                    cur = cur.parent;
-                }
-                r.enabled = inside;
-            }
-        }
-
-        private static Bounds ComputeVisibleBounds(GameObject go)
-        {
-            bool has = false;
-            Bounds b = new Bounds(go.transform.position, Vector3.zero);
-            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
-            {
-                if (!r.enabled) continue;
-                if (!has) { b = r.bounds; has = true; }
-                else b.Encapsulate(r.bounds);
-            }
-            return b;
-        }
-
         private static void SuppressCorridorEmergencyRedAndDimLamps(GameObject bay, float emissiveScale)
         {
             foreach (var r in bay.GetComponentsInChildren<MeshRenderer>(true))
@@ -607,11 +482,11 @@ namespace DeepOrbitValidation
                 string n = r.name.ToLowerInvariant();
                 if (n.Contains("emergency_lamp_lens"))
                 {
-                    r.sharedMaterial = MakeLitColor("corridor_dead_em_lens", new Color(0.08f, 0.03f, 0.025f), 0.1f, 0.35f);
+                    r.sharedMaterial = ValidationUtility.MakeMaterial("corridor_dead_em_lens", new Color(0.08f, 0.03f, 0.025f), 0.1f, 0.35f);
                     continue;
                 }
                 if (!n.Contains("lamp_lens")) continue;
-                var m = MakeLitColor("corridor_dim_warm_lens_" + Mathf.RoundToInt(emissiveScale * 100), new Color(0.45f, 0.36f, 0.25f), 0f, 0.3f);
+                var m = ValidationUtility.MakeMaterial("corridor_dim_warm_lens_" + Mathf.RoundToInt(emissiveScale * 100), new Color(0.45f, 0.36f, 0.25f), 0f, 0.3f);
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", new Color(1.0f, 0.72f, 0.40f) * emissiveScale);
                 r.sharedMaterial = m;
@@ -623,8 +498,8 @@ namespace DeepOrbitValidation
             var frostedGlassMat = matPipe.CreateBacklitFrostedGlassMaterial();
             var redBeaconMat = matPipe.CreateEmergencyBeaconMaterial();
             var warmLampMat = matPipe.CreateWarmHeaderLampMaterial();
-            var unlitLampMat = MakeLitColor("vestibule_unlit_lamp_glass", new Color(0.16f, 0.15f, 0.14f), 0.15f, 0.40f);
-            var dimTrimLamp = MakeLitColor("trim_dim_lamp", new Color(0.48f, 0.38f, 0.24f), 0f, 0.3f);
+            var unlitLampMat = ValidationUtility.MakeMaterial("vestibule_unlit_lamp_glass", new Color(0.16f, 0.15f, 0.14f), 0.15f, 0.40f);
+            var dimTrimLamp = ValidationUtility.MakeMaterial("trim_dim_lamp", new Color(0.48f, 0.38f, 0.24f), 0f, 0.3f);
             dimTrimLamp.EnableKeyword("_EMISSION");
             dimTrimLamp.SetColor("_EmissionColor", new Color(0.55f, 0.36f, 0.16f));
 
@@ -770,7 +645,6 @@ namespace DeepOrbitValidation
             mesh.triangles = tris.ToArray();
             mesh.RecalculateNormals();
             mesh.RecalculateTangents();
-            TempResources.Add(mesh);
 
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -791,7 +665,7 @@ namespace DeepOrbitValidation
             SceneMaterialPipeline matPipe,
             out Vector3 photoCenter)
         {
-            var propsPrefab = LoadPrefab("crew_zero_g_props_kit");
+            var propsPrefab = ValidationUtility.LoadPrefab("crew_zero_g_props_kit");
 
             // 1. Floating thermal coffee mug (upper-left, tilted toward camera-right-down)
             var mug = SpawnIsolatedProp(propsPrefab, root.transform, "prop_crew_mug", "crew_mug",
@@ -852,7 +726,6 @@ namespace DeepOrbitValidation
             if (mug != null)
             {
                 var mugTex = new Texture2D(128, 128, TextureFormat.RGBA32, true, false) { name = "mug_weathered_ceramic_tex" };
-                TempResources.Add(mugTex);
                 var mpx = new Color[128 * 128];
                 for (int y = 0; y < 128; y++)
                 {
@@ -861,7 +734,7 @@ namespace DeepOrbitValidation
                     {
                         float u = x / 128f;
                         float dirt = Fbm2(u * 8f, v * 8f, 311);
-                        float lipStain = Smoothstep01(0.72f, 0.96f, v) * Fbm2(u * 16f, v * 6f, 317);
+                        float lipStain = SmoothRange(0.72f, 0.96f, v) * Fbm2(u * 16f, v * 6f, 317);
                         Color c = Color.Lerp(new Color(0.84f, 0.81f, 0.75f), new Color(0.62f, 0.56f, 0.48f), dirt * 0.28f);
                         c = Color.Lerp(c, new Color(0.36f, 0.22f, 0.11f), lipStain * 0.45f);
                         mpx[y * 128 + x] = c;
@@ -879,7 +752,6 @@ namespace DeepOrbitValidation
             {
                 var patchTex = new Texture2D(128, 128, TextureFormat.RGBA32, true, false) { name = "duffel_patch_tex" };
                 var tagTex = new Texture2D(96, 160, TextureFormat.RGBA32, true, false) { name = "duffel_tag_tex" };
-                TempResources.Add(patchTex); TempResources.Add(tagTex);
                 var ppx = new Color[128 * 128];
                 for (int y = 0; y < 128; y++)
                 {
@@ -887,7 +759,7 @@ namespace DeepOrbitValidation
                     for (int x = 0; x < 128; x++)
                     {
                         float u = x / 128f;
-                        float g = (Hash2D(x, y, 41) - 0.5f) * 0.05f;
+                        float g = (LatticeHash(x, y, 41) - 0.5f) * 0.05f;
                         Color c = new Color(0.70f + g, 0.65f + g, 0.56f + g, 1f);
                         bool border = u < 0.07f || u > 0.93f || v < 0.07f || v > 0.93f;
                         float tx = Mathf.Abs(u - 0.5f);
@@ -936,7 +808,6 @@ namespace DeepOrbitValidation
             const int w = 512;
             const int h = 512;
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, true, false) { name = "wall_coffee_rust_stain_512" };
-            TempResources.Add(tex);
             var px = new Color[w * h];
             for (int y = 0; y < h; y++)
             {
@@ -950,17 +821,17 @@ namespace DeepOrbitValidation
                     float d2 = Vector2.Distance(new Vector2(u + warp * 0.7f, v + warp * 0.45f), new Vector2(0.36f, 0.52f));
                     float d3 = Vector2.Distance(new Vector2(u + warp * 0.6f, v + warp * 0.55f), new Vector2(0.64f, 0.58f));
                     float blob = Mathf.Max(
-                        1f - Smoothstep01(0.15f, 0.235f, d1),
-                        Mathf.Max((1f - Smoothstep01(0.12f, 0.19f, d2)) * 0.90f,
-                                  (1f - Smoothstep01(0.11f, 0.17f, d3)) * 0.84f));
-                    float tide = (Smoothstep01(0.20f, 0.25f, d1) * (1f - Smoothstep01(0.25f, 0.29f, d1))
-                                + Smoothstep01(0.15f, 0.19f, d2) * (1f - Smoothstep01(0.19f, 0.23f, d2)) * 0.65f) * 0.30f;
-                    float streakMask = Smoothstep01(0.50f, 0.80f, Fbm2(u * 18f, v * 2.1f, 241))
-                        * Smoothstep01(0.06f, 0.66f, v) * (1f - Smoothstep01(0.68f, 0.88f, v))
-                        * (1f - Smoothstep01(0.22f, 0.44f, Mathf.Abs(u - 0.50f)));
+                        1f - SmoothRange(0.15f, 0.235f, d1),
+                        Mathf.Max((1f - SmoothRange(0.12f, 0.19f, d2)) * 0.90f,
+                                  (1f - SmoothRange(0.11f, 0.17f, d3)) * 0.84f));
+                    float tide = (SmoothRange(0.20f, 0.25f, d1) * (1f - SmoothRange(0.25f, 0.29f, d1))
+                                + SmoothRange(0.15f, 0.19f, d2) * (1f - SmoothRange(0.19f, 0.23f, d2)) * 0.65f) * 0.30f;
+                    float streakMask = SmoothRange(0.50f, 0.80f, Fbm2(u * 18f, v * 2.1f, 241))
+                        * SmoothRange(0.06f, 0.66f, v) * (1f - SmoothRange(0.68f, 0.88f, v))
+                        * (1f - SmoothRange(0.22f, 0.44f, Mathf.Abs(u - 0.50f)));
                     float alpha = Mathf.Clamp01(blob * 0.64f + tide * 0.72f + streakMask * 0.44f);
                     // Smooth zero-edge feather on all 4 sides
-                    float edge = Smoothstep01(0.0f, 0.16f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)));
+                    float edge = SmoothRange(0.0f, 0.16f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)));
                     alpha *= edge;
                     float mottling = 0.80f + 0.34f * Fbm2(u * 14f, v * 14f, 257);
                     Color col = Color.Lerp(new Color(0.55f, 0.30f, 0.12f), new Color(0.34f, 0.18f, 0.065f),
@@ -972,7 +843,6 @@ namespace DeepOrbitValidation
             tex.Apply(true, false);
 
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "wall_coffee_rust_conformal_mat" };
-            TempResources.Add(mat);
             mat.SetTexture("_BaseMap", tex);
             mat.SetColor("_BaseColor", Color.white);
             mat.SetFloat("_Surface", 1f);
@@ -1028,7 +898,6 @@ namespace DeepOrbitValidation
             mesh.uv = uvs;
             mesh.triangles = tris.ToArray();
             mesh.RecalculateNormals();
-            TempResources.Add(mesh);
 
             var go = new GameObject("procedural_wall_stain_conformal_bay_a");
             go.transform.SetParent(parent, false);
@@ -1056,9 +925,9 @@ namespace DeepOrbitValidation
             raw.transform.localPosition = Vector3.zero;
             raw.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             raw.transform.localScale = Vector3.one;
-            KeepOnlySubgroup(raw.transform, keepGroup);
+            ValidationUtility.KeepOnlyBranch(raw.transform, keepGroup, enableSelected: true);
 
-            Bounds b = ComputeVisibleBounds(raw);
+            Bounds b = ValidationUtility.HierarchyBounds(raw.transform, enabledOnly: true);
             raw.transform.position += (holder.transform.position - b.center);
             holder.transform.rotation = worldRot;
             return holder;
@@ -1066,7 +935,7 @@ namespace DeepOrbitValidation
 
         private static void BuildSpilledCoffeeStream(Transform parent, Vector3 mugCenter, Vector3 mugMouthDir)
         {
-            var coffeeMat = MakeLitColor("procedural_spilled_coffee", new Color(0.11f, 0.038f, 0.010f), 0.06f, 0.98f);
+            var coffeeMat = ValidationUtility.MakeMaterial("procedural_spilled_coffee", new Color(0.11f, 0.038f, 0.010f), 0.06f, 0.98f);
             coffeeMat.EnableKeyword("_EMISSION");
             coffeeMat.SetColor("_EmissionColor", new Color(0.10f, 0.032f, 0.008f));
 
@@ -1141,7 +1010,7 @@ namespace DeepOrbitValidation
             var darkStrapMat = MakeLitPbr("procedural_wall_pouch_strap",
                 CreateSubtleFabricAlbedo("wall_pouch_strap_tex", new Color(0.14f, 0.13f, 0.11f), 0.20f),
                 canvasNorm, null, 0.04f, 0.20f, 0.30f);
-            var snapMat = MakeLitColor("procedural_wall_pouch_snap", new Color(0.58f, 0.60f, 0.60f), 0.90f, 0.62f);
+            var snapMat = ValidationUtility.MakeMaterial("procedural_wall_pouch_snap", new Color(0.58f, 0.60f, 0.60f), 0.90f, 0.62f);
 
             // Soft sewn main body
             var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -1190,7 +1059,6 @@ namespace DeepOrbitValidation
         private static Texture2D CreateFarPassageTexture(int w, int h)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, true, false) { name = "far_passage_vignette_tex" };
-            TempResources.Add(tex);
             var px = new Color[w * h];
             for (int y = 0; y < h; y++)
             {
@@ -1200,7 +1068,7 @@ namespace DeepOrbitValidation
                     float u = x / (float)w;
                     float d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.62f));
                     float glow = Mathf.Exp(-d * d * 5.2f);
-                    float edge = Smoothstep01(0.0f, 0.18f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)));
+                    float edge = SmoothRange(0.0f, 0.18f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)));
                     float val = Mathf.Clamp01(0.18f + glow * 0.82f) * Mathf.Lerp(0.35f, 1.0f, edge);
                     px[y * w + x] = new Color(val * 0.92f, val * 0.78f, val * 0.58f, 1f);
                 }
@@ -1245,7 +1113,6 @@ namespace DeepOrbitValidation
             mesh.triangles = tris.ToArray();
             mesh.RecalculateNormals();
             mesh.RecalculateTangents();
-            TempResources.Add(mesh);
 
             var go = new GameObject("procedural_floating_family_photo");
             go.transform.SetParent(parent, false);
@@ -1268,7 +1135,6 @@ namespace DeepOrbitValidation
         private static Texture2D CreateNaturalisticFamilyPhotoTexture(int w, int h)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, true, false) { name = "original_family_photo_tex_768" };
-            TempResources.Add(tex);
             var px = new Color[w * h];
 
             for (int y = 0; y < h; y++)
@@ -1290,15 +1156,15 @@ namespace DeepOrbitValidation
                     else
                     {
                         // Golden-hour sunlit sky with soft cloud wash and warm backlit bokeh
-                        float skyT = Smoothstep01(0.30f, 0.95f, v);
+                        float skyT = SmoothRange(0.30f, 0.95f, v);
                         c = Color.Lerp(new Color(0.84f, 0.71f, 0.54f), new Color(0.42f, 0.51f, 0.60f), skyT);
-                        float cloud = Smoothstep01(0.45f, 0.78f, Fbm2(u * 4.5f, v * 9f, 513));
+                        float cloud = SmoothRange(0.45f, 0.78f, Fbm2(u * 4.5f, v * 9f, 513));
                         c = Color.Lerp(c, new Color(0.92f, 0.86f, 0.76f), cloud * 0.25f * skyT);
 
                         // Warm backlit horizon trees / coastal bokeh behind subjects
                         float hill = 0.42f + Mathf.Sin(u * 5.0f + 0.6f) * 0.036f + (nBroad - 0.5f) * 0.04f;
                         if (v < hill)
-                            c = Color.Lerp(new Color(0.20f, 0.21f, 0.18f), new Color(0.46f, 0.38f, 0.27f), Smoothstep01(0.08f, hill, v));
+                            c = Color.Lerp(new Color(0.20f, 0.21f, 0.18f), new Color(0.46f, 0.38f, 0.27f), SmoothRange(0.08f, hill, v));
 
                         float bokeh = Mathf.Exp(-Mathf.Pow(Vector2.Distance(new Vector2(u, v), new Vector2(0.80f, 0.76f)) / 0.28f, 2f));
                         c = Color.Lerp(c, new Color(0.96f, 0.88f, 0.70f), bokeh * 0.52f);
@@ -1318,12 +1184,12 @@ namespace DeepOrbitValidation
                         float crease = Mathf.Exp(-Mathf.Pow((u * 0.70f + v * 0.50f - 0.61f) / 0.008f, 2f));
                         c = Color.Lerp(c, new Color(0.86f, 0.79f, 0.68f), crease * 0.24f);
                         float edgeDist = Mathf.Min(Mathf.Min(u - 0.044f, 0.956f - u), Mathf.Min(v - 0.056f, 0.944f - v));
-                        float wear = 1f - Smoothstep01(0.0f, 0.12f, edgeDist);
+                        float wear = 1f - SmoothRange(0.0f, 0.12f, edgeDist);
                         c = Color.Lerp(c, new Color(0.40f, 0.28f, 0.18f), wear * (0.42f + 0.35f * Fbm2(u * 7f, v * 7f, 71)));
                     }
 
                     // Subtle analog film grain
-                    float grain = (Hash2D(x, y, 19) - 0.5f) * 0.042f;
+                    float grain = (LatticeHash(x, y, 19) - 0.5f) * 0.042f;
                     px[y * w + x] = new Color(
                         Mathf.Clamp01(c.r + grain),
                         Mathf.Clamp01(c.g + grain * 0.92f),
@@ -1349,7 +1215,7 @@ namespace DeepOrbitValidation
                 float bkx = (u - cx) / (rx * 1.24f);
                 float bky = (v - (cy - ry * 0.35f)) / (ry * 1.48f * hairLenScale);
                 float br = Mathf.Sqrt(bkx * bkx + bky * bky) + (nBroad - 0.5f) * 0.20f;
-                float ba = 1f - Smoothstep01(0.75f, 1.05f, br);
+                float ba = 1f - SmoothRange(0.75f, 1.05f, br);
                 float strand = 0.78f + 0.35f * Fbm2(u * 65f, v * 12f, 211);
                 c = Color.Lerp(c, hair * strand, ba * 0.88f);
             }
@@ -1358,8 +1224,8 @@ namespace DeepOrbitValidation
             float sh = Mathf.Sqrt(Mathf.Pow((u - cx) / (rx * 2.15f), 2f) + Mathf.Pow((v - (cy - ry * 2.15f)) / (ry * 1.92f), 2f));
             if (v < cy - ry * 0.55f)
             {
-                float a = 1f - Smoothstep01(0.76f, 1.06f, sh);
-                float lit = 0.68f + 0.44f * Smoothstep01(-0.8f, 0.9f, dx) + (nFine - 0.5f) * 0.16f;
+                float a = 1f - SmoothRange(0.76f, 1.06f, sh);
+                float lit = 0.68f + 0.44f * SmoothRange(-0.8f, 0.9f, dx) + (nFine - 0.5f) * 0.16f;
                 Color jCol = jacket * lit;
                 // Lighter knit collar highlight near neck
                 float collar = Mathf.Exp(-Mathf.Pow((Mathf.Abs(dx) * 0.65f + (dy + 1.05f) * 0.85f), 2f) * 6.5f);
@@ -1370,19 +1236,19 @@ namespace DeepOrbitValidation
             // Natural tapered neck
             if (dy < -0.58f && dy > -1.32f && Mathf.Abs(dx) < 0.42f)
             {
-                float na = 1f - Smoothstep01(0.28f, 0.42f, Mathf.Abs(dx));
-                float nShade = Smoothstep01(-0.4f, 0.5f, dx) * 0.4f + 0.45f;
+                float na = 1f - SmoothRange(0.28f, 0.42f, Mathf.Abs(dx));
+                float nShade = SmoothRange(-0.4f, 0.5f, dx) * 0.4f + 0.45f;
                 c = Color.Lerp(c, skin * nShade, na * 0.92f);
             }
 
             // Soft asymmetrical oval jaw/head silhouette
             float jawTaper = dy < 0f ? 1.0f + (-dy) * 0.24f : 0.96f;
             float fr = Mathf.Sqrt(Mathf.Pow(dx * 1.12f * jawTaper, 2f) + Mathf.Pow(dy * 1.02f, 2f));
-            float fa = 1f - Smoothstep01(0.84f, 1.03f, fr);
+            float fa = 1f - SmoothRange(0.84f, 1.03f, fr);
             if (fa > 0.001f)
             {
                 // Golden-hour side key light from upper-right
-                float key = Smoothstep01(-0.90f, 0.85f, dx * 0.72f + dy * 0.28f);
+                float key = SmoothRange(-0.90f, 0.85f, dx * 0.72f + dy * 0.28f);
                 Color face = Color.Lerp(skin * 0.64f, skin * 1.15f + new Color(0.06f, 0.04f, 0.02f), key);
                 // Warm rosy cheeks
                 float cheekL = Mathf.Exp(-(Mathf.Pow((dx + 0.34f) / 0.24f, 2f) + Mathf.Pow((dy + 0.14f) / 0.18f, 2f)));
@@ -1416,10 +1282,10 @@ namespace DeepOrbitValidation
 
             // Layered soft top/side hair cap with strand noise & rim highlight (NO hard black donut ring!)
             float hTop = Mathf.Sqrt(Mathf.Pow((dx + 0.02f) * 0.96f, 2f) + Mathf.Pow((dy - 0.36f) * 1.15f, 2f)) + (nBroad - 0.5f) * 0.22f;
-            float topMask = Smoothstep01(0.18f, 0.52f, dy + dx * 0.12f) * (1f - Smoothstep01(0.76f, 1.08f, hTop));
-            float sideMask = Smoothstep01(0.62f, 0.96f, Mathf.Abs(dx)) * Smoothstep01(-0.35f, 0.35f, dy) * (1f - Smoothstep01(0.88f, 1.24f, Mathf.Sqrt(dx * dx + dy * dy)));
+            float topMask = SmoothRange(0.18f, 0.52f, dy + dx * 0.12f) * (1f - SmoothRange(0.76f, 1.08f, hTop));
+            float sideMask = SmoothRange(0.62f, 0.96f, Mathf.Abs(dx)) * SmoothRange(-0.35f, 0.35f, dy) * (1f - SmoothRange(0.88f, 1.24f, Mathf.Sqrt(dx * dx + dy * dy)));
             float ha = Mathf.Clamp01((topMask + sideMask * 0.75f) * (0.78f + 0.30f * Fbm2(u * 55f, v * 16f, 307)));
-            Color hairCol = Color.Lerp(hair * 0.72f, hair * 1.55f + new Color(0.22f, 0.14f, 0.07f), Smoothstep01(0.20f, 0.95f, dx + dy * 0.25f));
+            Color hairCol = Color.Lerp(hair * 0.72f, hair * 1.55f + new Color(0.22f, 0.14f, 0.07f), SmoothRange(0.20f, 0.95f, dx + dy * 0.25f));
             c = Color.Lerp(c, hairCol, ha * 0.90f);
             return c;
         }
@@ -1457,7 +1323,6 @@ namespace DeepOrbitValidation
             mesh.uv = uvs;
             mesh.triangles = tris.ToArray();
             mesh.RecalculateNormals();
-            TempResources.Add(mesh);
 
             var go = new GameObject(isRingSchematic ? "procedural_ring_blueprint_sheet" : "procedural_drifting_note");
             go.transform.SetParent(parent, false);
@@ -1475,7 +1340,6 @@ namespace DeepOrbitValidation
         private static Texture2D CreateSchematicTexture(int w, int h, bool ringDrawing)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, true, false) { name = "procedural_schematic_tex" };
-            TempResources.Add(tex);
             var px = new Color[w * h];
             for (int y = 0; y < h; y++)
             {
@@ -1565,14 +1429,12 @@ namespace DeepOrbitValidation
             }
             mesh.vertices = verts; mesh.uv = uvs; mesh.triangles = tris.ToArray();
             mesh.RecalculateNormals();
-            TempResources.Add(mesh);
             var card = new GameObject("curled_card_sheet");
             card.transform.SetParent(holder.transform, false);
             card.AddComponent<MeshFilter>().sharedMesh = mesh;
             var cardMr = card.AddComponent<MeshRenderer>();
 
             var tex = new Texture2D(256, 320, TextureFormat.RGBA32, true, false) { name = "locker_card_tex" };
-            TempResources.Add(tex);
             var px = new Color[256 * 320];
             for (int y = 0; y < 320; y++)
             {
@@ -1580,8 +1442,8 @@ namespace DeepOrbitValidation
                 for (int x = 0; x < 256; x++)
                 {
                     float u = x / 256f;
-                    float g = (Hash2D(x, y, 61) - 0.5f) * 0.06f;
-                    float fox = (1f - Smoothstep01(0.0f, 0.16f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)))) * 0.16f;
+                    float g = (LatticeHash(x, y, 61) - 0.5f) * 0.06f;
+                    float fox = (1f - SmoothRange(0.0f, 0.16f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)))) * 0.16f;
                     Color c = isRocketDrawing ? new Color(0.73f, 0.67f, 0.56f) : new Color(0.46f, 0.52f, 0.56f);
                     c = Color.Lerp(c, new Color(0.48f, 0.39f, 0.28f), fox);
                     if (isRocketDrawing)
@@ -1609,7 +1471,7 @@ namespace DeepOrbitValidation
             cardMr.sharedMaterial = cardMat;
 
             // Two translucent corner masking-tape strips holding the top corners
-            var tapeMat = MakeLitColor("locker_tape_strip", new Color(0.74f, 0.68f, 0.50f), 0f, 0.25f);
+            var tapeMat = ValidationUtility.MakeMaterial("locker_tape_strip", new Color(0.74f, 0.68f, 0.50f), 0f, 0.25f);
             for (int side = -1; side <= 1; side += 2)
             {
                 var tape = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -1743,7 +1605,6 @@ namespace DeepOrbitValidation
             }
             mesh.RecalculateNormals();
             mesh.RecalculateTangents();
-            TempResources.Add(mesh);
 
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -1752,7 +1613,6 @@ namespace DeepOrbitValidation
                 ? new[] { primaryMat, gripMat }
                 : new[] { primaryMat };
         }
-
 
         // =========================================================================
         // 5. LIGHTING, ANALYTICAL VOLUMETRIC SUN SHAFTS, DUST MOTES & GRADING
@@ -1892,14 +1752,12 @@ namespace DeepOrbitValidation
                 mesh.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
                 mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
                 mesh.RecalculateBounds();
-                TempResources.Add(mesh);
 
                 var go = new GameObject("slice_" + s);
                 go.transform.SetParent(group.transform, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var mr = go.AddComponent<MeshRenderer>();
                 var m = new Material(baseMat);
-                TempResources.Add(m);
                 m.SetColor("_BaseColor", new Color(1.0f, 0.96f, 0.90f, sliceAlpha * (1f - Mathf.Abs(frac) * 0.42f)));
                 mr.sharedMaterial = m;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
@@ -1939,16 +1797,15 @@ namespace DeepOrbitValidation
                 name = "corridor_window_mullion_cookie",
                 wrapMode = TextureWrapMode.Clamp
             };
-            TempResources.Add(tex);
             var px = new Color[w * h];
             for (int y = 0; y < h; y++)
             {
                 float v = y / (float)(h - 1);
-                float vy = Smoothstep01(0.31f, 0.34f, v) * (1f - Smoothstep01(0.66f, 0.69f, v));
+                float vy = SmoothRange(0.31f, 0.34f, v) * (1f - SmoothRange(0.66f, 0.69f, v));
                 for (int x = 0; x < w; x++)
                 {
                     float u = x / (float)(w - 1);
-                    float ux = Smoothstep01(0.065f, 0.085f, u) * (1f - Smoothstep01(0.915f, 0.935f, u));
+                    float ux = SmoothRange(0.065f, 0.085f, u) * (1f - SmoothRange(0.915f, 0.935f, u));
                     // Twin vertical mullion bar gaps matching crew_viewport_bay_frame & corridor window retainers
                     float m1 = 1f - Mathf.Exp(-Mathf.Pow((u - 0.36f) / 0.045f, 2f));
                     float m2 = 1f - Mathf.Exp(-Mathf.Pow((u - 0.64f) / 0.045f, 2f));
@@ -1967,16 +1824,15 @@ namespace DeepOrbitValidation
             const int w = 128;
             const int h = 256;
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, true, false) { name = "sun_shaft_beam_tex" };
-            TempResources.Add(tex);
             var px = new Color[w * h];
             for (int y = 0; y < h; y++)
             {
                 float v = y / (float)h;
-                float axial = Smoothstep01(0.0f, 0.05f, v) * Mathf.Exp(-v * 2.0f) * (1f - Smoothstep01(0.84f, 1.0f, v));
+                float axial = SmoothRange(0.0f, 0.05f, v) * Mathf.Exp(-v * 2.0f) * (1f - SmoothRange(0.84f, 1.0f, v));
                 for (int x = 0; x < w; x++)
                 {
                     float u = x / (float)w;
-                    float edge = Smoothstep01(0.0f, 0.22f, u) * Smoothstep01(0.0f, 0.22f, 1f - u);
+                    float edge = SmoothRange(0.0f, 0.22f, u) * SmoothRange(0.0f, 0.22f, 1f - u);
                     float ray = 0.92f + 0.08f * Mathf.Sin(u * 15f + 0.3f) * Mathf.Cos(u * 7f);
                     px[y * w + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(axial * edge * ray));
                 }
@@ -1986,7 +1842,6 @@ namespace DeepOrbitValidation
 
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
             var m = new Material(shader) { name = "sun_shaft_additive_mat" };
-            TempResources.Add(m);
             m.SetTexture("_BaseMap", tex);
             m.SetColor("_BaseColor", new Color(1f, 0.96f, 0.90f, 0.12f));
             m.SetFloat("_Surface", 1f);
@@ -2004,7 +1859,6 @@ namespace DeepOrbitValidation
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
             var m = new Material(shader) { name = "dust_mote_mat" };
-            TempResources.Add(m);
             m.SetColor("_BaseColor", new Color(1.0f, 0.94f, 0.84f, 0.50f));
             m.SetFloat("_Surface", 1f);
             m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
@@ -2017,97 +1871,14 @@ namespace DeepOrbitValidation
 
         private static void CreatePostProcessingVolume(GameObject root)
         {
-            var go = new GameObject("scene03_post_volume");
-            go.transform.SetParent(root.transform, false);
-            var vol = go.AddComponent<Volume>();
-            vol.isGlobal = true;
-            vol.priority = 30f;
-
-            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            profile.name = "scene03_lookdev_profile";
-            TempResources.Add(profile);
-            vol.sharedProfile = profile;
-
-            var tm = profile.Add<Tonemapping>(true);
-            tm.mode.value = TonemappingMode.ACES;
-
-            var ca = profile.Add<ColorAdjustments>(true);
-            ca.postExposure.value = 0.48f;
-            ca.contrast.value = 6f;
-            ca.saturation.value = -28f;
-
+            var profile = ReferenceLookdev.CreateProfile(root, "scene03", priority: 30f,
+                exposure: 0.48f, contrast: 6f, saturation: -28f);
+            ReferenceLookdev.AddBloom(profile, threshold: 1.15f, intensity: 0.28f, scatter: 0.56f);
+            ReferenceLookdev.AddFilm(profile, vignetteIntensity: 0.21f, vignetteSmoothness: 0.54f, grainIntensity: 0.042f);
             var st = profile.Add<SplitToning>(true);
             st.shadows.value = new Color(0.48f, 0.52f, 0.58f, 1f);
             st.highlights.value = new Color(0.52f, 0.52f, 0.49f, 1f);
             st.balance.value = -8f;
-
-            var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.value = 1.15f;
-            bloom.intensity.value = 0.28f;
-            bloom.scatter.value = 0.56f;
-            bloom.highQualityFiltering.value = true;
-
-            var vig = profile.Add<Vignette>(true);
-            vig.center.value = new Vector2(0.5f, 0.5f);
-            vig.intensity.value = 0.21f;
-            vig.smoothness.value = 0.54f;
-
-            var grain = profile.Add<FilmGrain>(true);
-            grain.type.value = FilmGrainLookup.Thin1;
-            grain.intensity.value = 0.042f;
-            grain.response.value = 0.85f;
-        }
-
-        // =========================================================================
-        // 6. CAMERA & RENDERING
-        // =========================================================================
-
-        private static Camera CreateHeroCamera(GameObject root)
-        {
-            var cam = ValidationUtility.CreateCamera(root, "reference03_camera");
-            var data = cam.GetComponent<UniversalAdditionalCameraData>();
-            if (data == null) data = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
-            data.renderPostProcessing = true;
-            cam.nearClipPlane = 0.015f;
-            cam.farClipPlane = 45f;
-            cam.backgroundColor = new Color(0.01f, 0.012f, 0.018f, 1f);
-            return cam;
-        }
-
-        private static void SetCameraPose(Camera cam, Vector3 pos, Vector3 target, float fov, float rollDeg)
-        {
-            cam.fieldOfView = fov;
-            cam.transform.position = pos;
-            cam.transform.LookAt(target, Vector3.up);
-            if (Mathf.Abs(rollDeg) > 0.01f)
-                cam.transform.Rotate(0f, 0f, rollDeg, Space.Self);
-        }
-
-        private static void RenderToPng(Camera camera, string outputPath, int w, int h)
-        {
-            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4, name = "ref03_rt" };
-            rt.Create();
-            var prevActive = RenderTexture.active;
-            var prevTarget = camera.targetTexture;
-            try
-            {
-                camera.targetTexture = rt;
-                camera.Render();
-                camera.Render();
-                RenderTexture.active = rt;
-                var tex = new Texture2D(w, h, TextureFormat.RGB24, false, false);
-                tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
-                tex.Apply();
-                File.WriteAllBytes(outputPath, tex.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(tex);
-            }
-            finally
-            {
-                camera.targetTexture = prevTarget;
-                RenderTexture.active = prevActive;
-                rt.Release();
-                UnityEngine.Object.DestroyImmediate(rt);
-            }
         }
 
         // =========================================================================
@@ -2200,7 +1971,7 @@ namespace DeepOrbitValidation
                             continue;
                         }
 
-                        Color baseCol = ReadBaseColor(m);
+                        Color baseCol = ReadBaseColor(m, new Color(0.6f, 0.6f, 0.6f));
                         float srcMetal = m.HasProperty("metallicFactor") ? m.GetFloat("metallicFactor")
                             : (m.HasProperty("_Metallic") ? m.GetFloat("_Metallic") : 0.2f);
                         float srcRough = m.HasProperty("roughnessFactor") ? m.GetFloat("roughnessFactor")
@@ -2227,7 +1998,7 @@ namespace DeepOrbitValidation
                     if (upgraded)
                     {
                         mr.sharedMaterials = dst;
-                        EnsureBoxProjectedUVs(mr, bestScale);
+                        BoxProjection.ApplyWorld(mr, bestScale);
                     }
                 }
             }
@@ -2274,45 +2045,10 @@ namespace DeepOrbitValidation
                 return new Color(Mathf.Clamp01(c.r * 1.05f + 0.025f), Mathf.Clamp01(c.g * 1.05f + 0.025f), Mathf.Clamp01(c.b * 1.05f + 0.025f), 1f);
             }
 
-            private void EnsureBoxProjectedUVs(MeshRenderer mr, float scale)
-            {
-                var mf = mr.GetComponent<MeshFilter>();
-                if (mf == null || mf.sharedMesh == null) return;
-                Mesh src = mf.sharedMesh;
-
-                // World-space planar projection keeps grime, scratches and quilting continuous
-                // across separately instanced wall/floor modules instead of restarting per tile.
-                // The mesh copy is unique per renderer because the UVs depend on its transform.
-                Mesh uvMesh = UnityEngine.Object.Instantiate(src);
-                uvMesh.name = src.name + "_worldboxuv";
-                Vector3[] v = uvMesh.vertices;
-                Vector3[] n = uvMesh.normals;
-                if (n == null || n.Length != v.Length)
-                {
-                    uvMesh.RecalculateNormals();
-                    n = uvMesh.normals;
-                }
-                var uv = new Vector2[v.Length];
-                for (int i = 0; i < v.Length; i++)
-                {
-                    Vector3 wp = mr.transform.TransformPoint(v[i]);
-                    Vector3 wn = mr.transform.TransformDirection(n[i]).normalized;
-                    Vector3 an = new Vector3(Mathf.Abs(wn.x), Mathf.Abs(wn.y), Mathf.Abs(wn.z));
-                    if (an.x >= an.y && an.x >= an.z) uv[i] = new Vector2(wp.z, wp.y) * scale;
-                    else if (an.y >= an.z) uv[i] = new Vector2(wp.x, wp.z) * scale;
-                    else uv[i] = new Vector2(wp.x, wp.y) * scale;
-                }
-                uvMesh.uv = uv;
-                uvMesh.RecalculateTangents();
-                TempResources.Add(uvMesh);
-                mf.sharedMesh = uvMesh;
-            }
-
             public Material CreateBacklitFrostedGlassMaterial()
             {
                 const int s = 256;
                 var tex = new Texture2D(s, s, TextureFormat.RGBA32, true, false) { name = "frosted_viewport_tex" };
-                TempResources.Add(tex);
                 var px = new Color[s * s];
                 for (int y = 0; y < s; y++)
                 {
@@ -2321,9 +2057,9 @@ namespace DeepOrbitValidation
                     {
                         float u = x / (float)s;
                         float frost = Fbm2(u * 6f, v * 6f, 51) * 0.58f + Fbm2(u * 20f, v * 20f, 83) * 0.28f;
-                        float speck = Smoothstep01(0.74f, 0.92f, Fbm2(u * 64f, v * 64f, 107)) * 0.18f;
-                        float microScratch = Smoothstep01(0.82f, 0.95f, Fbm2(u * 50f, v * 4f, 113)) * 0.16f;
-                        float edgeGrime = 1f - Smoothstep01(0.0f, 0.16f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)));
+                        float speck = SmoothRange(0.74f, 0.92f, Fbm2(u * 64f, v * 64f, 107)) * 0.18f;
+                        float microScratch = SmoothRange(0.82f, 0.95f, Fbm2(u * 50f, v * 4f, 113)) * 0.16f;
+                        float edgeGrime = 1f - SmoothRange(0.0f, 0.16f, Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)));
                         float bright = Mathf.Lerp(1.0f, 0.36f, Mathf.Clamp01(edgeGrime * 0.76f + frost * 0.22f + speck + microScratch));
                         px[y * s + x] = new Color(bright * 0.96f, bright * 0.98f, bright, 1f);
                     }
@@ -2342,7 +2078,6 @@ namespace DeepOrbitValidation
             {
                 const int s = 128;
                 var tex = new Texture2D(s, s, TextureFormat.RGBA32, true, false) { name = "beacon_rib_tex" };
-                TempResources.Add(tex);
                 var px = new Color[s * s];
                 for (int y = 0; y < s; y++)
                     for (int x = 0; x < s; x++)
@@ -2362,7 +2097,7 @@ namespace DeepOrbitValidation
 
             public Material CreateWarmHeaderLampMaterial()
             {
-                var m = MakeLitColor("warm_header_lamp_hdr", new Color(1f, 0.78f, 0.48f), 0f, 0.72f);
+                var m = ValidationUtility.MakeMaterial("warm_header_lamp_hdr", new Color(1f, 0.78f, 0.48f), 0f, 0.72f);
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", new Color(1.9f, 1.25f, 0.58f));
                 return m;
@@ -2377,10 +2112,8 @@ namespace DeepOrbitValidation
                 var alb = new Texture2D(size, size, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Repeat };
                 var nrm = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
                 var ms = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-                TempResources.Add(alb); TempResources.Add(nrm); TempResources.Add(ms);
 
                 var ap = new Color[size * size];
-                var np = new Color[size * size];
                 var mp = new Color[size * size];
                 float[] hmap = new float[size * size];
 
@@ -2401,10 +2134,10 @@ namespace DeepOrbitValidation
                         // Prominent irregular water/coffee/rust leak stain + vertical drip streaks
                         float warp = (Fbm2(u * 5f, v * 5f, 81) - 0.5f) * 0.16f;
                         float bigDist = Vector2.Distance(new Vector2((u + warp) * 1.15f, v + warp * 0.7f), new Vector2(0.56f, 0.48f));
-                        float bigBlob = 1f - Smoothstep01(0.14f, 0.34f, bigDist);
-                        float tideLine = Smoothstep01(0.24f, 0.29f, bigDist) * (1f - Smoothstep01(0.29f, 0.35f, bigDist));
-                        float drip = Smoothstep01(0.60f, 0.86f, Fbm2(u * 16f, v * 2.4f, 89)) * Smoothstep01(0.08f, 0.58f, 1f - v);
-                        float seamDirt = 1f - Smoothstep01(0.0f, 0.20f, gx * gy);
+                        float bigBlob = 1f - SmoothRange(0.14f, 0.34f, bigDist);
+                        float tideLine = SmoothRange(0.24f, 0.29f, bigDist) * (1f - SmoothRange(0.29f, 0.35f, bigDist));
+                        float drip = SmoothRange(0.60f, 0.86f, Fbm2(u * 16f, v * 2.4f, 89)) * SmoothRange(0.08f, 0.58f, 1f - v);
+                        float seamDirt = 1f - SmoothRange(0.0f, 0.20f, gx * gy);
 
                         Color baseC = Color.Lerp(new Color(0.82f, 0.79f, 0.72f), new Color(0.43f, 0.38f, 0.30f), Mathf.Clamp01(seamDirt * 0.42f + diagFold * 0.74f));
                         float stainAmt = Mathf.Clamp01(bigBlob * 0.68f + tideLine * 0.40f + drip * 0.42f);
@@ -2414,9 +2147,8 @@ namespace DeepOrbitValidation
                         mp[y * size + x] = new Color(0f, 0f, 0f, Mathf.Lerp(0.12f, 0.26f, stainAmt));
                     }
                 }
-                SceneMaterialPipelineBakeNormal(hmap, size, np, 4.4f);
+                BakeNormalMap(nrm, hmap, 4.4f, xInAlpha: true);
                 alb.SetPixels(ap); alb.Apply(true, false);
-                nrm.SetPixels(np); nrm.Apply(true, false);
                 ms.SetPixels(mp); ms.Apply(true, false);
                 return new MaterialSet { albedo = alb, normal = nrm, metallicSmooth = ms, uvScale = 0.82f, bumpScale = 1.15f, defaultMetallic = 0.0f, defaultSmoothness = 0.15f };
             }
@@ -2426,10 +2158,8 @@ namespace DeepOrbitValidation
                 var alb = new Texture2D(size, size, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Repeat };
                 var nrm = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
                 var ms = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-                TempResources.Add(alb); TempResources.Add(nrm); TempResources.Add(ms);
 
                 var ap = new Color[size * size];
-                var np = new Color[size * size];
                 var mp = new Color[size * size];
                 float[] hmap = new float[size * size];
 
@@ -2441,14 +2171,14 @@ namespace DeepOrbitValidation
                         float u = x / (float)size;
                         float grime = Fbm2(u * 5f, v * 5f, isFloor ? 21 : 41);
                         float streak = Fbm2(u * 42f, v * 3.5f, isFloor ? 23 : 43);
-                        float scratch = Smoothstep01(isFloor ? 0.58f : 0.72f, 0.90f, streak);
+                        float scratch = SmoothRange(isFloor ? 0.58f : 0.72f, 0.90f, streak);
                         hmap[y * size + x] = grime * 0.40f - scratch * 0.34f;
 
                         // Gritty dark gunmetal deck on floors; lighter worn brushed gunmetal on structural steel ribs/bezels
                         float baseV = isFloor ? Mathf.Lerp(0.56f, 0.86f, grime) : Mathf.Lerp(0.54f, 0.76f, grime);
                         Color c = new Color(baseV * 0.98f, baseV, baseV * 1.03f, 1f);
                         c = Color.Lerp(c, new Color(0.98f, 0.98f, 0.96f), scratch * (isFloor ? 0.82f : 0.52f));
-                        float rust = Smoothstep01(0.62f, 0.86f, grime) * (isFloor ? 0.30f : 0.18f);
+                        float rust = SmoothRange(0.62f, 0.86f, grime) * (isFloor ? 0.30f : 0.18f);
                         c = Color.Lerp(c, new Color(0.42f, 0.26f, 0.15f), rust);
                         ap[y * size + x] = c;
 
@@ -2458,9 +2188,8 @@ namespace DeepOrbitValidation
                         mp[y * size + x] = new Color(metal, 0f, 0f, smooth);
                     }
                 }
-                SceneMaterialPipelineBakeNormal(hmap, size, np, 1.5f);
+                BakeNormalMap(nrm, hmap, 1.5f, xInAlpha: true);
                 alb.SetPixels(ap); alb.Apply(true, false);
-                nrm.SetPixels(np); nrm.Apply(true, false);
                 ms.SetPixels(mp); ms.Apply(true, false);
                 return new MaterialSet { albedo = alb, normal = nrm, metallicSmooth = ms, uvScale = isFloor ? 1.35f : 1.8f, bumpScale = 0.65f, defaultMetallic = isFloor ? 0.24f : 0.58f, defaultSmoothness = isFloor ? 0.24f : 0.28f };
             }
@@ -2470,10 +2199,8 @@ namespace DeepOrbitValidation
                 var alb = new Texture2D(size, size, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Repeat };
                 var nrm = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
                 var ms = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
-                TempResources.Add(alb); TempResources.Add(nrm); TempResources.Add(ms);
 
                 var ap = new Color[size * size];
-                var np = new Color[size * size];
                 var mp = new Color[size * size];
                 float[] hmap = new float[size * size];
 
@@ -2485,7 +2212,7 @@ namespace DeepOrbitValidation
                         float u = x / (float)size;
                         float blotch = Fbm2(u * 4.5f, v * 4.5f, chippedLocker ? 63 : 61);
                         float drip = Fbm2(u * 20f, v * 2.5f, 67);
-                        float chip = Smoothstep01(chippedLocker ? 0.70f : 0.78f, chippedLocker ? 0.86f : 0.91f, Fbm2(u * 18f, v * 18f, 71));
+                        float chip = SmoothRange(chippedLocker ? 0.70f : 0.78f, chippedLocker ? 0.86f : 0.91f, Fbm2(u * 18f, v * 18f, 71));
                         hmap[y * size + x] = blotch * 0.25f - chip * 0.52f;
 
                         Color paintHi = chippedLocker ? new Color(0.84f, 0.86f, 0.86f) : new Color(0.88f, 0.87f, 0.84f);
@@ -2496,9 +2223,8 @@ namespace DeepOrbitValidation
                         mp[y * size + x] = new Color(Mathf.Lerp(0.18f, 0.76f, chip), 0f, 0f, Mathf.Lerp(0.36f, 0.18f, blotch));
                     }
                 }
-                SceneMaterialPipelineBakeNormal(hmap, size, np, 1.35f);
+                BakeNormalMap(nrm, hmap, 1.35f, xInAlpha: true);
                 alb.SetPixels(ap); alb.Apply(true, false);
-                nrm.SetPixels(np); nrm.Apply(true, false);
                 ms.SetPixels(mp); ms.Apply(true, false);
                 return new MaterialSet { albedo = alb, normal = nrm, metallicSmooth = ms, uvScale = chippedLocker ? 1.55f : 1.25f, bumpScale = 0.58f, defaultMetallic = chippedLocker ? 0.34f : 0.22f, defaultSmoothness = 0.28f };
             }
@@ -2508,22 +2234,19 @@ namespace DeepOrbitValidation
                 var alb = new Texture2D(size, size, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Repeat };
                 var nrm = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
                 var ms = new Texture2D(16, 16, TextureFormat.RGBA32, false, true);
-                TempResources.Add(alb); TempResources.Add(nrm); TempResources.Add(ms);
                 var ap = new Color[size * size];
-                var np = new Color[size * size];
                 float[] h = new float[size * size];
                 for (int y = 0; y < size; y++)
                     for (int x = 0; x < size; x++)
                     {
                         float n = Fbm2(x / (float)size * 8f, y / (float)size * 8f, 131);
-                        float chip = Smoothstep01(0.75f, 0.90f, Fbm2(x / (float)size * 22f, y / (float)size * 22f, 137));
+                        float chip = SmoothRange(0.75f, 0.90f, Fbm2(x / (float)size * 22f, y / (float)size * 22f, 137));
                         h[y * size + x] = n * 0.15f - chip * 0.4f;
                         float v = Mathf.Lerp(0.95f, 0.62f, n * 0.45f + chip * 0.55f);
                         ap[y * size + x] = new Color(v, v, v, 1f);
                     }
-                SceneMaterialPipelineBakeNormal(h, size, np, 0.9f);
+                BakeNormalMap(nrm, h, 0.9f, xInAlpha: true);
                 alb.SetPixels(ap); alb.Apply(true, false);
-                nrm.SetPixels(np); nrm.Apply(true, false);
                 var mp = new Color[256];
                 for (int i = 0; i < 256; i++) mp[i] = new Color(metal, 0f, 0f, smooth);
                 ms.SetPixels(mp); ms.Apply(false, false);
@@ -2535,7 +2258,6 @@ namespace DeepOrbitValidation
                 var alb = CreateSubtleFabricAlbedo("canvas_alb", Color.white, grimeAmp);
                 var nrm = CreateFineFabricNormal("canvas_nrm");
                 var ms = new Texture2D(16, 16, TextureFormat.RGBA32, false, true);
-                TempResources.Add(ms);
                 var mp = new Color[256];
                 for (int i = 0; i < 256; i++) mp[i] = new Color(0f, 0f, 0f, smooth);
                 ms.SetPixels(mp); ms.Apply(false, false);
@@ -2547,9 +2269,7 @@ namespace DeepOrbitValidation
                 var alb = new Texture2D(size, size, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Repeat };
                 var nrm = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat };
                 var ms = new Texture2D(16, 16, TextureFormat.RGBA32, false, true);
-                TempResources.Add(alb); TempResources.Add(nrm); TempResources.Add(ms);
                 var ap = new Color[size * size];
-                var np = new Color[size * size];
                 float[] h = new float[size * size];
                 for (int y = 0; y < size; y++)
                     for (int x = 0; x < size; x++)
@@ -2559,9 +2279,8 @@ namespace DeepOrbitValidation
                         float v = 1f - amp * n;
                         ap[y * size + x] = new Color(v, v, v, 1f);
                     }
-                SceneMaterialPipelineBakeNormal(h, size, np, 1.0f);
+                BakeNormalMap(nrm, h, 1.0f, xInAlpha: true);
                 alb.SetPixels(ap); alb.Apply(true, false);
-                nrm.SetPixels(np); nrm.Apply(true, false);
                 var mp = new Color[256];
                 for (int i = 0; i < 256; i++) mp[i] = new Color(metal, 0f, 0f, smooth);
                 ms.SetPixels(mp); ms.Apply(false, false);
@@ -2569,37 +2288,10 @@ namespace DeepOrbitValidation
             }
         }
 
-        private static Texture2D CreateDetailedNomexAlbedo(string name, Color tint)
-        {
-            const int s = 512;
-            var tex = new Texture2D(s, s, TextureFormat.RGBA32, true, false) { name = name, wrapMode = TextureWrapMode.Repeat };
-            TempResources.Add(tex);
-            var px = new Color[s * s];
-            for (int y = 0; y < s; y++)
-            {
-                float v = y / (float)s;
-                for (int x = 0; x < s; x++)
-                {
-                    float u = x / (float)s;
-                    float micro = ((x + y) % 2 == 0 ? 0.020f : -0.020f);
-                    float grime = Fbm2(u * 6f, v * 6f, 117);
-                    float crease = Fbm2(u * 3f, v * 12f, 129) * 0.30f;
-                    // Subtle sewn panel seam line every 0.5 UV
-                    float seam = (Mathf.Abs(u - 0.5f) < 0.006f || Mathf.Abs(v - 0.5f) < 0.006f) ? 0.14f : 0f;
-                    float mod = Mathf.Clamp01(1f - 0.18f * (grime * 0.65f + crease) - seam + micro);
-                    px[y * s + x] = new Color(tint.r * mod, tint.g * mod * 0.99f, tint.b * mod * 0.97f, 1f);
-                }
-            }
-            tex.SetPixels(px);
-            tex.Apply(true, false);
-            return tex;
-        }
-
         private static Texture2D CreateSubtleFabricAlbedo(string name, Color tint, float contrast)
         {
             const int s = 256;
             var tex = new Texture2D(s, s, TextureFormat.RGBA32, true, false) { name = name, wrapMode = TextureWrapMode.Repeat };
-            TempResources.Add(tex);
             var px = new Color[s * s];
             for (int y = 0; y < s; y++)
             {
@@ -2623,95 +2315,13 @@ namespace DeepOrbitValidation
         {
             const int s = 256;
             var tex = new Texture2D(s, s, TextureFormat.RGBA32, true, true) { name = name, wrapMode = TextureWrapMode.Repeat };
-            TempResources.Add(tex);
             var h = new float[s * s];
-            var px = new Color[s * s];
             for (int y = 0; y < s; y++)
                 for (int x = 0; x < s; x++)
                     h[y * s + x] = Fbm2(x / (float)s * 12f, y / (float)s * 12f, 151) * 0.35f
                                  + (((x % 4 < 2) ^ (y % 4 < 2)) ? 0.06f : -0.06f);
-            SceneMaterialPipelineBakeNormal(h, s, px, 1.0f);
-            tex.SetPixels(px);
-            tex.Apply(true, false);
+            BakeNormalMap(tex, h, 1.0f, xInAlpha: true);
             return tex;
-        }
-
-        private static void SceneMaterialPipelineBakeNormal(float[] hmap, int size, Color[] outPixels, float strength)
-        {
-            for (int y = 0; y < size; y++)
-            {
-                int ym = (y - 1 + size) % size;
-                int yp = (y + 1) % size;
-                for (int x = 0; x < size; x++)
-                {
-                    int xm = (x - 1 + size) % size;
-                    int xp = (x + 1) % size;
-                    float dx = (hmap[y * size + xp] - hmap[y * size + xm]) * strength;
-                    float dy = (hmap[yp * size + x] - hmap[ym * size + x]) * strength;
-                    Vector3 n = new Vector3(-dx, -dy, 1f).normalized;
-                    float rx = n.x * 0.5f + 0.5f;
-                    // Metal-safe UnpackNormalAG encoding: nx stored in both R and A channels!
-                    outPixels[y * size + x] = new Color(rx, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, rx);
-                }
-            }
-        }
-
-        private static Material MakeLitColor(string name, Color color, float metallic, float smoothness)
-        {
-            Shader s = Shader.Find("Universal Render Pipeline/Lit");
-            var m = new Material(s) { name = name };
-            TempResources.Add(m);
-            m.SetColor("_BaseColor", color);
-            m.SetFloat("_Metallic", metallic);
-            m.SetFloat("_Smoothness", smoothness);
-            return m;
-        }
-
-        private static Material MakeLitTextured(string name, Texture2D albedo, float metallic, float smoothness)
-        {
-            Shader s = Shader.Find("Universal Render Pipeline/Lit");
-            var m = new Material(s) { name = name };
-            TempResources.Add(m);
-            m.SetColor("_BaseColor", Color.white);
-            m.SetTexture("_BaseMap", albedo);
-            m.SetFloat("_Metallic", metallic);
-            m.SetFloat("_Smoothness", smoothness);
-            return m;
-        }
-
-        private static Material MakeLitPbr(string name, Texture2D albedo, Texture2D normal, Texture2D metallicSmooth, float metallic, float smoothness, float bumpScale)
-        {
-            Shader s = Shader.Find("Universal Render Pipeline/Lit");
-            var m = new Material(s) { name = name };
-            TempResources.Add(m);
-            m.SetColor("_BaseColor", Color.white);
-            if (albedo != null) m.SetTexture("_BaseMap", albedo);
-            if (normal != null)
-            {
-                m.SetTexture("_BumpMap", normal);
-                m.SetFloat("_BumpScale", bumpScale);
-                m.EnableKeyword("_NORMALMAP");
-            }
-            if (metallicSmooth != null)
-            {
-                m.SetTexture("_MetallicGlossMap", metallicSmooth);
-                m.SetFloat("_Smoothness", 1.0f);
-                m.EnableKeyword("_METALLICSPECGLOSSMAP");
-            }
-            else
-            {
-                m.SetFloat("_Metallic", metallic);
-                m.SetFloat("_Smoothness", smoothness);
-            }
-            return m;
-        }
-
-        private static Color ReadBaseColor(Material m)
-        {
-            if (m.HasProperty("baseColorFactor")) return m.GetColor("baseColorFactor");
-            if (m.HasProperty("_BaseColor")) return m.GetColor("_BaseColor");
-            if (m.HasProperty("_Color")) return m.GetColor("_Color");
-            return new Color(0.6f, 0.6f, 0.6f, 1f);
         }
 
         private static float Fbm2(float x, float y, int seed)
@@ -2730,22 +2340,11 @@ namespace DeepOrbitValidation
             float fy = y - iy;
             fx = fx * fx * (3f - 2f * fx);
             fy = fy * fy * (3f - 2f * fy);
-            float a = Hash2D(ix, iy, seed);
-            float b = Hash2D(ix + 1, iy, seed);
-            float c = Hash2D(ix, iy + 1, seed);
-            float d = Hash2D(ix + 1, iy + 1, seed);
+            float a = LatticeHash(ix, iy, seed);
+            float b = LatticeHash(ix + 1, iy, seed);
+            float c = LatticeHash(ix, iy + 1, seed);
+            float d = LatticeHash(ix + 1, iy + 1, seed);
             return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
-        }
-
-        private static float Hash2D(int x, int y, int seed)
-        {
-            unchecked
-            {
-                uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1442695041);
-                h = (h ^ (h >> 13)) * 1274126177u;
-                h ^= h >> 16;
-                return (h & 0xffff) / 65535f;
-            }
         }
     }
 }

@@ -1,55 +1,34 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
-using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
+using static DeepOrbitValidation.ValidationMapMath;
 
 namespace DeepOrbitValidation
 {
     public static class ReferenceTwoSameAngleShot
     {
-        private const int Width = 1600;
-        private const int Height = 900;
+        public static void RenderReferenceTwoSameAngle() => ReferenceShot.Run("02", Execute);
 
-        public static void RenderReferenceTwoSameAngle()
+        private static void Execute(GameObject root, string screenshotDir)
         {
-            int exitCode = 0;
-            try
-            {
-                Execute();
-            }
-            catch (Exception exception)
-            {
-                exitCode = 1;
-                Debug.LogException(exception);
-            }
-            EditorApplication.Exit(exitCode);
-        }
-
-        private static void Execute()
-        {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var root = new GameObject("Reference02SameAngleRoot");
-
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.011f, 0.016f, 0.030f, 1.0f);
             RenderSettings.fog = false;
 
-            var cockpitPrefab = LoadPrefab("cockpit_console_canopy");
-            var pilotCrewPrefab = LoadPrefab("pilot_station_crew");
-            var tunnelRingPrefab = LoadPrefab("docking_tunnel_ring");
-            var tunnelMidPrefab = LoadPrefab("docking_tunnel_midsection");
-            var cargoPrefab = LoadPrefab("cargo_canister");
-            var ringExteriorPrefab = LoadPrefab("ghost_ring_exterior_segment");
-            var mouthCollarPrefab = LoadPrefab("docking_mouth_armor_collar");
-            var hullWallPrefab = LoadPrefab("gf731_hull_service_wall");
-            var farGatePrefab = LoadPrefab("docking_tunnel_far_end_gate");
-            var serviceDressingPrefab = LoadPrefab("docking_tunnel_service_dressing");
-            var downstreamBayPrefab = LoadPrefab("docking_gate_downstream_bay");
+            var cockpitPrefab = ValidationUtility.LoadPrefab("cockpit_console_canopy");
+            var pilotCrewPrefab = ValidationUtility.LoadPrefab("pilot_station_crew");
+            var tunnelRingPrefab = ValidationUtility.LoadPrefab("docking_tunnel_ring");
+            var tunnelMidPrefab = ValidationUtility.LoadPrefab("docking_tunnel_midsection");
+            var cargoPrefab = ValidationUtility.LoadPrefab("cargo_canister");
+            var ringExteriorPrefab = ValidationUtility.LoadPrefab("ghost_ring_exterior_segment");
+            var mouthCollarPrefab = ValidationUtility.LoadPrefab("docking_mouth_armor_collar");
+            var hullWallPrefab = ValidationUtility.LoadPrefab("gf731_hull_service_wall");
+            var farGatePrefab = ValidationUtility.LoadPrefab("docking_tunnel_far_end_gate");
+            var serviceDressingPrefab = ValidationUtility.LoadPrefab("docking_tunnel_service_dressing");
+            var downstreamBayPrefab = ValidationUtility.LoadPrefab("docking_gate_downstream_bay");
 
             var cockpit = UnityEngine.Object.Instantiate(cockpitPrefab, Vector3.zero, Quaternion.identity, root.transform);
             cockpit.name = "foreground cockpit_console_canopy";
@@ -67,18 +46,12 @@ namespace DeepOrbitValidation
             // The source cockpit uses -Y as nose-forward. After glTF conversion that forward
             // direction is Unity +Z, so the pilot camera sits slightly behind the control columns
             // at negative Z and looks into the docking tunnel at positive Z.
-            var camera = ValidationUtility.CreateCamera(root, "reference02 seated pilot camera");
-            var cameraData = camera.GetComponent<UniversalAdditionalCameraData>();
-            if (cameraData == null)
-                cameraData = camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
-            cameraData.renderPostProcessing = true;
+            var camera = ReferenceShot.CreateCamera(root, "reference02 seated pilot camera", 0.012f, 80f,
+                new Color(0.002f, 0.004f, 0.009f, 1.0f));
             CreateReference02PostVolume(root);
-            camera.fieldOfView = 69f;
-            camera.nearClipPlane = 0.012f;
-            camera.farClipPlane = 80f;
-            camera.backgroundColor = new Color(0.002f, 0.004f, 0.009f, 1.0f);
-            camera.transform.position = new Vector3(0f, 1.170f, -0.900f);
-            camera.transform.LookAt(new Vector3(0f, 1.120f, 7.4f));
+            Vector3 eye = new Vector3(0f, 1.170f, -0.900f);
+            Vector3 target = new Vector3(0f, 1.120f, 7.4f);
+            ReferenceShot.SetPose(camera, eye, target, 69f);
 
             // Docking mouth and receding modular tunnel. The tunnel centerline is deliberately
             // close to pilot eye height, as in the reference composition.
@@ -128,22 +101,22 @@ namespace DeepOrbitValidation
             // receding ring cadence that the static emissive lenses only identify geometrically.
             for (int i = 0; i < 8; i++)
             {
-                float z = 6.55f + i * 1.72f + Mathf.Lerp(-0.14f, 0.14f, StableHash01("tunnel practical z " + i));
+                float z = 6.55f + i * 1.72f + Mathf.Lerp(-0.14f, 0.14f, ValidationSurface.StableHash01("tunnel practical z " + i));
                 bool cool = i % 3 == 2;
                 Color color = cool ? new Color(0.36f, 0.56f, 1.0f) : new Color(1.0f, 0.54f, 0.22f);
-                float leftJitter = Mathf.Lerp(0.72f, 1.32f, StableHash01("tunnel practical left intensity " + i));
-                float rightJitter = Mathf.Lerp(0.70f, 1.28f, StableHash01("tunnel practical right intensity " + i));
+                float leftJitter = Mathf.Lerp(0.72f, 1.32f, ValidationSurface.StableHash01("tunnel practical left intensity " + i));
+                float rightJitter = Mathf.Lerp(0.70f, 1.28f, ValidationSurface.StableHash01("tunnel practical right intensity " + i));
                 if (i == 4)
                     leftJitter *= 0.48f;
                 if (i == 6)
                     rightJitter *= 0.58f;
                 float leftIntensity = (cool ? 0.50f : 0.34f) * leftJitter;
                 float rightIntensity = (cool ? 0.40f : 0.27f) * rightJitter;
-                float leftRadius = Mathf.Lerp(2.85f, 3.55f, StableHash01("tunnel practical left radius " + i));
-                float rightRadius = Mathf.Lerp(2.75f, 3.45f, StableHash01("tunnel practical right radius " + i));
-                float leftX = -1.45f + Mathf.Lerp(-0.09f, 0.07f, StableHash01("tunnel practical left x " + i));
-                float rightX = 1.45f + Mathf.Lerp(-0.07f, 0.09f, StableHash01("tunnel practical right x " + i));
-                float lightY = 2.42f + Mathf.Lerp(-0.08f, 0.08f, StableHash01("tunnel practical y " + i));
+                float leftRadius = Mathf.Lerp(2.85f, 3.55f, ValidationSurface.StableHash01("tunnel practical left radius " + i));
+                float rightRadius = Mathf.Lerp(2.75f, 3.45f, ValidationSurface.StableHash01("tunnel practical right radius " + i));
+                float leftX = -1.45f + Mathf.Lerp(-0.09f, 0.07f, ValidationSurface.StableHash01("tunnel practical left x " + i));
+                float rightX = 1.45f + Mathf.Lerp(-0.07f, 0.09f, ValidationSurface.StableHash01("tunnel practical right x " + i));
+                float lightY = 2.42f + Mathf.Lerp(-0.08f, 0.08f, ValidationSurface.StableHash01("tunnel practical y " + i));
                 ValidationUtility.AddPointLight(root, "tunnel practical left " + i, new Vector3(leftX, lightY, z), leftRadius, leftIntensity, color, i % 3 == 0);
                 ValidationUtility.AddPointLight(root, "tunnel practical right " + i, new Vector3(rightX, lightY, z + 0.48f), rightRadius, rightIntensity, color);
             }
@@ -156,7 +129,7 @@ namespace DeepOrbitValidation
                     "transfer deck warm practical " + deckLightIndex,
                     new Vector3(deckLightIndex % 2 == 0 ? -0.42f : 0.42f, 0.73f, deckZ),
                     2.35f,
-                    0.24f * Mathf.Lerp(0.72f, 1.34f, StableHash01("transfer deck practical intensity " + deckLightIndex)),
+                    0.24f * Mathf.Lerp(0.72f, 1.34f, ValidationSurface.StableHash01("transfer deck practical intensity " + deckLightIndex)),
                     new Color(1.0f, 0.43f, 0.16f));
             }
 
@@ -409,28 +382,18 @@ namespace DeepOrbitValidation
             // Measure the actual projected foreground relationship before rendering variants.
             // These diagnostics are validation-only and prevent guesses about whether the gloves
             // are geometrically absent, merely occluded, or projected below the frame.
-            camera.fieldOfView = 66f;
-            camera.transform.position = new Vector3(0f, 1.170f, -0.900f);
-            camera.transform.LookAt(new Vector3(0f, 1.120f, 7.4f));
+            ReferenceShot.SetPose(camera, eye, target, 66f);
             LogProjectedBounds(camera, cockpit, "glareshield_slab", new[] { "glareshield_slab" });
             LogProjectedBounds(camera, cockpit, "left_column_grip", new[] { "left_column_grip" });
             LogProjectedBounds(camera, pilotCrew, "left glove parts", new[] { "left_palm_shell", "left_knuckle_pad", "left_index_finger", "left_thumb" });
             LogProjectedBounds(camera, pilotCrew, "right glove parts", new[] { "right_palm_shell", "right_knuckle_pad", "right_index_finger", "right_thumb" });
 
-            string projectRoot = Directory.GetParent(Application.dataPath).FullName;
-            string validationRoot = Directory.GetParent(projectRoot).FullName;
-            string screenshotDir = Path.Combine(validationRoot, "screenshots");
-            Directory.CreateDirectory(screenshotDir);
-            RenderCameraVariant(camera, screenshotDir, "reference02_same_angle", new Vector3(0f, 1.170f, -0.900f), new Vector3(0f, 1.120f, 7.4f), 69f);
-            RenderCameraVariant(camera, screenshotDir, "reference02_test_close_former_main", new Vector3(0f, 1.160f, -0.700f), new Vector3(0f, 1.130f, 7.4f), 66f);
-            RenderCameraVariant(camera, screenshotDir, "reference02_test_high_eye", new Vector3(0f, 1.245f, -0.780f), new Vector3(0f, 1.145f, 7.4f), 66f);
-            RenderCameraVariant(camera, screenshotDir, "reference02_test_high_forward", new Vector3(0f, 1.230f, -0.560f), new Vector3(0f, 1.135f, 7.4f), 66f);
-            RenderCameraVariant(camera, screenshotDir, "reference02_test_back_wide", new Vector3(0f, 1.170f, -0.900f), new Vector3(0f, 1.120f, 7.4f), 69f);
-            Debug.Log("Reference02 camera variant shots written under " + screenshotDir);
-
-            Directory.CreateDirectory("Assets/ValidationScenes");
-            EditorSceneManager.SaveScene(scene, "Assets/ValidationScenes/Reference02SameAngle.unity");
-            AssetDatabase.SaveAssets();
+            ReferenceShot.SetPose(camera, eye, target, 69f);
+            ValidationUtility.RenderPng(camera, Path.Combine(screenshotDir, "reference02_same_angle.png"));
+            ReferenceShot.Diagnostic(camera, screenshotDir, "reference02_test_close_former_main", new Vector3(0f, 1.160f, -0.700f), new Vector3(0f, 1.130f, 7.4f), 66f);
+            ReferenceShot.Diagnostic(camera, screenshotDir, "reference02_test_high_eye", new Vector3(0f, 1.245f, -0.780f), new Vector3(0f, 1.145f, 7.4f), 66f);
+            ReferenceShot.Diagnostic(camera, screenshotDir, "reference02_test_high_forward", new Vector3(0f, 1.230f, -0.560f), new Vector3(0f, 1.135f, 7.4f), 66f);
+            ReferenceShot.Diagnostic(camera, screenshotDir, "reference02_test_back_wide", new Vector3(0f, 1.170f, -0.900f), new Vector3(0f, 1.120f, 7.4f), 69f);
         }
 
         private static void SetLayerRecursively(GameObject root, int layer)
@@ -477,9 +440,9 @@ namespace DeepOrbitValidation
                     visible = ModuleIn(workLightModules, moduleIndex);
                 renderer.enabled = visible;
             }
-            RotateNamedDressingGroup(dressing, "pipes", Mathf.Lerp(-1.8f, 1.8f, StableHash01("dressing pipe rotation " + moduleIndex)));
-            RotateNamedDressingGroup(dressing, "cable_tray", Mathf.Lerp(-2.2f, 2.2f, StableHash01("dressing tray rotation " + moduleIndex)));
-            RotateNamedDressingGroup(dressing, "service_duct", Mathf.Lerp(-1.4f, 1.4f, StableHash01("dressing duct rotation " + moduleIndex)));
+            RotateNamedDressingGroup(dressing, "pipes", Mathf.Lerp(-1.8f, 1.8f, ValidationSurface.StableHash01("dressing pipe rotation " + moduleIndex)));
+            RotateNamedDressingGroup(dressing, "cable_tray", Mathf.Lerp(-2.2f, 2.2f, ValidationSurface.StableHash01("dressing tray rotation " + moduleIndex)));
+            RotateNamedDressingGroup(dressing, "service_duct", Mathf.Lerp(-1.4f, 1.4f, ValidationSurface.StableHash01("dressing duct rotation " + moduleIndex)));
         }
 
         private static void RotateNamedDressingGroup(GameObject dressing, string groupName, float degrees)
@@ -509,7 +472,7 @@ namespace DeepOrbitValidation
             string token = end > start ? path.Substring(start, end - start) : path.Substring(start);
             if (!int.TryParse(token, out int moduleIndex))
                 return 1.0f;
-            return Mathf.Lerp(0.90f, 1.08f, StableHash01("tunnel module tint " + moduleIndex));
+            return Mathf.Lerp(0.90f, 1.08f, ValidationSurface.StableHash01("tunnel module tint " + moduleIndex));
         }
 
         private static void ApplyTunnelLampLensVariation(GameObject root)
@@ -541,8 +504,8 @@ namespace DeepOrbitValidation
                     if (!variableLens)
                         continue;
                     var copy = new Material(source);
-                    float scale = Mathf.Lerp(0.58f, 1.28f, StableHash01(path + "/lens" + i));
-                    if (StableHash01(path + "/lensdrop" + i) < 0.075f)
+                    float scale = Mathf.Lerp(0.58f, 1.28f, ValidationSurface.StableHash01(path + "/lens" + i));
+                    if (ValidationSurface.StableHash01(path + "/lensdrop" + i) < 0.075f)
                         scale *= 0.22f;
                     ScaleValidationEmissive(copy, scale);
                     variedMaterials[i] = copy;
@@ -734,7 +697,7 @@ namespace DeepOrbitValidation
 
                     tunedMaterialsCount++;
                     SetValidationMetallic(material, Mathf.Min(GetValidationMetallic(material), metallicCap));
-                    float hash = StableHash01(material.name);
+                    float hash = ValidationSurface.StableHash01(material.name);
                     float variedCap = smoothnessCap * Mathf.Lerp(0.55f, 1.15f, hash);
                     bool reflectiveTunnelMetal =
                         tunnelPart &&
@@ -794,7 +757,7 @@ namespace DeepOrbitValidation
                             localSaturationScale *= 0.82f;
                             localValueScale *= 0.70f;
                         }
-                        float piecelessValueVariation = Mathf.Lerp(0.94f, 1.06f, StableHash01(materialName + "/value"));
+                        float piecelessValueVariation = Mathf.Lerp(0.94f, 1.06f, ValidationSurface.StableHash01(materialName + "/value"));
                         Color muted = Color.HSVToRGB(hue, saturation * localSaturationScale, value * localValueScale * piecelessValueVariation);
                         muted.a = color.a;
                         SetValidationBaseColor(material, muted);
@@ -863,7 +826,7 @@ namespace DeepOrbitValidation
                     if (luminous || !HasValidationBaseColor(source))
                         continue;
 
-                    float hash = StableHash01(path + "/" + i);
+                    float hash = ValidationSurface.StableHash01(path + "/" + i);
                     var copy = new Material(source);
                     Color color = GetValidationBaseColor(copy);
                     Color.RGBToHSV(color, out float hue, out float saturation, out float value);
@@ -877,12 +840,12 @@ namespace DeepOrbitValidation
                         : Mathf.Lerp(0.82f, 1.10f, hash);
                     valueVariation *= TunnelModuleValueScale(path);
                     float saturationVariation = pressureFabric
-                        ? Mathf.Lerp(0.96f, 1.02f, StableHash01(path + "/sat" + i))
-                        : Mathf.Lerp(0.84f, 1.04f, StableHash01(path + "/sat" + i));
+                        ? Mathf.Lerp(0.96f, 1.02f, ValidationSurface.StableHash01(path + "/sat" + i))
+                        : Mathf.Lerp(0.84f, 1.04f, ValidationSurface.StableHash01(path + "/sat" + i));
                     Color varied = Color.HSVToRGB(hue, saturation * saturationVariation, value * valueVariation);
                     varied.a = color.a;
                     SetValidationBaseColor(copy, varied);
-                    SetValidationSmoothness(copy, Mathf.Max(0.015f, GetValidationSmoothness(copy) * Mathf.Lerp(0.70f, 1.30f, StableHash01(path + "/smooth" + i))));
+                    SetValidationSmoothness(copy, Mathf.Max(0.015f, GetValidationSmoothness(copy) * Mathf.Lerp(0.70f, 1.30f, ValidationSurface.StableHash01(path + "/smooth" + i))));
                     if (canUseProceduralAging && !pressureFabric)
                     {
                         if (copy.HasProperty("baseColorTexture"))
@@ -892,9 +855,9 @@ namespace DeepOrbitValidation
                         }
                         if (copy.HasProperty("baseColorTexture_ST"))
                         {
-                            float ox = StableHash01(path + "/ageox" + i);
-                            float oy = StableHash01(path + "/ageoy" + i);
-                            float tileScale = Mathf.Lerp(0.88f, 1.14f, StableHash01(path + "/agetile" + i));
+                            float ox = ValidationSurface.StableHash01(path + "/ageox" + i);
+                            float oy = ValidationSurface.StableHash01(path + "/ageoy" + i);
+                            float tileScale = Mathf.Lerp(0.88f, 1.14f, ValidationSurface.StableHash01(path + "/agetile" + i));
                             copy.SetVector("baseColorTexture_ST", new Vector4(tileScale, tileScale, ox, oy));
                         }
                     }
@@ -941,12 +904,12 @@ namespace DeepOrbitValidation
                 for (int x = 0; x < width; x++)
                 {
                     float u = x / (float)width;
-                    float warpU = (ValidationFbm01(u, v, 9103) - 0.5f) * 0.14f;
-                    float warpV = (ValidationFbm01(u, v, 9171) - 0.5f) * 0.10f;
-                    float oceanNoise = ValidationFbm01(u + warpU * 0.35f, v + warpV * 0.35f, 4013);
-                    float cloudNoise = ValidationFbm01(u + 0.17f + warpU, v * 0.82f + warpV, 8111);
-                    float cloudBand = ValidationTileableNoise((u + warpU) * 4f, (v + warpV) * 8f, 4, 8, 8827);
-                    float cloudDetail = ValidationTileableNoise((u + warpU) * 18f, (v + warpV) * 36f, 18, 36, 9101);
+                    float warpU = (Fbm01(u, v, 9103) - 0.5f) * 0.14f;
+                    float warpV = (Fbm01(u, v, 9171) - 0.5f) * 0.10f;
+                    float oceanNoise = Fbm01(u + warpU * 0.35f, v + warpV * 0.35f, 4013);
+                    float cloudNoise = Fbm01(u + 0.17f + warpU, v * 0.82f + warpV, 8111);
+                    float cloudBand = TileableNoise((u + warpU) * 4f, (v + warpV) * 8f, 4, 8, 8827);
+                    float cloudDetail = TileableNoise((u + warpU) * 18f, (v + warpV) * 36f, 18, 36, 9101);
                     float cloudBase = cloudNoise * 0.70f + cloudBand * 0.30f;
                     float cloudMask = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((cloudBase - 0.50f) / 0.24f));
                     cloudMask = Mathf.Clamp01(cloudMask + (cloudDetail - 0.5f) * 0.24f * cloudMask);
@@ -1005,15 +968,15 @@ namespace DeepOrbitValidation
                 for (int x = 0; x < size; x++)
                 {
                     float u = x / (float)size;
-                    float warpU = (ValidationFbm01(u, v, seed + 101) - 0.5f) * 0.16f;
-                    float warpV = (ValidationFbm01(u, v, seed + 149) - 0.5f) * 0.16f;
+                    float warpU = (Fbm01(u, v, seed + 101) - 0.5f) * 0.16f;
+                    float warpV = (Fbm01(u, v, seed + 149) - 0.5f) * 0.16f;
                     float warpedU = u + warpU;
                     float warpedV = v + warpV;
-                    float large = ValidationFbm01(warpedU, warpedV, seed);
-                    float medium = ValidationFbm01(warpedU * 2f, warpedV * 2f, seed + 67);
-                    float fine = ValidationTileableNoise(warpedU * 32f, warpedV * 32f, 32, 32, seed + 17);
-                    float streakX = ValidationTileableNoise(warpedU * 5f, warpedV * 13f, 5, 13, seed + 31);
-                    float streakY = ValidationTileableNoise(warpedU * 13f, warpedV * 5f, 13, 5, seed + 47);
+                    float large = Fbm01(warpedU, warpedV, seed);
+                    float medium = Fbm01(warpedU * 2f, warpedV * 2f, seed + 67);
+                    float fine = TileableNoise(warpedU * 32f, warpedV * 32f, 32, 32, seed + 17);
+                    float streakX = TileableNoise(warpedU * 5f, warpedV * 13f, 5, 13, seed + 31);
+                    float streakY = TileableNoise(warpedU * 13f, warpedV * 5f, 13, 5, seed + 47);
                     float streakMaskX = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakX - 0.64f) / 0.24f));
                     float streakMaskY = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((streakY - 0.64f) / 0.24f));
                     float multidirectionalStain = (streakMaskX + streakMaskY) * 0.5f;
@@ -1032,52 +995,6 @@ namespace DeepOrbitValidation
             texture.SetPixels32(pixels);
             texture.Apply(false, false);
             return texture;
-        }
-
-        private static float ValidationFbm01(float u, float v, int seed)
-        {
-            float sum =
-                ValidationTileableNoise(u * 4f, v * 4f, 4, 4, seed) * 0.48f +
-                ValidationTileableNoise(u * 8f, v * 8f, 8, 8, seed + 1) * 0.27f +
-                ValidationTileableNoise(u * 16f, v * 16f, 16, 16, seed + 2) * 0.16f +
-                ValidationTileableNoise(u * 32f, v * 32f, 32, 32, seed + 3) * 0.09f;
-            return Mathf.Clamp01(sum);
-        }
-
-        private static float ValidationTileableNoise(float x, float y, int periodX, int periodY, int seed)
-        {
-            int x0 = Mathf.FloorToInt(x);
-            int y0 = Mathf.FloorToInt(y);
-            float tx = x - x0;
-            float ty = y - y0;
-            tx = tx * tx * (3f - 2f * tx);
-            ty = ty * ty * (3f - 2f * ty);
-            int xa = PositiveModulo(x0, periodX);
-            int xb = PositiveModulo(x0 + 1, periodX);
-            int ya = PositiveModulo(y0, periodY);
-            int yb = PositiveModulo(y0 + 1, periodY);
-            float a = ValidationLatticeHash(xa, ya, seed);
-            float b = ValidationLatticeHash(xb, ya, seed);
-            float c = ValidationLatticeHash(xa, yb, seed);
-            float d = ValidationLatticeHash(xb, yb, seed);
-            return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, tx), ty);
-        }
-
-        private static int PositiveModulo(int value, int modulus)
-        {
-            int result = value % modulus;
-            return result < 0 ? result + modulus : result;
-        }
-
-        private static float ValidationLatticeHash(int x, int y, int seed)
-        {
-            unchecked
-            {
-                uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1442695041);
-                h = (h ^ (h >> 13)) * 1274126177u;
-                h ^= h >> 16;
-                return (h & 0xffff) / 65535f;
-            }
         }
 
         private static void MuteValidationButtonBase(Material material, string materialName)
@@ -1328,20 +1245,6 @@ namespace DeepOrbitValidation
             return band;
         }
 
-        private static float StableHash01(string value)
-        {
-            unchecked
-            {
-                uint hash = 2166136261u;
-                foreach (char c in value)
-                {
-                    hash ^= c;
-                    hash *= 16777619u;
-                }
-                return (hash & 0x00ffffff) / 16777215.0f;
-            }
-        }
-
         private static Material MakeTransparentUnlitValidationMaterial(string name, Color color)
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
@@ -1402,43 +1305,11 @@ namespace DeepOrbitValidation
 
         private static void CreateReference02PostVolume(GameObject root)
         {
-            var volumeGo = new GameObject("reference02 validation post volume");
-            volumeGo.transform.SetParent(root.transform, false);
-            var volume = volumeGo.AddComponent<Volume>();
-            volume.isGlobal = true;
-            volume.priority = 20f;
-            volume.weight = 1f;
-
-            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            profile.name = "reference02 validation-only lookdev profile";
-            volume.sharedProfile = profile;
-
-            var tonemapping = profile.Add<Tonemapping>(true);
-            tonemapping.mode.value = TonemappingMode.ACES;
-
-            var colorAdjustments = profile.Add<ColorAdjustments>(true);
-            colorAdjustments.postExposure.value = 0.55f;
-            colorAdjustments.contrast.value = 20f;
-            colorAdjustments.saturation.value = -5f;
-
-            var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.value = 0.78f;
-            bloom.intensity.value = 0.52f;
-            bloom.scatter.value = 0.55f;
-            bloom.highQualityFiltering.value = true;
-
-            var vignette = profile.Add<Vignette>(true);
-            vignette.center.value = new Vector2(0.5f, 0.48f);
-            vignette.intensity.value = 0.17f;
-            vignette.smoothness.value = 0.48f;
-            vignette.rounded.value = false;
-
-            var grain = profile.Add<FilmGrain>(true);
-            grain.type.value = FilmGrainLookup.Thin1;
-            grain.intensity.value = 0.065f;
-            grain.response.value = 0.86f;
-
-            Debug.Log("Reference02 validation post-processing enabled: ACES tonemapping, restrained bloom, contrast, vignette and thin film grain");
+            var profile = ReferenceLookdev.CreateProfile(root, "reference02", priority: 20f,
+                exposure: 0.55f, contrast: 20f, saturation: -5f);
+            ReferenceLookdev.AddBloom(profile, threshold: 0.78f, intensity: 0.52f, scatter: 0.55f);
+            ReferenceLookdev.AddFilm(profile, vignetteIntensity: 0.17f, vignetteSmoothness: 0.48f,
+                grainIntensity: 0.065f, centerY: 0.48f, grainResponse: 0.86f);
         }
 
         private static void LogProjectedBounds(Camera camera, GameObject root, string label, string[] keywords)
@@ -1477,63 +1348,6 @@ namespace DeepOrbitValidation
                 " viewportX=[" + ValidationUtility.F(minX) + "," + ValidationUtility.F(maxX) + "]" +
                 " viewportY=[" + ValidationUtility.F(minY) + "," + ValidationUtility.F(maxY) + "]" +
                 " nearestDepth=" + ValidationUtility.F(nearestDepth));
-        }
-
-        private static void RenderCameraVariant(Camera camera, string screenshotDir, string name, Vector3 position, Vector3 target, float fov)
-        {
-            camera.fieldOfView = fov;
-            camera.transform.position = position;
-            camera.transform.LookAt(target);
-            string output = Path.Combine(screenshotDir, name + ".png");
-            RenderWide(camera, output);
-            Debug.Log("Reference02 variant " + name + " camera=" + ValidationUtility.Vec(position) + " target=" + ValidationUtility.Vec(target) + " fov=" + ValidationUtility.F(fov));
-        }
-
-        private static GameObject LoadPrefab(string name)
-        {
-            string path = "Assets/ValidationContent/GLB/" + name + ".glb";
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if (prefab == null)
-                throw new InvalidDataException("could not load imported GLB prefab: " + path);
-            return prefab;
-        }
-
-        private static void KeepOnlyHullId(Transform root)
-        {
-            Transform hullId = FindRecursive(root, "hull_id");
-            if (hullId == null)
-                throw new InvalidDataException("gf731_wayfinding_kit does not contain hull_id hierarchy");
-            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
-            {
-                if (!IsSameOrDescendant(renderer.transform, hullId))
-                    renderer.enabled = false;
-            }
-        }
-
-        private static Transform FindRecursive(Transform root, string exactName)
-        {
-            if (root.name == exactName)
-                return root;
-            for (int i = 0; i < root.childCount; i++)
-            {
-                var result = FindRecursive(root.GetChild(i), exactName);
-                if (result != null)
-                    return result;
-            }
-            return null;
-        }
-
-        private static bool IsSameOrDescendant(Transform transform, Transform ancestor)
-        {
-            var current = transform;
-            while (current != null)
-            {
-                if (current == ancestor)
-                    return true;
-                current = current.parent;
-            }
-            return false;
         }
 
         private static void MakeStencilText(GameObject parent, string text, Vector3 center, float cell, float depth)
@@ -1601,37 +1415,6 @@ namespace DeepOrbitValidation
             if (material.HasProperty("_Color"))
                 material.SetColor("_Color", color);
             return material;
-        }
-
-        private static void RenderWide(Camera camera, string outputPath)
-        {
-            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32)
-            {
-                antiAliasing = 4,
-                name = "reference02_same_angle_rt"
-            };
-            rt.Create();
-            RenderTexture previousActive = RenderTexture.active;
-            RenderTexture previousTarget = camera.targetTexture;
-            try
-            {
-                camera.targetTexture = rt;
-                camera.Render();
-                camera.Render();
-                RenderTexture.active = rt;
-                var texture = new Texture2D(Width, Height, TextureFormat.RGB24, false, false);
-                texture.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
-                texture.Apply();
-                File.WriteAllBytes(outputPath, texture.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(texture);
-            }
-            finally
-            {
-                camera.targetTexture = previousTarget;
-                RenderTexture.active = previousActive;
-                rt.Release();
-                UnityEngine.Object.DestroyImmediate(rt);
-            }
         }
     }
 }

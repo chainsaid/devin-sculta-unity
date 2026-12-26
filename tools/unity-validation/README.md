@@ -28,6 +28,39 @@ tools/unity-validation/run_validation.sh
 
 Use `tools/unity-validation/create_project.sh --clean` only when the disposable generated project must be rebuilt from scratch. Nothing under `build/unity-validation/` is authoritative or committed.
 
+## Shared reference rendering
+
+Run the same-angle views sequentially. They use one generated Unity project.
+Run the common validation first if you want to keep all images in one directory.
+
+```bash
+tools/validate_sculta_assets.sh
+tools/unity-validation/run_validation.sh
+for scene in 02 03 04 06; do
+  tools/unity-validation/run_reference_same_angle.sh "$scene" || exit 1
+done
+```
+
+The original per-scene commands remain available. Each calls the same runner.
+Its case list contains only GLBs outside the common manifest. Scene 04 retains
+its automatic strict rebuild. Scene 02 uses the existing seated pilot kit.
+
+### Where to put changes
+
+| Component | Responsibility |
+| --- | --- |
+| `ReferenceShot` | Batch entry, camera setup and diagnostic views. `Run` saves the scene. `RunLookdev` renders standalone previews. Diagnostics restore the previous camera pose and field of view. |
+| `ValidationUtility` | Synchronous GLB loading, hierarchy selection, renderer bounds, lights, base materials and PNG capture. |
+| `ReferenceLookdev` | ACES, bloom, film grain, vignette and HDR cubemap generation. Scenes supply grading values and a function that samples the environment by direction. |
+| `BoxProjection` | Reuse one local projection cache per scene, keyed by source mesh and UV scale. Use `ApplyWorld` for continuous surfaces across modules. It creates a separate mesh per renderer. |
+| `ValidationSurface` | Material setup, base color lookup, deterministic variation and height-to-normal baking. Airlock maps need `xInAlpha: true`. |
+| `ValidationMapMath` | Existing tileable noise, lattice hash and smooth transitions. This file also ships in the pinned hand kit. |
+
+Keep composition, prop placement, material classification, lighting positions and
+scene-specific shading in the scene files. To check a refactor, back up the PNGs
+outside `screenshots/`, rerun the same views and compare decoded RGB pixels at
+the original dimensions. Small per-run rendering differences can change PNG bytes.
+
 ## Shared EVA hands
 
 The hand kit is maintained on `modeling/ghost-ring`. Scene branches consume one
@@ -37,14 +70,11 @@ loader. Ask the owner for another pose or surface change.
 
 ### Consumer setup
 
-Fetch the release once with `git fetch origin modeling/ghost-ring` if the
-commit is missing. In a scene's Bash runner with `set -euo pipefail`, immediately
-after `create_project.sh` and before launching Unity, use the following commands.
-
-```bash
-EVA_REV=09c8e545bb031ec068369f78db53167bef3a6134
-git -C "$ROOT" show "${EVA_REV}:tools/unity-validation/stage_eva_hands.sh" | bash -s -- "$ROOT" "$EVA_REV"
-```
+Scenes 03, 04 and 06 share one `EVA_REV` in `run_reference_same_angle.sh`.
+The runner stages the kit last, after copying scene-specific meshes. Fetch the
+release with `git fetch origin modeling/ghost-ring` if the commit is missing.
+When extending the shared map helpers, account for the staged copy of
+`ValidationMapMath.cs` that Unity compiles in these three scenes.
 
 The script uses the local Git object store. It extracts only the pair of Sculta
 masters, the two geometry checks and the four editor dependencies to a temporary

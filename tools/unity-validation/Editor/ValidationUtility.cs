@@ -36,13 +36,90 @@ namespace DeepOrbitValidation
             return path;
         }
 
-        public static bool TryComputeBounds(GameObject root, out Bounds bounds)
+        internal static GameObject LoadPrefab(string name)
+        {
+            string path = "Assets/ValidationContent/GLB/" + name + ".glb";
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null)
+                throw new InvalidDataException("Could not load imported GLB prefab: " + path);
+            return prefab;
+        }
+
+        internal static Transform FindExactTransform(Transform root, string exactName)
+        {
+            if (root.name == exactName) return root;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var found = FindExactTransform(root.GetChild(i), exactName);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        internal static void KeepOnlyBranch(Transform root, string name, bool enableSelected = false)
+        {
+            var branch = FindExactTransform(root, name);
+            if (branch == null) return;
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!renderer.transform.IsChildOf(branch)) renderer.enabled = false;
+                else if (enableSelected) renderer.enabled = true;
+            }
+        }
+
+        internal static Bounds HierarchyBounds(Transform root, bool enabledOnly = false, string keyword = null)
+        {
+            if (root == null) return default;
+            TryComputeBounds(root.gameObject, out var bounds, enabledOnly, keyword);
+            return bounds;
+        }
+
+        internal static void RenderPng(Camera camera, string outputPath, int width = 1600, int height = 900)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32)
+            {
+                antiAliasing = 4,
+                name = "validation_shot_rt"
+            };
+            Texture2D texture = null;
+
+            RenderTexture previousActive = RenderTexture.active;
+            RenderTexture previousTarget = camera.targetTexture;
+            try
+            {
+                if (!rt.Create()) throw new InvalidOperationException("Unable to allocate " + outputPath);
+                camera.targetTexture = rt;
+                // The first pass warms up URP before readback.
+                camera.Render();
+                camera.Render();
+                RenderTexture.active = rt;
+                texture = new Texture2D(width, height, TextureFormat.RGB24, false, false);
+                texture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                texture.Apply();
+                File.WriteAllBytes(outputPath, texture.EncodeToPNG());
+            }
+            finally
+            {
+                camera.targetTexture = previousTarget;
+                RenderTexture.active = previousActive;
+                if (texture != null) UnityEngine.Object.DestroyImmediate(texture);
+                rt.Release();
+                UnityEngine.Object.DestroyImmediate(rt);
+            }
+        }
+
+        public static bool TryComputeBounds(GameObject root, out Bounds bounds,
+            bool enabledOnly = false, string keyword = null)
         {
             var renderers = root.GetComponentsInChildren<MeshRenderer>(true);
             bool found = false;
             bounds = new Bounds(root.transform.position, Vector3.zero);
             foreach (var renderer in renderers)
             {
+                if (enabledOnly && !renderer.enabled) continue;
+                if (keyword != null && renderer.name.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 if (!found)
                 {
                     bounds = renderer.bounds;
@@ -202,7 +279,6 @@ namespace DeepOrbitValidation
             AddPointLight(parent, "Reverse soft light", center + new Vector3(0.72f, 0.45f, 0.68f) * radius, radius * 3.0f, 1.05f, new Color(0.48f, 0.68f, 1.0f));
         }
 
-
         public static GameObject CreateColoredBox(
             GameObject parent,
             string name,
@@ -303,36 +379,7 @@ namespace DeepOrbitValidation
             string note,
             Vector3? lookTarget = null)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-            var rt = new RenderTexture(ShotWidth, ShotHeight, 24, RenderTextureFormat.ARGB32)
-            {
-                antiAliasing = 4,
-                name = "validation_shot_rt"
-            };
-            rt.Create();
-
-            RenderTexture previousActive = RenderTexture.active;
-            RenderTexture previousTarget = camera.targetTexture;
-            try
-            {
-                camera.targetTexture = rt;
-                camera.Render();
-                camera.Render();
-                RenderTexture.active = rt;
-                var texture = new Texture2D(ShotWidth, ShotHeight, TextureFormat.RGB24, false, false);
-                texture.ReadPixels(new Rect(0, 0, ShotWidth, ShotHeight), 0, 0);
-                texture.Apply();
-                File.WriteAllBytes(outputPath, texture.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(texture);
-            }
-            finally
-            {
-                camera.targetTexture = previousTarget;
-                RenderTexture.active = previousActive;
-                rt.Release();
-                UnityEngine.Object.DestroyImmediate(rt);
-            }
-
+            RenderPng(camera, outputPath, ShotWidth, ShotHeight);
             Vector3 target = lookTarget ?? camera.transform.position + camera.transform.forward * 2f;
             report.shots.Add(new ShotRecord
             {

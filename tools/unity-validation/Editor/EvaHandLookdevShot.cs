@@ -1,11 +1,8 @@
 using System;
 using static DeepOrbitValidation.SharedEvaHands;
 using System.IO;
-using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 namespace DeepOrbitValidation
 {
@@ -14,27 +11,10 @@ namespace DeepOrbitValidation
         private const int Width = 1600;
         private const int Height = 1000;
 
-        public static void RenderEvaHandLookdev()
-        {
-            int exitCode = 0;
-            try
-            {
-                Execute();
-            }
-            catch (Exception exception)
-            {
-                exitCode = 1;
-                Debug.LogException(exception);
-            }
-            EditorApplication.Exit(exitCode);
-        }
+        public static void RenderEvaHandLookdev() => ReferenceShot.RunLookdev("EvaHandLookdev", Execute);
 
-        private static void Execute()
+        private static void Execute(GameObject root, string outRoot)
         {
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var root = new GameObject("EvaHandLookdevRoot");
-
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.18f, 0.20f, 0.235f, 1.0f);
@@ -51,9 +31,6 @@ namespace DeepOrbitValidation
             var yellowRail = CreateWitnessYellowRail(root, LeftRailCenter, LeftRailRadius);
             var flashlight = CreateWitnessFlashlight(root, RightToolCenter, RightToolRadius);
             var earthBackdrop = CreateOrbitalEarthBackdrop(root);
-
-            string outRoot = Path.Combine(Directory.GetParent(Application.dataPath).Parent.FullName, "screenshots");
-            Directory.CreateDirectory(outRoot);
 
             // Shot 1: Left hand dorsal 3/4 with yellow orbital rail + Earth limb (compare vs ref_hand_01.png)
             leftHand.SetActive(true);
@@ -150,7 +127,6 @@ namespace DeepOrbitValidation
                 new Color(0.036f, 0.042f, 0.054f, 1.0f),
                 Path.Combine(outRoot, "eva_hand_pair_overview.png"));
 
-            AssetDatabase.SaveAssets();
         }
 
         private static GameObject CreateWitnessYellowRail(GameObject root, Vector3 center, float radius)
@@ -319,29 +295,9 @@ namespace DeepOrbitValidation
 
         private static void CreatePostVolume(GameObject root)
         {
-            var volumeGo = new GameObject("eva hand validation post volume");
-            volumeGo.transform.SetParent(root.transform, false);
-            var volume = volumeGo.AddComponent<Volume>();
-            volume.isGlobal = true;
-            volume.priority = 20f;
-            volume.weight = 1f;
-
-            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            profile.name = "eva hand macro lookdev profile";
-            volume.sharedProfile = profile;
-
-            var tonemapping = profile.Add<Tonemapping>(true);
-            tonemapping.mode.value = TonemappingMode.ACES;
-
-            var colorAdj = profile.Add<ColorAdjustments>(true);
-            colorAdj.postExposure.value = 0.14f;
-            colorAdj.contrast.value = 10f;
-            colorAdj.saturation.value = -2f;
-
-            var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.value = 1.20f;
-            bloom.intensity.value = 0.14f;
-            bloom.scatter.value = 0.40f;
+            var profile = ReferenceLookdev.CreateProfile(root, "eva_hand", priority: 20f,
+                exposure: 0.14f, contrast: 10f, saturation: -2f);
+            ReferenceLookdev.AddBloom(profile, threshold: 1.20f, intensity: 0.14f, scatter: 0.40f, highQuality: false);
         }
 
         private static void RenderShot(
@@ -353,55 +309,10 @@ namespace DeepOrbitValidation
             Color background,
             string outputPath)
         {
-            var cameraGo = new GameObject(cameraName);
-            cameraGo.transform.SetParent(root.transform, false);
-            var camera = cameraGo.AddComponent<Camera>();
-            camera.fieldOfView = fov;
-            camera.nearClipPlane = 0.01f;
-            camera.farClipPlane = 60f;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = background;
-            camera.allowHDR = true;
-            var cameraData = cameraGo.GetComponent<UniversalAdditionalCameraData>();
-            if (cameraData == null)
-                cameraData = cameraGo.AddComponent<UniversalAdditionalCameraData>();
-            cameraData.renderPostProcessing = true;
-            cameraGo.transform.position = position;
-            cameraGo.transform.LookAt(target);
-
-            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32)
-            {
-                antiAliasing = 4,
-                name = cameraName + "_rt"
-            };
-            rt.Create();
-            RenderTexture previousActive = RenderTexture.active;
-            RenderTexture previousTarget = camera.targetTexture;
-            try
-            {
-                camera.targetTexture = rt;
-                camera.Render();
-                camera.Render();
-                RenderTexture.active = rt;
-                var texture = new Texture2D(Width, Height, TextureFormat.RGB24, false, false);
-                texture.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
-                texture.Apply();
-                File.WriteAllBytes(outputPath, texture.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(texture);
-                Debug.Log("EvaHandLookdev wrote " + outputPath + " cam=" + Vec(position) + " target=" + Vec(target));
-            }
-            finally
-            {
-                camera.targetTexture = previousTarget;
-                RenderTexture.active = previousActive;
-                rt.Release();
-                UnityEngine.Object.DestroyImmediate(rt);
-            }
-        }
-
-        private static string Vec(Vector3 value)
-        {
-            return string.Format("({0:0.###},{1:0.###},{2:0.###})", value.x, value.y, value.z);
+            var camera = ReferenceShot.CreateCamera(root, cameraName, 0.01f, 60f, background);
+            ReferenceShot.SetPose(camera, position, target, fov);
+            ValidationUtility.RenderPng(camera, outputPath, Width, Height);
+            Debug.Log("EvaHandLookdev wrote " + outputPath + " cam=" + ValidationUtility.Vec(position) + " target=" + ValidationUtility.Vec(target));
         }
     }
 }

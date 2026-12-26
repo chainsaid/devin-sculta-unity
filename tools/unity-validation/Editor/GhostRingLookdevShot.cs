@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 namespace DeepOrbitValidation
 {
@@ -14,55 +12,30 @@ namespace DeepOrbitValidation
         private const int Width = 1600;
         private const int Height = 1000;
 
-        public static void RenderGhostRingLookdev()
-        {
-            int exitCode = 0;
-            try
-            {
-                Execute();
-            }
-            catch (Exception exception)
-            {
-                exitCode = 1;
-                Debug.LogException(exception);
-            }
-            EditorApplication.Exit(exitCode);
-        }
+        public static void RenderGhostRingLookdev() => ReferenceShot.RunLookdev("GhostRingLookdev", Execute);
 
-        private static void Execute()
+        private static void Execute(GameObject root, string outRoot)
         {
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var root = new GameObject("GhostRingLookdevRoot");
-
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.140f, 0.130f, 0.128f, 1.0f);
             RenderSettings.fog = false;
             QualitySettings.shadowDistance = 420f;
 
-            string glbPath = "Assets/ValidationContent/GLB/ghost_ring_assembly_validation.glb";
-            AssetDatabase.ImportAsset(glbPath, ImportAssetOptions.ForceSynchronousImport);
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(glbPath);
-            if (prefab == null)
-                throw new InvalidDataException("could not load ghost ring assembly prefab: " + glbPath);
-
+            var prefab = ValidationUtility.LoadPrefab("ghost_ring_assembly_validation");
             var assembly = UnityEngine.Object.Instantiate(prefab, Vector3.zero, Quaternion.identity, root.transform);
             assembly.name = "ghost ring assembly lookdev instance";
             ApplyLookdevMaterials(assembly);
 
-            if (!TryComputeBounds(assembly, out Bounds bounds))
+            if (!ValidationUtility.TryComputeBounds(assembly, out Bounds bounds))
                 throw new InvalidDataException("ghost ring assembly has no mesh bounds");
-            Debug.Log("GhostRingLookdev bounds center=" + Vec(bounds.center) + " size=" + Vec(bounds.size));
+            Debug.Log("GhostRingLookdev bounds center=" + ValidationUtility.Vec(bounds.center) + " size=" + ValidationUtility.Vec(bounds.size));
 
             CreateStarfieldBackdrop(root);
             CreateEarthBackdrop(root);
             CreateDistantGhostFleet(root);
             SetupLighting(root, bounds);
             CreatePostVolume(root);
-
-            string outRoot = Path.Combine(Directory.GetParent(Application.dataPath).Parent.FullName, "screenshots");
-            Directory.CreateDirectory(outRoot);
 
             RenderShot(
                 root,
@@ -156,7 +129,6 @@ namespace DeepOrbitValidation
             AddEvaPlatform(root.transform, eye, Quaternion.LookRotation(aim - eye));
             RenderShot(root, "ghost_ring_unity_ref01_eva.png", eye, aim, 48f,
                 Path.Combine(outRoot, "ghost_ring_unity_ref01_eva.png"));
-            AssetDatabase.SaveAssets();
         }
 
         private static void AddEvaPlatform(Transform parent, Vector3 eye, Quaternion view)
@@ -361,7 +333,6 @@ namespace DeepOrbitValidation
             }
             domeRenderer.sharedMaterial = mat;
         }
-
 
         private static void CreateEarthBackdrop(GameObject root)
         {
@@ -702,7 +673,7 @@ namespace DeepOrbitValidation
                 Material[] source = renderer.sharedMaterials;
                 if (source == null || source.Length == 0)
                     continue;
-                int bucket = Mathf.FloorToInt(StableHash01(TransformPath(renderer.transform)) * 7.999f);
+                int bucket = Mathf.FloorToInt(ValidationSurface.StableHash01(ValidationUtility.TransformPath(renderer.transform)) * 7.999f);
                 Material[] tuned = new Material[source.Length];
                 float rendererUvScale = 0f;
                 bool rendererUsePolarUv = false;
@@ -784,9 +755,9 @@ namespace DeepOrbitValidation
 
         private static void ApplyAgingTextureSet(Material material, AgingProfile profile, string key)
         {
-            float ox = profile.UseSpineFlankUv ? 0f : StableHash01(key + "/ageox");
-            float oy = profile.UseSpineFlankUv ? 0f : StableHash01(key + "/ageoy");
-            float tileScale = profile.UseSpineFlankUv ? 1f : Mathf.Lerp(0.90f, 1.12f, StableHash01(key + "/agetile"));
+            float ox = profile.UseSpineFlankUv ? 0f : ValidationSurface.StableHash01(key + "/ageox");
+            float oy = profile.UseSpineFlankUv ? 0f : ValidationSurface.StableHash01(key + "/ageoy");
+            float tileScale = profile.UseSpineFlankUv ? 1f : Mathf.Lerp(0.90f, 1.12f, ValidationSurface.StableHash01(key + "/agetile"));
             Vector4 st = new Vector4(tileScale, tileScale, ox, oy);
             Vector2 scale = new Vector2(tileScale, tileScale);
             Vector2 offset = new Vector2(ox, oy);
@@ -1040,7 +1011,7 @@ namespace DeepOrbitValidation
             bool rubber = n.Contains("rubber") || n.Contains("black");
 
             float valueJitter = Mathf.Lerp(0.91f, 1.06f, hash);
-            float hueWarmth = Mathf.Lerp(-0.022f, 0.028f, StableHash01(source.name + "warm" + bucket));
+            float hueWarmth = Mathf.Lerp(-0.022f, 0.028f, ValidationSurface.StableHash01(source.name + "warm" + bucket));
             Color tuned = baseColor;
 
             if (tankCap)
@@ -1343,140 +1314,20 @@ namespace DeepOrbitValidation
 
         private static void CreatePostVolume(GameObject root)
         {
-            var volumeGo = new GameObject("ghost ring validation post volume");
-            volumeGo.transform.SetParent(root.transform, false);
-            var volume = volumeGo.AddComponent<Volume>();
-            volume.isGlobal = true;
-            volume.priority = 20f;
-            volume.weight = 1f;
-
-            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            profile.name = "ghost ring validation-only lookdev profile";
-            volume.sharedProfile = profile;
-
-            var tonemapping = profile.Add<Tonemapping>(true);
-            tonemapping.mode.value = TonemappingMode.ACES;
-
-            var colorAdjustments = profile.Add<ColorAdjustments>(true);
-            colorAdjustments.postExposure.value = 0.26f;
-            colorAdjustments.contrast.value = 14f;
-            colorAdjustments.saturation.value = -8f;
-
-            var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.value = 1.18f;
-            bloom.intensity.value = 0.52f;
-            bloom.scatter.value = 0.55f;
-            bloom.highQualityFiltering.value = true;
-
-            var vignette = profile.Add<Vignette>(true);
-            vignette.center.value = new Vector2(0.5f, 0.48f);
-            vignette.intensity.value = 0.15f;
-            vignette.smoothness.value = 0.50f;
-            vignette.rounded.value = false;
-
-            var grain = profile.Add<FilmGrain>(true);
-            grain.type.value = FilmGrainLookup.Thin1;
-            grain.intensity.value = 0.026f;
-            grain.response.value = 0.86f;
+            var profile = ReferenceLookdev.CreateProfile(root, "ghost_ring", priority: 20f,
+                exposure: 0.26f, contrast: 14f, saturation: -8f);
+            ReferenceLookdev.AddBloom(profile, threshold: 1.18f, intensity: 0.52f, scatter: 0.55f);
+            ReferenceLookdev.AddFilm(profile, vignetteIntensity: 0.15f, vignetteSmoothness: 0.50f,
+                grainIntensity: 0.026f, centerY: 0.48f, grainResponse: 0.86f);
         }
 
         private static void RenderShot(GameObject root, string cameraName, Vector3 position, Vector3 target, float fov, string outputPath)
         {
-            var cameraGo = new GameObject(cameraName);
-            cameraGo.transform.SetParent(root.transform, false);
-            var camera = cameraGo.AddComponent<Camera>();
-            camera.fieldOfView = fov;
-            camera.nearClipPlane = 0.05f;
-            camera.farClipPlane = 2600f;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.0015f, 0.0025f, 0.006f, 1.0f);
-            camera.allowHDR = true;
-            var cameraData = cameraGo.GetComponent<UniversalAdditionalCameraData>();
-            if (cameraData == null)
-                cameraData = cameraGo.AddComponent<UniversalAdditionalCameraData>();
-            cameraData.renderPostProcessing = true;
-            cameraGo.transform.position = position;
-            cameraGo.transform.LookAt(target);
-
-            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32)
-            {
-                antiAliasing = 4,
-                name = cameraName + "_rt"
-            };
-            rt.Create();
-            RenderTexture previousActive = RenderTexture.active;
-            RenderTexture previousTarget = camera.targetTexture;
-            try
-            {
-                camera.targetTexture = rt;
-                camera.Render();
-                camera.Render();
-                RenderTexture.active = rt;
-                var texture = new Texture2D(Width, Height, TextureFormat.RGB24, false, false);
-                texture.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
-                texture.Apply();
-                File.WriteAllBytes(outputPath, texture.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(texture);
-                Debug.Log("GhostRingLookdev wrote " + outputPath + " camera=" + Vec(position) + " target=" + Vec(target));
-            }
-            finally
-            {
-                camera.targetTexture = previousTarget;
-                RenderTexture.active = previousActive;
-                rt.Release();
-                UnityEngine.Object.DestroyImmediate(rt);
-            }
-        }
-
-        private static bool TryComputeBounds(GameObject root, out Bounds bounds)
-        {
-            var renderers = root.GetComponentsInChildren<MeshRenderer>(true);
-            bounds = new Bounds(root.transform.position, Vector3.zero);
-            bool found = false;
-            foreach (var renderer in renderers)
-            {
-                if (!found)
-                {
-                    bounds = renderer.bounds;
-                    found = true;
-                }
-                else
-                {
-                    bounds.Encapsulate(renderer.bounds);
-                }
-            }
-            return found;
-        }
-
-        private static string TransformPath(Transform transform)
-        {
-            string path = transform.name;
-            Transform current = transform.parent;
-            while (current != null)
-            {
-                path = current.name + "/" + path;
-                current = current.parent;
-            }
-            return path;
-        }
-
-        private static float StableHash01(string text)
-        {
-            unchecked
-            {
-                uint hash = 2166136261u;
-                foreach (char c in text)
-                {
-                    hash ^= c;
-                    hash *= 16777619u;
-                }
-                return (hash & 0x00ffffff) / 16777215f;
-            }
-        }
-
-        private static string Vec(Vector3 value)
-        {
-            return string.Format("({0:0.###},{1:0.###},{2:0.###})", value.x, value.y, value.z);
+            var camera = ReferenceShot.CreateCamera(root, cameraName, 0.05f, 2600f,
+                new Color(0.0015f, 0.0025f, 0.006f, 1.0f));
+            ReferenceShot.SetPose(camera, position, target, fov);
+            ValidationUtility.RenderPng(camera, outputPath, Width, Height);
+            Debug.Log("GhostRingLookdev wrote " + outputPath + " camera=" + ValidationUtility.Vec(position) + " target=" + ValidationUtility.Vec(target));
         }
     }
 }

@@ -1,0 +1,517 @@
+# Deep Orbit — Crew Airlock Vestibule Bay (Scene 03 foreground hero module)
+# Meters, Z-up. Corridor axis is +Y (receding away from camera); front faces face -Y.
+# Width is X (-X left / lockers & beacon, +X right / viewports & quilted pads).
+# Vertical is Z (walking grate datum top Z = 0.116 m, matching airlock_corridor_module).
+# Connects flush at Y = +0.60 m to airlock_corridor_module (inner 1.24 x 2.10 m, r = 0.14, center_z = 1.15).
+# Rear bulkhead at Y = -2.60 m caps the vestibule behind the camera so exterior sun only enters via viewports.
+
+units("m")
+
+# Shared parametric dimensions
+y_rear = -2.60
+y_front = 0.60
+bay_len = y_front - y_rear
+bay_mid_y = (y_rear + y_front) / 2
+
+# Inner clear octagon/barrel dimensions
+floor_z = 0.116
+ceil_z = 2.34
+half_w = 1.08
+knee_z = 1.32
+wall_t = 0.14
+
+# Right upper canted wall geometry (16 deg inward above Z = 1.32)
+cant_deg = 16.0
+cant_rad = cant_deg * pi / 180
+sin_c = sin(cant_rad)
+cos_c = cos(cant_rad)
+cant_len = 0.90
+# Normal pointing outward from right canted wall: (cos_c, 0, sin_c)
+# Direction pointing up along right canted wall: (-sin_c, 0, cos_c)
+# Viewport center at s = 0.44 along canted wall
+vp_s = 0.44
+vp_inner_x = half_w - vp_s * sin_c
+vp_inner_z = knee_z + vp_s * cos_c
+vp_mid_x = vp_inner_x + (wall_t / 2) * cos_c
+vp_mid_z = vp_inner_z + (wall_t / 2) * sin_c
+vp_cut_w = 0.68
+vp_cut_h = 0.24
+vp_a_y = -1.16
+vp_b_y = -0.28
+
+# Interface dimensions matching airlock_corridor_module
+corr_center_z = 1.15
+corr_inner_w = 1.24
+corr_inner_h = 2.10
+corr_inner_r = 0.14
+
+# Preview/identification materials (final PBR lookdev is Unity-side)
+ivory = (0.64, 0.62, 0.56)
+pad_ivory = (0.58, 0.55, 0.48)
+old_ivory = (0.48, 0.47, 0.42)
+dark_steel = (0.11, 0.125, 0.128)
+mid_steel = (0.24, 0.26, 0.255)
+worn_steel = (0.34, 0.36, 0.35)
+bright_steel = (0.58, 0.60, 0.58)
+rubber_black = (0.025, 0.028, 0.030)
+oxidized_yellow = (0.78, 0.48, 0.065)
+strap_orange = (0.68, 0.28, 0.06)
+warm_lamp = (1.0, 0.66, 0.26)
+red_beacon = (1.0, 0.055, 0.025)
+copper = (0.72, 0.26, 0.065)
+cable_red = (0.42, 0.032, 0.018)
+
+# Counter-clockwise rounded rectangle in extrude2d X/Y plane (mapped to X/Z after rot(90,0,0))
+def rrect(w, h, r, zc) = [( w/2 - r + r*cos((  0 + 22.5*i)*pi/180), zc + h/2 - r + r*sin((  0 + 22.5*i)*pi/180)) for i in range(5)] + [(-w/2 + r + r*cos(( 90 + 22.5*i)*pi/180), zc + h/2 - r + r*sin(( 90 + 22.5*i)*pi/180)) for i in range(5)] + [(-w/2 + r + r*cos((180 + 22.5*i)*pi/180), zc - h/2 + r + r*sin((180 + 22.5*i)*pi/180)) for i in range(5)] + [( w/2 - r + r*cos((270 + 22.5*i)*pi/180), zc - h/2 + r + r*sin((270 + 22.5*i)*pi/180)) for i in range(5)]
+
+# Rounded-octagonal vestibule profile for structural hoops and front bulkhead outer contour
+def oct_profile(hx, z_bot, z_knee, z_top, x_top) = [( hx, z_bot + 0.14), ( hx, z_knee), ( x_top, z_top - 0.16), ( x_top - 0.24, z_top), (-x_top + 0.24, z_top), (-x_top, z_top - 0.16), (-hx, z_knee), (-hx, z_bot + 0.14), (-hx + 0.16, z_bot), ( hx - 0.16, z_bot)]
+
+# -----------------------------------------------------------------------------
+# Solid light-tight outer hull shell slabs (no leaks from exterior sun)
+
+shell_floor = box(2.52, bay_len + 0.12, 0.12, at=(0, bay_mid_y, -0.06))
+  | mat("vestibule_hull_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("vestibule/hull")
+
+shell_wall_left_lower = box(wall_t, bay_len + 0.12, knee_z + 0.16, at=(-(half_w + wall_t/2), bay_mid_y, (knee_z + 0.08)/2))
+  | mat("vestibule_wall_ivory", color=ivory, metallic=0.18, roughness=0.58)
+  | group("vestibule/hull")
+
+shell_wall_right_lower = box(wall_t, bay_len + 0.12, knee_z + 0.16, at=((half_w + wall_t/2), bay_mid_y, (knee_z + 0.08)/2))
+  | mat("vestibule_wall_ivory", color=ivory, metallic=0.18, roughness=0.58)
+  | group("vestibule/hull")
+
+# Upper canted walls (16 deg inward). Right wall has two physical through-cut viewport openings.
+_upper_wall_slab_len = cant_len + 0.18
+left_cant_mid_x = -(half_w - (_upper_wall_slab_len/2 - 0.06)*sin_c + (wall_t/2)*cos_c)
+left_cant_mid_z = knee_z + (_upper_wall_slab_len/2 - 0.06)*cos_c + (wall_t/2)*sin_c
+shell_wall_left_upper = box(wall_t, bay_len + 0.12, _upper_wall_slab_len)
+  | rot(0, cant_deg, 0)
+  | move(left_cant_mid_x, bay_mid_y, left_cant_mid_z)
+  | mat("vestibule_wall_ivory", color=ivory, metallic=0.18, roughness=0.58)
+  | group("vestibule/hull")
+
+right_cant_mid_x = half_w - (_upper_wall_slab_len/2 - 0.06)*sin_c + (wall_t/2)*cos_c
+right_cant_mid_z = knee_z + (_upper_wall_slab_len/2 - 0.06)*cos_c + (wall_t/2)*sin_c
+_vp_cut_a = box(0.46, vp_cut_w, vp_cut_h)
+  | rot(0, -cant_deg, 0)
+  | move(vp_mid_x, vp_a_y, vp_mid_z)
+_vp_cut_b = box(0.46, vp_cut_w, vp_cut_h)
+  | rot(0, -cant_deg, 0)
+  | move(vp_mid_x, vp_b_y, vp_mid_z)
+
+shell_wall_right_upper = box(wall_t, bay_len + 0.12, _upper_wall_slab_len)
+  | rot(0, -cant_deg, 0)
+  | move(right_cant_mid_x, bay_mid_y, right_cant_mid_z)
+  | cut(_vp_cut_a)
+  | cut(_vp_cut_b)
+  | mat("vestibule_wall_ivory", color=ivory, metallic=0.18, roughness=0.58)
+  | group("vestibule/hull")
+
+# Ceiling shoulder plates and flat top roof capping the plenum
+ceil_shoulder_left = box(0.54, bay_len + 0.12, 0.12)
+  | rot(0, 26, 0)
+  | move(-0.67, bay_mid_y, 2.27)
+  | mat("vestibule_ceiling_ivory", color=old_ivory, metallic=0.22, roughness=0.54)
+  | group("vestibule/ceiling")
+
+ceil_shoulder_right = box(0.54, bay_len + 0.12, 0.12)
+  | rot(0, -26, 0)
+  | move(0.67, bay_mid_y, 2.27)
+  | mat("vestibule_ceiling_ivory", color=old_ivory, metallic=0.22, roughness=0.54)
+  | group("vestibule/ceiling")
+
+ceil_top_cap = box(1.36, bay_len + 0.12, 0.12, at=(0, bay_mid_y, 2.46))
+  | mat("vestibule_hull_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("vestibule/ceiling")
+
+# Rear light-tight bulkhead behind the floating camera
+rear_bulkhead = box(2.58, 0.14, 2.68, at=(0, y_rear - 0.05, 1.24))
+  | mat("vestibule_bulkhead_dark", color=dark_steel, metallic=0.72, roughness=0.42)
+  | group("vestibule/hull")
+
+# -----------------------------------------------------------------------------
+# Structural hoop ribs (heavy dark beveled frames dividing the viewport bays)
+_rib_outer = oct_profile(1.20, 0.00, 1.32, 2.46, 0.90)
+_rib_inner = oct_profile(1.00, 0.11, 1.30, 2.28, 0.74)
+_rib_proto = extrude2d(_rib_outer, -0.048, 0.048, holes=[_rib_inner])
+  | rot(90, 0, 0)
+  | mat("vestibule_rib_steel", color=dark_steel, metallic=0.80, roughness=0.34)
+
+structural_ribs = inst(_rib_proto,
+  at=[(0, -2.50, 0), (0, -1.66, 0), (0, -0.74, 0), (0, 0.16, 0)],
+  name="vestibule_structural_rib", group="vestibule/frame")
+
+# Inner rubber trim cushions along each hoop rib edge
+_rib_flange_proto = extrude2d(oct_profile(1.03, 0.10, 1.31, 2.31, 0.77), -0.054, 0.054, holes=[oct_profile(0.995, 0.115, 1.30, 2.27, 0.735)])
+  | rot(90, 0, 0)
+  | mat("vestibule_rib_edge_steel", color=worn_steel, metallic=0.74, roughness=0.36)
+rib_flanges = inst(_rib_flange_proto,
+  at=[(0, -1.66, 0), (0, -0.74, 0), (0, 0.16, 0)],
+  name="vestibule_rib_flange", group="vestibule/frame")
+
+# -----------------------------------------------------------------------------
+# Floor deck plates, bolted seams, central recessed grating & underfloor pipes
+
+# Left and right solid floor deck plates flanking the central open grate
+floor_deck_left = box(0.64, bay_len, 0.095, at=(-0.76, bay_mid_y, 0.068))
+  | bevel(all, 0.004, segs=1)
+  | mat("vestibule_floor_steel", color=(0.15, 0.165, 0.165), metallic=0.72, roughness=0.38)
+  | group("vestibule/floor")
+
+floor_deck_right = box(0.64, bay_len, 0.095, at=(0.76, bay_mid_y, 0.068))
+  | bevel(all, 0.004, segs=1)
+  | mat("vestibule_floor_steel", color=(0.15, 0.165, 0.165), metallic=0.72, roughness=0.38)
+  | group("vestibule/floor")
+
+# Longitudinal steel seam strips and curb rails along grating edges
+_floor_curb = box(0.055, bay_len, 0.032)
+  | bevel(all, 0.004, segs=1)
+  | mat("vestibule_floor_trim_steel", color=mid_steel, metallic=0.80, roughness=0.34)
+floor_curbs = inst(_floor_curb,
+  at=[(-0.46, bay_mid_y, 0.106), (0.46, bay_mid_y, 0.106)],
+  name="vestibule_floor_curb", group="vestibule/floor")
+
+# Floor panel transverse rib seams + deck bolts
+_floor_seam = box(0.58, 0.024, 0.012)
+  | mat("vestibule_floor_trim_steel", color=mid_steel, metallic=0.80, roughness=0.34)
+floor_seams = inst(_floor_seam,
+  at=[(-0.76, -1.66, 0.114), (-0.76, -0.74, 0.114), (-0.76, 0.16, 0.114),
+      ( 0.76, -1.66, 0.114), ( 0.76, -0.74, 0.114), ( 0.76, 0.16, 0.114)],
+  name="vestibule_floor_seam", group="vestibule/floor")
+
+_deck_bolt = cyl(0.008, 0.010, segs=8, axis=z)
+  | mat("vestibule_bolt_steel", color=worn_steel, metallic=0.86, roughness=0.28)
+deck_bolts = inst(_deck_bolt, at=[
+  (-0.52, -2.05, 0.117), (-0.52, -1.25, 0.117), (-0.52, -0.35, 0.117), (-0.52, 0.34, 0.117),
+  ( 0.52, -2.05, 0.117), ( 0.52, -1.25, 0.117), ( 0.52, -0.35, 0.117), ( 0.52, 0.34, 0.117),
+  (-0.96, -2.05, 0.117), (-0.96, -1.25, 0.117), (-0.96, -0.35, 0.117), (-0.96, 0.34, 0.117),
+  ( 0.96, -2.05, 0.117), ( 0.96, -1.25, 0.117), ( 0.96, -0.35, 0.117), ( 0.96, 0.34, 0.117)
+], name="vestibule_deck_bolt", group="vestibule/floor/fasteners")
+
+# Small yellow hazard edge accents on right curb corners
+_floor_hazard = box(0.048, 0.24, 0.006)
+  | mat("vestibule_hazard_yellow", color=oxidized_yellow, metallic=0.14, roughness=0.52)
+floor_hazard_strips = inst(_floor_hazard,
+  at=[(0.46, -1.16, 0.123), (0.46, -0.28, 0.123), (-0.46, 0.38, 0.123)],
+  name="vestibule_floor_hazard", group="vestibule/floor")
+
+# Recessed central walking grating (matches airlock_corridor_module X = -0.42..+0.42, top Z = 0.116)
+grate_xs = [-0.34, -0.22, -0.11, 0.0, 0.11, 0.22, 0.34]
+grate_ys = [-2.40 + 0.15*i for i in range(20)]
+floor_grate_frame = union([
+  box(0.050, bay_len, 0.068, at=(-0.42, bay_mid_y, 0.066)),
+  box(0.050, bay_len, 0.068, at=( 0.42, bay_mid_y, 0.066)),
+  box(0.84, 0.055, 0.068, at=(0, -2.54, 0.066)),
+  box(0.84, 0.055, 0.068, at=(0,  0.54, 0.066))
+])
+  | mat("vestibule_grate_frame", color=dark_steel, metallic=0.80, roughness=0.38)
+  | group("vestibule/floor/grate")
+
+floor_grate_grid = union(
+  [box(0.026, bay_len - 0.10, 0.024, at=(x, bay_mid_y, 0.098)) for x in grate_xs]
+  + [box(0.79, 0.024, 0.024, at=(0, y, 0.104)) for y in grate_ys]
+)
+  | mat("vestibule_grate_worn", color=(0.20, 0.215, 0.21), metallic=0.84, roughness=0.35)
+  | group("vestibule/floor/grate")
+
+# Underfloor pipes visible through the open central grating
+underfloor_pipe_black = cyl(0.028, bay_len - 0.06, segs=14, axis=y, at=(-0.18, bay_mid_y, 0.026))
+  | mat("vestibule_pipe_black", color=rubber_black, metallic=0.05, roughness=0.78)
+  | group("vestibule/floor/services")
+underfloor_pipe_copper = cyl(0.020, bay_len - 0.06, segs=14, axis=y, at=(0.16, bay_mid_y, 0.024))
+  | mat("vestibule_pipe_copper", color=copper, metallic=0.76, roughness=0.36)
+  | group("vestibule/floor/services")
+underfloor_pipe_red = cyl(0.012, bay_len - 0.06, segs=12, axis=y, at=(0.03, bay_mid_y, 0.016))
+  | mat("vestibule_pipe_red", color=cable_red, metallic=0.06, roughness=0.68)
+  | group("vestibule/floor/services")
+
+# -----------------------------------------------------------------------------
+# Ceiling plenum piping & dim warm service strips
+ceil_pipe_black = cyl(0.028, bay_len - 0.08, segs=14, axis=y, at=(-0.16, bay_mid_y, 2.34))
+  | mat("vestibule_pipe_black", color=rubber_black, metallic=0.05, roughness=0.78)
+  | group("vestibule/ceiling/services")
+ceil_pipe_copper = cyl(0.020, bay_len - 0.08, segs=14, axis=y, at=(0.14, bay_mid_y, 2.33))
+  | mat("vestibule_pipe_copper", color=copper, metallic=0.76, roughness=0.36)
+  | group("vestibule/ceiling/services")
+ceil_pipe_red = cyl(0.014, bay_len - 0.08, segs=12, axis=y, at=(0.01, bay_mid_y, 2.345))
+  | mat("vestibule_pipe_red", color=cable_red, metallic=0.06, roughness=0.68)
+  | group("vestibule/ceiling/services")
+
+_ceil_lamp_housing = box(0.14, 0.34, 0.035)
+  | bevel(all, 0.006, segs=1)
+  | mat("vestibule_lamp_housing", color=dark_steel, metallic=0.78, roughness=0.34)
+_ceil_lamp_lens = box(0.095, 0.28, 0.014)
+  | mat("vestibule_lamp_lens_warm", color=warm_lamp, metallic=0.0, roughness=0.22, emissive=(1.0, 0.48, 0.12), emissive_strength=1.4)
+ceil_lamp_housings = inst(_ceil_lamp_housing,
+  at=[(-0.34, -1.20, 2.38), (0.34, -1.20, 2.38), (-0.34, -0.26, 2.38), (0.34, -0.26, 2.38)],
+  name="vestibule_lamp_housing", group="vestibule/lighting")
+ceil_lamp_lenses = inst(_ceil_lamp_lens,
+  at=[(-0.34, -1.20, 2.358), (0.34, -1.20, 2.358), (-0.34, -0.26, 2.358), (0.34, -0.26, 2.358)],
+  name="vestibule_lamp_lens", group="vestibule/lighting")
+
+# -----------------------------------------------------------------------------
+# Right wall quilted padding blocks, orange restraint straps & utility anchor
+
+# Lower vertical right-wall padding tiles (Z = 0.22..1.30, X inner face ~ 1.03)
+_lower_pad = box(0.055, 0.76, 0.50)
+  | bevel(all, 0.018, segs=2)
+  | mat("vestibule_wall_pad_ivory", color=pad_ivory, metallic=0.02, roughness=0.80)
+right_lower_pads = inst(_lower_pad,
+  at=[(1.048, -2.08, 0.46), (1.048, -2.08, 1.00),
+      (1.048, -1.20, 0.46), (1.048, -1.20, 1.00),
+      (1.048, -0.29, 0.46), (1.048, -0.29, 1.00)],
+  name="vestibule_right_lower_pad", group="vestibule/padding")
+
+# Upper canted wall padding strips below and above the viewport line
+def cant_pad_at(s_pos, h_pad, y_pos, y_len) = box(0.048, y_len, h_pad)
+    | bevel(all, 0.014, segs=2)
+    | rot(0, -cant_deg, 0)
+    | move(half_w - s_pos * sin_c - 0.022 * cos_c, y_pos, knee_z + s_pos * cos_c - 0.022 * sin_c)
+    | mat("vestibule_wall_pad_ivory", color=pad_ivory, metallic=0.02, roughness=0.80)
+    | group("vestibule/padding")
+
+cant_pad_a_below = cant_pad_at(0.14, 0.22, -1.20, 0.78)
+cant_pad_b_below = cant_pad_at(0.14, 0.22, -0.29, 0.78)
+cant_pad_a_above = cant_pad_at(0.75, 0.22, -1.20, 0.78)
+cant_pad_b_above = cant_pad_at(0.75, 0.22, -0.29, 0.78)
+cant_pad_aft_below = cant_pad_at(0.14, 0.22, -2.08, 0.74)
+cant_pad_aft_mid = cant_pad_at(0.45, 0.34, -2.08, 0.74)
+cant_pad_aft_above = cant_pad_at(0.75, 0.22, -2.08, 0.74)
+cant_pad_fwd_mid = cant_pad_at(0.45, 0.34, 0.34, 0.24)
+
+# Rust-orange horizontal webbing straps running along right padding
+_orange_strap_lower = box(0.014, 0.78, 0.068)
+  | bevel(all, 0.004, segs=1)
+  | mat("vestibule_strap_orange", color=strap_orange, metallic=0.04, roughness=0.74)
+right_straps_lower = inst(_orange_strap_lower,
+  at=[(1.015, -2.08, 0.56), (1.015, -1.20, 0.56), (1.015, -0.29, 0.56)],
+  name="vestibule_right_strap_lower", group="vestibule/straps")
+
+def cant_strap_at(s_pos, y_pos, y_len) = box(0.014, y_len, 0.068)
+    | bevel(all, 0.004, segs=1)
+    | rot(0, -cant_deg, 0)
+    | move(half_w - s_pos * sin_c - 0.048 * cos_c, y_pos, knee_z + s_pos * cos_c - 0.048 * sin_c)
+    | mat("vestibule_strap_orange", color=strap_orange, metallic=0.04, roughness=0.74)
+    | group("vestibule/straps")
+
+cant_strap_a_upper = cant_strap_at(0.68, -1.20, 0.78)
+cant_strap_b_upper = cant_strap_at(0.68, -0.29, 0.78)
+cant_strap_aft_upper = cant_strap_at(0.68, -2.08, 0.74)
+
+# Footman loop anchor brackets clamping the right-wall restraint straps
+_footman_bracket = box(0.022, 0.030, 0.088)
+  | bevel(all, 0.003, segs=1)
+  | mat("vestibule_hardware_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+strap_brackets = inst(_footman_bracket,
+  at=[(1.012, -1.56, 0.56), (1.012, -0.84, 0.56), (1.012, -0.64, 0.56), (1.012, 0.06, 0.56)],
+  name="vestibule_strap_bracket", group="vestibule/straps")
+
+# Foreground right-wall utility D-ring anchor rail (holds carabiner/pouch in scene)
+utility_anchor_plate = box(0.022, 0.24, 0.14, at=(1.012, -1.32, 1.08))
+  | bevel(all, 0.005, segs=1)
+  | mat("vestibule_hardware_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+  | group("vestibule/utility_rail")
+utility_d_ring = torus(0.048, 0.009, segs=22, rings=8)
+  | rot(0, 90, 0)
+  | move(0.985, -1.32, 1.08)
+  | mat("vestibule_d_ring_steel", color=bright_steel, metallic=0.90, roughness=0.24)
+  | group("vestibule/utility_rail")
+
+# Right-wall yellow handhold rails near front pressure bulkhead
+right_grab_rail = cyl(0.019, 0.62, segs=16, axis=z, at=(0.94, 0.30, 1.04))
+  | add(cyl(0.013, 0.12, segs=12, axis=x, at=(0.99, 0.30, 0.78)))
+  | add(cyl(0.013, 0.12, segs=12, axis=x, at=(0.99, 0.30, 1.30)))
+  | mat("vestibule_grab_yellow", color=oxidized_yellow, metallic=0.32, roughness=0.42)
+  | group("vestibule/handholds")
+
+# -----------------------------------------------------------------------------
+# Front pressure bulkhead (Y = +0.44 .. +0.60) matching corridor 1.24 x 2.10 opening
+
+bulkhead_wall = extrude2d(oct_profile(1.26, 0.00, 1.32, 2.52, 0.94), -0.080, 0.080, holes=[rrect(corr_inner_w, corr_inner_h, corr_inner_r, corr_center_z)])
+  | rot(90, 0, 0)
+  | move(0, 0.52, 0)
+  | mat("vestibule_bulkhead_ivory", color=ivory, metallic=0.24, roughness=0.52)
+  | group("vestibule/front_bulkhead")
+
+# Heavy recessed dark steel jamb collar facing the vestibule
+bulkhead_jamb = extrude2d(rrect(1.48, 2.34, 0.20, corr_center_z), -0.055, 0.055, holes=[rrect(corr_inner_w, corr_inner_h, corr_inner_r, corr_center_z)])
+  | rot(90, 0, 0)
+  | move(0, 0.42, 0)
+  | mat("vestibule_jamb_steel", color=dark_steel, metallic=0.82, roughness=0.32)
+  | group("vestibule/front_bulkhead")
+
+# Black rubber perimeter compression gasket on the jamb face
+bulkhead_jamb_seal = extrude2d(rrect(1.33, 2.19, 0.16, corr_center_z), -0.022, 0.022, holes=[rrect(1.23, 2.09, 0.138, corr_center_z)])
+  | rot(90, 0, 0)
+  | move(0, 0.365, 0)
+  | mat("vestibule_seal_rubber", color=rubber_black, metallic=0.0, roughness=0.84)
+  | group("vestibule/front_bulkhead/seals")
+
+# 3 strike latch pockets along the right strike jamb
+_strike_pocket = box(0.055, 0.055, 0.115)
+  | bevel(all, 0.005, segs=1)
+  | mat("vestibule_latch_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+jamb_strikes = inst(_strike_pocket,
+  at=[(0.675, 0.38, 0.62), (0.675, 0.38, 1.15), (0.675, 0.38, 1.68)],
+  name="vestibule_jamb_strike", group="vestibule/front_bulkhead/hardware")
+
+# Bulkhead perimeter splice bolts
+_bh_bolt = cyl(0.012, 0.024, segs=8, axis=y)
+  | mat("vestibule_bolt_steel", color=worn_steel, metallic=0.86, roughness=0.28)
+bulkhead_bolts = inst(_bh_bolt, at=[
+  (-0.78, 0.43, 0.42), (-0.78, 0.43, 0.88), (-0.78, 0.43, 1.42), (-0.78, 0.43, 1.84),
+  ( 0.78, 0.43, 0.42), ( 0.78, 0.43, 0.88), ( 0.78, 0.43, 1.42), ( 0.78, 0.43, 1.84),
+  (-0.46, 0.43, 2.28), ( 0.00, 0.43, 2.30), ( 0.46, 0.43, 2.28)
+], name="vestibule_bulkhead_bolt", group="vestibule/front_bulkhead/fasteners")
+
+# Overhead warm header lamp housing centered above the pressure door
+door_header_lamp_housing = box(0.24, 0.065, 0.075, at=(0.0, 0.41, 2.28))
+  | bevel(all, 0.008, segs=1)
+  | mat("vestibule_lamp_housing", color=dark_steel, metallic=0.78, roughness=0.34)
+  | group("vestibule/lighting")
+door_header_lamp_lens = box(0.18, 0.020, 0.042, at=(0.0, 0.378, 2.28))
+  | mat("vestibule_lamp_lens_warm", color=warm_lamp, metallic=0.0, roughness=0.22, emissive=(1.0, 0.48, 0.12), emissive_strength=1.4)
+  | group("vestibule/lighting")
+
+# -----------------------------------------------------------------------------
+# Caged red emergency warning beacon (upper-left front bulkhead)
+beacon_base = box(0.135, 0.055, 0.185, at=(-0.78, 0.42, 2.02))
+  | bevel(all, 0.010, segs=1)
+  | mat("vestibule_beacon_housing", color=dark_steel, metallic=0.82, roughness=0.34)
+  | group("vestibule/emergency_beacon")
+
+beacon_conduit = tube([(-0.78, 0.42, 2.11), (-0.78, 0.42, 2.24), (-0.64, 0.42, 2.26)], r=0.011)
+  | mat("vestibule_beacon_housing", color=dark_steel, metallic=0.82, roughness=0.34)
+  | group("vestibule/emergency_beacon")
+
+beacon_lens = cyl(0.046, 0.105, segs=20, axis=z, at=(-0.78, 0.355, 2.015))
+  | add(sphere(0.046, segs=16, rings=10, at=(-0.78, 0.355, 2.065)))
+  | mat("emergency_beacon_red_lens", color=red_beacon, metallic=0.0, roughness=0.14, emissive=(1.0, 0.03, 0.01), emissive_strength=4.5)
+  | group("vestibule/emergency_beacon")
+
+# Protective steel cage rings and vertical ribs around the red dome
+_beacon_ring = torus(0.058, 0.0055, segs=22, rings=6)
+  | mat("vestibule_beacon_cage", color=dark_steel, metallic=0.86, roughness=0.28)
+beacon_cage_rings = inst(_beacon_ring,
+  at=[(-0.78, 0.355, 1.965), (-0.78, 0.355, 2.020), (-0.78, 0.355, 2.075)],
+  name="vestibule_beacon_cage_ring", group="vestibule/emergency_beacon")
+
+_beacon_bar = cyl(0.005, 0.135, segs=8, axis=z)
+  | mat("vestibule_beacon_cage", color=dark_steel, metallic=0.86, roughness=0.28)
+beacon_cage_bars = inst(_beacon_bar,
+  at=[(-0.78, 0.297, 2.025), (-0.838, 0.355, 2.025), (-0.722, 0.355, 2.025), (-0.78, 0.413, 2.025)],
+  name="vestibule_beacon_cage_bar", group="vestibule/emergency_beacon")
+
+# -----------------------------------------------------------------------------
+# Hero thick rounded-corner pressure door leaf + twin jamb hinges
+# Authored closed at Y = +0.34, pivot at exact left hinge line (-0.66, 0.42, 1.15).
+# Note: Unity swings the entire vestibule/hero_door/leaf group around (-0.66, 1.15, 0.42).
+
+# Fixed jamb-side hinge bosses (remain attached to bulkhead when door swings open)
+_fixed_hinge = cyl(0.036, 0.20, segs=18, axis=z)
+  | add(box(0.09, 0.06, 0.09, at=(-0.05, 0.02, 0)))
+  | mat("vestibule_hinge_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+hero_door_hinges = inst(_fixed_hinge,
+  at=[(-0.66, 0.42, 0.62), (-0.66, 0.42, 1.68)],
+  name="hero_door_jamb_hinge", group="vestibule/hero_door/hinges")
+
+# Door leaf solid slab (no window cutout, matching reference 03 thick slab silhouette)
+_door_outer = rrect(1.22, 2.08, 0.15, corr_center_z)
+hero_door_slab = extrude2d(_door_outer, -0.064, 0.064)
+  | rot(90, 0, 0)
+  | move(0, 0.31, 0)
+  | mat("hero_door_ivory", color=(0.60, 0.59, 0.53), metallic=0.26, roughness=0.50)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
+# Outer rounded steel edge armor framing the thick 13 cm door perimeter
+hero_door_edge_armor = extrude2d(rrect(1.24, 2.10, 0.155, corr_center_z), -0.046, 0.046, holes=[rrect(1.16, 2.02, 0.135, corr_center_z)])
+  | rot(90, 0, 0)
+  | move(0, 0.31, 0)
+  | mat("hero_door_edge_steel", color=mid_steel, metallic=0.80, roughness=0.32)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
+# Thick perimeter black rubber compression gasket on sealing edge
+hero_door_gasket = extrude2d(rrect(1.20, 2.06, 0.145, corr_center_z), -0.022, 0.022, holes=[rrect(1.13, 1.99, 0.125, corr_center_z)])
+  | rot(90, 0, 0)
+  | move(0, 0.376, 0)
+  | mat("hero_door_gasket_rubber", color=rubber_black, metallic=0.0, roughness=0.86)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
+# Inner face structural stiffener ribs (visible on the open door face facing camera)
+_door_rib = box(0.92, 0.036, 0.068)
+  | bevel(all, 0.008, segs=1)
+  | mat("hero_door_rib_steel", color=mid_steel, metallic=0.72, roughness=0.38)
+hero_door_ribs = inst(_door_rib,
+  at=[(0.0, 0.236, 0.56), (0.0, 0.236, 1.15), (0.0, 0.236, 1.74)],
+  name="hero_door_stiffener_rib", group="vestibule/hero_door/leaf")
+
+# Recessed vertical panel strips on inner door face
+hero_door_center_spine = box(0.11, 0.020, 1.66, at=(-0.18, 0.242, 1.15))
+  | bevel(all, 0.005, segs=1)
+  | mat("hero_door_edge_steel", color=mid_steel, metallic=0.80, roughness=0.32)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
+# Leaf-side hinge straps connecting the slab to the jamb hinge pin
+_leaf_strap = box(0.14, 0.038, 0.095)
+  | bevel(all, 0.006, segs=1)
+  | mat("vestibule_hinge_steel", color=worn_steel, metallic=0.84, roughness=0.30)
+hero_door_straps = inst(_leaf_strap,
+  at=[(-0.61, 0.34, 0.62), (-0.61, 0.34, 1.68)],
+  name="hero_door_hinge_strap", group="vestibule/hero_door/leaf")
+
+# 3 prominent mechanical locking dogs / latch cams along the thick right strike edge
+_locking_dog = box(0.068, 0.072, 0.088)
+  | bevel(all, 0.008, segs=1)
+  | add(cyl(0.018, 0.055, segs=14, axis=z, at=(0.032, 0.0, 0.0)))
+  | mat("hero_door_latch_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+hero_door_dogs = inst(_locking_dog,
+  at=[(0.622, 0.31, 0.62), (0.622, 0.31, 1.15), (0.622, 0.31, 1.68)],
+  name="hero_door_locking_dog", group="vestibule/hero_door/leaf")
+
+# Yellow tubular vertical grab handrail on both inner face and strike edge side
+hero_door_grab_inner = cyl(0.020, 0.72, segs=18, axis=z, at=(0.41, 0.165, 1.12))
+  | add(cyl(0.014, 0.090, segs=12, axis=y, at=(0.41, 0.210, 0.81)))
+  | add(cyl(0.014, 0.090, segs=12, axis=y, at=(0.41, 0.210, 1.43)))
+  | mat("hero_door_grab_yellow", color=oxidized_yellow, metallic=0.32, roughness=0.40)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
+# Secondary yellow safety bar on upper-right edge facing into the passage when swung open
+hero_door_grab_edge = cyl(0.016, 0.44, segs=16, axis=z, at=(0.56, 0.39, 1.15))
+  | add(cyl(0.012, 0.055, segs=12, axis=y, at=(0.56, 0.36, 0.97)))
+  | add(cyl(0.012, 0.055, segs=12, axis=y, at=(0.56, 0.36, 1.33)))
+  | mat("hero_door_grab_yellow", color=oxidized_yellow, metallic=0.32, roughness=0.40)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
+# Recessed yellow latch crank housing on inner door face
+hero_door_latch_plate = box(0.16, 0.032, 0.26, at=(0.24, 0.236, 1.05))
+  | bevel(all, 0.008, segs=1)
+  | mat("hero_door_latch_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+hero_door_latch_handle = box(0.042, 0.045, 0.16, at=(0.24, 0.200, 1.05))
+  | bevel(all, 0.006, segs=1)
+  | mat("hero_door_grab_yellow", color=oxidized_yellow, metallic=0.32, roughness=0.40)
+  | pivot((-0.66, 0.42, corr_center_z))
+  | group("vestibule/hero_door/leaf")
+
+# Rivets/fasteners on inner face of pressure door
+_door_rivet = cyl(0.008, 0.012, segs=8, axis=y)
+  | mat("vestibule_bolt_steel", color=worn_steel, metallic=0.86, roughness=0.28)
+hero_door_rivets = inst(_door_rivet, at=[
+  (-0.42, 0.240, 0.38), (0.0, 0.240, 0.38), (0.42, 0.240, 0.38),
+  (-0.42, 0.240, 0.90), (0.42, 0.240, 0.90),
+  (-0.42, 0.240, 1.40), (0.42, 0.240, 1.40),
+  (-0.42, 0.240, 1.92), (0.0, 0.240, 1.92), (0.42, 0.240, 1.92)
+], name="hero_door_rivet", group="vestibule/hero_door/leaf")
+
+# Deterministic clearance checks
+clearance(hero_door_slab, bulkhead_wall)
+section(shell_wall_right_upper, z=vp_mid_z)

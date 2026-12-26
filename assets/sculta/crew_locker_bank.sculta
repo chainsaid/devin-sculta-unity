@@ -1,0 +1,167 @@
+# Deep Orbit — Crew Airlock Locker Bank (Scene 03 left-wall storage unit)
+# Meters, Z-up. Back sits flush at X = 0, locker doors face +X (into vestibule).
+# Corridor length along Y (-0.78 .. +0.78 m = 1.56 m, 3 columns x 0.48 m).
+# Height Z = 0.116 .. 1.96 m plus top stowage rack and soft-pack cargo up to Z = 2.22 m.
+
+units("m")
+
+bank_len = 1.56
+depth = 0.31
+base_z = 0.116
+cab_h = 1.82
+top_z = base_z + cab_h
+toe_h = 0.08
+door_w = 0.476
+door_h = 1.66
+door_z = base_z + toe_h + 0.04 + door_h / 2
+door_x = depth + 0.012
+col_ys = [-0.496, 0.0, 0.496]
+
+# Preview/identification materials
+locker_ivory = (0.52, 0.52, 0.49)
+locker_trim = (0.28, 0.30, 0.30)
+dark_steel = (0.10, 0.115, 0.118)
+bright_steel = (0.52, 0.54, 0.52)
+vent_dark = (0.04, 0.046, 0.048)
+pack_ivory = (0.60, 0.56, 0.47)
+strap_dark = (0.09, 0.095, 0.09)
+paper_warm = (0.76, 0.71, 0.60)
+card_blue = (0.28, 0.38, 0.46)
+
+# Outer cabinet carcass, toe kick, vertical divider stiles and top shelf lip
+cabinet_toe_kick = box(depth - 0.04, bank_len - 0.02, toe_h, at=((depth - 0.04)/2, 0, base_z + toe_h/2))
+  | mat("locker_frame_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("locker_bank/frame")
+
+cabinet_shell = box(depth, bank_len, cab_h - toe_h, at=(depth/2, 0, base_z + toe_h + (cab_h - toe_h)/2))
+  | bevel(all, 0.008, segs=1)
+  | mat("locker_body_enamel", color=locker_ivory, metallic=0.36, roughness=0.48)
+  | group("locker_bank/frame")
+
+_stile = box(0.022, 0.020, cab_h - toe_h)
+  | mat("locker_frame_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+cabinet_stiles = inst(_stile,
+  at=[(depth + 0.002, -0.768, base_z + toe_h + (cab_h - toe_h)/2),
+      (depth + 0.002, -0.248, base_z + toe_h + (cab_h - toe_h)/2),
+      (depth + 0.002,  0.248, base_z + toe_h + (cab_h - toe_h)/2),
+      (depth + 0.002,  0.768, base_z + toe_h + (cab_h - toe_h)/2)],
+  name="locker_divider_stile", group="locker_bank/frame")
+
+# Top stowage shelf retainer lip and guard bar
+stowage_shelf_lip = box(depth + 0.02, bank_len, 0.028, at=((depth + 0.02)/2, 0, top_z + 0.014))
+  | bevel(all, 0.004, segs=1)
+  | mat("locker_frame_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+  | group("locker_bank/top_rack")
+
+stowage_guard_rail = cyl(0.011, bank_len - 0.04, segs=14, axis=y, at=(depth + 0.004, 0, top_z + 0.095))
+  | add(cyl(0.009, 0.085, segs=10, axis=z, at=(depth + 0.004, -0.74, top_z + 0.052)))
+  | add(cyl(0.009, 0.085, segs=10, axis=z, at=(depth + 0.004,  0.00, top_z + 0.052)))
+  | add(cyl(0.009, 0.085, segs=10, axis=z, at=(depth + 0.004,  0.74, top_z + 0.052)))
+  | mat("locker_hardware_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+  | group("locker_bank/top_rack")
+
+# Reusable door hardware builders
+def make_locker_door(idx, cy) = box(0.020, door_w, door_h, at=(door_x, cy, door_z))
+    | bevel(all, 0.005, segs=1)
+    | mat("locker_door_enamel", color=locker_ivory, metallic=0.34, roughness=0.46)
+    | pivot((door_x, cy - door_w/2, door_z))
+    | group("locker_bank/door_" + idx)
+
+def make_door_louvers(idx, cy) = union([box(0.012, 0.30, 0.014) | rot(0, -18, 0) | move(door_x + 0.011, cy, door_z + 0.56 + 0.032*i) for i in range(6)] + [box(0.012, 0.30, 0.014) | rot(0, -18, 0) | move(door_x + 0.011, cy, door_z - 0.68 + 0.032*i) for i in range(6)])
+    | mat("locker_vent_dark", color=vent_dark, metallic=0.58, roughness=0.48)
+    | pivot((door_x, cy - door_w/2, door_z))
+    | group("locker_bank/door_" + idx)
+
+def make_door_handle(idx, cy) = box(0.016, 0.048, 0.145, at=(door_x + 0.010, cy + 0.165, door_z - 0.02))
+    | bevel(all, 0.003, segs=1)
+    | mat("locker_frame_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+    | pivot((door_x, cy - door_w/2, door_z))
+    | group("locker_bank/door_" + idx)
+
+def make_door_pull(idx, cy) = cyl(0.007, 0.100, segs=12, axis=z, at=(door_x + 0.034, cy + 0.165, door_z - 0.02))
+    | add(cyl(0.006, 0.026, segs=10, axis=x, at=(door_x + 0.022, cy + 0.165, door_z + 0.025)))
+    | add(cyl(0.006, 0.026, segs=10, axis=x, at=(door_x + 0.022, cy + 0.165, door_z - 0.065)))
+    | mat("locker_hardware_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+    | pivot((door_x, cy - door_w/2, door_z))
+    | group("locker_bank/door_" + idx)
+
+def make_door_lock(idx, cy) = cyl(0.011, 0.016, segs=14, axis=x, at=(door_x + 0.014, cy + 0.165, door_z + 0.095))
+    | mat("locker_hardware_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+    | pivot((door_x, cy - door_w/2, door_z))
+    | group("locker_bank/door_" + idx)
+
+def make_door_badge(idx, cy) = box(0.008, 0.125, 0.044, at=(door_x + 0.012, cy, door_z + 0.44))
+    | bevel(all, 0.002, segs=1)
+    | mat("locker_id_plate", color=locker_trim, metallic=0.60, roughness=0.38)
+    | pivot((door_x, cy - door_w/2, door_z))
+    | group("locker_bank/door_" + idx)
+
+def make_door_hinges(idx, cy) = union([cyl(0.012, 0.088, segs=12, axis=z, at=(door_x + 0.006, cy - door_w/2 + 0.004, door_z - 0.56)), cyl(0.012, 0.088, segs=12, axis=z, at=(door_x + 0.006, cy - door_w/2 + 0.004, door_z + 0.56))])
+    | mat("locker_hardware_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+    | pivot((door_x, cy - door_w/2, door_z))
+    | group("locker_bank/door_" + idx)
+
+# Column 0 (aft / nearest camera)
+d0_panel = make_locker_door("0", -0.496)
+d0_vents = make_door_louvers("0", -0.496)
+d0_handle = make_door_handle("0", -0.496)
+d0_pull = make_door_pull("0", -0.496)
+d0_lock = make_door_lock("0", -0.496)
+d0_badge = make_door_badge("0", -0.496)
+d0_hinges = make_door_hinges("0", -0.496)
+
+# Column 1 (center)
+d1_panel = make_locker_door("1", 0.0)
+d1_vents = make_door_louvers("1", 0.0)
+d1_handle = make_door_handle("1", 0.0)
+d1_pull = make_door_pull("1", 0.0)
+d1_lock = make_door_lock("1", 0.0)
+d1_badge = make_door_badge("1", 0.0)
+d1_hinges = make_door_hinges("1", 0.0)
+
+# Column 2 (forward / nearest hero pressure door)
+d2_panel = make_locker_door("2", 0.496)
+d2_vents = make_door_louvers("2", 0.496)
+d2_handle = make_door_handle("2", 0.496)
+d2_pull = make_door_pull("2", 0.496)
+d2_lock = make_door_lock("2", 0.496)
+d2_badge = make_door_badge("2", 0.496)
+d2_hinges = make_door_hinges("2", 0.496)
+
+# Door corner rivets across all 3 doors
+_rivet = cyl(0.005, 0.008, segs=8, axis=x)
+  | mat("locker_frame_dark", color=dark_steel, metallic=0.78, roughness=0.38)
+door_rivets = inst(_rivet, at=[
+  (door_x + 0.011, -0.70, door_z - 0.78), (door_x + 0.011, -0.29, door_z - 0.78),
+  (door_x + 0.011, -0.70, door_z + 0.78), (door_x + 0.011, -0.29, door_z + 0.78),
+  (door_x + 0.011, -0.20, door_z - 0.78), (door_x + 0.011,  0.20, door_z - 0.78),
+  (door_x + 0.011, -0.20, door_z + 0.78), (door_x + 0.011,  0.20, door_z + 0.78),
+  (door_x + 0.011,  0.29, door_z - 0.78), (door_x + 0.011,  0.70, door_z - 0.78),
+  (door_x + 0.011,  0.29, door_z + 0.78), (door_x + 0.011,  0.70, door_z + 0.78)
+], name="locker_rivet", group="locker_bank/fasteners")
+
+# Top stowed soft-pack cargo bags cinched down with dark webbing straps
+_pack = box(0.28, 0.42, 0.21)
+  | bevel(all, 0.048, segs=3)
+  | mat("stowage_pack_ivory", color=pack_ivory, metallic=0.0, roughness=0.84)
+stowage_packs = inst(_pack,
+  at=[(0.165, -0.49, top_z + 0.13), (0.170, 0.0, top_z + 0.13), (0.162, 0.49, top_z + 0.13)],
+  rot=[(2, -3, 2), (-2, 2, -2), (3, -2, 1)],
+  name="locker_top_stowage_pack", group="locker_bank/top_stowage")
+
+_pack_strap = box(0.295, 0.032, 0.222)
+  | bevel(all, 0.005, segs=1)
+  | mat("stowage_strap_dark", color=strap_dark, metallic=0.04, roughness=0.80)
+stowage_straps = inst(_pack_strap,
+  at=[(0.165, -0.60, top_z + 0.13), (0.165, -0.38, top_z + 0.13),
+      (0.170, -0.11, top_z + 0.13), (0.170,  0.11, top_z + 0.13),
+      (0.162,  0.38, top_z + 0.13), (0.162,  0.60, top_z + 0.13)],
+  name="locker_stowage_strap", group="locker_bank/top_stowage")
+
+_pack_buckle = box(0.016, 0.042, 0.042)
+  | mat("locker_hardware_steel", color=bright_steel, metallic=0.88, roughness=0.26)
+stowage_buckles = inst(_pack_buckle,
+  at=[(0.312, -0.60, top_z + 0.14), (0.312, -0.38, top_z + 0.14),
+      (0.317, -0.11, top_z + 0.14), (0.317,  0.11, top_z + 0.14),
+      (0.309,  0.38, top_z + 0.14), (0.309,  0.60, top_z + 0.14)],
+  name="locker_stowage_buckle", group="locker_bank/top_stowage")

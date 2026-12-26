@@ -6,28 +6,13 @@ VALIDATION_ROOT="$ROOT/build/unity-validation"
 PROJECT="$VALIDATION_ROOT/DeepOrbitValidation"
 UNITY="${UNITY_EDITOR:-/Applications/Unity/Hub/Editor/6000.6.0f1/Unity.app/Contents/MacOS/Unity}"
 LOG="$VALIDATION_ROOT/logs/unity-eva-hand-lookdev.log"
-LEFT_GLB="$ROOT/build/sculta/eva_gloved_hand_left.glb"
-RIGHT_GLB="$ROOT/build/sculta/eva_gloved_hand_right.glb"
-DEST_DIR="$PROJECT/Assets/ValidationContent/GLB"
-
 if [[ ! -x "$UNITY" ]]; then
   echo "Unity editor not found/executable: $UNITY" >&2
   exit 1
 fi
-for glb in "$LEFT_GLB" "$RIGHT_GLB"; do
-  if [[ ! -f "$glb" ]]; then
-    echo "missing generated shared hand GLB: $glb" >&2
-    echo "run tools/validate_sculta_assets.sh first" >&2
-    exit 1
-  fi
-done
 
-# Refresh the disposable project and authoritative editor scripts without touching
-# create_project.sh or the repository-wide ValidationRunner manifest.
 "$ROOT/tools/unity-validation/create_project.sh"
-mkdir -p "$VALIDATION_ROOT/logs" "$VALIDATION_ROOT/screenshots" "$DEST_DIR"
-cp -f "$LEFT_GLB" "$DEST_DIR/eva_gloved_hand_left.glb"
-cp -f "$RIGHT_GLB" "$DEST_DIR/eva_gloved_hand_right.glb"
+"$ROOT/tools/unity-validation/stage_eva_hands.sh" "$ROOT"
 
 set +e
 "$UNITY" \

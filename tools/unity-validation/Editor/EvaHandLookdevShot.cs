@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using static DeepOrbitValidation.SharedEvaHands;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -13,29 +13,6 @@ namespace DeepOrbitValidation
     {
         private const int Width = 1600;
         private const int Height = 1000;
-
-        // Canonical grip cylinder targets mapped from Sculta (sx, sy, sz) -> Unity (-sx, sz, -sy):
-        //   Left  Sculta (0, -0.140, -0.026) r=0.021 -> Unity (0, -0.026, +0.140)
-        //   Right Sculta (0, -0.142, -0.026) r=0.019 -> Unity (0, -0.026, +0.142)
-        private static readonly Vector3 LeftRailCenter = new Vector3(0f, -0.026f, 0.140f);
-        private const float LeftRailRadius = 0.021f;
-        private static readonly Vector3 RightToolCenter = new Vector3(0f, -0.026f, 0.142f);
-        private const float RightToolRadius = 0.019f;
-
-        private sealed class HandMaterialLibrary
-        {
-            public ValidationProceduralAgingUtility.ProceduralWeatheringSet SuitFabric;
-            public ValidationProceduralAgingUtility.ProceduralWeatheringSet SuitShadow;
-            public ValidationProceduralAgingUtility.ProceduralWeatheringSet Quilt;
-            public ValidationProceduralAgingUtility.ProceduralWeatheringSet OrangeBand;
-            public ValidationProceduralAgingUtility.ProceduralWeatheringSet WristBlue;
-            public ValidationProceduralAgingUtility.ProceduralWeatheringSet WristDark;
-            public ValidationProceduralAgingUtility.ProceduralWeatheringSet LatchSteel;
-            public ValidationProceduralAgingUtility.ProceduralWeatheringSet GripRubber;
-            public ValidationProceduralAgingUtility.ProceduralWeatheringSet KnuckleRubber;
-            public ValidationProceduralAgingUtility.ProceduralWeatheringSet GasketRubber;
-            public ValidationProceduralAgingUtility.ProceduralWeatheringSet TipRubber;
-        }
 
         public static void RenderEvaHandLookdev()
         {
@@ -64,28 +41,12 @@ namespace DeepOrbitValidation
             RenderSettings.fog = false;
             QualitySettings.shadowDistance = 0.9f;
 
-            string leftGlb = "Assets/ValidationContent/GLB/eva_gloved_hand_left.glb";
-            string rightGlb = "Assets/ValidationContent/GLB/eva_gloved_hand_right.glb";
-            AssetDatabase.ImportAsset(leftGlb, ImportAssetOptions.ForceSynchronousImport);
-            AssetDatabase.ImportAsset(rightGlb, ImportAssetOptions.ForceSynchronousImport);
-            var leftPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(leftGlb);
-            var rightPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(rightGlb);
-            if (leftPrefab == null) throw new InvalidDataException("could not load " + leftGlb);
-            if (rightPrefab == null) throw new InvalidDataException("could not load " + rightGlb);
-
-            var lib = BuildMaterialLibrary();
             SetupLighting(root);
             CreatePostVolume(root);
 
-            var leftHand = UnityEngine.Object.Instantiate(leftPrefab, Vector3.zero, Quaternion.identity, root.transform);
-            leftHand.name = "eva_gloved_hand_left_instance";
-            var leftStats = ApplySharedHandMaterials(leftHand, lib, LeftRailCenter);
-            LogHandStats("LEFT", leftHand, leftStats);
-
-            var rightHand = UnityEngine.Object.Instantiate(rightPrefab, Vector3.zero, Quaternion.identity, root.transform);
-            rightHand.name = "eva_gloved_hand_right_instance";
-            var rightStats = ApplySharedHandMaterials(rightHand, lib, RightToolCenter);
-            LogHandStats("RIGHT", rightHand, rightStats);
+            var hands = new SharedEvaHands();
+            var leftHand = hands.AtGrip(EvaHand.Left, root.transform, LeftRailCenter, Quaternion.identity);
+            var rightHand = hands.AtWrist(EvaHand.Right, root.transform, Vector3.zero, Quaternion.identity);
 
             var yellowRail = CreateWitnessYellowRail(root, LeftRailCenter, LeftRailRadius);
             var flashlight = CreateWitnessFlashlight(root, RightToolCenter, RightToolRadius);
@@ -190,269 +151,6 @@ namespace DeepOrbitValidation
                 Path.Combine(outRoot, "eva_hand_pair_overview.png"));
 
             AssetDatabase.SaveAssets();
-        }
-
-        private static HandMaterialLibrary BuildMaterialLibrary()
-        {
-            return new HandMaterialLibrary
-            {
-                SuitFabric = ValidationProceduralAgingUtility.CreateSuitFabricWeatheringSet("eva_suit_fabric", 3101, 0.74f),
-                Quilt = ValidationProceduralAgingUtility.CreateSuitFabricWeatheringSet(
-                    "eva_suit_quilt", 3113, 0.68f, stitchedYoke: true),
-                SuitShadow = ValidationProceduralAgingUtility.CreateSuitFabricWeatheringSet("eva_suit_shadow", 3109, 0.68f),
-                OrangeBand = ValidationProceduralAgingUtility.CreateSuitOrangeBandWeatheringSet("eva_suit_orange", 3121, 0.72f, stitched: true),
-                WristBlue = ValidationProceduralAgingUtility.CreateAnodizedMetalWeatheringSet(
-                    "eva_wrist_blue", 3137, new Color(0.11f, 0.25f, 0.44f, 1f), 0.42f),
-                WristDark = ValidationProceduralAgingUtility.CreateAnodizedMetalWeatheringSet(
-                    "eva_wrist_dark", 3163, new Color(0.14f, 0.16f, 0.19f, 1f), 0.34f),
-                LatchSteel = ValidationProceduralAgingUtility.CreateAnodizedMetalWeatheringSet(
-                    "eva_latch_steel", 3181, new Color(0.64f, 0.67f, 0.70f, 1f), 0.28f),
-                GripRubber = ValidationProceduralAgingUtility.CreateGripRubberWeatheringSet("eva_palm_rubber", 3203, 0.48f),
-                KnuckleRubber = ValidationProceduralAgingUtility.CreateGripRubberWeatheringSet("eva_knuckle_rubber", 3221, 0.65f),
-                GasketRubber = ValidationProceduralAgingUtility.CreateGripRubberWeatheringSet("eva_gasket_rubber", 3251, 0.22f),
-                TipRubber = ValidationProceduralAgingUtility.CreateGripRubberWeatheringSet("eva_tip_rubber", 3271, 0.80f),
-            };
-        }
-
-        private struct ApplyStats
-        {
-            public int Renderers;
-            public int AuthoredUvMeshes;
-            public int FallbackUvMeshes;
-            public int MaterialVariants;
-        }
-
-        // Match the two hems to the sleeve axis in wrist space. Split corners
-        // across the angular wrap so no triangle stretches over a full turn.
-        private static Mesh CreateBandMesh(MeshFilter filter, Transform wrist)
-        {
-            var source = filter.sharedMesh;
-            var toWrist = wrist.worldToLocalMatrix * filter.transform.localToWorldMatrix;
-            var indices = source.triangles;
-            var positions = source.vertices;
-            var normals = source.normals;
-            var vertices = new Vector3[indices.Length];
-            var shading = new Vector3[indices.Length];
-            var uv = new Vector2[indices.Length];
-            const float front = 0.026f + 0.216f * 0.16f;
-            const float width = 0.216f * 0.175f;
-            for (int i = 0; i < indices.Length; i++)
-            {
-                vertices[i] = positions[indices[i]];
-                shading[i] = normals[indices[i]];
-                var point = toWrist.MultiplyPoint3x4(vertices[i]);
-                float turn = Mathf.Atan2(point.y / 0.9f, point.x) / (2f * Mathf.PI);
-                if (i % 3 != 0) turn += Mathf.Round(uv[i - i % 3].x / 8f - turn);
-                uv[i] = new Vector2(turn * 8f, (-point.z - front) / width);
-                indices[i] = i;
-            }
-            var mesh = new Mesh { name = source.name + "_hem", vertices = vertices,
-                normals = shading, uv = uv, triangles = indices };
-            mesh.RecalculateTangents();
-            return mesh;
-        }
-
-        // The fabric panels cross both hinges. Follow the arc around the bar
-        // so the weave stays continuous across the packed Sculta UV islands.
-        private static Mesh CreateFingerMesh(MeshFilter filter, Transform wrist, Vector3 grip)
-        {
-            var mesh = UnityEngine.Object.Instantiate(filter.sharedMesh);
-            var toWrist = wrist.worldToLocalMatrix * filter.transform.localToWorldMatrix;
-            var vertices = mesh.vertices;
-            var uv = new Vector2[vertices.Length];
-            const float clothRepeat = 0.055f;
-            const float dorsalRadius = 0.041f;
-            for (int i = 0; i < vertices.Length; i++)
-            {
-                var offset = toWrist.MultiplyPoint3x4(vertices[i]) - grip;
-                float arc = Mathf.Atan2(offset.z, offset.y) * dorsalRadius;
-                uv[i] = new Vector2(offset.x, arc) / clothRepeat;
-            }
-            mesh.uv = uv;
-            mesh.RecalculateTangents();
-            return mesh;
-        }
-
-        // Top projection in wrist space, 120 by 110 mm. Only the back-of-hand
-        // yoke uses this map, so the sewing follows the same landmarks on both hands.
-        private static Mesh CreateYokeMesh(MeshFilter filter, Transform wrist)
-        {
-            var mesh = UnityEngine.Object.Instantiate(filter.sharedMesh);
-            var toWrist = wrist.worldToLocalMatrix * filter.transform.localToWorldMatrix;
-            var vertices = mesh.vertices;
-            var uv = new Vector2[vertices.Length];
-            for (int i = 0; i < vertices.Length; i++)
-            {
-                var p = toWrist.MultiplyPoint3x4(vertices[i]);
-                // Unroll the downward turn along the outer 14 mm of the yoke.
-                float edge = Mathf.Max(0f, Mathf.Abs(p.x) - 0.036f);
-                float arc = edge * Mathf.Clamp01((0.029f - p.y) / 0.024f) * 0.68f;
-                uv[i] = new Vector2(0.5f + (p.x + Mathf.Sign(p.x) * arc) / 0.12f,
-                    (p.z - 0.025f) / 0.11f);
-            }
-            mesh.uv = uv;
-            mesh.RecalculateTangents();
-            return mesh;
-        }
-
-        private static ApplyStats ApplySharedHandMaterials(GameObject handRoot, HandMaterialLibrary lib, Vector3 grip)
-        {
-            var stats = new ApplyStats();
-            var variantCache = new Dictionary<string, Material>();
-            var meshCache = new Dictionary<Mesh, Mesh>();
-            var renderers = handRoot.GetComponentsInChildren<MeshRenderer>(true);
-            foreach (var r in renderers)
-            {
-                stats.Renderers++;
-                var mf = r.GetComponent<MeshFilter>();
-                float diag = r.bounds.size.magnitude;
-                bool hasUv = false;
-                if (mf != null && mf.sharedMesh != null)
-                {
-                    var uvList = new List<Vector2>();
-                    mf.sharedMesh.GetUVs(0, uvList);
-                    hasUv = uvList.Count == mf.sharedMesh.vertexCount && mf.sharedMesh.vertexCount > 0;
-                    if (hasUv)
-                    {
-                        stats.AuthoredUvMeshes++;
-                    }
-                    else
-                    {
-                        stats.FallbackUvMeshes++;
-                        if (!meshCache.TryGetValue(mf.sharedMesh, out Mesh planar))
-                        {
-                            planar = ValidationProceduralAgingUtility.CreatePlanarUvMesh(mf.sharedMesh, 8.0f);
-                            meshCache[mf.sharedMesh] = planar;
-                        }
-                        mf.sharedMesh = planar;
-                    }
-                }
-
-                var mats = r.sharedMaterials;
-                if (mf != null && mats.Length == 1 && mats[0] != null &&
-                    mats[0].name.Contains("eva_suit_orange_band"))
-                    mf.sharedMesh = CreateBandMesh(mf, handRoot.transform);
-                else if (mf != null && mats.Length == 1 && mats[0] != null &&
-                    mats[0].name.Contains("eva_suit_quilt"))
-                    mf.sharedMesh = CreateYokeMesh(mf, handRoot.transform);
-                else if (mf != null && mats.Length == 1 && mats[0] != null &&
-                    mats[0].name.Contains("eva_suit_finger"))
-                    mf.sharedMesh = CreateFingerMesh(mf, handRoot.transform, grip);
-                var updated = new Material[mats.Length];
-                for (int i = 0; i < mats.Length; i++)
-                {
-                    Material src = mats[i];
-                    if (src == null) continue;
-                    string matName = src.name ?? string.Empty;
-                    // Bucket UV scale by mesh physical size so weave & pebble grain stay millimeter-uniform across parts.
-                    float sizeBucket = hasUv ? Mathf.Clamp(Mathf.Round(diag * 100f) / 100f, 0.02f, 0.40f) : 0.12f;
-                    string key = matName + "|" + sizeBucket.ToString("0.00");
-                    if (!variantCache.TryGetValue(key, out Material clone))
-                    {
-                        clone = new Material(src) { name = src.name + " (lookdev " + sizeBucket.ToString("0.00") + ")" };
-                        BindMaterialClass(clone, matName, lib, sizeBucket, hasUv);
-                        variantCache[key] = clone;
-                        stats.MaterialVariants++;
-                    }
-                    updated[i] = clone;
-                }
-                r.sharedMaterials = updated;
-            }
-            return stats;
-        }
-
-        private static void BindMaterialClass(Material mat, string matName, HandMaterialLibrary lib, float sizeBucket, bool hasUv)
-        {
-            // Scale repeat counts proportionally to mesh diagonal when using Sculta's [0,1]^2 LSCM unwrap.
-            float uvFactor = hasUv ? Mathf.Max(0.45f, sizeBucket * 6.5f) : 1.0f;
-
-            if (matName.Contains("eva_suit_orange_band"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.OrangeBand, Color.white,
-                    Vector2.one,
-                    0.0f, 1.0f, 0.50f, 0.65f);
-            }
-            else if (matName.Contains("eva_suit_quilt"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.Quilt, new Color(0.95f, 0.94f, 0.93f, 1f), Vector2.one, 0f, 1f, 0.32f, 0.74f);
-            }
-            else if (matName.Contains("eva_suit_finger"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.SuitFabric, new Color(0.88f, 0.87f, 0.86f, 1f),
-                    Vector2.one, 0f, 1f, 0.42f, 0.78f);
-            }
-            else if (matName.Contains("eva_suit_fabric_fold"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.SuitShadow, new Color(0.96f, 0.94f, 0.91f, 1f),
-                    Vector2.one * 1.25f, 0f, 1f, 0.36f, 0.8f);
-            }
-            else if (matName.Contains("eva_suit_fabric_shadow"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.SuitShadow, new Color(0.76f, 0.73f, 0.69f, 1f),
-                    new Vector2(4.4f * uvFactor, 4.4f * uvFactor),
-                    0.0f, 1.0f, 0.48f, 0.75f);
-            }
-            else if (matName.Contains("eva_suit_fabric_ivory"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.SuitFabric, Color.white,
-                    new Vector2(4.0f * uvFactor, 4.0f * uvFactor),
-                    0.0f, 1.0f, 0.52f, 0.68f);
-            }
-            else if (matName.Contains("eva_wrist_ring_blue"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.WristBlue, Color.white,
-                    new Vector2(1.8f * uvFactor, 1.8f * uvFactor),
-                    1.0f, 0.96f, 0.28f, 0.55f);
-            }
-            else if (matName.Contains("eva_wrist_ring_dark"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.WristDark, Color.white,
-                    new Vector2(2.0f * uvFactor, 2.0f * uvFactor),
-                    1.0f, 0.98f, 0.26f, 0.65f);
-            }
-            else if (matName.Contains("eva_wrist_latch_steel"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.LatchSteel, Color.white,
-                    new Vector2(2.0f * uvFactor, 2.0f * uvFactor),
-                    1.0f, 0.85f, 0.25f, 0.50f);
-            }
-            else if (matName.Contains("eva_knuckle_dome_rubber"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.KnuckleRubber, new Color(1.13f, 1.13f, 1.12f, 1f),
-                    new Vector2(6.0f * uvFactor, 6.0f * uvFactor),
-                    0.0f, 0.63f, 0.10f, 0.45f);
-            }
-            else if (matName.Contains("eva_wrist_gasket_rubber"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.GasketRubber, new Color(0.72f, 0.75f, 0.79f, 1f),
-                    new Vector2(7.0f * uvFactor, 7.0f * uvFactor),
-                    1.0f, 0.88f, 0.18f, 0.55f);
-            }
-            else if (matName.Contains("eva_fingertip_grip_rubber"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.TipRubber, new Color(0.92f, 0.95f, 0.98f, 1f),
-                    new Vector2(5.2f * uvFactor, 5.2f * uvFactor),
-                    1.0f, 0.86f, 0.58f, 0.68f);
-            }
-            else if (matName.Contains("eva_glove_palm_rubber"))
-            {
-                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
-                    mat, lib.GripRubber, Color.white,
-                    new Vector2(4.8f * uvFactor, 4.8f * uvFactor),
-                    1.0f, 0.90f, 0.58f, 0.68f);
-            }
         }
 
         private static GameObject CreateWitnessYellowRail(GameObject root, Vector3 center, float radius)
@@ -699,31 +397,6 @@ namespace DeepOrbitValidation
                 rt.Release();
                 UnityEngine.Object.DestroyImmediate(rt);
             }
-        }
-
-        private static void LogHandStats(string label, GameObject hand, ApplyStats stats)
-        {
-            bool first = true;
-            Bounds bounds = new Bounds(hand.transform.position, Vector3.zero);
-            foreach (var r in hand.GetComponentsInChildren<MeshRenderer>(true))
-            {
-                if (first) { bounds = r.bounds; first = false; }
-                else bounds.Encapsulate(r.bounds);
-            }
-            var jointNames = new List<string>();
-            foreach (var t in hand.GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name.Contains("finger") || t.name.Contains("proximal") || t.name.Contains("intermediate") || t.name.Contains("distal") || t.name.Contains("thumb") || t.name.Contains("wrist_ring"))
-                    jointNames.Add(t.name);
-            }
-            Debug.Log(
-                "EvaHandLookdev[" + label + "] renderers=" + stats.Renderers +
-                " authoredUv=" + stats.AuthoredUvMeshes +
-                " fallbackUv=" + stats.FallbackUvMeshes +
-                " materialVariants=" + stats.MaterialVariants +
-                " boundsCenter=" + Vec(bounds.center) +
-                " boundsSize=" + Vec(bounds.size) +
-                " articulatedNodes=" + jointNames.Count);
         }
 
         private static string Vec(Vector3 value)

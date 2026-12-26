@@ -336,10 +336,11 @@ bleed_pipe_right = _bleed_pipe_r | group("cryo_archive_pod/flanks")
 # -----------------------------------------------------------------------------
 # 5. INTERIOR OCCUPANT CRADLE (QUILTED SUBSTRATE, BOLSTERS, PILLOW, ANCHORS)
 # -----------------------------------------------------------------------------
-pad_xs = [-0.30, -0.15, 0.0, 0.15, 0.30]
-pad_ys = [0.16, 0.44, 0.72, 1.00, 1.28, 1.50]
+pad_xs = [-0.30, -0.24, -0.18, -0.12, -0.06, 0.0, 0.06, 0.12, 0.18, 0.24, 0.30]
+pad_ys = [0.16, 0.28, 0.40, 0.52, 0.64, 0.76, 0.88, 1.00, 1.12, 1.24, 1.36, 1.50]
+def cushion_surface_z(px, ps) = -0.065 + 0.055 * (px/0.30)*(px/0.30) + 0.018 * sin(pi * (ps-0.16)/1.34) + 0.014 * cos(2*pi*(px/0.16 + ps/0.34)) * cos(2*pi*(px/0.16 - ps/0.34))
 cushion_back = sheet([
-    [(x, s, -0.065 + 0.055 * (x/0.30)*(x/0.30) + 0.018 * sin(pi * (s-0.16)/1.34)) for x in pad_xs]
+    [(x, s, cushion_surface_z(x, s)) for x in pad_xs]
     for s in pad_ys
   ], t=0.048)
   | rot(tilt_rx, 0, 0)

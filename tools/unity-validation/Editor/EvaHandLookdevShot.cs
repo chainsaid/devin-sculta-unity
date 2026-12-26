@@ -59,7 +59,7 @@ namespace DeepOrbitValidation
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.085f, 0.098f, 0.125f, 1.0f);
+            RenderSettings.ambientLight = new Color(0.18f, 0.20f, 0.235f, 1.0f);
             RenderSettings.fog = false;
             QualitySettings.shadowDistance = 0.9f;
 
@@ -157,7 +157,23 @@ namespace DeepOrbitValidation
                 new Color(0.032f, 0.040f, 0.054f, 1.0f),
                 Path.Combine(outRoot, "eva_hand_right_tool_3q.png"));
 
-            // Shot 6: Pair overview — anatomically natural Left (-X) & Right (+X) facing forward (+Z)
+            // Look across the grip axis to expose thumb/index overlap hidden by the tool.
+            RenderShot(root, "eva_hand_right_contact",
+                new Vector3(-0.19f, 0.135f, 0.255f), new Vector3(-0.025f, -0.004f, 0.143f),
+                33f, new Color(0.042f, 0.053f, 0.072f, 1f),
+                Path.Combine(outRoot, "eva_hand_right_contact.png"));
+            rightHand.SetActive(false);
+            flashlight.SetActive(false);
+            leftHand.SetActive(true);
+            yellowRail.SetActive(true);
+            RenderShot(root, "eva_hand_left_contact",
+                new Vector3(0.15f, 0.085f, 0.32f), new Vector3(0f, -0.012f, 0.14f),
+                32f, new Color(0.042f, 0.053f, 0.072f, 1f),
+                Path.Combine(outRoot, "eva_hand_left_contact.png"));
+            yellowRail.SetActive(false);
+            rightHand.SetActive(true);
+
+            // Pair overview — anatomically natural Left (-X) & Right (+X) facing forward (+Z)
             flashlight.SetActive(false);
             leftHand.SetActive(true);
             leftHand.transform.position = new Vector3(-0.135f, 0f, 0f);
@@ -189,9 +205,9 @@ namespace DeepOrbitValidation
                 LatchSteel = ValidationProceduralAgingUtility.CreateAnodizedMetalWeatheringSet(
                     "eva_latch_steel", 3181, new Color(0.64f, 0.67f, 0.70f, 1f), 0.28f),
                 GripRubber = ValidationProceduralAgingUtility.CreateGripRubberWeatheringSet("eva_palm_rubber", 3203, 0.48f),
-                KnuckleRubber = ValidationProceduralAgingUtility.CreateGripRubberWeatheringSet("eva_knuckle_rubber", 3221, 0.26f),
+                KnuckleRubber = ValidationProceduralAgingUtility.CreateGripRubberWeatheringSet("eva_knuckle_rubber", 3221, 0.65f),
                 GasketRubber = ValidationProceduralAgingUtility.CreateGripRubberWeatheringSet("eva_gasket_rubber", 3251, 0.22f),
-                TipRubber = ValidationProceduralAgingUtility.CreateGripRubberWeatheringSet("eva_tip_rubber", 3271, 0.50f),
+                TipRubber = ValidationProceduralAgingUtility.CreateGripRubberWeatheringSet("eva_tip_rubber", 3271, 0.80f),
             };
         }
 
@@ -304,6 +320,12 @@ namespace DeepOrbitValidation
                     mat, lib.OrangeBand, Color.white,
                     Vector2.one,
                     0.0f, 1.0f, 0.50f, 0.65f);
+            }
+            else if (matName.Contains("eva_suit_fabric_fold"))
+            {
+                ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
+                    mat, lib.SuitShadow, new Color(0.96f, 0.94f, 0.91f, 1f),
+                    Vector2.one * 1.25f, 0f, 1f, 0.36f, 0.8f);
             }
             else if (matName.Contains("eva_suit_fabric_shadow"))
             {
@@ -506,7 +528,7 @@ namespace DeepOrbitValidation
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.0f, 0.97f, 0.92f, 1f);
-            sun.intensity = 2.65f;
+            sun.intensity = 2.3f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.78f;
             sun.shadowBias = 0.003f;
@@ -530,7 +552,7 @@ namespace DeepOrbitValidation
             var rim = rimGo.AddComponent<Light>();
             rim.type = LightType.Directional;
             rim.color = new Color(0.84f, 0.91f, 1.0f, 1f);
-            rim.intensity = 0.78f;
+            rim.intensity = 0.56f;
             rim.shadows = LightShadows.None;
         }
 

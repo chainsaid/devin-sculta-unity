@@ -549,7 +549,9 @@ namespace DeepOrbitValidation
                     float g = 0.155f;
                     float b = 0.175f;
 
-                    float crownHighlight = pebbleCrown * scuff;
+                    // Abraded patches cross cell boundaries, with stronger wear on raised grains.
+                    float crownHighlight = Mathf.Clamp01((0.5f + pebbleCrown) * scuff +
+                        0.42f * macroWear * scuffStrength);
                     r = Mathf.Lerp(r, 0.28f, crownHighlight * 0.72f);
                     g = Mathf.Lerp(g, 0.30f, crownHighlight * 0.72f);
                     b = Mathf.Lerp(b, 0.32f, crownHighlight * 0.72f);
@@ -564,7 +566,7 @@ namespace DeepOrbitValidation
                         255);
 
                     // Worn pebble tops become slightly smoother (0.62) while crevices stay dusty matte (0.86).
-                    float roughness = Mathf.Clamp01(Mathf.Lerp(0.86f, 0.62f, pebbleCrown * (0.45f + scuff * 0.55f)));
+                    float roughness = Mathf.Clamp01(Mathf.Lerp(0.86f, 0.62f, Mathf.Clamp01(pebbleCrown * 0.45f + crownHighlight * 0.62f)));
                     mrPx[idx] = new Color32(255, ToByte(roughness), ToByte(0.02f), 255);
 
                     byte aoB = ToByte(Mathf.Clamp01(1f - edgeCrevice * 0.38f));

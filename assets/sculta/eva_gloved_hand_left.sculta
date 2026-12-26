@@ -16,9 +16,10 @@ units("m")
 
 side = -1
 
-# Standardized preview material palette (10 unique materials in GLB)
+# Standardized preview material palette (11 unique materials in GLB)
 col_fabric       = (0.76, 0.74, 0.69)
 col_fabric_shad  = (0.56, 0.54, 0.50)
+col_fold         = (0.69, 0.66, 0.61)
 col_orange       = (0.68, 0.25, 0.08)
 col_gasket       = (0.12, 0.13, 0.14)
 col_wrist_blue   = (0.07, 0.23, 0.48)
@@ -45,20 +46,32 @@ def phal_ring(w, d, ox=0.0, oz=0.0, n=18) = [(ox + w * cos(2 * pi * k / n) * (1.
 
 def orient_seg(expr, jx, jy, jz, pitch_deg, yaw_deg) = expr | rot(90.0 + pitch_deg, 0, yaw_deg) | move(jx, jy, jz)
 
-def make_phalanx_canvas(L, w0, d0, w1, d1, root_scale=0.94) = loft([(-0.004, phal_ring(w0 * root_scale, d0 * root_scale, 0, 0, 18)), (L * 0.14, phal_ring(w0, d0, 0, 0.0005, 18)), (L * 0.32, phal_ring(w0 * 0.97, d0 * 0.96, 0, 0.0002, 18)), (L * 0.49, phal_ring((w0 + w1) * 0.52, (d0 + d1) * 0.52, 0, 0.0009, 18)), (L * 0.68, phal_ring(w1 * 0.99, d1 * 0.98, 0, 0.0004, 18)), (L * 0.86, phal_ring(w1, d1, 0, 0.0003, 18)), (L + 0.004, phal_ring(w1 * 0.92, d1 * 0.92, 0, 0, 18))])
+def make_phalanx_canvas(L, w0, d0, w1, d1, root_scale=0.86) = loft([(-0.004, phal_ring(w0 * root_scale, d0 * root_scale, 0, 0, 18)), (L * 0.14, phal_ring(w0, d0, 0, 0.0005, 18)), (L * 0.32, phal_ring(w0 * 0.97, d0 * 0.96, 0, 0.0002, 18)), (L * 0.49, phal_ring((w0 + w1) * 0.52, (d0 + d1) * 0.52, 0, 0.0009, 18)), (L * 0.68, phal_ring(w1 * 0.99, d1 * 0.98, 0, 0.0004, 18)), (L * 0.86, phal_ring(w1 * 0.98, d1 * 0.96, 0, 0.0002, 18)), (L + 0.004, phal_ring(w1 * 0.85, d1 * 0.84, 0, 0, 18))])
 
 def make_phalanx_pad(L, w0, d0, w1, d1) = loft([(L * 0.06, phal_ring(w0 * 0.88, d0 * 0.44, 0, -d0 * 0.62, 16)), (L * 0.50, phal_ring((w0 + w1) * 0.46, (d0 + d1) * 0.24, 0, -(d0 + d1) * 0.31, 16)), (L * 0.94, phal_ring(w1 * 0.86, d1 * 0.44, 0, -d1 * 0.60, 16))])
 
-def make_joint_bellows(w, d, span=0.011, ribs=3) = union([loft([(-span * 0.5 + i * span / ribs - 0.0006, phal_ring(w * 0.94, d * 0.90, 0, 0.0004, 16)), (-span * 0.5 + (i + 0.5) * span / ribs, phal_ring(w * 1.07, d * 1.09, 0, 0.0014, 16)), (-span * 0.5 + (i + 1) * span / ribs + 0.0006, phal_ring(w * 0.95, d * 0.91, 0, 0.0004, 16))]) for i in range(ribs)])
+# Continuous fabric over a flexed joint. Bias the two crests toward the
+# outside of the bend, with the trough tucked into the finger on the grip side.
+def make_joint_bellows(w, d, span, bend=1) = loft([
+  (-span * 0.69, phal_ring(w * 0.80, d * 0.68, 0, bend * 0.0001, 16)),
+  (-span * 0.45, phal_ring(w * 0.99, d * 0.91, 0, bend * 0.0006, 16)),
+  (-span * 0.29, phal_ring(w * 1.045, d * 1.01, side * 0.0003, bend * 0.0010, 16)),
+  (-span * 0.15, phal_ring(w * 1.05, d * 1.00, side * 0.0002, bend * 0.0009, 16)),
+  (span * 0.01, phal_ring(w * 0.99, d * 0.96, 0, bend * 0.0006, 16)),
+  (span * 0.17, phal_ring(w * 1.04, d * 1.03, -side * 0.0002, bend * 0.0009, 16)),
+  (span * 0.31, phal_ring(w * 1.035, d * 1.02, -side * 0.0003, bend * 0.0009, 16)),
+  (span * 0.46, phal_ring(w * 0.99, d * 0.91, 0, bend * 0.0005, 16)),
+  (span * 0.69, phal_ring(w * 0.80, d * 0.68, 0, bend * 0.0001, 16))
+])
 
-def make_distal_collar(L, w0, d0) = loft([(-0.004, phal_ring(w0 * 0.94, d0 * 0.93, 0, 0, 18)), (L * 0.22, phal_ring(w0 * 1.02, d0 * 1.01, 0, 0.0005, 18)), (L * 0.44, phal_ring(w0 * 0.98, d0 * 0.96, 0, 0.0002, 18))])
+def make_distal_collar(L, w0, d0) = loft([(-0.004, phal_ring(w0 * 0.86, d0 * 0.85, 0, 0, 18)), (L * 0.22, phal_ring(w0 * 1.02, d0 * 1.01, 0, 0.0005, 18)), (L * 0.44, phal_ring(w0 * 0.98, d0 * 0.96, 0, 0.0002, 18))])
 
 # Broad, blunt cushion-dome fingertip cap matching pressurized spacesuit glove tips
 def make_distal_cap(L, w0, d0, w1, d1) = loft([(L * 0.22, phal_ring(w0 * 0.96, d0 * 0.58, 0, -d0 * 0.50, 18)), (L * 0.36, phal_ring(w0 * 1.01, d0 * 0.98, 0, -d0 * 0.04, 18)), (L * 0.62, phal_ring(w1 * 1.03, d1 * 1.00, 0, -d1 * 0.03, 18)), (L * 0.80, phal_ring(w1 * 0.98, d1 * 0.94, 0, -d1 * 0.02, 18)), (L * 0.92, phal_ring(w1 * 0.86, d1 * 0.80, 0, -d1 * 0.01, 18)), (L * 0.985, phal_ring(w1 * 0.62, d1 * 0.56, 0, 0, 18)), (L + 0.0020, phal_ring(w1 * 0.34, d1 * 0.30, 0, 0, 18))])
 
-def make_knuckle_dome(rx, ry, rz, kx, ky, kz, roll_deg) = sphere(1.0, segs=24, rings=14) | scale(rx * 0.91, ry * 1.04, rz * 0.66) | rot(-8, side * roll_deg, 0) | move(kx, ky, kz)
+def make_knuckle_dome(rx, ry, rz, kx, ky, kz, roll_deg) = sphere(1.0, segs=24, rings=14) | scale(rx * 0.82, ry * 0.96, rz * 0.62) | rot(-8, side * roll_deg, 0) | move(kx, ky, kz - 0.0026)
 
-def make_knuckle_collar(rx, ry, rz, kx, ky, kz, roll_deg) = torus(rx * 1.04, 0.0014, segs=24, rings=10) | scale(1.0, ry / rx, rz / rx) | rot(-8, side * roll_deg, 0) | move(kx, ky, kz - 0.0032)
+def make_knuckle_collar(rx, ry, rz, kx, ky, kz, roll_deg) = sphere(1.0, segs=24, rings=14) | scale(rx * 0.90, ry * 1.05, rz * 0.54) | rot(-8, side * roll_deg, 0) | move(kx, ky, kz - 0.0065)
 
 # -----------------------------------------------------------------------------
 # 1. FOREARM PRESSURIZED CANVAS SLEEVE, ORANGE IDENTITY BAND & WRIST GASKET
@@ -400,7 +413,7 @@ idx_L2 = 0.032
 idx_L3 = 0.026
 idx_p1 = -1.8
 idx_p2 = 43.7
-idx_p3 = 105.3
+idx_p3 = 107.2
 idx_yw = side * 3.5
 
 idx_x1 = idx_x0 + idx_L1 * sin(idx_yw * pi / 180.0) * cos(idx_p1 * pi / 180.0)
@@ -418,9 +431,9 @@ index_proximal_pad = orient_seg(make_phalanx_pad(idx_L1, 0.0112, 0.0110, 0.0104,
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
   | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
   | group("eva_hand/fingers/index/proximal") | pivot((idx_x0, idx_y0, idx_z0))
-index_pip_bellows = orient_seg(make_joint_bellows(0.0105, 0.0104, 0.012, 3), idx_x1, idx_y1, idx_z1, (idx_p1 + idx_p2) * 0.5, idx_yw)
-  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
-  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+index_pip_bellows = orient_seg(make_joint_bellows(0.0105, 0.0104, 0.012), idx_x1, idx_y1, idx_z1, (idx_p1 + idx_p2) * 0.5, idx_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
   | group("eva_hand/fingers/index/intermediate") | pivot((idx_x1, idx_y1, idx_z1))
 index_intermediate_fabric = orient_seg(make_phalanx_canvas(idx_L2, 0.0102, 0.0100, 0.0095, 0.0093), idx_x1, idx_y1, idx_z1, idx_p2, idx_yw)
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
@@ -430,9 +443,9 @@ index_intermediate_pad = orient_seg(make_phalanx_pad(idx_L2, 0.0102, 0.0100, 0.0
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
   | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
   | group("eva_hand/fingers/index/intermediate") | pivot((idx_x1, idx_y1, idx_z1))
-index_dip_bellows = orient_seg(make_joint_bellows(0.0096, 0.0095, 0.010, 3), idx_x2, idx_y2, idx_z2, (idx_p2 + idx_p3) * 0.5, idx_yw)
-  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
-  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+index_dip_bellows = orient_seg(make_joint_bellows(0.0096, 0.0095, 0.010), idx_x2, idx_y2, idx_z2, (idx_p2 + idx_p3) * 0.5, idx_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
   | group("eva_hand/fingers/index/distal") | pivot((idx_x2, idx_y2, idx_z2))
 index_distal_collar = orient_seg(make_distal_collar(idx_L3, 0.0094, 0.0092), idx_x2, idx_y2, idx_z2, idx_p3, idx_yw)
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
@@ -452,7 +465,7 @@ mid_L2 = 0.034
 mid_L3 = 0.027
 mid_p1 = 1.6
 mid_p2 = 60.7
-mid_p3 = 115.4
+mid_p3 = 117.0
 mid_yw = side * 0.5
 
 mid_x1 = mid_x0 + mid_L1 * sin(mid_yw * pi / 180.0) * cos(mid_p1 * pi / 180.0)
@@ -470,9 +483,9 @@ middle_proximal_pad = orient_seg(make_phalanx_pad(mid_L1, 0.0115, 0.0112, 0.0106
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
   | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
   | group("eva_hand/fingers/middle/proximal") | pivot((mid_x0, mid_y0, mid_z0))
-middle_pip_bellows = orient_seg(make_joint_bellows(0.0107, 0.0106, 0.0125, 3), mid_x1, mid_y1, mid_z1, (mid_p1 + mid_p2) * 0.5, mid_yw)
-  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
-  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+middle_pip_bellows = orient_seg(make_joint_bellows(0.0107, 0.0106, 0.0125), mid_x1, mid_y1, mid_z1, (mid_p1 + mid_p2) * 0.5, mid_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
   | group("eva_hand/fingers/middle/intermediate") | pivot((mid_x1, mid_y1, mid_z1))
 middle_intermediate_fabric = orient_seg(make_phalanx_canvas(mid_L2, 0.0104, 0.0102, 0.0097, 0.0095), mid_x1, mid_y1, mid_z1, mid_p2, mid_yw)
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
@@ -482,9 +495,9 @@ middle_intermediate_pad = orient_seg(make_phalanx_pad(mid_L2, 0.0104, 0.0102, 0.
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
   | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
   | group("eva_hand/fingers/middle/intermediate") | pivot((mid_x1, mid_y1, mid_z1))
-middle_dip_bellows = orient_seg(make_joint_bellows(0.0098, 0.0097, 0.0105, 3), mid_x2, mid_y2, mid_z2, (mid_p2 + mid_p3) * 0.5, mid_yw)
-  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
-  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+middle_dip_bellows = orient_seg(make_joint_bellows(0.0098, 0.0097, 0.0105), mid_x2, mid_y2, mid_z2, (mid_p2 + mid_p3) * 0.5, mid_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
   | group("eva_hand/fingers/middle/distal") | pivot((mid_x2, mid_y2, mid_z2))
 middle_distal_collar = orient_seg(make_distal_collar(mid_L3, 0.0096, 0.0094), mid_x2, mid_y2, mid_z2, mid_p3, mid_yw)
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
@@ -504,7 +517,7 @@ rng_L2 = 0.032
 rng_L3 = 0.025
 rng_p1 = -2.8
 rng_p2 = 41.8
-rng_p3 = 105.1
+rng_p3 = 107.5
 rng_yw = -side * 2.0
 
 rng_x1 = rng_x0 + rng_L1 * sin(rng_yw * pi / 180.0) * cos(rng_p1 * pi / 180.0)
@@ -522,9 +535,9 @@ ring_proximal_pad = orient_seg(make_phalanx_pad(rng_L1, 0.0108, 0.0106, 0.0100, 
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
   | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
   | group("eva_hand/fingers/ring/proximal") | pivot((rng_x0, rng_y0, rng_z0))
-ring_pip_bellows = orient_seg(make_joint_bellows(0.0101, 0.0100, 0.0115, 3), rng_x1, rng_y1, rng_z1, (rng_p1 + rng_p2) * 0.5, rng_yw)
-  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
-  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+ring_pip_bellows = orient_seg(make_joint_bellows(0.0101, 0.0100, 0.0115), rng_x1, rng_y1, rng_z1, (rng_p1 + rng_p2) * 0.5, rng_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
   | group("eva_hand/fingers/ring/intermediate") | pivot((rng_x1, rng_y1, rng_z1))
 ring_intermediate_fabric = orient_seg(make_phalanx_canvas(rng_L2, 0.0098, 0.0096, 0.0092, 0.0089), rng_x1, rng_y1, rng_z1, rng_p2, rng_yw)
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
@@ -534,9 +547,9 @@ ring_intermediate_pad = orient_seg(make_phalanx_pad(rng_L2, 0.0098, 0.0096, 0.00
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
   | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
   | group("eva_hand/fingers/ring/intermediate") | pivot((rng_x1, rng_y1, rng_z1))
-ring_dip_bellows = orient_seg(make_joint_bellows(0.0093, 0.0091, 0.010, 3), rng_x2, rng_y2, rng_z2, (rng_p2 + rng_p3) * 0.5, rng_yw)
-  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
-  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+ring_dip_bellows = orient_seg(make_joint_bellows(0.0093, 0.0091, 0.010), rng_x2, rng_y2, rng_z2, (rng_p2 + rng_p3) * 0.5, rng_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
   | group("eva_hand/fingers/ring/distal") | pivot((rng_x2, rng_y2, rng_z2))
 ring_distal_collar = orient_seg(make_distal_collar(rng_L3, 0.0090, 0.0088), rng_x2, rng_y2, rng_z2, rng_p3, rng_yw)
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
@@ -549,14 +562,14 @@ ring_distal_cap = orient_seg(make_distal_cap(rng_L3, 0.0092, 0.0090, 0.0086, 0.0
 
 # --- PINKY (matched wrap alongside ring finger) ---
 pnk_x0 = -side * 0.034
-pnk_y0 = -0.104
+pnk_y0 = -0.1056
 pnk_z0 =  0.002
 pnk_L1 = 0.041
 pnk_L2 = 0.029
 pnk_L3 = 0.024
-pnk_p1 = -2.2
-pnk_p2 = 40.5
-pnk_p3 = 102.0
+pnk_p1 = -4.3
+pnk_p2 = 31.0
+pnk_p3 = 99.0
 pnk_yw = -side * 4.5
 
 pnk_x1 = pnk_x0 + pnk_L1 * sin(pnk_yw * pi / 180.0) * cos(pnk_p1 * pi / 180.0)
@@ -574,9 +587,9 @@ pinky_proximal_pad = orient_seg(make_phalanx_pad(pnk_L1, 0.0098, 0.0096, 0.0092,
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
   | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
   | group("eva_hand/fingers/pinky/proximal") | pivot((pnk_x0, pnk_y0, pnk_z0))
-pinky_pip_bellows = orient_seg(make_joint_bellows(0.0093, 0.0092, 0.0105, 3), pnk_x1, pnk_y1, pnk_z1, (pnk_p1 + pnk_p2) * 0.5, pnk_yw)
-  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
-  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+pinky_pip_bellows = orient_seg(make_joint_bellows(0.0093, 0.0092, 0.0105), pnk_x1, pnk_y1, pnk_z1, (pnk_p1 + pnk_p2) * 0.5, pnk_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
   | group("eva_hand/fingers/pinky/intermediate") | pivot((pnk_x1, pnk_y1, pnk_z1))
 pinky_intermediate_fabric = orient_seg(make_phalanx_canvas(pnk_L2, 0.0090, 0.0088, 0.0084, 0.0082), pnk_x1, pnk_y1, pnk_z1, pnk_p2, pnk_yw)
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
@@ -586,9 +599,9 @@ pinky_intermediate_pad = orient_seg(make_phalanx_pad(pnk_L2, 0.0090, 0.0088, 0.0
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
   | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
   | group("eva_hand/fingers/pinky/intermediate") | pivot((pnk_x1, pnk_y1, pnk_z1))
-pinky_dip_bellows = orient_seg(make_joint_bellows(0.0085, 0.0084, 0.009, 3), pnk_x2, pnk_y2, pnk_z2, (pnk_p2 + pnk_p3) * 0.5, pnk_yw)
-  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
-  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+pinky_dip_bellows = orient_seg(make_joint_bellows(0.0085, 0.0084, 0.009), pnk_x2, pnk_y2, pnk_z2, (pnk_p2 + pnk_p3) * 0.5, pnk_yw)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
   | group("eva_hand/fingers/pinky/distal") | pivot((pnk_x2, pnk_y2, pnk_z2))
 pinky_distal_collar = orient_seg(make_distal_collar(pnk_L3, 0.0082, 0.0080), pnk_x2, pnk_y2, pnk_z2, pnk_p3, pnk_yw)
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
@@ -618,14 +631,14 @@ thumb_base_fabric = sweep(phal_ring(0.0155, 0.0145, 0, 0, 20), bezier([
 
 thm_ix = side * 0.053
 thm_iy = -0.120
-thm_iz = -0.052
+thm_iz = -0.0584
 thm_L1 = sqrt((thm_ix - thm_mx)*(thm_ix - thm_mx) + (thm_iy - thm_my)*(thm_iy - thm_my) + (thm_iz - thm_mz)*(thm_iz - thm_mz))
 thm_p1 = atan2(-(thm_iz - thm_mz), sqrt((thm_ix - thm_mx)*(thm_ix - thm_mx) + (thm_iy - thm_my)*(thm_iy - thm_my))) * 180.0 / pi
 thm_yw1 = atan2(thm_ix - thm_mx, -(thm_iy - thm_my)) * 180.0 / pi
 
 thm_tx = side * 0.036
 thm_ty = -0.156
-thm_tz = -0.059
+thm_tz = -0.06
 thm_L2 = sqrt((thm_tx - thm_ix)*(thm_tx - thm_ix) + (thm_ty - thm_iy)*(thm_ty - thm_iy) + (thm_tz - thm_iz)*(thm_tz - thm_iz))
 thm_p2 = atan2(-(thm_tz - thm_iz), sqrt((thm_tx - thm_ix)*(thm_tx - thm_ix) + (thm_ty - thm_iy)*(thm_ty - thm_iy))) * 180.0 / pi
 thm_yw2 = atan2(thm_tx - thm_ix, -(thm_ty - thm_iy)) * 180.0 / pi
@@ -635,14 +648,14 @@ thumb_proximal_fabric = orient_seg(make_phalanx_canvas(thm_L1, 0.0148, 0.0140, 0
   | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
   | group("eva_hand/fingers/thumb/proximal") | pivot((thm_mx, thm_my, thm_mz))
 
-thumb_proximal_pad = orient_seg(make_phalanx_pad(thm_L1, 0.0146, 0.0136, 0.0136, 0.0128), thm_mx, thm_my, thm_mz, thm_p1, thm_yw1)
+thumb_proximal_pad = orient_seg(make_phalanx_pad(thm_L1, 0.0146, 0.0136, 0.0136, 0.0128) | rot(0, 0, 180), thm_mx, thm_my, thm_mz, thm_p1, thm_yw1)
   | smooth(angle=52) | unwrap(angle=52, margin=0.01)
   | mat("eva_glove_palm_rubber", color=col_palm_rubber, metallic=0.02, roughness=0.78)
   | group("eva_hand/fingers/thumb/proximal") | pivot((thm_mx, thm_my, thm_mz))
 
-thumb_ip_bellows = orient_seg(make_joint_bellows(0.0138, 0.0132, 0.016, 4), thm_ix, thm_iy, thm_iz, (thm_p1 + thm_p2) * 0.5, (thm_yw1 + thm_yw2) * 0.5)
-  | smooth(angle=52) | unwrap(angle=52, margin=0.01)
-  | mat("eva_suit_fabric_shadow", color=col_fabric_shad, metallic=0.0, roughness=0.92)
+thumb_ip_bellows = orient_seg(make_joint_bellows(0.0138, 0.0132, 0.016, -1), thm_ix, thm_iy, thm_iz, (thm_p1 + thm_p2) * 0.5, (thm_yw1 + thm_yw2) * 0.5)
+  | smooth(angle=74) | unwrap(angle=52, margin=0.01)
+  | mat("eva_suit_fabric_fold", color=col_fold, metallic=0.0, roughness=0.92)
   | group("eva_hand/fingers/thumb/distal") | pivot((thm_ix, thm_iy, thm_iz))
 
 thumb_distal_collar = orient_seg(make_distal_collar(thm_L2, 0.0132, 0.0125), thm_ix, thm_iy, thm_iz, thm_p2, thm_yw2)
@@ -650,7 +663,7 @@ thumb_distal_collar = orient_seg(make_distal_collar(thm_L2, 0.0132, 0.0125), thm
   | mat("eva_suit_fabric_ivory", color=col_fabric, metallic=0.0, roughness=0.88)
   | group("eva_hand/fingers/thumb/distal") | pivot((thm_ix, thm_iy, thm_iz))
 
-thumb_distal_cap = orient_seg(make_distal_cap(thm_L2, 0.0134, 0.0126, 0.0122, 0.0115), thm_ix, thm_iy, thm_iz, thm_p2, thm_yw2)
+thumb_distal_cap = orient_seg(make_distal_cap(thm_L2, 0.0134, 0.0126, 0.0122, 0.0115) | rot(0, 0, 180), thm_ix, thm_iy, thm_iz, thm_p2, thm_yw2)
   | smooth(angle=54) | unwrap(angle=52, margin=0.01)
   | mat("eva_fingertip_grip_rubber", color=col_tip_rubber, metallic=0.02, roughness=0.72)
   | group("eva_hand/fingers/thumb/distal") | pivot((thm_ix, thm_iy, thm_iz))

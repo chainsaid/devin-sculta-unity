@@ -236,10 +236,10 @@ def with_exterior(scene_data, wall_glb, ring_glb, settings):
             np.concatenate([v,a]),np.concatenate([n,b]),
             np.concatenate([t,c+len(v)]),np.concatenate([ids,d+len(m)]),
             np.concatenate([m,e]),np.concatenate([l,f])))
-    # Ivory hull wall continues the right shoulder behind the collar.
-    data=append(scene_data,wall_glb,(1.18,1.90,1),(1,1,1),(7.05,.85,.50))
-    # Existing native ring segment turned to expose a partial left arc.
-    data=append(data,ring_glb,(1.18,1.18,1.0),(-1,-1,1),(-3.1,2.5,3.4))
+    # Bring the wall closer to the collar shoulder for an uninterrupted armor edge.
+    data=append(scene_data,wall_glb,(1.18,1.90,1),(1,1,1),(6.55,.85,.50))
+    # Set the left arc deeper and partially behind the collar instead of floating clear.
+    data=append(data,ring_glb,(1.18,1.18,1.0),(-1,-1,1),(-1.55,2.8,3.8))
     # Keep additional fills on the new outer surfaces, clear of the tunnel.
     fills=np.asarray([[*source_point((8.2,-2.3,2.0)),.94,.96,1.,55.,1.2,5.5],
                       [*source_point((-7.4,-.8,3.1)),.95,.91,.85,45.,1.0,5.5]],dtype=np.float32)

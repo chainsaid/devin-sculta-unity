@@ -98,3 +98,26 @@ asset validator also generates both. The optional flags
 `--wall-glb`, `--ring-glb` select alternate exports and `--no-exterior`
 retains the earlier Earth-only comparison. The native comparison used
 720 × 405, 4 spp / 2 AO; the noisy low-sample preview is not final quality.
+
+## V5 — integrated exterior silhouette and closer approach composition
+
+The cinematic-only pose moves the cockpit/camera together 0.65 m toward the
+ring while lifting the target slightly. Their relative seating offset stays
+the same; the mouth fills more of the window and the dashboard occupies less
+vertical screen area. The right service wall is moved inward and the left
+sector staged deeper and partially behind the collar's shoulder. This avoids
+the prior isolated floating sector and forms a more continuous exterior
+silhouette while retaining an Earth window. A closer eye-only trial obscured
+the instruments; a supplemental console fill trial added little and was
+discarded. No master mesh or fixed inspection camera changed.
+
+Matched native 720 × 405, 4 spp / 2 AO comparison uses the final V5 pose and
+existing V4 rendering. The ring is larger and the left arc reads as one
+station silhouette, although the upper canopy still obscures some collar and
+the right hull remains too segmented compared with the reference. The
+instruments, no hands and low-sample noise remain significant differences.
+The shot is a composition review rather than pixel-perfect reconstruction.
+
+Validation: all 50 strict native exports passed (0 failed), and all 46
+Python regression tests passed without skips. Native final pose render
+completed in 4.56 s.

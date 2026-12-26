@@ -313,3 +313,7 @@ camera remain unchanged. See the cinematic review for comparison and limits.
 The optional Ref02 cockpit composition now adds existing native GF-731
 wall and Ghost Ring sector as exterior context, without changing the
 shared masters or tunnel-only inspections.
+
+Reference-02 cinematic V5 repositions the optional outer context and moves
+the seated camera/cockpit pair closer to improve aperture dominance and
+station silhouette continuity. Fixed inspection camera and masters retained.

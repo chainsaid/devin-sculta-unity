@@ -74,7 +74,6 @@ namespace DeepOrbitValidation
             var endwallPrefab = LoadPrefab("cryo_archive_endwall");
             var flashlightPrefab = LoadPrefab("tactical_flashlight");
             var plugPrefab = LoadPrefab("cryo_umbilical_plugs");
-            var armPrefab = LoadPrefab("eva_flashlight_arm_proxy");
             var corridorPrefab = LoadPrefab("airlock_corridor_module");
             var pressureDoorPrefab = LoadPrefab("airlock_pressure_door");
             var wayfindingPrefab = LoadPrefab("gf731_wayfinding_kit");
@@ -231,7 +230,8 @@ namespace DeepOrbitValidation
             camera.transform.position = camPos;
             camera.transform.LookAt(camTarget);
 
-            var flashlightRig = BuildFlashlightRig(root.transform, camera.transform, flashlightPrefab, armPrefab, beamShader);
+            var flashlightRig = BuildFlashlightRig(root.transform, camera.transform, flashlightPrefab, beamShader);
+            var sharedHandTransform = flashlightRig.transform.Find("shared_eva_right_hand_flashlight_grip");
 
             // -----------------------------------------------------------------
             // 8. LOW-KEY CINEMA LIGHTING & URP POST-PROCESSING
@@ -244,6 +244,8 @@ namespace DeepOrbitValidation
             LogProjectedBounds(camera, endwall, "endwall bulkhead");
             LogProjectedBounds(camera, footprintsRoot, "footprint trail");
             LogProjectedBounds(camera, flashlightRig, "flashlight hand rig");
+            if (sharedHandTransform != null)
+                LogProjectedBounds(camera, sharedHandTransform.gameObject, "shared EVA right hand");
 
             BakeHallReflectionProbe(root.transform);
 
@@ -1142,7 +1144,6 @@ namespace DeepOrbitValidation
             Transform root,
             Transform cameraTransform,
             GameObject flashlightPrefab,
-            GameObject armPrefab,
             Shader beamShader)
         {
             var rig = new GameObject("FlashlightHandRig");
@@ -1151,10 +1152,10 @@ namespace DeepOrbitValidation
             // Slightly rotated & angled so bright lens lip, caution yellow label, white glove,
             // slim 16-flute matte navy-cobalt collar & rust-orange sleeve stripe all frame cleanly!
             Vector3 localPos = cameraTransform.position
-                + cameraTransform.right * 0.250f
-                + cameraTransform.up * -0.150f
-                + cameraTransform.forward * 0.68f;
-            Vector3 aimWorld = new Vector3(0.02f, 0.05f, 2.55f);
+                + cameraTransform.right * 0.260f
+                + cameraTransform.up * -0.100f
+                + cameraTransform.forward * 0.76f;
+            Vector3 aimWorld = new Vector3(0.00f, -0.05f, 1.90f);
             rig.transform.position = localPos;
             rig.transform.rotation = Quaternion.LookRotation((aimWorld - localPos).normalized, cameraTransform.up);
 
@@ -1163,38 +1164,16 @@ namespace DeepOrbitValidation
             flash.transform.localPosition = Vector3.zero;
             flash.transform.localRotation = Quaternion.identity;
 
-            var arm = UnityEngine.Object.Instantiate(armPrefab, Vector3.zero, Quaternion.identity, rig.transform);
-            arm.name = "eva_flashlight_arm_proxy";
-            arm.transform.localPosition = Vector3.zero;
-            arm.transform.localRotation = Quaternion.identity;
-
-            var sleeveMat = BuildSleeveLoftMaterial("eva_sleeve_loft_weave", new Color(0.52f, 0.49f, 0.44f), 9201);
-            var orangeMat = BuildFabricWeaveMaterial("eva_orange_band_weave", new Color(0.61f, 0.19f, 0.040f), 9209);
-            var boxUvCache = new Dictionary<Mesh, Mesh>();
-            foreach (var r in arm.GetComponentsInChildren<MeshRenderer>(true))
-            {
-                string path = ValidationUtility.TransformPath(r.transform).ToLowerInvariant();
-                string matName = r.sharedMaterial != null ? r.sharedMaterial.name.ToLowerInvariant() : "";
-                if (path.Contains("orange_band") || matName.Contains("orange"))
-                {
-                    AssignBoxUvMesh(r, 4.5f, boxUvCache);
-                    r.sharedMaterial = orangeMat;
-                }
-                else if (path.Contains("forearm_sleeve") || path.Contains("glove_") || path.Contains("finger_i") || path.Contains("finger_m") || path.Contains("finger_r") || path.Contains("finger_l"))
-                {
-                    AssignBoxUvMesh(r, 4.2f, boxUvCache);
-                    r.sharedMaterial = sleeveMat;
-                }
-                else if (path.Contains("wrist_collar") || matName.Contains("wrist_blue"))
-                {
-                    var m = new Material(r.sharedMaterial);
-                    SetBaseColor(m, new Color(0.025f, 0.070f, 0.16f, 1f));
-                    SetMetallic(m, 0.36f);
-                    SetSmoothness(m, 0.34f);
-                    r.sharedMaterial = m;
-                }
-                r.shadowCastingMode = ShadowCastingMode.Off;
-            }
+            // Shared immutable EVA right hand grips the existing flashlight barrel. Hand-local
+            // -X is the lens direction; only the whole-hand rigid pose is scene-specific.
+            Quaternion sharedHandRotation = BuildSharedFlashlightHandRotation(rig.transform);
+            Vector3 sharedGripCenter = rig.transform.position + rig.transform.forward * -0.015f;
+            var sharedHand = new SharedEvaHands().AtGrip(
+                EvaHand.Right,
+                rig.transform,
+                sharedGripCenter,
+                sharedHandRotation);
+            sharedHand.name = "shared_eva_right_hand_flashlight_grip";
 
             foreach (var r in flash.GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -1212,8 +1191,8 @@ namespace DeepOrbitValidation
             var noiseTex = CreateBeamNoiseTexture();
             CreateVolumetricBeamCone(rig.transform, "beam_outer_scatter", beamShader, noiseTex, 0.032f, 0.48f, 3.55f, 1.85f, 0.86f, 0.88f, new Color(0.93f, 0.96f, 1.0f));
             CreateVolumetricBeamCone(rig.transform, "beam_inner_core", beamShader, noiseTex, 0.026f, 0.22f, 2.75f, 2.25f, 1.02f, 1.35f, new Color(1.0f, 0.98f, 0.92f));
-            CreateBeamRibbon(rig.transform, cameraTransform, "beam_outer_soft_ribbon", 2.95f, 0.060f, 0.58f, 0.34f, new Color(0.76f, 0.84f, 0.94f));
-            CreateBeamRibbon(rig.transform, cameraTransform, "beam_inner_crisp_ribbon", 2.70f, 0.040f, 0.34f, 0.78f, new Color(1.0f, 0.98f, 0.90f));
+            CreateBeamRibbon(rig.transform, cameraTransform, "beam_outer_soft_ribbon", 2.95f, 0.060f, 0.58f, 0.30f, new Color(0.76f, 0.84f, 0.94f));
+            CreateBeamRibbon(rig.transform, cameraTransform, "beam_inner_crisp_ribbon", 2.70f, 0.040f, 0.34f, 0.62f, new Color(1.0f, 0.98f, 0.90f));
 
             // Refined incandescent lens muzzle glow Sprite right in front of bezel lip.
             var flare = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -1230,6 +1209,20 @@ namespace DeepOrbitValidation
             UnityEngine.Object.DestroyImmediate(flare.GetComponent<Collider>());
 
             return rig;
+        }
+
+        private static Quaternion BuildSharedFlashlightHandRotation(Transform rig)
+        {
+            // The shared right hand's grip axis is local +X and the flashlight lens must face -X.
+            // Roll 140 degrees about that barrel axis so wrist-to-fingers points up/left on screen
+            // while the forearm recedes down/right and the dorsal glove remains camera-visible.
+            Vector3 xHand = -rig.forward;
+            Vector3 zHand = rig.right * Mathf.Cos(140f * Mathf.Deg2Rad)
+                          + rig.up * Mathf.Sin(140f * Mathf.Deg2Rad);
+            zHand -= xHand * Vector3.Dot(zHand, xHand);
+            zHand.Normalize();
+            Vector3 yHand = Vector3.Cross(zHand, xHand).normalized;
+            return Quaternion.LookRotation(zHand, yHand);
         }
 
         private static void CreateBeamRibbon(

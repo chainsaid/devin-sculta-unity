@@ -13,7 +13,6 @@ SCENE06_GLBS=(
   cryo_archive_endwall
   tactical_flashlight
   cryo_umbilical_plugs
-  eva_flashlight_arm_proxy
 )
 
 if [[ ! -x "$UNITY" ]]; then
@@ -30,10 +29,13 @@ for name in "${SCENE06_GLBS[@]}"; do
 done
 
 "$ROOT/tools/unity-validation/create_project.sh"
+EVA_REV=09c8e545bb031ec068369f78db53167bef3a6134
+git -C "$ROOT" show "${EVA_REV}:tools/unity-validation/stage_eva_hands.sh" | bash -s -- "$ROOT" "$EVA_REV"
 
 # Copy Scene 06 GLBs directly without editing create_project.sh or ValidationRunner.cs
 # to avoid cross-branch merge conflicts.
 mkdir -p "$PROJECT/Assets/ValidationContent/GLB" "$VALIDATION_ROOT/logs" "$VALIDATION_ROOT/screenshots"
+rm -f "$PROJECT/Assets/ValidationContent/GLB/eva_flashlight_arm_proxy.glb"
 for name in "${SCENE06_GLBS[@]}"; do
   cp -f "$ROOT/build/sculta/$name.glb" "$PROJECT/Assets/ValidationContent/GLB/$name.glb"
 done

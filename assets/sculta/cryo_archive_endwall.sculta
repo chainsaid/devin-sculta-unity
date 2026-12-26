@@ -1,0 +1,180 @@
+# Deep Orbit — Scene 06 Cryogenic Archive end bulkhead & open pressure doorway
+# Meters, Z-up. Bulkhead face is -Y; floor datum is Z=0; interior recess extends +Y.
+# When rotated 180 deg around Unity Y to face the camera (-Z):
+#   Sculta +X -> Unity +X (RIGHT jamb looking from camera)
+#   Sculta -X -> Unity -X (LEFT jamb looking from camera)
+#   Sculta +Y -> Unity +Z (INWARD into the warm-lit corridor)
+# The pressure door leaf is instanced in hinge-local coordinates at the right jamb
+# (+door_w/2, hinge_y, 0) so Unity can swing it inward into the corridor (~78 deg).
+
+units("m")
+
+wall_w = 5.90
+wall_h = 4.30
+wall_t = 0.34
+door_w = 1.48
+door_h = 2.34
+sill_z = 0.02
+
+wall_dark = (0.115, 0.125, 0.130)
+rib_steel = (0.18, 0.195, 0.205)
+frame_steel = (0.24, 0.255, 0.265)
+door_steel = (0.22, 0.23, 0.235)
+bright_steel = (0.48, 0.50, 0.50)
+rubber_black = (0.025, 0.030, 0.032)
+oxidized_yellow = (0.76, 0.48, 0.07)
+warm_lintel = (1.0, 0.62, 0.20)
+green_beacon = (0.08, 0.94, 0.44)
+
+# Chamfered octagonal doorway opening loop in X/Z plane.
+cham = 0.26
+door_hole_2d = [
+  (-door_w/2, sill_z),
+  ( door_w/2, sill_z),
+  ( door_w/2, sill_z + door_h - cham),
+  ( door_w/2 - cham, sill_z + door_h),
+  (-door_w/2 + cham, sill_z + door_h),
+  (-door_w/2, sill_z + door_h - cham)
+]
+
+outer_wall_2d = [
+  (-wall_w/2, -0.05),
+  ( wall_w/2, -0.05),
+  ( wall_w/2, wall_h),
+  (-wall_w/2, wall_h)
+]
+
+# Main heavy bulkhead wall with real cut octagonal doorway opening.
+bulkhead_wall = extrude2d(outer_wall_2d, -wall_t/2, wall_t/2, holes=[door_hole_2d])
+  | rot(90, 0, 0)
+  | mat("endwall_bulkhead_dark", color=wall_dark, metallic=0.45, roughness=0.56)
+  | group("endwall/structure")
+
+# Deep beveled pressure-frame surround ring framing the doorway.
+fw = 0.22
+frame_outer_2d = [
+  (-door_w/2 - fw, -0.02),
+  ( door_w/2 + fw, -0.02),
+  ( door_w/2 + fw, sill_z + door_h - cham + fw*0.45),
+  ( door_w/2 - cham + fw*0.45, sill_z + door_h + fw),
+  (-door_w/2 + cham - fw*0.45, sill_z + door_h + fw),
+  (-door_w/2 - fw, sill_z + door_h - cham + fw*0.45)
+]
+pressure_frame = extrude2d(frame_outer_2d, -0.24, 0.24, holes=[door_hole_2d])
+  | rot(90, 0, 0)
+  | bevel(all, 0.015, segs=1)
+  | mat("endwall_frame_steel", color=frame_steel, metallic=0.72, roughness=0.38)
+  | group("endwall/frame")
+
+# Dark threshold sill plate across bottom of doorway.
+door_sill = box(door_w + 0.36, 0.56, 0.050, at=(0, 0, 0.010))
+  | bevel(top_rim, 0.008, segs=1)
+  | mat("endwall_sill_steel", color=rib_steel, metallic=0.78, roughness=0.34)
+  | group("endwall/frame")
+
+# Heavy recessed frame rivets.
+_rivet = cyl(0.016, 0.024, segs=12, axis=y)
+  | mat("endwall_bright_steel", color=bright_steel, metallic=0.86, roughness=0.28)
+frame_rivets = inst(_rivet,
+  at=[(-0.85, -0.245, 0.38), (-0.85, -0.245, 1.16), (-0.85, -0.245, 1.94),
+      ( 0.85, -0.245, 0.38), ( 0.85, -0.245, 1.16), ( 0.85, -0.245, 1.94),
+      (-0.34, -0.245, 2.47), ( 0.0, -0.245, 2.47), ( 0.34, -0.245, 2.47)],
+  name="frame_rivet", group="endwall/frame")
+
+# Recessed top lintel warm orange light strip housing & emissive bar.
+lintel_housing = box(0.76, 0.14, 0.10, at=(0, -0.19, 2.51))
+  | bevel(all, 0.008, segs=1)
+  | mat("endwall_panel_dark", color=(0.04, 0.045, 0.048), metallic=0.68, roughness=0.38)
+  | group("endwall/lighting")
+
+lintel_warm_lens = box(0.62, 0.04, 0.048, at=(0, -0.252, 2.505))
+  | mat("doorway_lintel_warm_emissive", color=warm_lintel, metallic=0.0, roughness=0.18,
+        emissive=(1.0, 0.50, 0.12), emissive_strength=2.8)
+  | group("endwall/lighting")
+
+# Flanking armored emerald-green status beacon housings on left and right piers.
+_beacon_housing = box(0.18, 0.095, 0.22)
+  | bevel(all, 0.010, segs=1)
+  | mat("endwall_panel_dark", color=(0.04, 0.045, 0.048), metallic=0.68, roughness=0.38)
+beacon_housings = inst(_beacon_housing,
+  at=[(-1.46, -0.205, 1.66), (1.46, -0.205, 1.66)],
+  name="green_beacon_housing", group="endwall/lighting")
+
+_beacon_lens = box(0.11, 0.028, 0.11)
+  | mat("endwall_green_beacon_emissive", color=green_beacon, metallic=0.0, roughness=0.15,
+        emissive=(0.06, 0.96, 0.42), emissive_strength=2.8)
+beacon_lenses = inst(_beacon_lens,
+  at=[(-1.46, -0.252, 1.66), (1.46, -0.252, 1.66)],
+  name="green_beacon_lens", group="endwall/lighting")
+
+# Structural vertical bulkhead ribs & upper header pipe manifold.
+_pier_rib = box(0.24, 0.26, wall_h)
+  | bevel(vertical, 0.015, segs=1)
+  | mat("endwall_rib_steel", color=rib_steel, metallic=0.72, roughness=0.42)
+pier_ribs = inst(_pier_rib,
+  at=[(-1.86, -0.22, wall_h/2), (1.86, -0.22, wall_h/2),
+      (-2.62, -0.22, wall_h/2), (2.62, -0.22, wall_h/2)],
+  name="bulkhead_pier_rib", group="endwall/structure")
+
+header_pipe_1 = cyl(0.082, 5.60, segs=16, axis=x, at=(0, -0.30, 3.05))
+  | mat("endwall_rib_steel", color=rib_steel, metallic=0.74, roughness=0.38)
+  | group("endwall/structure")
+header_pipe_2 = cyl(0.056, 5.60, segs=14, axis=x, at=(0, -0.28, 3.30))
+  | mat("endwall_frame_steel", color=frame_steel, metallic=0.76, roughness=0.38)
+  | group("endwall/structure")
+
+_riser_pipe = cyl(0.055, 3.20, segs=14, axis=z)
+  | mat("endwall_frame_steel", color=frame_steel, metallic=0.76, roughness=0.38)
+riser_pipes = inst(_riser_pipe,
+  at=[(-1.18, -0.27, 1.60), (1.18, -0.27, 1.60)],
+  name="bulkhead_riser_pipe", group="endwall/structure")
+
+# -----------------------------------------------------------------------------
+# ARTICULATED PRESSURE DOOR LEAF (HINGE-LOCAL AT RIGHT JAMB +door_w/2)
+# -----------------------------------------------------------------------------
+# Built in hinge-local frame so (0,0,0) is the right-jamb hinge axis.
+# When closed (rot=0), leaf extends in -X across the doorway opening (X = -door_w..0).
+# Positive/negative rotation around Unity Y swings the leaf INWARD into +Y_s (+Z_u).
+leaf_w = door_w - 0.04
+leaf_h = door_h - 0.04
+leaf_t = 0.14
+hinge_x = door_w / 2 - 0.01
+hinge_y = 0.14
+
+_leaf_slab = box(leaf_w, leaf_t, leaf_h, at=(-leaf_w/2, 0, sill_z + leaf_h/2 + 0.02))
+  | bevel(all, 0.018, segs=1)
+  | mat("endwall_door_leaf_steel", color=door_steel, metallic=0.70, roughness=0.40)
+
+_leaf_ribs = union([
+    box(leaf_w - 0.16, 0.036, 0.085, at=(-leaf_w/2, -leaf_t/2 - 0.012, 0.42)),
+    box(leaf_w - 0.16, 0.036, 0.085, at=(-leaf_w/2, -leaf_t/2 - 0.012, 1.24)),
+    box(leaf_w - 0.16, 0.036, 0.085, at=(-leaf_w/2, -leaf_t/2 - 0.012, 1.98)),
+    box(leaf_w - 0.16, 0.036, 0.085, at=(-leaf_w/2,  leaf_t/2 + 0.012, 0.42)),
+    box(leaf_w - 0.16, 0.036, 0.085, at=(-leaf_w/2,  leaf_t/2 + 0.012, 1.24)),
+    box(leaf_w - 0.16, 0.036, 0.085, at=(-leaf_w/2,  leaf_t/2 + 0.012, 1.98))
+  ])
+  | mat("endwall_rib_steel", color=rib_steel, metallic=0.76, roughness=0.38)
+
+_leaf_hazard_panel = box(leaf_w - 0.22, 0.024, 0.28, at=(-leaf_w/2, -leaf_t/2 - 0.012, 0.84))
+  | add(box(leaf_w - 0.22, 0.024, 0.28, at=(-leaf_w/2, leaf_t/2 + 0.012, 0.84)))
+  | mat("endwall_hazard_yellow", color=oxidized_yellow, metallic=0.10, roughness=0.56)
+
+_leaf_pull = cyl(0.018, 0.44, segs=12, axis=z, at=(-leaf_w + 0.16, -leaf_t/2 - 0.068, 1.12))
+  | add(cyl(0.014, 0.080, segs=10, axis=y, at=(-leaf_w + 0.16, -leaf_t/2 - 0.035, 0.94)))
+  | add(cyl(0.014, 0.080, segs=10, axis=y, at=(-leaf_w + 0.16, -leaf_t/2 - 0.035, 1.30)))
+  | mat("endwall_hazard_yellow", color=oxidized_yellow, metallic=0.32, roughness=0.42)
+
+_leaf_hinge_barrel = cyl(0.038, 0.22, segs=14, axis=z, at=(0, 0, 0.56))
+  | add(cyl(0.038, 0.22, segs=14, axis=z, at=(0, 0, 1.66)))
+  | mat("endwall_bright_steel", color=bright_steel, metallic=0.86, roughness=0.28)
+
+door_leaf_panel = inst(_leaf_slab, at=[(hinge_x, hinge_y, 0)], rot=[(0,0,0)],
+  name="door_leaf_slab", group="endwall/door_leaf")
+door_leaf_ribs = inst(_leaf_ribs, at=[(hinge_x, hinge_y, 0)], rot=[(0,0,0)],
+  name="door_leaf_ribs", group="endwall/door_leaf")
+door_leaf_hazard = inst(_leaf_hazard_panel, at=[(hinge_x, hinge_y, 0)], rot=[(0,0,0)],
+  name="door_leaf_hazard", group="endwall/door_leaf")
+door_leaf_pull = inst(_leaf_pull, at=[(hinge_x, hinge_y, 0)], rot=[(0,0,0)],
+  name="door_leaf_pull", group="endwall/door_leaf")
+door_hinge_barrels = inst(_leaf_hinge_barrel, at=[(hinge_x, hinge_y, 0)], rot=[(0,0,0)],
+  name="door_hinge_barrels", group="endwall/frame")

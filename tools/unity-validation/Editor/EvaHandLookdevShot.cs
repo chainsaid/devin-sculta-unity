@@ -61,7 +61,7 @@ namespace DeepOrbitValidation
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.085f, 0.098f, 0.125f, 1.0f);
             RenderSettings.fog = false;
-            QualitySettings.shadowDistance = 6f;
+            QualitySettings.shadowDistance = 0.9f;
 
             string leftGlb = "Assets/ValidationContent/GLB/eva_gloved_hand_left.glb";
             string rightGlb = "Assets/ValidationContent/GLB/eva_gloved_hand_right.glb";
@@ -179,9 +179,9 @@ namespace DeepOrbitValidation
         {
             return new HandMaterialLibrary
             {
-                SuitFabric = ValidationProceduralAgingUtility.CreateSuitFabricWeatheringSet("eva_suit_fabric", 3101, 0.56f),
+                SuitFabric = ValidationProceduralAgingUtility.CreateSuitFabricWeatheringSet("eva_suit_fabric", 3101, 0.74f),
                 SuitShadow = ValidationProceduralAgingUtility.CreateSuitFabricWeatheringSet("eva_suit_shadow", 3109, 0.68f),
-                OrangeBand = ValidationProceduralAgingUtility.CreateSuitOrangeBandWeatheringSet("eva_suit_orange", 3121, 0.54f),
+                OrangeBand = ValidationProceduralAgingUtility.CreateSuitOrangeBandWeatheringSet("eva_suit_orange", 3121, 0.72f, stitched: true),
                 WristBlue = ValidationProceduralAgingUtility.CreateAnodizedMetalWeatheringSet(
                     "eva_wrist_blue", 3137, new Color(0.11f, 0.25f, 0.44f, 1f), 0.42f),
                 WristDark = ValidationProceduralAgingUtility.CreateAnodizedMetalWeatheringSet(
@@ -201,6 +201,36 @@ namespace DeepOrbitValidation
             public int AuthoredUvMeshes;
             public int FallbackUvMeshes;
             public int MaterialVariants;
+        }
+
+        // Match the two hems to the sleeve axis in wrist space. Split corners
+        // across the angular wrap so no triangle stretches over a full turn.
+        private static Mesh CreateBandMesh(MeshFilter filter, Transform wrist)
+        {
+            var source = filter.sharedMesh;
+            var toWrist = wrist.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+            var indices = source.triangles;
+            var positions = source.vertices;
+            var normals = source.normals;
+            var vertices = new Vector3[indices.Length];
+            var shading = new Vector3[indices.Length];
+            var uv = new Vector2[indices.Length];
+            const float front = 0.026f + 0.216f * 0.16f;
+            const float width = 0.216f * 0.175f;
+            for (int i = 0; i < indices.Length; i++)
+            {
+                vertices[i] = positions[indices[i]];
+                shading[i] = normals[indices[i]];
+                var point = toWrist.MultiplyPoint3x4(vertices[i]);
+                float turn = Mathf.Atan2(point.y / 0.9f, point.x) / (2f * Mathf.PI);
+                if (i % 3 != 0) turn += Mathf.Round(uv[i - i % 3].x / 8f - turn);
+                uv[i] = new Vector2(turn * 8f, (-point.z - front) / width);
+                indices[i] = i;
+            }
+            var mesh = new Mesh { name = source.name + "_hem", vertices = vertices,
+                normals = shading, uv = uv, triangles = indices };
+            mesh.RecalculateTangents();
+            return mesh;
         }
 
         private static ApplyStats ApplySharedHandMaterials(GameObject handRoot, HandMaterialLibrary lib)
@@ -237,6 +267,9 @@ namespace DeepOrbitValidation
                 }
 
                 var mats = r.sharedMaterials;
+                if (mf != null && mats.Length == 1 && mats[0] != null &&
+                    mats[0].name.Contains("eva_suit_orange_band"))
+                    mf.sharedMesh = CreateBandMesh(mf, handRoot.transform);
                 var updated = new Material[mats.Length];
                 for (int i = 0; i < mats.Length; i++)
                 {
@@ -269,7 +302,7 @@ namespace DeepOrbitValidation
             {
                 ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
                     mat, lib.OrangeBand, Color.white,
-                    new Vector2(3.6f * uvFactor, 3.6f * uvFactor),
+                    Vector2.one,
                     0.0f, 1.0f, 0.50f, 0.65f);
             }
             else if (matName.Contains("eva_suit_fabric_shadow"))
@@ -312,7 +345,7 @@ namespace DeepOrbitValidation
                 ValidationProceduralAgingUtility.ApplyWeatheringSetToGltfMaterial(
                     mat, lib.KnuckleRubber, new Color(0.76f, 0.79f, 0.83f, 1f),
                     new Vector2(6.0f * uvFactor, 6.0f * uvFactor),
-                    1.0f, 0.62f, 0.14f, 0.45f);
+                    0.0f, 0.94f, 0.18f, 0.45f);
             }
             else if (matName.Contains("eva_wrist_gasket_rubber"))
             {
@@ -473,9 +506,9 @@ namespace DeepOrbitValidation
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.0f, 0.97f, 0.92f, 1f);
-            sun.intensity = 3.4f;
+            sun.intensity = 2.65f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.92f;
+            sun.shadowStrength = 0.78f;
             sun.shadowBias = 0.003f;
             sun.shadowNormalBias = 0.006f;
             sun.shadowResolution = LightShadowResolution.VeryHigh;

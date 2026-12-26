@@ -400,7 +400,8 @@ namespace DeepOrbitValidation
         public static ProceduralWeatheringSet CreateSuitOrangeBandWeatheringSet(
             string namePrefix,
             int seed,
-            float wearStrength = 0.50f)
+            float wearStrength = 0.50f,
+            bool stitched = false)
         {
             const int size = 512;
             var albedoPx = new Color32[size * size];
@@ -450,6 +451,22 @@ namespace DeepOrbitValidation
                     g = Mathf.Lerp(g, 0.12f, grime * 0.68f);
                     b = Mathf.Lerp(b, 0.06f, grime * 0.68f);
 
+                    // Two recessed rows, roughly 4 mm pitch on a 34 cm cuff.
+                    float relief = 0f;
+                    if (stitched)
+                    {
+                        float edge = Mathf.Min(v, 1f - v);
+                        float distance = Mathf.Abs(edge - 0.105f + (dust - 0.5f) * 0.006f);
+                        float channel = 1f - SmoothRange(0.006f, 0.034f, distance);
+                        float along = Mathf.Abs(Mathf.Repeat(u * 10f, 1f) - 0.5f);
+                        float stitch = (1f - SmoothRange(0.29f, 0.38f, along)) *
+                            (1f - SmoothRange(0.004f, 0.011f, distance));
+                        float soil = 1f - 0.34f * channel - 0.24f * (1f - SmoothRange(0f, 0.16f, edge));
+                        r = Mathf.Lerp(r * soil, 0.85f, stitch);
+                        g = Mathf.Lerp(g * soil, 0.66f, stitch);
+                        b = Mathf.Lerp(b * soil, 0.43f, stitch);
+                        relief = stitch * 0.56f - channel * 0.29f;
+                    }
                     float valleyShade = (1f - weaveValley * 0.11f) * Mathf.Lerp(0.96f, 1.03f, dust);
                     int idx = y * size + x;
                     albedoPx[idx] = new Color32(
@@ -464,7 +481,7 @@ namespace DeepOrbitValidation
                     byte aoB = ToByte(Mathf.Clamp01(1f - weaveValley * 0.16f - grime * 0.15f));
                     aoPx[idx] = new Color32(aoB, aoB, aoB, 255);
 
-                    heights[idx] = weave * 0.30f + (dust - 0.5f) * 0.04f;
+                    heights[idx] = relief + weave * 0.30f + (dust - 0.5f) * 0.04f;
                 }
             }
 
